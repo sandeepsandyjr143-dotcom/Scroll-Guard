@@ -77,10 +77,15 @@ interface ParentalDao {
      */
     @Query("""
         UPDATE parental_app_restrictions
-        SET appName = :appName, enabled = :enabled, allowanceSeconds = :allowanceSeconds
+        SET appName = :appName, enabled = :enabled, allowanceSeconds = :allowanceSeconds,
+            bonusSeconds = :bonusSeconds, bonusEpochDay = :bonusEpochDay,
+            dailyLimitEnabled = :dailyLimitEnabled
         WHERE packageName = :packageName
     """)
-    suspend fun updateAppMeta(packageName: String, appName: String, enabled: Boolean, allowanceSeconds: Int)
+    suspend fun updateAppMeta(
+        packageName: String, appName: String, enabled: Boolean, allowanceSeconds: Int,
+        bonusSeconds: Int, bonusEpochDay: Long, dailyLimitEnabled: Boolean
+    )
 
     /**
      * Applies a freshly-pulled parent config to Room as a single atomic operation.
@@ -110,7 +115,10 @@ interface ParentalDao {
         incoming.forEach { new ->
             val existing = existingByPackage[new.packageName]
             if (existing != null && existing.consumedEpochDay == todayEpochDay) {
-                updateAppMeta(new.packageName, new.appName, new.enabled, new.allowanceSeconds)
+                updateAppMeta(
+                    new.packageName, new.appName, new.enabled, new.allowanceSeconds,
+                    new.bonusSeconds, new.bonusEpochDay, new.dailyLimitEnabled
+                )
             } else {
                 upsertRestriction(new.copy(consumedSeconds = 0L, consumedEpochDay = todayEpochDay))
             }
