@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.Filter
 import android.widget.Filterable
 import androidx.recyclerview.widget.RecyclerView
+import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.data.AppPickerItem
 import com.scrollguard.databinding.ItemAppPickerBinding
 import java.util.Locale
@@ -28,7 +29,8 @@ class AppPickerAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: AppPickerItem) {
-            binding.ivIcon.setImageDrawable(item.icon)
+            val icon = item.icon ?: InstalledAppRepository.loadIcon(binding.root.context, item.packageName)
+            binding.ivIcon.setImageDrawable(icon)
             // Each icon represents a specific, meaningful app — unlike purely decorative
             // icons elsewhere in the app, this one gets a real per-item description.
             binding.ivIcon.contentDescription = item.appName

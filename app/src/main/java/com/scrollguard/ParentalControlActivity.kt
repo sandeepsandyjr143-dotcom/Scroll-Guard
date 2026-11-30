@@ -609,13 +609,8 @@ class ParentalControlActivity : AppCompatActivity() {
         binding.btnChildUnpair.text = getString(R.string.unpair)
     }
 
-    private fun buildAppCatalog(): List<Map<String, String>> {
-        return AppDiscovery.getLaunchableApps(this).map { app ->
-            mapOf(
-                "packageName" to app.packageName,
-                "label" to app.label
-            )
-        }
+    private suspend fun buildAppCatalog(): List<Map<String, String>> = withContext(Dispatchers.IO) {
+        com.scrollguard.apps.InstalledAppRepository.catalogPayload(this@ParentalControlActivity)
     }
 
     // ── Parent Flow ─────────────────────────────────────────────────────

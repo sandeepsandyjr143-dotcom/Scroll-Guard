@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
+import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.data.AppEntry
 import com.scrollguard.data.AppPickerItem
 import com.scrollguard.data.DataRepository
@@ -101,9 +102,10 @@ class AppPickerActivity : AppCompatActivity() {
             // and all apps appear unchecked even if previously selected.
             TimerState.load(applicationContext)
 
-            val pm = packageManager
-            // Load launchable apps via AppDiscovery (handles LauncherApps, MATCH_ALL, and Google/system apps)
-            val discoveredApps = AppDiscovery.getLaunchableApps(applicationContext)
+            // Load launchable apps via InstalledAppRepository
+            val discoveredApps = withContext(Dispatchers.IO) {
+                InstalledAppRepository.getEligibleApps(applicationContext)
+            }
 
             // Read once up front: TimerState.monitoredApps is a live, thread-safe set that
             // could be mutated concurrently from the UI thread while this list is built.
@@ -130,7 +132,7 @@ class AppPickerActivity : AppCompatActivity() {
                     AppPickerItem(
                         packageName = app.packageName,
                         appName = app.label,
-                        icon = app.icon ?: pm.defaultActivityIcon,
+                        icon = null, // loaded lazily per row via InstalledAppRepository.loadIcon
                         isMonitored = monitoredSnapshot.contains(app.packageName),
                         usageTimeMillis = usageStatsMap[app.packageName] ?: 0L
                     )

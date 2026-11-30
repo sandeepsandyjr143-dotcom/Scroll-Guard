@@ -125,6 +125,7 @@ class PinActivity : AppCompatActivity() {
         val stopIntent = Intent(this, TimerService::class.java).apply { action = "RESET" }
         startService(stopIntent)
         TimerState.reset(applicationContext)
+        setResult(RESULT_OK)
         Toast.makeText(this, getString(R.string.pin_success), Toast.LENGTH_SHORT).show()
         TransitionUtil.finishWithFade(this)
     }

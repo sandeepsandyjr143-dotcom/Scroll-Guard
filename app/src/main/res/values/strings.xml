@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">ScrollGuard</string>
     <string name="admin_description">This app uses device administrator permissions to prevent unauthorized uninstallation during focus sessions.</string>
-    <string name="accessibility_description">ScrollGuard uses accessibility services to detect which app is currently open, so it can block selected apps during your focus sessions and enforce parent-set daily time limits.</string>
+    <string name="accessibility_description">ScrollGuard uses accessibility services solely to detect the open app\'s package name in order to enforce focus sessions, per-app usage timers, and cooldowns. It never inspects screen content, messages, or keystrokes, never takes screenshots, and never transmits this data off your device.</string>
 
     <!-- Main Dashboard -->
     <string name="ready">READY</string>
@@ -253,7 +253,14 @@
     <string name="setup_step_accessibility_short">Needed so ScrollGuard can detect when you open a restricted app.</string>
     <string name="setup_step_accessibility_short_may_be_restricted">Not available yet — Android may be restricting this. Tap for details.</string>
     <string name="setup_step_accessibility_short_stopped">Protection is NOT active — it was working, but has stopped.</string>
-    <string name="setup_step_accessibility_why">This is what lets ScrollGuard notice when you open a restricted app so it can block it. Without it, ScrollGuard can\'t detect app launches at all.\n\nWhat this actually accesses: only the name of the app currently on screen. ScrollGuard never reads what\'s inside that app, never takes screenshots, and never sends this information anywhere — the decision to block happens entirely on your device.\n\nTap \"Open Settings\", find \"ScrollGuard Blocker\" in the list, and turn it on. Then come back here — we\'ll check automatically and only show it as active once it genuinely is.</string>
+    <string name="setup_step_accessibility_why">ScrollGuard needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, ScrollGuard cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: ScrollGuard NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: ScrollGuard NEVER takes screenshots or captures on-screen activity.\n• 100% on-device: All enforcement decisions happen entirely on your phone and are NEVER transmitted off your device.\n\nTap \"Agree &amp; Open Settings\", find \"ScrollGuard Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
+    <string name="setup_step_accessibility_agree">Agree &amp; Open Settings</string>
+    <string name="setup_accessibility_disclosure_title">Accessibility &amp; Privacy Consent</string>
+
+    <string name="setup_step_usage_access_title">Usage Access (Optional)</string>
+    <string name="setup_step_usage_access_short">Used only locally to recover usage if ScrollGuard was stopped.</string>
+    <string name="setup_step_usage_access_why">Usage Access is used exclusively on your device to recover accumulated usage if the system temporarily stops ScrollGuard in the background.\n\nUsage data is processed strictly on-device and is NEVER uploaded or shared with any server.\n\nTap \"Grant Usage Access\" to enable, or skip this step if you prefer.</string>
+    <string name="setup_step_usage_access_action">Grant Usage Access</string>
     <string name="setup_step_accessibility_why_may_be_restricted">Protection is NOT active.\n\nScrollGuard doesn\'t appear as enabled in Accessibility settings. This can happen when an app is installed from outside the Play Store (for example, via ADB or a downloaded APK) — Android calls this Restricted Settings, and it\'s a deliberate security feature, not a bug. ScrollGuard cannot and will not try to bypass it.\n\nTap \"Open Settings\" and look for ScrollGuard Blocker under Accessibility. If Android reports the setting as restricted, follow whatever instructions Android itself offers there for allowing it — the exact screen and wording vary by device and Android version, so ScrollGuard can\'t point to one specific menu. Installing ScrollGuard from the Play Store avoids this restriction entirely.\n\nScrollGuard will automatically update this screen once the service is actually running. Until then, protection is NOT active.</string>
     <string name="setup_step_accessibility_why_stopped">Protection is NOT active.\n\nScrollGuard\'s Accessibility service was working before but isn\'t connected right now — this can happen if the system stopped it to save battery, if it crashed, or after a reboot.\n\nTap \"Open Settings\", turn ScrollGuard Blocker off and back on, then come back here — ScrollGuard will verify it reconnected before showing protection as active again.</string>
     <string name="setup_continue_without_accessibility_warning">Accessibility access isn\'t on yet, so ScrollGuard can\'t detect or block restricted apps. Continue anyway?</string>
@@ -294,6 +301,12 @@
     <string name="status_online">Online</string>
     <string name="status_offline">Offline</string>
 
+    <string name="per_app_restrictions_title">Per-App Restrictions</string>
+    <string name="no_per_app_restrictions">No per-app restrictions configured.\nSelect an app to set cycle or daily limits.</string>
+    <string name="protection_active">Protection active</string>
+    <string name="protection_degraded">Protection degraded</string>
+    <string name="protection_inactive">Protection inactive</string>
+
     <!-- Per-App Timer Settings Dialog -->
     <string name="timer_settings_title">Restriction Rule</string>
     <string name="rule_type_cycle">Repeating Focus Cycle</string>
@@ -303,7 +316,9 @@
     <string name="rule_type_immediate">Always Blocked (Immediate restriction)</string>
     <string name="rule_how_it_works">How this works</string>
     <string name="rule_cycle_explanation">Your child can use %1$s for %2$d minutes of actual usage. After that, it will be blocked for %3$d minutes. Unused time is saved.</string>
+    <string name="rule_cycle_personal_explanation">You can use %1$s for %2$d minutes of actual usage. After that, it will be blocked for %3$d minutes. Unused time is saved.</string>
     <string name="rule_daily_explanation">Your child can use %1$s for up to %2$d minutes each day. Once reached, it remains blocked until tomorrow.</string>
+    <string name="rule_daily_personal_explanation">You can use %1$s for up to %2$d minutes each day. Once reached, it remains blocked until tomorrow.</string>
     <string name="rule_immediate_explanation">%1$s is blocked immediately until this rule is updated or removed.</string>
     <string name="allowed_usage_minutes">Allowed Usage (minutes)</string>
     <string name="block_duration_minutes">Block Duration (minutes)</string>

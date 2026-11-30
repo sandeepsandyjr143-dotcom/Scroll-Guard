@@ -276,6 +276,18 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Inline Error Message -->
+        <TextView
+            android:id="@+id/tvDialogError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/sg_error"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:text="Usage allowance must be between 1 and 1440 minutes."
+            tools:visibility="visible" />
+
         <!-- Actions -->
         <LinearLayout
             android:layout_width="match_parent"
