@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Contract version | **1.0** |
+| Contract version | **1.1** (implemented on `feature/sg-core`) |
 | Owner | Core Engineering (Claude Code), worktree `../ScrollGuard-core`, branch `feature/sg-core` |
 | Baseline | `origin/main` @ `0d3740edb1f0fe9e3b1a05271a3e892010f7d3ff` |
 | Readers | Antigravity (UI/UX). Read-only for Antigravity: propose changes in `docs/agent-coordination/UI_REQUESTS.md` on your own branch; Core applies them here and bumps the version. |
@@ -207,24 +207,27 @@ UI must never claim protection is active unless `level == ACTIVE`.
 ### 5.1 `com.scrollguard.rules.AppRulesRepository` [stable]
 ```kotlin
 object AppRulesRepository {
-    fun init(context: Context)                                   // idempotent; Core calls it from the service and Application paths
+    fun init(context: Context)                                   // idempotent; call once in onCreate of any screen that reads it
     val appStatuses: StateFlow<List<AppRuleStatus>>              // refreshed ≤ 1 s while service runs; on every rule write
     val health: StateFlow<EnforcementHealth>                     // refreshed on refreshHealth() and every 5 s while service runs
 
-    suspend fun setPersonalRule(packageName: String, appName: String, rule: AppRule): RuleWriteResult
-    suspend fun removePersonalRule(packageName: String, ruleType: RuleType, force: Boolean = false): RuleWriteResult
+    suspend fun setPersonalRule(context: Context, packageName: String, appName: String,
+                                rule: AppRule, force: Boolean = false): RuleWriteResult
+    suspend fun removePersonalRule(context: Context, packageName: String, ruleType: RuleType,
+                                   force: Boolean = false): RuleWriteResult
     suspend fun getRules(packageName: String): List<SourcedRule>
     fun statusFor(packageName: String): AppRuleStatus?           // synchronous read of current snapshot
     fun refreshHealth(context: Context)
 }
 
-enum class RuleType { USAGE_CYCLE, DAILY_ALLOWANCE, SCHEDULE, IMMEDIATE_BLOCK }
+// RuleType lives in com.scrollguard.engine (AppRule.type)
 
 sealed class RuleWriteResult {
     object Saved : RuleWriteResult()
     data class Invalid(val errors: List<RuleError>) : RuleWriteResult()
-    /** Removing a PERSONAL rule whose cooldown/schedule is blocking right now requires force=true;
-     *  UI must gate force=true behind PinActivity (math puzzle). */
+    /** Removing — or loosening (larger allowance / shorter cooldown) — a PERSONAL rule while it is
+     *  blocking right now requires force=true; UI must gate force=true behind PinActivity.
+     *  Tightening is always allowed. */
     object RequiresVerification : RuleWriteResult()
     data class Failed(val message: String) : RuleWriteResult()
 }
@@ -257,6 +260,7 @@ suspend fun approveTimeRequest(familyId: String, requestId: String): Result<Unit
 suspend fun denyTimeRequest(familyId: String, requestId: String): Result<Unit>                           // new
 suspend fun readChildCatalog(familyId: String): Result<List<Map<String, Any>>>                           // existing; now server-first
 
+// package com.scrollguard.parental
 data class ParentAppPolicy(
     val packageName: String,
     val label: String,
@@ -337,7 +341,6 @@ Core will make only these logic edits in UI-owned files; each is a small, isolat
 | File | Change | Why |
 |---|---|---|
 | `ParentalControlActivity.kt` | TIME-request approve/deny buttons call `SyncEngine.approveTimeRequest/denyTimeRequest` | Approve permanently inflated the daily allowance and flipped status before writing it |
-| `MainActivity.kt` | Strict Mode switch disabled while a Focus session runs | Turning it off ended the session without the math puzzle |
 
 Antigravity: the uncommitted `AppDiscovery.kt` work observed in the shared main checkout overlaps
 Core's Phase D. Please do not commit it; switch the call sites to `InstalledAppRepository` instead.
@@ -354,7 +357,7 @@ Core's Phase D. Please do not commit it; switch the call sites to `InstalledAppR
 
 1. GENTLE back press no longer bypasses the 15 s dismiss delay.
 2. NUCLEAR block screen no longer shows the emergency pass.
-3. Strict Mode switch is locked during a session (see 10.1).
+3. Removing Device Admin (Strict Mode off, or via Settings) no longer ends a Focus session — it only re-enables uninstall. No UI change needed.
 4. Parent "approve +10 min" is a same-day bonus, not a permanent allowance increase.
 5. Changing the wall clock no longer ends a Focus session or resets a parental daily quota.
 
@@ -364,7 +367,7 @@ Core's Phase D. Please do not commit it; switch the call sites to `InstalledAppR
 // Personal YouTube cycle: 10 min use / 2 min cooldown
 lifecycleScope.launch {
     val result = AppRulesRepository.setPersonalRule(
-        "com.google.android.youtube", "YouTube",
+        this@MyActivity, "com.google.android.youtube", "YouTube",
         AppRule.UsageCycle(usageAllowanceMs = 10 * 60_000L, cooldownMs = 2 * 60_000L))
     if (result is RuleWriteResult.Invalid) showErrors(result.errors)
 }
@@ -380,8 +383,30 @@ lifecycleScope.launch {
 val apps = withContext(Dispatchers.IO) { InstalledAppRepository.getEligibleApps(context) }
 ```
 
+## 13a. Firestore schema additions (parent → child, `families/{id}/config/current/apps/{pkg}`)
+
+All optional and backward compatible; validated by `firestore.rules` (`validAppPolicy`).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `dailyLimitEnabled` | bool (default true) | false = no daily cap (other rules may still apply) |
+| `blockNow` | bool | ImmediateBlock |
+| `cycleUsageSeconds`, `cycleCooldownSeconds` | int 60..86400 or null (both or neither) | UsageCycle |
+| `schedule` | list ≤ 14 of `{days:[1..7 ISO], startMinute, endMinute}` or null | Schedule |
+| `bonusSeconds`, `bonusEpochDay` | int | same-day bonus from an approved TIME request |
+
+TIME requests: `minutes` must be an int 1..240.
+
+## 13b. Notes for UI
+
+* Release test UI needs: per-app row showing `CycleProgress.remainingMs` / cooldown countdown from
+  `appStatuses` (no local timers — the engine is the clock).
+* The accessibility prominent-disclosure screen (Play policy, see compliance doc) is UI-owned and
+  must stay a separate, dedicated consent step before sending the user to Accessibility settings.
+
 ## 14. Change log
 
 | Version | Change |
 |---|---|
 | 1.0 | Initial contract. |
+| 1.1 | `setPersonalRule`/`removePersonalRule` take `Context` first. `RuleType` is in `engine`. Loosening an active personal block also needs `force`. MainActivity edit dropped (fixed in AdminReceiver instead). Firestore field table (§13a). |
