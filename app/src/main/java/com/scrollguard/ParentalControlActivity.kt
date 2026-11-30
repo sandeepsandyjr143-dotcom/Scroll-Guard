@@ -610,18 +610,12 @@ class ParentalControlActivity : AppCompatActivity() {
     }
 
     private fun buildAppCatalog(): List<Map<String, String>> {
-        val pm = packageManager
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val seen = HashSet<String>()
-        return pm.queryIntentActivities(launcherIntent, 0)
-            .mapNotNull { it.activityInfo?.applicationInfo }
-            .filter { it.packageName != packageName && seen.add(it.packageName) }
-            .map { appInfo ->
-                mapOf(
-                    "packageName" to appInfo.packageName,
-                    "label" to pm.getApplicationLabel(appInfo).toString()
-                )
-            }
+        return AppDiscovery.getLaunchableApps(this).map { app ->
+            mapOf(
+                "packageName" to app.packageName,
+                "label" to app.label
+            )
+        }
     }
 
     // ── Parent Flow ─────────────────────────────────────────────────────
