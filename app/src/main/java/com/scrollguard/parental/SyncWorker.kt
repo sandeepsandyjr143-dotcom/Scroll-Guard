@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.scrollguard.AppDiscovery
 import com.scrollguard.ParentalControlState
 import com.scrollguard.data.ScrollGuardDatabase
 import java.util.concurrent.TimeUnit
@@ -108,23 +109,14 @@ class SyncWorker(
      * Builds the launchable app catalog from the child device.
      */
     private fun buildAppCatalog(): List<Map<String, String>> {
-        val pm = applicationContext.packageManager
-        val launcherIntent = android.content.Intent(
-            android.content.Intent.ACTION_MAIN
-        ).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
-
-        val seenPackages = HashSet<String>()
-        return pm.queryIntentActivities(launcherIntent, 0)
-            .mapNotNull { it.activityInfo?.applicationInfo }
-            .filter {
-                it.packageName != applicationContext.packageName &&
-                        seenPackages.add(it.packageName)
-            }
-            .map { appInfo ->
+        return AppDiscovery.getLaunchableApps(applicationContext)
+            .filter { it.packageName != applicationContext.packageName }
+            .map { app ->
                 mapOf(
-                    "packageName" to appInfo.packageName,
-                    "label" to pm.getApplicationLabel(appInfo).toString()
+                    "packageName" to app.packageName,
+                    "label" to app.label
                 )
             }
+            .sortedBy { it["label"]?.lowercase() }
     }
 }

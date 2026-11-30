@@ -89,12 +89,10 @@
                         tools:text="@string/setup_step_action_needed" />
                     <Button
                         android:id="@+id/btnAppsAction"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/ScrollGuard.Button.Outlined"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/choose_apps"
-                        android:textColor="@color/text_primary"
-                        app:strokeColor="@color/text_primary"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -152,12 +150,10 @@
                         tools:text="@string/setup_step_action_needed" />
                     <Button
                         android:id="@+id/btnAccessibilityAction"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/ScrollGuard.Button.Outlined"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_step_open_settings"
-                        android:textColor="@color/text_primary"
-                        app:strokeColor="@color/text_primary"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -215,12 +211,10 @@
                         tools:text="@string/setup_step_action_needed" />
                     <Button
                         android:id="@+id/btnOverlayAction"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/ScrollGuard.Button.Outlined"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_step_open_settings"
-                        android:textColor="@color/text_primary"
-                        app:strokeColor="@color/text_primary"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -286,12 +280,10 @@
                         tools:text="@string/setup_step_action_needed" />
                     <Button
                         android:id="@+id/btnBatteryAction"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/ScrollGuard.Button.Outlined"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_step_open_settings"
-                        android:textColor="@color/text_primary"
-                        app:strokeColor="@color/text_primary"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -363,12 +355,10 @@
                         tools:text="@string/setup_step_action_needed" />
                     <Button
                         android:id="@+id/btnXiaomiAutostartAction"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/ScrollGuard.Button.Outlined"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_step_open_settings"
-                        android:textColor="@color/text_primary"
-                        app:strokeColor="@color/text_primary"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -427,12 +417,10 @@
                         tools:text="@string/setup_step_action_needed" />
                     <Button
                         android:id="@+id/btnNotificationsAction"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        style="@style/ScrollGuard.Button.Outlined"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/setup_step_allow"
-                        android:textColor="@color/text_primary"
-                        app:strokeColor="@color/text_primary"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

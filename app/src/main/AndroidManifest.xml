@@ -31,12 +31,21 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <!-- Package-visibility scope for the app picker: only launchable (user-facing) apps need to
-         be selectable as block targets, so this is deliberately narrower than QUERY_ALL_PACKAGES. -->
+         be selectable as block targets, so this is deliberately narrower than QUERY_ALL_PACKAGES.
+         Includes CATEGORY_INFO and explicit declarations for major packages (e.g. YouTube, Google)
+         whose entry points may use aliases, leanback categories, or non-standard intent filters. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.INFO" />
+        </intent>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.android.chrome" />
     </queries>
 
     <!-- allowBackup=false disables cloud backup AND device-to-device transfer completely on

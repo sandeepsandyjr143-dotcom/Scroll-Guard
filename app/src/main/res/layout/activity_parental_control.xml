@@ -465,9 +465,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#261A73E8"
+                app:cardBackgroundColor="@color/bg_surface_subtle"
                 app:strokeColor="@color/primary"
-                app:strokeWidth="1dp"
+                app:strokeWidth="1.5dp"
                 app:cardCornerRadius="16dp"
                 android:visibility="gone">
 
@@ -613,6 +613,24 @@
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Monitored Apps Dashboard for Child (Phase E) -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/your_monitored_apps"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.1"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvChildMonitoredApps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnChildUnpair"

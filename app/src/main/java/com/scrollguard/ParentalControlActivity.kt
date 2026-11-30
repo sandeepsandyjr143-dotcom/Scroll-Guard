@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.zxing.BarcodeFormat
@@ -25,11 +26,13 @@ import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.data.parental.ParentalAppRestriction
 import com.scrollguard.data.parental.ParentalConfig
 import com.scrollguard.databinding.ActivityParentalControlBinding
+import com.scrollguard.databinding.DialogTimerConfigurationBinding
 import com.scrollguard.parental.PairingManager
 import com.scrollguard.parental.ParentalAppAdapter
 import com.scrollguard.parental.ParentalAuthManager
 import com.scrollguard.parental.SyncEngine
 import com.scrollguard.parental.SyncWorker
+import com.scrollguard.parental.ChildAppStatusAdapter
 import com.scrollguard.parental.FamilyHubAdapter
 import com.scrollguard.parental.FamilyHubItem
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +62,8 @@ class ParentalControlActivity : AppCompatActivity() {
     private val firestore by lazy { FirebaseFirestore.getInstance() }
 
     private var appAdapter: ParentalAppAdapter? = null
+    private var childAppAdapter: ChildAppStatusAdapter? = null
+    private var childRestrictionsJob: Job? = null
     private var familyHubAdapter: FamilyHubAdapter? = null
     private var pairingListener: ListenerRegistration? = null
     private var dashboardConfigListener: ListenerRegistration? = null
@@ -190,6 +195,7 @@ class ParentalControlActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        childRestrictionsJob?.cancel()
         pairingListener?.remove()
         dashboardConfigListener?.remove()
         dashboardAppsListener?.remove()
@@ -279,6 +285,9 @@ class ParentalControlActivity : AppCompatActivity() {
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
+            },
+            onItemClicked = { app ->
+                showTimerConfigurationDialog(app)
             }
         )
         binding.rvRestrictedApps.adapter = appAdapter
@@ -394,6 +403,7 @@ class ParentalControlActivity : AppCompatActivity() {
     // ── Visibility Helpers ──────────────────────────────────────────────
 
     private fun hideAllViews() {
+        childRestrictionsJob?.cancel()
         binding.layoutRoleSelection.visibility = View.GONE
         binding.layoutChildPairing.visibility = View.GONE
         binding.layoutParentAuth.visibility = View.GONE
@@ -592,6 +602,19 @@ class ParentalControlActivity : AppCompatActivity() {
         childSessionNeedsRepair = false
         binding.btnChildUnpair.isEnabled = true
         binding.btnChildUnpair.text = getString(R.string.request_unpair)
+
+        if (childAppAdapter == null) {
+            childAppAdapter = ChildAppStatusAdapter()
+            binding.rvChildMonitoredApps.layoutManager = LinearLayoutManager(this)
+            binding.rvChildMonitoredApps.adapter = childAppAdapter
+        }
+
+        childRestrictionsJob?.cancel()
+        childRestrictionsJob = lifecycleScope.launch {
+            parentalDao.observeRestrictions().collect { restrictions ->
+                childAppAdapter?.submitList(restrictions)
+            }
+        }
     }
 
     /**
@@ -610,18 +633,15 @@ class ParentalControlActivity : AppCompatActivity() {
     }
 
     private fun buildAppCatalog(): List<Map<String, String>> {
-        val pm = packageManager
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val seen = HashSet<String>()
-        return pm.queryIntentActivities(launcherIntent, 0)
-            .mapNotNull { it.activityInfo?.applicationInfo }
-            .filter { it.packageName != packageName && seen.add(it.packageName) }
-            .map { appInfo ->
+        return AppDiscovery.getLaunchableApps(applicationContext)
+            .filter { it.packageName != packageName }
+            .map { app ->
                 mapOf(
-                    "packageName" to appInfo.packageName,
-                    "label" to pm.getApplicationLabel(appInfo).toString()
+                    "packageName" to app.packageName,
+                    "label" to app.label
                 )
             }
+            .sortedBy { it["label"]?.lowercase() }
     }
 
     // ── Parent Flow ─────────────────────────────────────────────────────
@@ -1143,6 +1163,152 @@ class ParentalControlActivity : AppCompatActivity() {
             !accessibilityHealthy -> getString(R.string.child_connected_accessibility_disabled)
             else -> getString(R.string.child_connected)
         }
+    }
+
+    /**
+     * Shows the per-app timer configuration dialog (Phase D / Phase F).
+     * Supports Repeating Cycle, Daily Allowance, Quiet Hours / Schedule, and Immediate Block.
+     */
+    private fun showTimerConfigurationDialog(app: ParentalAppRestriction) {
+        val fid = currentConfig?.familyId ?: return
+        val dialogBinding = DialogTimerConfigurationBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(dialogBinding.root)
+            .create()
+
+        var currentRule = "cycle"
+        var cycleUsageMinutes = if (app.allowanceSeconds > 0) (app.allowanceSeconds / 60).coerceIn(5, 180) else 10
+        var cycleBreakMinutes = 2
+        var dailyMinutes = if (app.allowanceSeconds > 0) (app.allowanceSeconds / 60).coerceIn(5, 1440) else 60
+        var isEnabled = app.enabled
+
+        dialogBinding.tvConfigMonogram.text = app.appName.firstOrNull()?.uppercase() ?: "A"
+        dialogBinding.tvConfigAppName.text = app.appName
+        dialogBinding.tvConfigPackageName.text = app.packageName
+        dialogBinding.switchConfigEnabled.isChecked = isEnabled
+
+        fun updateExplanationAndViews() {
+            dialogBinding.tvCycleUsageMinutes.text = "${cycleUsageMinutes}m"
+            dialogBinding.tvCycleBlockMinutes.text = "${cycleBreakMinutes}m"
+            dialogBinding.tvDailyMinutes.text = "${dailyMinutes}m"
+
+            when (currentRule) {
+                "cycle" -> {
+                    dialogBinding.layoutCycleInputs.visibility = View.VISIBLE
+                    dialogBinding.layoutDailyInputs.visibility = View.GONE
+                    dialogBinding.tvRuleExplanation.text = getString(
+                        R.string.rule_cycle_explanation,
+                        app.appName,
+                        cycleUsageMinutes,
+                        cycleBreakMinutes
+                    )
+                }
+                "daily" -> {
+                    dialogBinding.layoutCycleInputs.visibility = View.GONE
+                    dialogBinding.layoutDailyInputs.visibility = View.VISIBLE
+                    dialogBinding.tvRuleExplanation.text = getString(
+                        R.string.rule_daily_explanation,
+                        app.appName,
+                        dailyMinutes
+                    )
+                }
+                "schedule" -> {
+                    dialogBinding.layoutCycleInputs.visibility = View.GONE
+                    dialogBinding.layoutDailyInputs.visibility = View.GONE
+                    dialogBinding.tvRuleExplanation.text = getString(
+                        R.string.rule_schedule_explanation,
+                        app.appName
+                    )
+                }
+                "immediate" -> {
+                    dialogBinding.layoutCycleInputs.visibility = View.GONE
+                    dialogBinding.layoutDailyInputs.visibility = View.GONE
+                    dialogBinding.tvRuleExplanation.text = getString(
+                        R.string.rule_immediate_explanation,
+                        app.appName
+                    )
+                }
+            }
+        }
+
+        dialogBinding.switchConfigEnabled.setOnCheckedChangeListener { _, checked ->
+            isEnabled = checked
+        }
+
+        dialogBinding.toggleRuleType.check(R.id.btnRuleCycle)
+        dialogBinding.toggleRuleType.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                currentRule = when (checkedId) {
+                    R.id.btnRuleCycle -> "cycle"
+                    R.id.btnRuleDailyQuota -> "daily"
+                    R.id.btnRuleSchedule -> "schedule"
+                    R.id.btnRuleImmediate -> "immediate"
+                    else -> "cycle"
+                }
+                updateExplanationAndViews()
+            }
+        }
+
+        dialogBinding.btnCycleUsageMinus.setOnClickListener {
+            cycleUsageMinutes = (cycleUsageMinutes - 5).coerceAtLeast(5)
+            updateExplanationAndViews()
+        }
+        dialogBinding.btnCycleUsagePlus.setOnClickListener {
+            cycleUsageMinutes = (cycleUsageMinutes + 5).coerceAtMost(180)
+            updateExplanationAndViews()
+        }
+
+        dialogBinding.btnCycleBlockMinus.setOnClickListener {
+            cycleBreakMinutes = (cycleBreakMinutes - 1).coerceAtLeast(1)
+            updateExplanationAndViews()
+        }
+        dialogBinding.btnCycleBlockPlus.setOnClickListener {
+            cycleBreakMinutes = (cycleBreakMinutes + 1).coerceAtMost(60)
+            updateExplanationAndViews()
+        }
+
+        dialogBinding.btnDailyMinus.setOnClickListener {
+            dailyMinutes = (dailyMinutes - 5).coerceAtLeast(5)
+            updateExplanationAndViews()
+        }
+        dialogBinding.btnDailyPlus.setOnClickListener {
+            dailyMinutes = (dailyMinutes + 5).coerceAtMost(1440)
+            updateExplanationAndViews()
+        }
+
+        dialogBinding.btnCancelConfig.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialogBinding.btnSaveConfig.setOnClickListener {
+            val targetAllowanceSeconds = when (currentRule) {
+                "cycle" -> cycleUsageMinutes * 60
+                "daily" -> dailyMinutes * 60
+                "immediate" -> 0
+                "schedule" -> dailyMinutes * 60
+                else -> cycleUsageMinutes * 60
+            }
+
+            lifecycleScope.launch(Dispatchers.IO) {
+                val result = syncEngine.writeAppRestriction(
+                    fid, app.packageName, app.appName, isEnabled, targetAllowanceSeconds
+                )
+                withContext(Dispatchers.Main) {
+                    handleSyncWriteResult(result, fid)
+                    if (result.isSuccess) {
+                        Toast.makeText(
+                            this@ParentalControlActivity,
+                            getString(R.string.timer_rule_saved, app.appName),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+            dialog.dismiss()
+        }
+
+        updateExplanationAndViews()
+        dialog.show()
     }
 
     /**

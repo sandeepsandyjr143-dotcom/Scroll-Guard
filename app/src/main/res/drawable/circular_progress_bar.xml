@@ -3,9 +3,9 @@
     <item>
         <shape
             android:shape="ring"
-            android:thickness="8dp"
+            android:thickness="10dp"
             android:useLevel="false">
-            <solid android:color="#1AFFFFFF" />
+            <solid android:color="@color/primary_soft" />
         </shape>
     </item>
     <item>
@@ -14,7 +14,7 @@
             android:toDegrees="270">
             <shape
                 android:shape="ring"
-                android:thickness="8dp"
+                android:thickness="10dp"
                 android:useLevel="true">
                 <solid android:color="@color/primary" />
             </shape>

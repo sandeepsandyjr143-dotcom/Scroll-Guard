@@ -68,6 +68,7 @@ class BlockActivity : AppCompatActivity() {
         } else {
             setupFocusTimerMode()
         }
+        renderBlockedAppHeader()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -76,6 +77,8 @@ class BlockActivity : AppCompatActivity() {
         intent.getStringExtra(EXTRA_BLOCKED_PACKAGE)?.let { blockedPackage = it }
         blockMode = intent.getStringExtra(EXTRA_BLOCK_MODE)
             ?: BlockerAccessibilityService.BLOCK_MODE_FOCUS_TIMER
+
+        renderBlockedAppHeader()
 
         if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
             // Not setupParentalLimitMode() again — onNewIntent means the accessibility service
@@ -87,6 +90,30 @@ class BlockActivity : AppCompatActivity() {
         } else {
             TimerState.load(applicationContext)
             updateFocusTimerUI()
+        }
+    }
+
+    private fun renderBlockedAppHeader() {
+        val pkg = blockedPackage
+        if (pkg != null) {
+            try {
+                val appInfo = packageManager.getApplicationInfo(pkg, 0)
+                val label = packageManager.getApplicationLabel(appInfo).toString()
+                val icon = packageManager.getApplicationIcon(appInfo)
+                binding.tvBlockedAppName.text = label
+                binding.ivBlockedAppIcon.setImageDrawable(icon)
+                binding.layoutBlockedApp.visibility = View.VISIBLE
+            } catch (_: Exception) {
+                val parentalName = ParentalControlState.getRestriction(pkg)?.appName
+                if (parentalName != null) {
+                    binding.tvBlockedAppName.text = parentalName
+                    binding.layoutBlockedApp.visibility = View.VISIBLE
+                } else {
+                    binding.layoutBlockedApp.visibility = View.GONE
+                }
+            }
+        } else {
+            binding.layoutBlockedApp.visibility = View.GONE
         }
     }
 

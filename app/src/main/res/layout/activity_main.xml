@@ -92,7 +92,7 @@
                         android:textStyle="bold"
                         android:lines="2"
                         android:paddingHorizontal="4dp"
-                        app:drawableTopCompat="@android:drawable/ic_menu_agenda"
+                        app:drawableTopCompat="@drawable/ic_tile_apps"
                         app:drawableTint="@color/primary"
                         android:drawablePadding="8dp" />
                 </com.google.android.material.card.MaterialCardView>
@@ -117,7 +117,7 @@
                         android:textStyle="bold"
                         android:lines="2"
                         android:paddingHorizontal="4dp"
-                        app:drawableTopCompat="@android:drawable/ic_menu_sort_by_size"
+                        app:drawableTopCompat="@drawable/ic_tile_analytics"
                         app:drawableTint="@color/primary"
                         android:drawablePadding="8dp" />
                 </com.google.android.material.card.MaterialCardView>
@@ -142,7 +142,7 @@
                         android:textStyle="bold"
                         android:lines="2"
                         android:paddingHorizontal="4dp"
-                        app:drawableTopCompat="@android:drawable/ic_menu_manage"
+                        app:drawableTopCompat="@drawable/ic_tile_parental"
                         app:drawableTint="@color/primary"
                         android:drawablePadding="8dp" />
                 </com.google.android.material.card.MaterialCardView>
@@ -427,7 +427,7 @@
                 style="@style/ScrollGuard.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#1AD93025"
+                app:cardBackgroundColor="@color/bg_pill_error"
                 app:strokeColor="@color/error"
                 app:strokeWidth="1dp"
                 android:layout_marginBottom="24dp">

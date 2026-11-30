@@ -102,19 +102,8 @@ class AppPickerActivity : AppCompatActivity() {
             TimerState.load(applicationContext)
 
             val pm = packageManager
-            // Built directly from queryIntentActivities rather than
-            // PackageManager#getInstalledApplications: this is exactly what the manifest's
-            // <queries> block already declares visibility for (apps with a launcher
-            // activity), it naturally matches "what the user could tap to open from their
-            // home screen" with no FLAG_SYSTEM guessing or per-app special-casing, and it
-            // doesn't trigger the Android 11+ package-visibility restriction that
-            // getInstalledApplications is subject to — so there's nothing to suppress.
-            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val seenPackages = HashSet<String>()
-            val packages = pm.queryIntentActivities(launcherIntent, 0)
-                .mapNotNull { it.activityInfo?.applicationInfo }
-                // Some apps expose more than one launcher activity; dedupe by package.
-                .filter { it.packageName != packageName && seenPackages.add(it.packageName) }
+            // Load launchable apps via AppDiscovery (handles LauncherApps, MATCH_ALL, and Google/system apps)
+            val discoveredApps = AppDiscovery.getLaunchableApps(applicationContext)
 
             // Read once up front: TimerState.monitoredApps is a live, thread-safe set that
             // could be mutated concurrently from the UI thread while this list is built.
@@ -136,14 +125,14 @@ class AppPickerActivity : AppCompatActivity() {
                 emptyMap<String, Long>()
             }
 
-            val items = packages
-                .map { appInfo ->
+            val items = discoveredApps
+                .map { app ->
                     AppPickerItem(
-                        packageName = appInfo.packageName,
-                        appName = pm.getApplicationLabel(appInfo).toString(),
-                        icon = pm.getApplicationIcon(appInfo),
-                        isMonitored = monitoredSnapshot.contains(appInfo.packageName),
-                        usageTimeMillis = usageStatsMap[appInfo.packageName] ?: 0L
+                        packageName = app.packageName,
+                        appName = app.label,
+                        icon = app.icon ?: pm.defaultActivityIcon,
+                        isMonitored = monitoredSnapshot.contains(app.packageName),
+                        usageTimeMillis = usageStatsMap[app.packageName] ?: 0L
                     )
                 }
                 .sortedWith(compareByDescending<AppPickerItem> { it.usageTimeMillis }.thenBy { it.appName.lowercase() })

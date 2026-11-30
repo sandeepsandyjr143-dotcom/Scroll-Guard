@@ -53,6 +53,7 @@
     <string name="usage_today_less_than_minute">Used today: &lt;1m</string>
 
     <!-- Block Activity -->
+    <string name="time_for_a_break">Time for a break</string>
     <string name="focus_mode_active">FOCUS MODE ACTIVE</string>
     <string name="short_form_addictive">Short-form content is addictive. \nTake a breath. Reclaim your time.</string>
     <string name="gentle_dismiss">Tap here to dismiss (Gentle Mode)</string>
@@ -293,4 +294,22 @@
     <string name="sign_out">Sign Out</string>
     <string name="status_online">Online</string>
     <string name="status_offline">Offline</string>
+
+    <!-- Per-App Timer Configuration (Phase D) -->
+    <string name="rule_cycle_explanation">Your child can use %1$s for %2$d minutes of actual usage. After that, it will be blocked for %3$d minutes. Unused time is saved.</string>
+    <string name="rule_daily_explanation">Your child has a total of %2$d minutes of %1$s each day. Once reached, the app is blocked until tomorrow.</string>
+    <string name="rule_schedule_explanation">Usage for %1$s is restricted during active quiet hours (bedtime and school hours).</string>
+    <string name="rule_immediate_explanation">%1$s is immediately blocked from use at all times.</string>
+    <string name="timer_rule_saved">Timer rule saved for %1$s</string>
+
+    <!-- Child App Dashboard (Phase E) -->
+    <string name="child_usage_summary_format">Used %1$dm of %2$dm limit</string>
+    <string name="status_inactive">Inactive</string>
+    <string name="status_available">Available</string>
+    <string name="status_in_cooldown">In Break</string>
+    <string name="child_restriction_off">No active limit</string>
+    <string name="child_remaining_window_format">%1$dm remaining before break</string>
+    <string name="child_in_break">Break in progress</string>
+    <string name="synced_active">Active</string>
+    <string name="your_monitored_apps">YOUR MONITORED APPS</string>
 </resources>

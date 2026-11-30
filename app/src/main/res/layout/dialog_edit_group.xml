@@ -46,18 +46,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFreeMinus"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="0dp"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
+                style="@style/ScrollGuard.Button.Stepper"
                 android:text="@string/symbol_minus"
-                android:textSize="18sp"
-                android:contentDescription="@string/cd_decrease_free"
-                app:cornerRadius="20dp" />
+                android:contentDescription="@string/cd_decrease_free" />
 
             <TextView
                 android:id="@+id/tvFreeMinutes"
@@ -71,18 +62,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFreePlus"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="0dp"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
+                style="@style/ScrollGuard.Button.Stepper"
                 android:text="@string/symbol_plus"
-                android:textSize="18sp"
-                android:contentDescription="@string/cd_increase_free"
-                app:cornerRadius="20dp" />
+                android:contentDescription="@string/cd_increase_free" />
         </LinearLayout>
 
         <!-- Lock Time (min) -->
@@ -103,18 +85,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLockMinus"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="0dp"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
+                style="@style/ScrollGuard.Button.Stepper"
                 android:text="@string/symbol_minus"
-                android:textSize="18sp"
-                android:contentDescription="@string/cd_decrease_lock"
-                app:cornerRadius="20dp" />
+                android:contentDescription="@string/cd_decrease_lock" />
 
             <TextView
                 android:id="@+id/tvLockMinutes"
@@ -128,18 +101,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLockPlus"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="0dp"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
+                style="@style/ScrollGuard.Button.Stepper"
                 android:text="@string/symbol_plus"
-                android:textSize="18sp"
-                android:contentDescription="@string/cd_increase_lock"
-                app:cornerRadius="20dp" />
+                android:contentDescription="@string/cd_increase_lock" />
         </LinearLayout>
 
         <!-- Break Time (min) -->
@@ -159,18 +123,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAllowMinus"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="0dp"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
+                style="@style/ScrollGuard.Button.Stepper"
                 android:text="@string/symbol_minus"
-                android:textSize="18sp"
-                android:contentDescription="@string/cd_decrease_break"
-                app:cornerRadius="20dp" />
+                android:contentDescription="@string/cd_decrease_break" />
 
             <TextView
                 android:id="@+id/tvAllowMinutes"
@@ -184,18 +139,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAllowPlus"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="0dp"
-                android:insetLeft="0dp"
-                android:insetTop="0dp"
-                android:insetRight="0dp"
-                android:insetBottom="0dp"
+                style="@style/ScrollGuard.Button.Stepper"
                 android:text="@string/symbol_plus"
-                android:textSize="18sp"
-                android:contentDescription="@string/cd_increase_break"
-                app:cornerRadius="20dp" />
+                android:contentDescription="@string/cd_increase_break" />
         </LinearLayout>
 
     </LinearLayout>
