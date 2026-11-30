@@ -8,8 +8,8 @@ Integration owner: Core (Claude Code). Nothing has been pushed to any remote.
 |---|---|---|---|
 | `main` | `ScrollGuard-main` | `0d3740e` (= `origin/main`) | Untouched baseline |
 | `feature/sg-core` | `../ScrollGuard-core` | see `git log` (contract v1.1 @ `fd28649`) | Core complete pending device validation |
-| `feature/sg-ui` | `../ScrollGuard-ui` | `8de4346` (merge of core @ `410e974` into UI `4987241`) | Round 2 in progress, uncommitted |
-| `integration/sg-release` | — | not created | Blocked on Gate 6 |
+| `feature/sg-ui` | `../ScrollGuard-ui` | `8de4346` (merge of core @ `410e974` into UI `4987241`) | Round 2 left uncommitted (idle); snapshot taken into integration |
+| `integration/sg-release` | `../ScrollGuard-integration` | see `git log` | Gates 6–7 pass; device test pending |
 
 ## Gates
 
@@ -17,11 +17,11 @@ Integration owner: Core (Claude Code). Nothing has been pushed to any remote.
 |---|---|---|---|
 | 1 | Baseline recorded | PASS | `0d3740e`: 34/34 unit tests (clean detached worktree) |
 | 2 | Contract published before UI integration | PASS | v1.0 `44509b3`, v1.1 `fd28649` |
-| 3 | Core unit tests | PASS | 97/97 `./gradlew testDebugUnitTest` |
+| 3 | Core unit tests | PASS | 86/86 `./gradlew testDebugUnitTest` (an earlier report said 97 — arithmetic error; every suite passed) |
 | 4 | Firestore rules (emulator) | PASS | 55/55 (5 new holes proven failing on old rules first) |
 | 5 | Core lint / builds | PASS | lintDebug 0 errors (50 warnings); debug APK; release APK unsigned (no keystore) |
-| 6 | UI branch review (below) | **PENDING** — waiting for Antigravity's round-2 commit | |
-| 7 | Integration branch: merge, full unit + rules + lint, debug/release build | Not started | |
+| 6 | UI branch review (below) | PASS after integration fixes | Round 2 snapshot `8e49f2d` + fixes (see below) |
+| 7 | Integration branch: merge, full unit + rules + lint, debug/release build | PASS | 86/86 unit, rules 55/55 (unchanged), lint 0 errors, debug APK, release APK (unsigned) |
 | 8 | Device release test (CORE_HANDOFF.md, 11 steps) | Not started — no device/emulator | |
 
 ## Gate 6 checklist (review of `feature/sg-ui`)
@@ -58,3 +58,21 @@ Pass requires every item:
 | F4 | Major | Dialog copy says "Your child can use…" though it also serves personal rules |
 | F5 | Minor | `UI_HANDOFF.md` cites `faee393` (not on branch) and a pre-merge 37/37 test count |
 | OK | — | No Core-owned file edits; required block view IDs present; no `core_*` collisions; dry-run `git merge-tree feature/sg-core feature/sg-ui` is conflict-free |
+
+## Integration log (user directive "do all", 2026-11-30)
+
+Antigravity's round 2 sat uncommitted and idle (~20 min) in `../ScrollGuard-ui`. With the user's
+authorisation it was snapshotted verbatim into `integration/sg-release` (`8e49f2d`, attributed);
+`feature/sg-ui` and its worktree were not modified. Round-1 findings: F1 fixed by Antigravity
+(AppDiscovery deleted, selectors use InstalledAppRepository); F2 fixed (personal mode hides
+"Always blocked"); F4 fixed (personal copy). Fixes Core made on top:
+
+| # | Fix |
+|---|---|
+| I1 | F3: dialog/adapter were never used. Wired MainActivity (live `appStatuses` list, empty/loading state, add-rule app chooser, row edit, health subtitle) and parent app rows → dialog in PARENT mode pre-filled from Firestore. |
+| I2 | Moved UI classes out of Core-owned `rules/` into `com.scrollguard.ui.rules`. |
+| I3 | `PinActivity` verify-only mode — verifying a rule change used to also END the Focus session. |
+| I4 | Countdown froze in cooldown (DiffUtil skipped unchanged rows); 1-s rebind while visible. |
+| I5 | Disclosure copy claimed data "never leaves the device"/"100% on-device" — false for a paired child (usage time + app list go to the parent). Corrected; a false privacy claim would violate Play policy. |
+| I6 | Core bug: `SyncEngine.writeAppRestriction` used a replacing `set()`; every parent +/- tap wiped cycle/schedule/blockNow/bonus. Now a merge write. |
+| F5 | `UI_HANDOFF.md` still cites `faee393` and a pre-merge test count — left for Antigravity (its file). |
