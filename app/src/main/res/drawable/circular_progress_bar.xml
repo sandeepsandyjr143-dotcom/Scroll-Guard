@@ -5,7 +5,7 @@
             android:shape="ring"
             android:thickness="8dp"
             android:useLevel="false">
-            <solid android:color="#1AFFFFFF" />
+            <solid android:color="@color/sg_border" />
         </shape>
     </item>
     <item>
@@ -16,7 +16,7 @@
                 android:shape="ring"
                 android:thickness="8dp"
                 android:useLevel="true">
-                <solid android:color="@color/primary" />
+                <solid android:color="@color/sg_primary_orange" />
             </shape>
         </rotate>
     </item>

@@ -294,6 +294,21 @@
     <string name="status_online">Online</string>
     <string name="status_offline">Offline</string>
 
+    <!-- Per-App Timer Settings Dialog -->
+    <string name="timer_settings_title">Restriction Rule</string>
+    <string name="rule_type_cycle">Repeating Focus Cycle</string>
+    <string name="rule_type_cycle_desc">Repeating Focus Cycle (e.g. 10m use, 2m cooldown)</string>
+    <string name="rule_type_daily">Daily Allowance Quota</string>
+    <string name="rule_type_daily_desc">Daily Allowance Quota (cap per calendar day)</string>
+    <string name="rule_type_immediate">Always Blocked (Immediate restriction)</string>
+    <string name="rule_how_it_works">How this works</string>
+    <string name="rule_cycle_explanation">Your child can use %1$s for %2$d minutes of actual usage. After that, it will be blocked for %3$d minutes. Unused time is saved.</string>
+    <string name="rule_daily_explanation">Your child can use %1$s for up to %2$d minutes each day. Once reached, it remains blocked until tomorrow.</string>
+    <string name="rule_immediate_explanation">%1$s is blocked immediately until this rule is updated or removed.</string>
+    <string name="allowed_usage_minutes">Allowed Usage (minutes)</string>
+    <string name="block_duration_minutes">Block Duration (minutes)</string>
+    <string name="save_rule">Save Rule</string>
+
     <!-- ── Core engine strings (owned by Core; prefix core_) ───────────────── -->
     <string name="core_block_parent_immediate">Your parent has paused this app for now.</string>
     <string name="core_block_parent_schedule">This app is off during the schedule your parent set.</string>

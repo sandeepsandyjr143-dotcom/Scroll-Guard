@@ -465,7 +465,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#261A73E8"
+                app:cardBackgroundColor="@color/sg_soft_orange"
                 app:strokeColor="@color/primary"
                 app:strokeWidth="1dp"
                 app:cardCornerRadius="16dp"
