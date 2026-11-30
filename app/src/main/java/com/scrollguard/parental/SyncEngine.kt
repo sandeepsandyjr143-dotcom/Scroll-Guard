@@ -408,11 +408,13 @@ class SyncEngine(private val context: Context) {
                 .collection("config").document("current")
                 .collection("apps").document(packageName)
 
+            // merge: a plain set() replaced the whole doc, so every +/- tap on the parent's
+            // allowance stepper silently wiped that app's cycle, schedule, blockNow and bonus.
             appRef.set(mapOf(
                 "enabled" to enabled,
                 "label" to label,
                 "allowanceSeconds" to allowanceSeconds
-            )).await()
+            ), SetOptions.merge()).await()
 
             // Bump config version.
             val configRef = firestore.collection("families").document(familyId)
