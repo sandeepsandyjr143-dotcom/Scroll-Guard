@@ -275,9 +275,20 @@ describe("families/{familyId}", () => {
   });
 
   it("lets the claiming parent perform the one-time initial bind (Case 1)", async () => {
-    await seedFamily({ parentUid: null });
+    // [core v5] the bind is only valid together with consuming the family's current code,
+    // exactly as PairingManager.claimPairingCode's transaction does.
+    const { writeBatch } = require("firebase/firestore");
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `families/${FAMILY_ID}`), {
+        parentUid: null, childUid: CHILD_UID, childDeviceName: "Test Phone", currentPairingCode: CODE,
+      });
+    });
+    await seedPairingCode();
     const parentDb = testEnv.authenticatedContext(PARENT_UID).firestore();
-    await assertSucceeds(updateDoc(doc(parentDb, `families/${FAMILY_ID}`), { parentUid: PARENT_UID }));
+    const batch = writeBatch(parentDb);
+    batch.update(doc(parentDb, `pairing/${CODE}`), { consumed: true, parentUid: PARENT_UID });
+    batch.update(doc(parentDb, `families/${FAMILY_ID}`), { parentUid: PARENT_UID });
+    await assertSucceeds(batch.commit());
   });
 
   it("denies the initial-claim update if it also changes childUid", async () => {
@@ -587,5 +598,112 @@ describe("unauthenticated access is denied everywhere", () => {
     await assertFails(setDoc(doc(anonDb, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 0 }));
     await assertFails(setDoc(doc(anonDb, `families/${FAMILY_ID}/catalog/current`), { apps: [] }));
     await assertFails(getDoc(doc(anonDb, `families/${FAMILY_ID}`)));
+  });
+});
+
+// ── Core v5 additions (feature/sg-core) ─────────────────────────────────────────────────────
+
+const { query, where, writeBatch } = require("firebase/firestore");
+
+describe("[core v5] parent Family Hub list query", () => {
+  it("lets a parent LIST exactly the families it owns (ParentalControlActivity.showFamilyHub query)", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID, familyId: "fam-a" });
+    await seedFamily({ parentUid: OTHER_UID, childUid: "child-2", familyId: "fam-b" });
+    const parentDb = testEnv.authenticatedContext(PARENT_UID).firestore();
+    const snap = await assertSucceeds(
+      getDocs(query(collection(parentDb, "families"), where("parentUid", "==", PARENT_UID)))
+    );
+    if (snap.size !== 1 || snap.docs[0].id !== "fam-a") throw new Error(`expected [fam-a], got ${snap.docs.map((d) => d.id)}`);
+  });
+
+  it("denies listing families without constraining to the caller's own parentUid", async () => {
+    await seedFamily({ parentUid: PARENT_UID });
+    const otherDb = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(getDocs(collection(otherDb, "families")));
+    await assertFails(getDocs(query(collection(otherDb, "families"), where("parentUid", "==", PARENT_UID))));
+  });
+});
+
+describe("[core v5] pairing claim must consume the family's current code atomically", () => {
+  async function seedClaimable() {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `families/${FAMILY_ID}`), {
+        parentUid: null, childUid: CHILD_UID, childDeviceName: "Test Phone", currentPairingCode: CODE,
+      });
+    });
+    await seedPairingCode();
+  }
+
+  it("allows the claim when pairing code + family bind happen in the same atomic write", async () => {
+    await seedClaimable();
+    const parentDb = testEnv.authenticatedContext(PARENT_UID).firestore();
+    const batch = writeBatch(parentDb);
+    batch.update(doc(parentDb, `pairing/${CODE}`), { consumed: true, parentUid: PARENT_UID });
+    batch.update(doc(parentDb, `families/${FAMILY_ID}`), { parentUid: PARENT_UID });
+    await assertSucceeds(batch.commit());
+  });
+
+  it("[fixed hole] denies binding parentUid on a family without claiming its pairing code", async () => {
+    await seedClaimable();
+    const otherDb = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(updateDoc(doc(otherDb, `families/${FAMILY_ID}`), { parentUid: OTHER_UID }));
+  });
+
+  it("[fixed hole] denies the child pairing itself as its own parent", async () => {
+    await seedClaimable();
+    const childDb = testEnv.authenticatedContext(CHILD_UID).firestore();
+    const batch = writeBatch(childDb);
+    batch.update(doc(childDb, `pairing/${CODE}`), { consumed: true, parentUid: CHILD_UID });
+    batch.update(doc(childDb, `families/${FAMILY_ID}`), { parentUid: CHILD_UID });
+    await assertFails(batch.commit());
+  });
+});
+
+describe("[core v5] per-app policy document validation (parent-owned)", () => {
+  const appPath = `families/${FAMILY_ID}/config/current/apps/com.google.android.youtube`;
+  async function parentDb() {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    await seedConfig();
+    return testEnv.authenticatedContext(PARENT_UID).firestore();
+  }
+
+  it("accepts a full v5 policy (daily cap + cycle + schedule + bonus)", async () => {
+    const db = await parentDb();
+    await assertSucceeds(setDoc(doc(db, appPath), {
+      enabled: true, label: "YouTube", allowanceSeconds: 3600, dailyLimitEnabled: true, blockNow: false,
+      cycleUsageSeconds: 600, cycleCooldownSeconds: 120,
+      schedule: [{ days: [1, 2, 3, 4, 5], startMinute: 1260, endMinute: 420 }],
+      bonusSeconds: 600, bonusEpochDay: 20422,
+    }));
+  });
+
+  it("accepts null cycle/schedule (rule removed)", async () => {
+    const db = await parentDb();
+    await assertSucceeds(setDoc(doc(db, appPath), {
+      enabled: true, label: "YouTube", allowanceSeconds: 3600, dailyLimitEnabled: false, blockNow: true,
+      cycleUsageSeconds: null, cycleCooldownSeconds: null, schedule: null,
+    }));
+  });
+
+  it("rejects out-of-range or mistyped values and unknown fields", async () => {
+    const db = await parentDb();
+    const base = { enabled: true, label: "YouTube", allowanceSeconds: 3600 };
+    await assertFails(setDoc(doc(db, appPath), { ...base, allowanceSeconds: -5 }));
+    await assertFails(setDoc(doc(db, appPath), { ...base, allowanceSeconds: 90000 }));
+    await assertFails(setDoc(doc(db, appPath), { ...base, cycleUsageSeconds: 10, cycleCooldownSeconds: 120 }));
+    await assertFails(setDoc(doc(db, appPath), { ...base, bonusSeconds: "lots" }));
+    await assertFails(setDoc(doc(db, appPath), { ...base, schedule: "always" }));
+    await assertFails(setDoc(doc(db, appPath), { ...base, isAdmin: true }));
+  });
+});
+
+describe("[core v5] time request bounds", () => {
+  it("denies a TIME request asking for an unbounded number of minutes", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const childDb = testEnv.authenticatedContext(CHILD_UID).firestore();
+    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/requests/big`), {
+      type: "TIME", packageName: "com.instagram.android", appName: "Instagram",
+      minutes: 100000, status: "PENDING", createdAt: serverTimestamp(),
+    }));
   });
 });

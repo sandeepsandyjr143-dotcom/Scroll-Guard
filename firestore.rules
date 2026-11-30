@@ -20,6 +20,32 @@ service cloud.firestore {
       return isParentOfFamily(familyId) || isChildOfFamily(familyId);
     }
 
+    // ── v5 value validation helpers ──────────────────────────────────────
+    function optBool(d, k) { return !(k in d) || d[k] is bool; }
+    function optIntIn(d, k, lo, hi) {
+      return !(k in d) || d[k] == null || (d[k] is int && d[k] >= lo && d[k] <= hi);
+    }
+    // Parent-owned per-app policy (SyncEngine.writeAppPolicy / approveTimeRequest). Rejects
+    // unknown fields and out-of-range values so a buggy or compromised parent client cannot push
+    // something the child engine would misinterpret (the child also re-validates on pull).
+    function validAppPolicy(d) {
+      return d.keys().hasOnly(['enabled', 'label', 'allowanceSeconds', 'dailyLimitEnabled', 'blockNow',
+                               'cycleUsageSeconds', 'cycleCooldownSeconds', 'schedule',
+                               'bonusSeconds', 'bonusEpochDay']) &&
+        optBool(d, 'enabled') && optBool(d, 'dailyLimitEnabled') && optBool(d, 'blockNow') &&
+        (!('label' in d) || (d.label is string && d.label.size() <= 200)) &&
+        optIntIn(d, 'allowanceSeconds', 0, 86400) &&
+        optIntIn(d, 'cycleUsageSeconds', 60, 86400) &&
+        optIntIn(d, 'cycleCooldownSeconds', 60, 86400) &&
+        optIntIn(d, 'bonusSeconds', 0, 86400) &&
+        optIntIn(d, 'bonusEpochDay', 0, 1000000) &&
+        (!('schedule' in d) || d.schedule == null || (d.schedule is list && d.schedule.size() <= 14));
+    }
+
+    function pairingAfter(code) {
+      return getAfter(/databases/$(database)/documents/pairing/$(code)).data;
+    }
+
     // ── Ephemeral Pairing Codes ─────────────────────────────────────────
     match /pairing/{code} {
       // Child can create a pairing code only for a family it actually owns as childUid
@@ -64,8 +90,14 @@ service cloud.firestore {
                     request.resource.data.childUid == request.auth.uid &&
                     request.resource.data.parentUid == null;
 
-      // Read by parent or child of this family
-      allow read: if isFamilyMember(familyId);
+      // Single-document read by parent or child of this family.
+      allow get: if isFamilyMember(familyId);
+      // Queries: only ones constrained to the caller's own identity (the parent's Family Hub
+      // query `where parentUid == uid`). The previous `allow read` evaluated get() on the
+      // wildcard for list requests, which always errors ("Null value error for 'list'"), so the
+      // parent's Family Hub could never load (proven by the emulator suite before this change).
+      allow list: if isAuthenticated() &&
+                  (resource.data.parentUid == request.auth.uid || resource.data.childUid == request.auth.uid);
 
       // parentUid/childUid are immutable once set (spec Part D). The only two legal updates
       // to this document, ever, are: (1) the one-time parent claim during pairing, and
@@ -75,10 +107,19 @@ service cloud.firestore {
       // field restriction at all.
       allow update: if isAuthenticated() && (
         // Case 1: initial parent claim during pairing — binds parentUid exactly once.
+        // v5: the bind must happen in the same atomic write that consumes this family's CURRENT
+        // pairing code for the same uid (PairingManager.claimPairingCode's transaction already
+        // does exactly this). Previously any signed-in user who learned a familyId could bind
+        // themselves as parent with no code at all, and a child could pair itself as its own parent.
         (resource.data.parentUid == null &&
+          request.auth.uid != resource.data.childUid &&
           request.resource.data.parentUid == request.auth.uid &&
           request.resource.data.childUid == resource.data.childUid &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUid'])) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUid']) &&
+          resource.data.currentPairingCode is string &&
+          pairingAfter(resource.data.currentPairingCode).consumed == true &&
+          pairingAfter(resource.data.currentPairingCode).parentUid == request.auth.uid &&
+          pairingAfter(resource.data.currentPairingCode).familyId == familyId) ||
         // Case 2: the child updates its own device name, or which pairing code is currently
         // issued for this family (bookkeeping for PairingManager's targeted cleanup — the
         // pairing collection itself grants no `list` access, so this pointer is what lets
@@ -115,7 +156,8 @@ service cloud.firestore {
 
         match /apps/{packageName} {
           allow read: if isFamilyMember(familyId);
-          allow write: if isParentOfFamily(familyId);
+          allow create, update: if isParentOfFamily(familyId) && validAppPolicy(request.resource.data);
+          allow delete: if isParentOfFamily(familyId);
         }
       }
 
@@ -144,7 +186,12 @@ service cloud.firestore {
         // momentary, self-correcting UI flash), but there's no reason to leave it open.
         allow create: if isChildOfFamily(familyId) &&
                       request.resource.data.status == 'PENDING' &&
-                      request.resource.data.type in ['TIME', 'UNPAIR'];
+                      request.resource.data.type in ['TIME', 'UNPAIR'] &&
+                      // v5: bounded asks (approval grants exactly this many minutes for today).
+                      (request.resource.data.type != 'TIME' ||
+                        (request.resource.data.minutes is int &&
+                         request.resource.data.minutes >= 1 && request.resource.data.minutes <= 240 &&
+                         request.resource.data.packageName is string));
         allow update: if isParentOfFamily(familyId);
         // Parent can always delete (e.g. as part of a full unpair). The child may only delete a
         // request it has already seen resolved (status != PENDING) — this is cleanup of its own
