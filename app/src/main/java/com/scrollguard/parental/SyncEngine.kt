@@ -5,11 +5,22 @@ import android.util.Log
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import com.scrollguard.ParentalControlState
 import com.scrollguard.TimerState
+import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.data.parental.ParentalAppRestriction
 import com.scrollguard.data.parental.ParentalConfig
+import com.scrollguard.data.rules.AppRuleEntity
+import com.scrollguard.data.rules.RuleMapper
+import com.scrollguard.engine.AppRule
+import com.scrollguard.engine.AppRuleValidator
+import com.scrollguard.engine.RuleSource
+import com.scrollguard.engine.ScheduleWindow
+import com.scrollguard.engine.SourcedRule
+import java.time.DayOfWeek
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -74,18 +85,27 @@ class SyncEngine(private val context: Context) {
             val appsSnapshot = familyRef.collection("config").document("current")
                 .collection("apps").get().await()
 
-            val today = LocalDate.now().toEpochDay()
+            val today = ParentalControlState.todayProvider()
 
             // Parent-owned fields only — consumedSeconds/consumedEpochDay below are just
             // placeholders. parentalDao.applyPulledConfig() decides the real values
             // atomically against whatever Room holds at write time, so a concurrent
             // tick-loop batch-persist (BlockerAccessibilityService's incrementConsumed)
             // can never be clobbered by a stale pre-fetched merge.
+            val nowWall = System.currentTimeMillis()
+            val parentRules = mutableListOf<AppRuleEntity>()
             val pulledRestrictions = appsSnapshot.documents.mapNotNull { doc ->
                 val packageName = doc.id
                 val enabled = doc.getBoolean("enabled") ?: true
                 val allowanceSeconds = doc.getLong("allowanceSeconds")?.toInt() ?: 3600
                 val label = doc.getString("label") ?: packageName
+
+                // v5 parent rule fields (all optional; older parent builds simply omit them).
+                if (enabled) {
+                    parseParentRuleList(doc.data.orEmpty()).forEach { rule ->
+                        parentRules += RuleMapper.toEntity(packageName, label, SourcedRule(RuleSource.PARENT, rule), nowWall)
+                    }
+                }
 
                 ParentalAppRestriction(
                     packageName = packageName,
@@ -93,7 +113,10 @@ class SyncEngine(private val context: Context) {
                     enabled = enabled,
                     allowanceSeconds = allowanceSeconds,
                     consumedSeconds = 0L,
-                    consumedEpochDay = today
+                    consumedEpochDay = today,
+                    bonusSeconds = doc.getLong("bonusSeconds")?.toInt()?.coerceIn(0, 24 * 3600) ?: 0,
+                    bonusEpochDay = doc.getLong("bonusEpochDay") ?: 0L,
+                    dailyLimitEnabled = doc.getBoolean("dailyLimitEnabled") ?: true
                 )
             }
 
@@ -103,10 +126,13 @@ class SyncEngine(private val context: Context) {
                 parentUid = parentUid,
                 globalEnabled = globalEnabled,
                 configVersion = configVersion,
-                lastSyncedAt = System.currentTimeMillis()
+                lastSyncedAt = nowWall
             )
             parentalDao.upsertConfig(updatedConfig)
             parentalDao.applyPulledConfig(pulledRestrictions, today)
+            // Offline mirror of parent per-app rules; EnforcementCoordinator observes this table.
+            db.ruleDao().replaceParentRules(if (parentUid != null) parentRules else emptyList())
+            ParentalControlState.lastSuccessfulSyncWallMs = nowWall
 
             // Refresh in-memory cache from the now-authoritative Room state (the real
             // consumedSeconds after the atomic merge above, not the placeholders).
@@ -198,7 +224,7 @@ class SyncEngine(private val context: Context) {
                 )
             }
 
-            val today = LocalDate.now().toEpochDay()
+            val today = ParentalControlState.todayProvider()
             statusRef.set(mapOf(
                 "consumedByPackage" to consumedMap,
                 "consumedEpochDay" to today,
@@ -282,6 +308,23 @@ class SyncEngine(private val context: Context) {
         }
     }
 
+    /**
+     * Pushes the eligible-app catalog only when it changed (or daily), so new installs reach the
+     * parent's selector within seconds (package broadcast / service start) instead of waiting for
+     * the >=15-min SyncWorker, without rewriting the document on every call.
+     */
+    suspend fun pushCatalogIfChanged(maxAgeMs: Long = 24 * 60 * 60_000L): Result<Unit> {
+        val apps = InstalledAppRepository.catalogPayload(context)
+        if (apps.isEmpty()) return Result.success(Unit)
+        val prefs = context.getSharedPreferences("sg_catalog", Context.MODE_PRIVATE)
+        val hash = apps.joinToString("|") { (it["packageName"] ?: "") + "=" + (it["label"] ?: "") }.hashCode()
+        val fresh = System.currentTimeMillis() - prefs.getLong("pushedAt", 0L) < maxAgeMs
+        if (prefs.getInt("hash", 0) == hash && fresh) return Result.success(Unit)
+        val result = pushCatalog(apps)
+        if (result.isSuccess) prefs.edit().putInt("hash", hash).putLong("pushedAt", System.currentTimeMillis()).apply()
+        return result
+    }
+
     // ── Parent-side: read status from Firestore ─────────────────────────
 
     /**
@@ -308,8 +351,10 @@ class SyncEngine(private val context: Context) {
      */
     suspend fun readChildCatalog(familyId: String): Result<List<Map<String, Any>>> {
         return try {
-            val catalogDoc = firestore.collection("families").document(familyId)
-                .collection("catalog").document("current").get().await()
+            val ref = firestore.collection("families").document(familyId)
+                .collection("catalog").document("current")
+            // Server first: a cached copy can be hours stale and hide newly installed apps.
+            val catalogDoc = try { ref.get(Source.SERVER).await() } catch (e: Exception) { ref.get().await() }
 
             if (!catalogDoc.exists()) {
                 Result.success(emptyList())
@@ -411,4 +456,113 @@ class SyncEngine(private val context: Context) {
             Result.failure(e)
         }
     }
+
+    // ── Parent-side: full per-app policy (v5) ───────────────────────────
+
+    /** Superset of [writeAppRestriction]: daily cap, usage cycle, schedule and immediate block. */
+    suspend fun writeAppPolicy(familyId: String, policy: ParentAppPolicy): Result<Unit> {
+        return try {
+            val configRef = firestore.collection("families").document(familyId)
+                .collection("config").document("current")
+            val data = hashMapOf<String, Any?>(
+                "enabled" to policy.enabled,
+                "label" to policy.label,
+                "allowanceSeconds" to (policy.dailyLimitSeconds ?: 3600),
+                "dailyLimitEnabled" to (policy.dailyLimitSeconds != null),
+                "blockNow" to policy.blockNow,
+                "cycleUsageSeconds" to policy.cycle?.let { (it.usageAllowanceMs / 1000).toInt() },
+                "cycleCooldownSeconds" to policy.cycle?.let { (it.cooldownMs / 1000).toInt() },
+                "schedule" to policy.schedule?.windows?.map { w ->
+                    mapOf("days" to w.days.map { it.value }.sorted(), "startMinute" to w.startMinute, "endMinute" to w.endMinute)
+                }
+            )
+            // merge, so a same-day bonus already on this doc is preserved
+            configRef.collection("apps").document(policy.packageName).set(data, SetOptions.merge()).await()
+            configRef.update(mapOf("configVersion" to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp())).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to write app policy", e)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Approves a child's TIME request as a same-day bonus. The bonus is written (and configVersion
+     * bumped) BEFORE the request flips to APPROVED, so when the child's block screen sees APPROVED
+     * the extra time is already on its way down the live listener. The permanent daily allowance
+     * is never changed (it used to be increased forever on every approval).
+     */
+    suspend fun approveTimeRequest(familyId: String, requestId: String): Result<Unit> {
+        return try {
+            val familyRef = firestore.collection("families").document(familyId)
+            val reqRef = familyRef.collection("requests").document(requestId)
+            val req = reqRef.get(Source.SERVER).await()
+            if (req.getString("status") != "PENDING") return Result.failure(IllegalStateException("Request is no longer pending"))
+            val pkg = req.getString("packageName") ?: return Result.failure(IllegalStateException("Request has no package"))
+            val minutes = (req.getLong("minutes") ?: 10L).coerceIn(1L, 240L)
+            val today = java.time.LocalDate.now().toEpochDay()
+            val appRef = familyRef.collection("config").document("current").collection("apps").document(pkg)
+            firestore.runTransaction { tx ->
+                val app = tx.get(appRef)
+                val sameDay = (app.getLong("bonusEpochDay") ?: 0L) == today
+                val existing = if (sameDay) (app.getLong("bonusSeconds") ?: 0L) else 0L
+                val bonus = (existing + minutes * 60).coerceAtMost(24 * 3600L)
+                tx.set(appRef, mapOf("bonusSeconds" to bonus, "bonusEpochDay" to today), SetOptions.merge())
+                null
+            }.await()
+            familyRef.collection("config").document("current")
+                .update(mapOf("configVersion" to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp())).await()
+            reqRef.update("status", "APPROVED").await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to approve time request", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun denyTimeRequest(familyId: String, requestId: String): Result<Unit> = try {
+        firestore.collection("families").document(familyId).collection("requests").document(requestId)
+            .update("status", "DENIED").await()
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Log.e(TAG, "Failed to deny time request", e)
+        Result.failure(e)
+    }
+}
+
+/** Parent-side policy for one child app (contract §5.3). */
+data class ParentAppPolicy(
+    val packageName: String,
+    val label: String,
+    val enabled: Boolean = true,
+    /** null = no daily cap. */
+    val dailyLimitSeconds: Int?,
+    val cycle: AppRule.UsageCycle?,
+    val schedule: AppRule.Schedule?,
+    val blockNow: Boolean = false
+)
+
+/** Pure parser for the v5 parent rule fields of one apps/{pkg} doc. Invalid values are dropped. */
+internal fun parseParentRuleList(data: Map<String, Any?>): List<AppRule> {
+    val rules = mutableListOf<AppRule>()
+    if (data["blockNow"] == true) rules += AppRule.ImmediateBlock
+    val use = (data["cycleUsageSeconds"] as? Number)?.toLong()
+    val cool = (data["cycleCooldownSeconds"] as? Number)?.toLong()
+    if (use != null && cool != null) {
+        val cycle = AppRule.UsageCycle(use * 1000, cool * 1000)
+        if (AppRuleValidator.validate(cycle, RuleSource.PARENT).isEmpty()) rules += cycle
+    }
+    val windows = (data["schedule"] as? List<*>)?.mapNotNull { raw ->
+        val m = raw as? Map<*, *> ?: return@mapNotNull null
+        val days = (m["days"] as? List<*>)
+            ?.mapNotNull { d -> (d as? Number)?.toInt()?.takeIf { it in 1..7 }?.let(DayOfWeek::of) }?.toSet()
+        val start = (m["startMinute"] as? Number)?.toInt()
+        val end = (m["endMinute"] as? Number)?.toInt()
+        if (days.isNullOrEmpty() || start == null || end == null) null else ScheduleWindow(days, start, end)
+    }.orEmpty()
+    if (windows.isNotEmpty()) {
+        val schedule = AppRule.Schedule(windows)
+        if (AppRuleValidator.validate(schedule, RuleSource.PARENT).isEmpty()) rules += schedule
+    }
+    return rules
 }

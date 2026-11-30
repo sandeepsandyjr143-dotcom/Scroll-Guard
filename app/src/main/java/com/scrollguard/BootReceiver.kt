@@ -25,6 +25,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             // FIX #11: Single load here is sufficient. TimerService.onCreate()
             // also calls load() — both are idempotent and safe to run sequentially.
+            com.scrollguard.engine.android.EnforcementCoordinator.init(context)
             TimerState.load(context)
             AccessibilityHealthWorker.schedule(context)
             if (TimerState.isRunning()) {

@@ -308,4 +308,14 @@
     <string name="allowed_usage_minutes">Allowed Usage (minutes)</string>
     <string name="block_duration_minutes">Block Duration (minutes)</string>
     <string name="save_rule">Save Rule</string>
+
+    <!-- ── Core engine strings (owned by Core; prefix core_) ───────────────── -->
+    <string name="core_block_parent_immediate">Your parent has paused this app for now.</string>
+    <string name="core_block_parent_schedule">This app is off during the schedule your parent set.</string>
+    <string name="core_block_parent_cycle">Break time. Your parent set a cooldown after each session.</string>
+    <string name="core_block_personal_schedule">You scheduled this app to be off right now.</string>
+    <string name="core_block_personal_daily">You\'ve reached today\'s limit for this app.</string>
+    <string name="core_block_personal_cycle">Cooldown. You\'ve used this app\'s time for now.</string>
+    <string name="core_unblock_in_format">Available again in %1$s</string>
+    <string name="core_unblock_unknown">No end time is set for this restriction.</string>
 </resources>

@@ -96,6 +96,13 @@ android {
             returnDefaultValues = true
         }
     }
+
+    // Exported Room schemas as assets for MigrationTestHelper, so every migration is validated
+    // against the real committed schema history. Robolectric reads the variant's merged assets
+    // (it ignores the `test` source set's assets), hence `debug` — the JSON never ships in release.
+    sourceSets {
+        debug.assets.srcDirs += files("$projectDir/schemas")
+    }
 }
 
 kapt {
@@ -162,4 +169,6 @@ dependencies {
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.robolectric:robolectric:4.16.1"
     testImplementation "androidx.test:core:1.6.1"
+    testImplementation "androidx.room:room-testing:2.6.1"
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3"
 }

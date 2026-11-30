@@ -1,13 +1,11 @@
 package com.scrollguard
 
 import android.content.Context
-import android.os.SystemClock
 import android.util.Log
 import com.scrollguard.data.parental.ParentalAppRestriction
 import com.scrollguard.data.parental.ParentalConfig
 import com.scrollguard.data.parental.ParentalDao
 import java.time.LocalDate
-import kotlin.math.abs
 
 /**
  * In-memory snapshot of the parental control configuration.
@@ -29,11 +27,23 @@ object ParentalControlState {
     /** Grace period in seconds before blocking (spec Issue O). */
     private const val GRACE_SECONDS = 2L
 
-    // ── Clock-tamper detection (spec Issue F) ───────────────────────────
-    private const val CLOCK_ANCHOR_PREFS = "scrollguard_parental_clock_anchor"
-    private const val KEY_BOOT_TIME_ESTIMATE = "boot_time_estimate_millis"
-    private const val KEY_LAST_WALL_CLOCK = "last_wall_clock_millis"
-    private const val CLOCK_ANCHOR_TOLERANCE_MS = 5_000L
+    // ── Time source ─────────────────────────────────────────────────────
+    /**
+     * Today's epoch day. Defaults to the raw system date (pure unit tests); in the app
+     * EnforcementCoordinator binds it to TrustedClock, so a manual wall-clock change within a
+     * boot can neither grant a fresh day's allowance nor be laundered through a service restart.
+     * Replaces the old boot-estimate tamper check, which treated every clock change as a reboot.
+     */
+    @Volatile
+    var todayProvider: () -> Long = { LocalDate.now().toEpochDay() }
+
+    /** Wall ms of the next local midnight (when parent daily limits reset), for UI countdowns. */
+    @Volatile
+    var nextMidnightProvider: () -> Long? = { null }
+
+    /** Optional central exemption check (InstalledAppRepository); OR-ed with the built-in list. */
+    @Volatile
+    var exemptionChecker: ((String) -> Boolean)? = null
 
     // ── Pairing / global state ──────────────────────────────────────────
 
@@ -70,6 +80,10 @@ object ParentalControlState {
     @Volatile
     private var currentEpochDay: Long = LocalDate.now().toEpochDay()
 
+    /** Wall ms of the last successful parent-config pull on this child (for health UI). */
+    @Volatile
+    var lastSuccessfulSyncWallMs: Long? = null
+
     // ── Snapshot data class ─────────────────────────────────────────────
 
     data class AppRestrictionSnapshot(
@@ -78,8 +92,15 @@ object ParentalControlState {
         val enabled: Boolean,
         val allowanceSeconds: Int,
         @Volatile var consumedSeconds: Long,
-        @Volatile var consumedEpochDay: Long
+        @Volatile var consumedEpochDay: Long,
+        val bonusSeconds: Int = 0,
+        val bonusEpochDay: Long = 0L,
+        val dailyLimitEnabled: Boolean = true
     ) {
+        /** Allowance including a same-day parent bonus (never carried to other days). */
+        fun effectiveAllowanceSeconds(today: Long): Long =
+            allowanceSeconds.toLong() + if (bonusEpochDay == today) bonusSeconds else 0
+
         val remainingSeconds: Long
             get() = (allowanceSeconds - consumedSeconds).coerceAtLeast(0)
     }
@@ -109,7 +130,8 @@ object ParentalControlState {
     }
 
     private fun isSelfOrSystemPackage(packageName: String): Boolean {
-        return packageName in EXCLUDED_PACKAGES || packageName == launcherPackage
+        return packageName in EXCLUDED_PACKAGES || packageName == launcherPackage ||
+            exemptionChecker?.invoke(packageName) == true
     }
 
     // ── Query methods (called from AccessibilityService, < 1ms) ────────
@@ -122,8 +144,10 @@ object ParentalControlState {
         if (!isPaired || !globalEnabled) return false
         if (isSelfOrSystemPackage(packageName)) return false
         val snap = restrictions[packageName] ?: return false
-        if (!snap.enabled) return false
-        return snap.consumedSeconds >= (snap.allowanceSeconds + GRACE_SECONDS)
+        if (!snap.enabled || !snap.dailyLimitEnabled) return false
+        val today = todayProvider()
+        val consumed = if (snap.consumedEpochDay == today || snap.consumedEpochDay == 0L) snap.consumedSeconds else 0L
+        return consumed >= (snap.effectiveAllowanceSeconds(today) + GRACE_SECONDS)
     }
 
     /**
@@ -175,8 +199,7 @@ object ParentalControlState {
     suspend fun hydrateFromRoom(context: Context, dao: ParentalDao) {
         val config = dao.getConfig()
         val appRestrictions = dao.getAllRestrictions()
-        val today = LocalDate.now().toEpochDay()
-        val tampered = isClockTamperedBackward(context)
+        val today = todayProvider()
 
         synchronized(this) {
             isPaired = config?.isPaired ?: false
@@ -184,17 +207,21 @@ object ParentalControlState {
             familyId = config?.familyId
             role = config?.role
             configVersion = config?.configVersion ?: 0L
+            lastSuccessfulSyncWallMs = config?.lastSyncedAt?.takeIf { it > 0 }
             currentEpochDay = today
 
             restrictions = appRestrictions.associate { r ->
-                val sameDay = tampered || r.consumedEpochDay == today
+                val sameDay = r.consumedEpochDay == today
                 r.packageName to AppRestrictionSnapshot(
                     packageName = r.packageName,
                     appName = r.appName,
                     enabled = r.enabled,
                     allowanceSeconds = r.allowanceSeconds,
                     consumedSeconds = if (sameDay) r.consumedSeconds else 0L,
-                    consumedEpochDay = if (sameDay) r.consumedEpochDay else today
+                    consumedEpochDay = if (sameDay) r.consumedEpochDay else today,
+                    bonusSeconds = r.bonusSeconds,
+                    bonusEpochDay = r.bonusEpochDay,
+                    dailyLimitEnabled = r.dailyLimitEnabled
                 )
             }
         }
@@ -239,7 +266,10 @@ object ParentalControlState {
                     } else {
                         r.consumedSeconds
                     },
-                    consumedEpochDay = r.consumedEpochDay
+                    consumedEpochDay = r.consumedEpochDay,
+                    bonusSeconds = r.bonusSeconds,
+                    bonusEpochDay = r.bonusEpochDay,
+                    dailyLimitEnabled = r.dailyLimitEnabled
                 )
             }
         }
@@ -266,24 +296,29 @@ object ParentalControlState {
     }
 
     /**
+     * Credits [seconds] of measured foreground use (from ForegroundAccountant intervals). Same
+     * locking rationale as [incrementConsumed]; also rolls the counter to today if it was stale.
+     */
+    fun addConsumedSeconds(packageName: String, seconds: Long): Long {
+        if (seconds <= 0) return restrictions[packageName]?.consumedSeconds ?: 0L
+        synchronized(this) {
+            val snap = restrictions[packageName] ?: return 0L
+            val today = todayProvider()
+            if (snap.consumedEpochDay != today) { snap.consumedSeconds = 0L; snap.consumedEpochDay = today }
+            snap.consumedSeconds += seconds
+            return snap.consumedSeconds
+        }
+    }
+
+    /**
      * Checks if the current calendar day has changed and resets consumed
      * counters for all apps if it has. Returns true if a reset occurred.
      */
-    fun resetDayIfNeeded(context: Context): Boolean {
-        val todayEpochDay = LocalDate.now().toEpochDay()
+    fun resetDayIfNeeded(@Suppress("UNUSED_PARAMETER") context: Context): Boolean {
+        val todayEpochDay = todayProvider()
         if (todayEpochDay == currentEpochDay) return false
-
-        // The apparent day changed — before trusting it, rule out a backward clock change
-        // made without a reboot (spec Issue F). A genuine midnight rollover and a genuine
-        // reboot both pass this check untouched; only a manual clock-wind-back while the
-        // process stays running is rejected, so it can't be used to grant a fresh day's
-        // allowance early.
-        if (isClockTamperedBackward(context)) {
-            Log.w(TAG, "Ignoring apparent day change ($currentEpochDay -> $todayEpochDay) — " +
-                    "backward clock change detected with no matching reboot")
-            return false
-        }
-
+        // todayProvider is TrustedClock-backed in the app: an apparent day change here is a real
+        // midnight rollover (or a post-reboot re-anchor), never a manual clock edit within a boot.
         synchronized(this) {
             currentEpochDay = todayEpochDay
             restrictions.values.forEach { snap ->
@@ -294,35 +329,6 @@ object ParentalControlState {
 
         Log.i(TAG, "Day boundary crossed → reset all consumed to 0 (epochDay=$todayEpochDay)")
         return true
-    }
-
-    /**
-     * Detects a backward wall-clock jump that happened WITHOUT a device reboot. A real reboot
-     * legitimately resets SystemClock.elapsedRealtime() to 0 — which is why this compares a
-     * *boot-time estimate* (wall clock minus elapsed realtime, stable across a single boot
-     * session) rather than elapsedRealtime itself — so only a clock change with no matching
-     * reboot is treated as tampering. Persisted in SharedPreferences rather than Room so it
-     * survives process death without a schema migration; kept in its own prefs file, separate
-     * from TimerState's, per invariant #5's state-isolation requirement.
-     */
-    private fun isClockTamperedBackward(context: Context): Boolean {
-        val prefs = context.applicationContext
-            .getSharedPreferences(CLOCK_ANCHOR_PREFS, Context.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
-        val currentBootEstimate = now - SystemClock.elapsedRealtime()
-        val lastBootEstimate = prefs.getLong(KEY_BOOT_TIME_ESTIMATE, currentBootEstimate)
-        val lastWallClock = prefs.getLong(KEY_LAST_WALL_CLOCK, now)
-
-        val rebooted = abs(currentBootEstimate - lastBootEstimate) > CLOCK_ANCHOR_TOLERANCE_MS
-        val wallClockWentBackward = now < lastWallClock - CLOCK_ANCHOR_TOLERANCE_MS
-        val tampered = !rebooted && wallClockWentBackward
-
-        prefs.edit()
-            .putLong(KEY_BOOT_TIME_ESTIMATE, currentBootEstimate)
-            .putLong(KEY_LAST_WALL_CLOCK, maxOf(now, lastWallClock))
-            .apply()
-
-        return tampered
     }
 
     /**

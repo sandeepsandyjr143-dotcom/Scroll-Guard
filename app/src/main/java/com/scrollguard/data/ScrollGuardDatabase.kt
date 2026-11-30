@@ -9,6 +9,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.scrollguard.data.parental.ParentalAppRestriction
 import com.scrollguard.data.parental.ParentalConfig
 import com.scrollguard.data.parental.ParentalDao
+import com.scrollguard.data.rules.AppRuleEntity
+import com.scrollguard.data.rules.AppUsageStateEntity
+import com.scrollguard.data.rules.RuleDao
 
 /**
  * Migration strategy: schema export was OFF prior to this version, so there is no committed
@@ -29,14 +32,17 @@ import com.scrollguard.data.parental.ParentalDao
         ParentalConfig::class,
         ParentalAppRestriction::class,
         AppGroup::class,
-        BlockEvent::class
+        BlockEvent::class,
+        AppRuleEntity::class,
+        AppUsageStateEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class ScrollGuardDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
     abstract fun parentalDao(): ParentalDao
+    abstract fun ruleDao(): RuleDao
 
     companion object {
         @Volatile
@@ -46,7 +52,7 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
          * v2 → v3: Creates the two new parental-control tables.
          * This is a real, additive migration — no data loss.
          */
-        private val MIGRATION_2_3 = object : Migration(2, 3) {
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS `parental_config` (
@@ -79,7 +85,7 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
         /**
          * v3 → v4: Adds app groups, custom cycle columns to monitored_apps, and block_events table.
          */
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `monitored_apps` ADD COLUMN `groupId` TEXT DEFAULT NULL")
                 db.execSQL("ALTER TABLE `monitored_apps` ADD COLUMN `customFreeSec` INTEGER DEFAULT NULL")
@@ -110,6 +116,49 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v4 -> v5: per-app rule engine tables + parental same-day bonus. Purely additive — no
+         * existing table is rebuilt or emptied, so usage history, monitored apps, groups, block
+         * events and parental config/consumption all survive (verified by RoomMigrationTest).
+         */
+        internal val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `parental_app_restrictions` ADD COLUMN `bonusSeconds` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `parental_app_restrictions` ADD COLUMN `bonusEpochDay` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `parental_app_restrictions` ADD COLUMN `dailyLimitEnabled` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `app_rules` (
+                        `packageName` TEXT NOT NULL,
+                        `source` TEXT NOT NULL,
+                        `ruleType` TEXT NOT NULL,
+                        `appName` TEXT NOT NULL,
+                        `usageAllowanceMs` INTEGER,
+                        `cooldownMs` INTEGER,
+                        `dailyAllowanceMs` INTEGER,
+                        `scheduleSpec` TEXT,
+                        `updatedAtWallMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`packageName`, `source`, `ruleType`)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `app_usage_state` (
+                        `packageName` TEXT NOT NULL,
+                        `source` TEXT NOT NULL,
+                        `cycleUsedMs` INTEGER NOT NULL,
+                        `cycleIndex` INTEGER NOT NULL,
+                        `cooldownStartElapsedMs` INTEGER,
+                        `cooldownEndElapsedMs` INTEGER,
+                        `cooldownEndWallMs` INTEGER,
+                        `cooldownBootCount` INTEGER,
+                        `dailyUsedMs` INTEGER NOT NULL,
+                        `dailyEpochDay` INTEGER NOT NULL,
+                        `updatedAtWallMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`packageName`, `source`)
+                    )
+                """.trimIndent())
+            }
+        }
+
         fun getDatabase(context: Context): ScrollGuardDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -123,7 +172,7 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
                     // parental_config/parental_app_restrictions too if a future migration is
                     // ever forgotten, instead of crashing loudly and surfacing the bug.
                     .fallbackToDestructiveMigrationFrom(1)
-                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                 INSTANCE = instance
                 instance

@@ -56,6 +56,7 @@ class AccessibilityHealthWorker(
     override suspend fun doWork(): Result {
         // Cold-process safe: both reload their state from disk rather than trusting in-memory
         // defaults, since WorkManager may be starting this in a freshly (re)launched process.
+        com.scrollguard.engine.android.EnforcementCoordinator.init(applicationContext)
         TimerState.load(applicationContext)
         val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
         ParentalControlState.hydrateFromRoom(applicationContext, dao)

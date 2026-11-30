@@ -13,6 +13,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.scrollguard.databinding.ActivityBlockBinding
+import com.scrollguard.engine.BlockReason
+import com.scrollguard.engine.PolicyDecision
+import com.scrollguard.engine.android.EnforcementCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -25,7 +28,14 @@ class BlockActivity : AppCompatActivity() {
         private const val GENTLE_DISMISS_DELAY_MS = 15_000L
         const val EXTRA_BLOCKED_PACKAGE = "extra_blocked_package"
         const val EXTRA_BLOCK_MODE = "extra_block_mode"
+        /** APP_RULE mode: BlockReason.name and wall-ms unblock time (-1 = unknown). */
+        const val EXTRA_BLOCK_REASON = "extra_block_reason"
+        const val EXTRA_UNBLOCK_AT_WALL_MS = "extra_unblock_at_wall_ms"
     }
+
+    /** GENTLE dismiss becomes available only after GENTLE_DISMISS_DELAY_MS — for the on-screen
+     *  action AND the back gesture (back used to dismiss instantly, skipping the delay). */
+    private var gentleDismissReady = false
 
     private lateinit var binding: ActivityBlockBinding
     private val handler = Handler(Looper.getMainLooper())
@@ -56,28 +66,39 @@ class BlockActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (blockMode == BlockerAccessibilityService.BLOCK_MODE_FOCUS_TIMER &&
-                    TimerState.strictness == TimerState.Strictness.GENTLE) {
+                    TimerState.strictness == TimerState.Strictness.GENTLE && gentleDismissReady) {
                     dismissWithGrace()
                 }
+                // APP_RULE: back does nothing — the block lifts on its own when the rule allows.
                 // PARENTAL_LIMIT: back press does nothing — only parent can grant more time.
             }
         })
 
-        if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
-            setupParentalLimitMode()
-        } else {
-            setupFocusTimerMode()
+        when (blockMode) {
+            BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT -> setupParentalLimitMode()
+            BlockerAccessibilityService.BLOCK_MODE_APP_RULE -> setupAppRuleMode()
+            else -> setupFocusTimerMode()
         }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra(EXTRA_BLOCKED_PACKAGE)?.let { blockedPackage = it }
-        blockMode = intent.getStringExtra(EXTRA_BLOCK_MODE)
+        val newPackage = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE)
+        val newMode = intent.getStringExtra(EXTRA_BLOCK_MODE)
             ?: BlockerAccessibilityService.BLOCK_MODE_FOCUS_TIMER
+        // A different restriction (or app) now applies: rebuild the screen for it rather than
+        // refreshing the wrong mode's UI in place.
+        if (newMode != blockMode || (newPackage != null && newPackage != blockedPackage)) {
+            recreate()
+            return
+        }
+        newPackage?.let { blockedPackage = it }
+        blockMode = newMode
 
-        if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
+        if (blockMode == BlockerAccessibilityService.BLOCK_MODE_APP_RULE) {
+            updateAppRuleUI()
+        } else if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
             // Not setupParentalLimitMode() again — onNewIntent means the accessibility service
             // re-affirmed an already-showing block (it fires this on nearly every tick/event
             // while the exhausted app stays foreground), not a new block "session". Calling the
@@ -128,6 +149,11 @@ class BlockActivity : AppCompatActivity() {
     }
 
     private fun setupPersonalEmergencyPass() {
+        // NUCLEAR promises no self-serve escape hatch; the daily pass is a GENTLE-only affordance.
+        if (TimerState.strictness == TimerState.Strictness.NUCLEAR) {
+            binding.btnEmergencyPass.visibility = View.GONE
+            return
+        }
         val prefs = getSharedPreferences("sg_emergency", MODE_PRIVATE)
         val today = java.time.LocalDate.now().toEpochDay()
         val lastUsedDay = prefs.getLong("last_emergency_day", 0L)
@@ -181,6 +207,7 @@ class BlockActivity : AppCompatActivity() {
 
             handler.postDelayed({
                 if (!isFinishing) {
+                    gentleDismissReady = true
                     binding.tvSubMessage.text = getString(R.string.gentle_dismiss)
                     binding.tvSubMessage.isClickable = true
                     binding.tvSubMessage.setOnClickListener {
@@ -368,6 +395,86 @@ class BlockActivity : AppCompatActivity() {
         }
     }
 
+    // ── Per-app rule mode (cycle cooldown / schedule / immediate / personal daily) ───
+
+    private fun reasonFromIntent(): BlockReason? =
+        intent.getStringExtra(EXTRA_BLOCK_REASON)?.let { runCatching { BlockReason.valueOf(it) }.getOrNull() }
+
+    private fun setupAppRuleMode() {
+        binding.btnEmergencyPass.visibility = View.GONE
+        binding.btnRequestTime.visibility = View.GONE
+        binding.tvOverrideStatus.visibility = View.GONE
+        binding.tvSubMessage.visibility = View.VISIBLE
+        binding.tvSubMessage.isClickable = false
+
+        blockedPackage?.let { pkg ->
+            val reason = reasonFromIntent()?.name ?: "APP_RULE"
+            lifecycleScope.launch(Dispatchers.IO) {
+                val appName = EnforcementCoordinator.appNameFor(pkg) ?: pkg
+                com.scrollguard.data.DataRepository.getInstance(applicationContext)
+                    .logBlockEvent(pkg, appName, reason)
+            }
+        }
+        updateAppRuleUI()
+
+        // Live countdown + auto-dismiss straight from the engine (no dependency on TimerService).
+        val poll = object : Runnable {
+            override fun run() {
+                if (isFinishing) return
+                updateAppRuleUI()
+                handler.postDelayed(this, 1_000L)
+            }
+        }
+        handler.postDelayed(poll, 1_000L)
+    }
+
+    private fun updateAppRuleUI() {
+        val pkg = blockedPackage ?: run { finish(); return }
+        val decision = EnforcementCoordinator.decide(pkg)
+        if (decision !is PolicyDecision.Blocked) { finish(); return }
+        if (BlockerAccessibilityService.blockModeFor(decision.reason) != BlockerAccessibilityService.BLOCK_MODE_APP_RULE) {
+            finish(); return // a different restriction now governs; the service relaunches with it
+        }
+        binding.tvMessage.visibility = View.VISIBLE
+        binding.tvMessage.text = getString(messageFor(decision.reason))
+        val until = decision.unblockAtWallMs
+        val nowWall = EnforcementCoordinator.trusted.nowWallMs()
+        if (until != null && until > nowWall) {
+            val secs = (until - nowWall + 999) / 1000
+            binding.tvTimer.text = TimerState.fmtTime(secs)
+            binding.tvSubMessage.text = getString(R.string.core_unblock_in_format, TimerState.fmtTime(secs))
+            val total = cooldownTotalMs(pkg, decision.reason)
+            binding.progressTimer.progress = if (total != null && total > 0)
+                ((secs * 1000 * 100) / total).toInt().coerceIn(0, 100) else 100
+        } else {
+            binding.tvTimer.text = "--:--"
+            binding.tvSubMessage.text = getString(R.string.core_unblock_unknown)
+            binding.progressTimer.progress = 100
+        }
+    }
+
+    private fun cooldownTotalMs(pkg: String, reason: BlockReason): Long? {
+        val source = when (reason) {
+            BlockReason.PARENT_CYCLE_COOLDOWN -> com.scrollguard.engine.RuleSource.PARENT
+            BlockReason.PERSONAL_CYCLE_COOLDOWN -> com.scrollguard.engine.RuleSource.PERSONAL
+            else -> return null
+        }
+        return EnforcementCoordinator.engine.rulesFor(pkg)
+            .firstOrNull { it.source == source && it.rule is com.scrollguard.engine.AppRule.UsageCycle }
+            ?.let { (it.rule as com.scrollguard.engine.AppRule.UsageCycle).cooldownMs }
+    }
+
+    private fun messageFor(reason: BlockReason): Int = when (reason) {
+        BlockReason.PARENT_IMMEDIATE -> R.string.core_block_parent_immediate
+        BlockReason.PARENT_SCHEDULE -> R.string.core_block_parent_schedule
+        BlockReason.PARENT_CYCLE_COOLDOWN -> R.string.core_block_parent_cycle
+        BlockReason.PERSONAL_SCHEDULE -> R.string.core_block_personal_schedule
+        BlockReason.PERSONAL_DAILY_LIMIT -> R.string.core_block_personal_daily
+        BlockReason.PERSONAL_CYCLE_COOLDOWN -> R.string.core_block_personal_cycle
+        BlockReason.PARENT_DAILY_LIMIT -> R.string.parental_limit_reached
+        BlockReason.FOCUS_TIMER -> R.string.focus_mode_active
+    }
+
     // ── Common setup ────────────────────────────────────────────────────
 
     /** Ensures the block screen actually appears over the lock screen and wakes the display. */
@@ -387,7 +494,9 @@ class BlockActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
+        if (blockMode == BlockerAccessibilityService.BLOCK_MODE_APP_RULE) {
+            updateAppRuleUI()
+        } else if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
             val pkg = blockedPackage
             if (pkg != null && !ParentalControlState.isAppQuotaExhausted(pkg)) {
                 finish()

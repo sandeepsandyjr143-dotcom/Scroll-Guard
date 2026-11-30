@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.scrollguard.ParentalControlState
+import com.scrollguard.engine.android.EnforcementCoordinator
 import com.scrollguard.data.ScrollGuardDatabase
 import java.util.concurrent.TimeUnit
 
@@ -69,6 +70,7 @@ class SyncWorker(
         // is an in-memory singleton that defaults to isPaired=false, so without this the
         // safety-net sync would silently no-op precisely in the process-death scenario it
         // exists to recover from. Re-hydrating from Room is idempotent and cheap.
+        EnforcementCoordinator.init(applicationContext) // trusted-clock day for a cold process
         val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
         ParentalControlState.hydrateFromRoom(applicationContext, dao)
 
@@ -85,13 +87,16 @@ class SyncWorker(
 
             if (role == "child") {
                 // Child: pull config (down) + push status (up).
-                syncEngine.pullConfig()
+                // A failed pull must not be reported as success (it used to be swallowed, so a
+                // broken session or rules denial looked identical to "nothing changed").
+                val pulled = syncEngine.pullConfig()
                 syncEngine.pushStatus()
 
-                // Also push the app catalog periodically.
-                val catalogApps = buildAppCatalog()
-                if (catalogApps.isNotEmpty()) {
-                    syncEngine.pushCatalog(catalogApps)
+                // Catalog via the central InstalledAppRepository; skipped if unchanged.
+                syncEngine.pushCatalogIfChanged()
+                if (pulled.isFailure) {
+                    Log.w(TAG, "Config pull failed; retrying with backoff", pulled.exceptionOrNull())
+                    return Result.retry()
                 }
             }
             // Parent role doesn't need periodic sync — it reads on-demand.
@@ -102,29 +107,5 @@ class SyncWorker(
             Log.e(TAG, "Sync failed", e)
             Result.retry()
         }
-    }
-
-    /**
-     * Builds the launchable app catalog from the child device.
-     */
-    private fun buildAppCatalog(): List<Map<String, String>> {
-        val pm = applicationContext.packageManager
-        val launcherIntent = android.content.Intent(
-            android.content.Intent.ACTION_MAIN
-        ).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
-
-        val seenPackages = HashSet<String>()
-        return pm.queryIntentActivities(launcherIntent, 0)
-            .mapNotNull { it.activityInfo?.applicationInfo }
-            .filter {
-                it.packageName != applicationContext.packageName &&
-                        seenPackages.add(it.packageName)
-            }
-            .map { appInfo ->
-                mapOf(
-                    "packageName" to appInfo.packageName,
-                    "label" to pm.getApplicationLabel(appInfo).toString()
-                )
-            }
     }
 }

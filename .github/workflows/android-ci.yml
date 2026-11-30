@@ -3,10 +3,30 @@ name: Android CI
 on:
   push:
     branches: [ main ]
+    # Without this, pushing a v* tag never triggered the workflow at all, so the signed
+    # `release` job below (gated on refs/tags/v*) could never run.
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
 
 jobs:
+  firestore-rules:
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install rules test dependencies
+        run: npm ci --prefix firestore-tests
+      - name: Run rules suite against the emulator
+        run: npx -y firebase-tools@13.29.1 emulators:exec --only firestore --project scrollguard-rules-test "npm --prefix firestore-tests test"
+
   build:
     name: Build, lint, test
     runs-on: ubuntu-latest
@@ -76,7 +96,7 @@ jobs:
   release:
     name: Signed release build
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [ build, firestore-rules ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
