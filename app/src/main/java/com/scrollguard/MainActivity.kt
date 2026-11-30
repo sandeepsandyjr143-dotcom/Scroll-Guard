@@ -26,7 +26,20 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.databinding.ActivityMainBinding
+import com.scrollguard.engine.AppRule
+import com.scrollguard.engine.AppRuleStatus
+import com.scrollguard.engine.RuleSource
+import com.scrollguard.rules.AppRulesRepository
+import com.scrollguard.rules.EnforcementHealth
+import com.scrollguard.rules.EnforcementLevel
+import com.scrollguard.ui.rules.AppStatusAdapter
+import com.scrollguard.ui.rules.AppTimerSettingsDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -48,6 +61,17 @@ class MainActivity : AppCompatActivity() {
         onStrictModeToggled(isChecked)
     }
 
+    // ── Per-app rules (contract §5.1) ───────────────────────────────────
+    private lateinit var appStatusAdapter: AppStatusAdapter
+
+    /** Continuation run only after PinActivity (verify-only mode) succeeds. */
+    private var pendingVerification: (() -> Unit)? = null
+    private val verifyLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val next = pendingVerification
+        pendingVerification = null
+        if (r.resultCode == RESULT_OK) next?.invoke()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -57,6 +81,7 @@ class MainActivity : AppCompatActivity() {
 
         loadSavedConfig()
         setupListeners()
+        setupPerAppRules()
         AccessibilityHealthWorker.schedule(applicationContext)
 
         // First-ever launch (or first launch after updating from a version without this guide):
@@ -331,6 +356,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        AppRulesRepository.refreshHealth(this)
         TimerState.load(applicationContext)
 
         // FIX C5: Send explicit "RESUME" action so TimerService.onStartCommand
@@ -494,5 +520,114 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.toast_notifications_denied), Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    // ── Per-app rules wiring ────────────────────────────────────────────
+
+    private fun setupPerAppRules() {
+        AppRulesRepository.init(applicationContext)
+        appStatusAdapter = AppStatusAdapter { status -> onStatusRowClicked(status) }
+        binding.rvAppStatuses.layoutManager = LinearLayoutManager(this)
+        binding.rvAppStatuses.adapter = appStatusAdapter
+        binding.rvAppStatuses.isNestedScrollingEnabled = false
+        binding.btnAddPerAppRule.setOnClickListener { pickAppForNewRule() }
+
+        val shownAt = System.currentTimeMillis()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    AppRulesRepository.appStatuses.collect { rows ->
+                        // appStatuses starts empty until Room hydration (contract §5.1): keep the
+                        // spinner briefly instead of flashing the empty state.
+                        if (rows.isEmpty() && System.currentTimeMillis() - shownAt < 800) {
+                            delay(800)
+                        }
+                        val current = AppRulesRepository.appStatuses.value
+                        binding.pbAppStatusesLoading.visibility = View.GONE
+                        binding.tvNoAppRules.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
+                        binding.rvAppStatuses.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
+                        appStatusAdapter.submitList(current)
+                    }
+                }
+                launch { AppRulesRepository.health.collect { renderHealth(it) } }
+                // Countdown text is derived from fixed deadlines; a cooling-down row's data does not
+                // change between ticks, so DiffUtil would never rebind it. Re-render once a second.
+                launch {
+                    while (true) {
+                        delay(1_000)
+                        if (appStatusAdapter.itemCount > 0) {
+                            appStatusAdapter.notifyItemRangeChanged(0, appStatusAdapter.itemCount)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun renderHealth(h: EnforcementHealth) {
+        if (h.level == EnforcementLevel.ACTIVE) {
+            binding.tvHealthStatusSubtitle.visibility = View.GONE
+            return
+        }
+        val problems = buildList {
+            if (h.accessibilityState != "ACTIVE") add(getString(R.string.ui_health_missing_accessibility))
+            if (!h.overlayPermission) add(getString(R.string.ui_health_missing_overlay))
+            if (!h.batteryOptimizationIgnored) add(getString(R.string.ui_health_missing_battery))
+        }
+        val headline = getString(
+            if (h.level == EnforcementLevel.DEGRADED) R.string.protection_degraded else R.string.protection_inactive
+        )
+        binding.tvHealthStatusSubtitle.text = (listOf(headline) + problems).joinToString("\n")
+        binding.tvHealthStatusSubtitle.visibility = View.VISIBLE
+    }
+
+    private fun pickAppForNewRule() {
+        lifecycleScope.launch {
+            val apps = withContext(Dispatchers.IO) { InstalledAppRepository.getEligibleApps(applicationContext) }
+            if (isFinishing || apps.isEmpty()) return@launch
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(R.string.ui_pick_app_for_rule)
+                .setItems(apps.map { it.label }.toTypedArray()) { _, which ->
+                    val app = apps[which]
+                    val existing = AppRulesRepository.statusFor(app.packageName)
+                    openPersonalRuleDialog(app.packageName, app.label, existing?.let(::personalRuleOf))
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun onStatusRowClicked(status: AppRuleStatus) {
+        val personal = personalRuleOf(status)
+        if (personal == null && status.rules.all { it.source == RuleSource.PARENT }) {
+            Toast.makeText(this, R.string.ui_rule_set_by_parent, Toast.LENGTH_SHORT).show()
+            return
+        }
+        openPersonalRuleDialog(status.packageName, status.appName, personal)
+    }
+
+    /** The dialog edits one rule at a time; prefer the cycle, then the daily allowance. */
+    private fun personalRuleOf(status: AppRuleStatus): AppRule? {
+        val mine = status.rules.filter { it.source == RuleSource.PERSONAL }.map { it.rule }
+        return mine.firstOrNull { it is AppRule.UsageCycle } ?: mine.firstOrNull { it is AppRule.DailyAllowance }
+    }
+
+    private fun openPersonalRuleDialog(packageName: String, appName: String, initialRule: AppRule?) {
+        AppTimerSettingsDialog(
+            context = this,
+            scope = lifecycleScope,
+            packageName = packageName,
+            appName = appName,
+            mode = AppTimerSettingsDialog.Mode.PERSONAL,
+            initialRule = initialRule,
+            initialEnabled = true,
+            onSaved = { Toast.makeText(this, R.string.ui_rule_saved, Toast.LENGTH_SHORT).show() },
+            onLaunchVerification = { onVerified ->
+                pendingVerification = onVerified
+                verifyLauncher.launch(
+                    Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_VERIFY_ONLY, true)
+                )
+            }
+        ).show()
     }
 }

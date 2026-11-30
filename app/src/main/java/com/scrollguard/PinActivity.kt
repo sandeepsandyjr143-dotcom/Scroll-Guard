@@ -21,6 +21,10 @@ class PinActivity : AppCompatActivity() {
          *  still be corrected with the delete key instead of instantly failing and generating a
          *  brand new problem — matches how OTP auto-submit UIs give a moment before committing. */
         private const val ANSWER_CHECK_DELAY_MS = 350L
+
+        /** Verification-only mode (e.g. loosening an active per-app rule): returns RESULT_OK and
+         *  does NOT end the Focus session. Without this, verifying a rule change also reset it. */
+        const val EXTRA_VERIFY_ONLY = "extra_verify_only"
     }
 
     private lateinit var binding: ActivityPinBinding
@@ -121,6 +125,11 @@ class PinActivity : AppCompatActivity() {
     }
 
     private fun onSuccess() {
+        if (intent.getBooleanExtra(EXTRA_VERIFY_ONLY, false)) {
+            setResult(RESULT_OK)
+            TransitionUtil.finishWithFade(this)
+            return
+        }
         TimerState.load(applicationContext)
         val stopIntent = Intent(this, TimerService::class.java).apply { action = "RESET" }
         startService(stopIntent)

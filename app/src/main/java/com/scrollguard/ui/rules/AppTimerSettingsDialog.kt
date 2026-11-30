@@ -1,4 +1,4 @@
-package com.scrollguard.rules
+package com.scrollguard.ui.rules
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -12,6 +12,8 @@ import com.scrollguard.engine.AppRule
 import com.scrollguard.engine.RuleType
 import com.scrollguard.parental.ParentAppPolicy
 import com.scrollguard.parental.SyncEngine
+import com.scrollguard.rules.AppRulesRepository
+import com.scrollguard.rules.RuleWriteResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

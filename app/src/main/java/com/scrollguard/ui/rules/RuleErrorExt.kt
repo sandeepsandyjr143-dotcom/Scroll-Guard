@@ -1,4 +1,4 @@
-package com.scrollguard.rules
+package com.scrollguard.ui.rules
 
 import com.scrollguard.engine.RuleError
 

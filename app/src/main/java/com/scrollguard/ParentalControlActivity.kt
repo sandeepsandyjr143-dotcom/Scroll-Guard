@@ -239,6 +239,7 @@ class ParentalControlActivity : AppCompatActivity() {
         // Parent Dashboard
         binding.rvRestrictedApps.layoutManager = LinearLayoutManager(this)
         appAdapter = ParentalAppAdapter(
+            onConfigureClicked = { app -> openParentRuleDialog(app.packageName, app.appName) },
             items = emptyList(),
             onAllowanceChanged = { app, newAllowance ->
                 val fid = currentConfig?.familyId ?: return@ParentalAppAdapter
@@ -611,6 +612,45 @@ class ParentalControlActivity : AppCompatActivity() {
 
     private suspend fun buildAppCatalog(): List<Map<String, String>> = withContext(Dispatchers.IO) {
         com.scrollguard.apps.InstalledAppRepository.catalogPayload(this@ParentalControlActivity)
+    }
+
+    /**
+     * Full per-app rule editor for the parent (contract §5.3). Pre-filled from the app's current
+     * Firestore policy so re-opening shows what is actually enforced, then saved through
+     * SyncEngine.writeAppPolicy (merge write: same-day bonus is preserved).
+     */
+    private fun openParentRuleDialog(packageName: String, appName: String) {
+        val fid = currentConfig?.familyId ?: return
+        lifecycleScope.launch {
+            val doc = withContext(Dispatchers.IO) {
+                try {
+                    firestore.collection("families").document(fid).collection("config")
+                        .document("current").collection("apps").document(packageName).get().await()
+                } catch (e: Exception) { null }
+            }
+            val data = doc?.data.orEmpty()
+            val use = (data["cycleUsageSeconds"] as? Number)?.toLong()
+            val cool = (data["cycleCooldownSeconds"] as? Number)?.toLong()
+            val initial: com.scrollguard.engine.AppRule? = when {
+                data["blockNow"] == true -> com.scrollguard.engine.AppRule.ImmediateBlock
+                use != null && cool != null -> com.scrollguard.engine.AppRule.UsageCycle(use * 1000, cool * 1000)
+                data["dailyLimitEnabled"] != false ->
+                    com.scrollguard.engine.AppRule.DailyAllowance(((data["allowanceSeconds"] as? Number)?.toLong() ?: 3600L) * 1000)
+                else -> null
+            }
+            if (isFinishing) return@launch
+            com.scrollguard.ui.rules.AppTimerSettingsDialog(
+                context = this@ParentalControlActivity,
+                scope = lifecycleScope,
+                packageName = packageName,
+                appName = appName,
+                mode = com.scrollguard.ui.rules.AppTimerSettingsDialog.Mode.PARENT,
+                familyId = fid,
+                initialRule = initial,
+                initialEnabled = (data["enabled"] as? Boolean) ?: true,
+                onSaved = { refreshParentAppList(fid) }
+            ).show()
+        }
     }
 
     // ── Parent Flow ─────────────────────────────────────────────────────

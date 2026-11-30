@@ -11,7 +11,9 @@ class ParentalAppAdapter(
     private var items: List<ParentalAppRestriction>,
     private val onAllowanceChanged: (ParentalAppRestriction, Int) -> Unit,
     private val onEnabledChanged: (ParentalAppRestriction, Boolean) -> Unit,
-    private val onDeleteClicked: (ParentalAppRestriction) -> Unit
+    private val onDeleteClicked: (ParentalAppRestriction) -> Unit,
+    /** Opens the full rule editor (cycle / daily / always blocked) for this app. */
+    private val onConfigureClicked: ((ParentalAppRestriction) -> Unit)? = null
 ) : RecyclerView.Adapter<ParentalAppAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemParentalAppBinding) : RecyclerView.ViewHolder(binding.root)
@@ -77,6 +79,9 @@ class ParentalAppAdapter(
             btnDelete.setOnClickListener {
                 onDeleteClicked(item)
             }
+
+            root.setOnClickListener { onConfigureClicked?.invoke(item) }
+            root.contentDescription = root.context.getString(R.string.ui_configure_rules)
         }
     }
 

@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">ScrollGuard</string>
     <string name="admin_description">This app uses device administrator permissions to prevent unauthorized uninstallation during focus sessions.</string>
-    <string name="accessibility_description">ScrollGuard uses accessibility services solely to detect the open app\'s package name in order to enforce focus sessions, per-app usage timers, and cooldowns. It never inspects screen content, messages, or keystrokes, never takes screenshots, and never transmits this data off your device.</string>
+    <string name="accessibility_description">ScrollGuard uses accessibility services solely to detect the open app\'s package name in order to enforce focus sessions, per-app usage timers, and cooldowns. It never inspects screen content, messages, or keystrokes and never takes screenshots. If this device is paired with a parent, only the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent.</string>
 
     <!-- Main Dashboard -->
     <string name="ready">READY</string>
@@ -253,7 +253,7 @@
     <string name="setup_step_accessibility_short">Needed so ScrollGuard can detect when you open a restricted app.</string>
     <string name="setup_step_accessibility_short_may_be_restricted">Not available yet — Android may be restricting this. Tap for details.</string>
     <string name="setup_step_accessibility_short_stopped">Protection is NOT active — it was working, but has stopped.</string>
-    <string name="setup_step_accessibility_why">ScrollGuard needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, ScrollGuard cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: ScrollGuard NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: ScrollGuard NEVER takes screenshots or captures on-screen activity.\n• 100% on-device: All enforcement decisions happen entirely on your phone and are NEVER transmitted off your device.\n\nTap \"Agree &amp; Open Settings\", find \"ScrollGuard Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
+    <string name="setup_step_accessibility_why">ScrollGuard needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, ScrollGuard cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: ScrollGuard NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: ScrollGuard NEVER takes screenshots or captures on-screen activity.\n• On-device decisions: blocking decisions are made on your phone and work offline.\n• Parent pairing: only if this device is paired with a parent, the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent. Nothing else leaves the device.\n\nTap \"Agree &amp; Open Settings\", find \"ScrollGuard Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
     <string name="setup_step_accessibility_agree">Agree &amp; Open Settings</string>
     <string name="setup_accessibility_disclosure_title">Accessibility &amp; Privacy Consent</string>
 
@@ -333,4 +333,13 @@
     <string name="core_block_personal_cycle">Cooldown. You\'ve used this app\'s time for now.</string>
     <string name="core_unblock_in_format">Available again in %1$s</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
+
+    <!-- Integration wiring (MainActivity per-app rules / health) -->
+    <string name="ui_pick_app_for_rule">Choose an app</string>
+    <string name="ui_rule_saved">Rule saved</string>
+    <string name="ui_rule_set_by_parent">This app is managed by your parent.</string>
+    <string name="ui_health_missing_accessibility">Accessibility service is not running.</string>
+    <string name="ui_health_missing_overlay">\"Display over other apps\" is off.</string>
+    <string name="ui_health_missing_battery">Battery optimization may stop ScrollGuard in the background.</string>
+    <string name="ui_configure_rules">Configure rules</string>
 </resources>
