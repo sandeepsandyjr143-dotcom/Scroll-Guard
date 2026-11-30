@@ -30,6 +30,12 @@ class TimerService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var tickCount = 0
 
+    /** User swiped the notification away (allowed for FGS notifications on Android 14+). We keep
+     *  running — enforcement must not depend on a dismissible UI element — but stop re-posting it
+     *  every second until something meaningful changes (phase or health). */
+    private var notificationDismissed = false
+    private var lastNotifiedPhase: TimerState.Phase? = null
+
     private val tickRunnable = object : Runnable {
         override fun run() {
             TimerState.tick(applicationContext)
@@ -87,23 +93,24 @@ class TimerService : Service() {
                 return START_NOT_STICKY
             }
             "DISMISS_NOTIF" -> {
-                // If the user dismissed the notification manually, we stop the service to avoid zombie states.
-                // WorkManager will eventually wake us up if we are supposed to be running.
-                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-                cancelHealthAlert()
-                stopSelf()
-                return START_NOT_STICKY
+                // Previously this stopped the whole service, silently halting the timer tick and
+                // the health check whenever a user swiped the notification on Android 14+.
+                notificationDismissed = true
+                lastNotifiedPhase = TimerState.phase
+                return START_STICKY
             }
         }
 
         // FIX #8: Use FOREGROUND_SERVICE_TYPE_SPECIAL_USE on Android 14+ (API 34).
         // DATA_SYNC was semantically wrong and requires extra permissions on API 34+.
         // Also declared in AndroidManifest: android:foregroundServiceType="specialUse".
+        // API 34+: explicit specialUse type (declared in the manifest). Below 34 the 2-arg form
+        // uses the manifest type. The previous DATA_SYNC branch for API 29-33 passed a type that is
+        // NOT declared in the manifest (only specialUse is), which those releases reject with
+        // IllegalArgumentException ("not a subset of foregroundServiceType attribute") — i.e.
+        // starting a Focus session crashed on Android 10-13.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIF_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            @Suppress("DEPRECATION")
-            startForeground(NOTIF_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
             startForeground(NOTIF_ID, buildNotification())
         }
@@ -140,6 +147,11 @@ class TimerService : Service() {
     private fun cancelHealthAlert() = AccessibilityHealthAlert.cancel(applicationContext)
 
     private fun updateNotification() {
+        if (notificationDismissed) {
+            if (TimerState.phase == lastNotifiedPhase && TimerState.accessibilityHealthy) return
+            notificationDismissed = false // phase changed or protection degraded: worth surfacing again
+        }
+        lastNotifiedPhase = TimerState.phase
         val manager = getSystemService(NotificationManager::class.java)
         manager?.notify(NOTIF_ID, buildNotification())
     }

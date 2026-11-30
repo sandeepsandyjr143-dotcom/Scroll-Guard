@@ -2,6 +2,7 @@ package com.scrollguard
 
 import android.content.Context
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import com.scrollguard.data.DataRepository
 import kotlinx.coroutines.CoroutineScope
@@ -93,6 +94,13 @@ object TimerState {
     // consumed-time persistence, not on every tick, to avoid a disk write every second for the
     // life of a long ALLOWED window.
     @Volatile private var lastUsablePersistElapsed = 0L
+
+    /** Settings.Global.BOOT_COUNT recorded with the last save; -1 if unknown (older prefs/OEM). */
+    @Volatile private var savedBootCount = -1
+
+    private fun currentBootCount(context: Context): Int = try {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+    } catch (e: Exception) { -1 }
     private const val USABLE_PERSIST_INTERVAL_MS = 15_000L
 
     // Analytics accounting: only time actually spent in LOCKED counts as "saved."
@@ -298,6 +306,7 @@ object TimerState {
             putLong("usableRemainingMs", usableRemainingMs)
             putLong("lastUsageAccountedElapsed", lastUsageAccountedElapsed)
             putInt("cycleCount", cycleCount)
+            putInt("bootCount", currentBootCount(context).also { savedBootCount = it })
             // FIX M1: Always pass a NEW HashSet to putStringSet. The Android docs
             // warn that SharedPreferences may reuse the internal set reference,
             // causing writes to be silently dropped if the same object is passed.
@@ -338,6 +347,7 @@ object TimerState {
         }
         accumulatedLockedMs = p.getLong("accumulatedLockedMs", 0L)
         cycleCount = p.getInt("cycleCount", 0)
+        savedBootCount = p.getInt("bootCount", -1)
 
         val loadedApps = p.getStringSet("monitoredApps", emptySet()) ?: emptySet()
         val concurrentApps = newConcurrentSet()
@@ -416,7 +426,12 @@ object TimerState {
         // a reboot during any realistic, non-maximal-length phase went undetected and left
         // the phase stuck LOCKED until post-reboot uptime happened to reach the stale
         // pre-reboot elapsed target, regardless of the real wall-clock deadline).
-        val rebooted = nowElapsed < currentPhaseStartElapsed
+        // Prefer the platform boot counter: the old "elapsed went backwards" heuristic misses any
+        // reboot where post-boot uptime already exceeds the stale pre-reboot anchor, leaving a
+        // LOCKED phase waiting on a meaningless elapsed deadline (lock lasts longer than set).
+        val bootNow = currentBootCount(context)
+        val rebooted = if (bootNow >= 0 && savedBootCount >= 0) bootNow != savedBootCount
+        else nowElapsed < currentPhaseStartElapsed
         if (rebooted) {
             if (phase == Phase.LOCKED) {
                 val remaining = (phaseEndTimeWall - nowWall)
@@ -433,7 +448,11 @@ object TimerState {
         // wait. ALLOWED is usage-metered and is *supposed* to sit exactly where it was however
         // long the device was off — there is no analogous "too long" condition for it; that's
         // the whole point of this phase no longer being clock-driven.
-        if (phase == Phase.LOCKED) {
+        // Only after a real reboot: within one boot the wall clock alone must never be able to end
+        // a session (it used to — winding the clock forward past deadline + one cycle and
+        // reopening the app reset the session to IDLE, bypassing the math puzzle). Within a boot,
+        // catchUp's wall-AND-elapsed gate already handles genuinely long gaps correctly.
+        if (rebooted && phase == Phase.LOCKED) {
             val cycleTimeMs = (freeDuration + lockDuration + allowDuration) * 1000L
             if (nowWall > phaseEndTimeWall + cycleTimeMs) {
                 Log.w(TAG, "healState: Massive offline time detected, resetting to IDLE")

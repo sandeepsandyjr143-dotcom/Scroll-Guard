@@ -23,17 +23,15 @@ class AdminReceiver : DeviceAdminReceiver() {
 
     override fun onDisabled(context: Context, intent: Intent) {
         Toast.makeText(context, context.getString(R.string.toast_protection_disabled), Toast.LENGTH_SHORT).show()
-        // FIX #13: Cleanly stop the session when admin is removed by the user,
-        // so the app doesn't continue in a broken half-protected state.
+        // Removing Device Admin is a legitimate Android control (it re-enables uninstall) and is
+        // always honoured — but it must not double as a way to END a Focus session: it used to call
+        // TimerState.reset(), so toggling Strict Mode off (or removing admin in Settings) skipped
+        // the math-puzzle gate entirely. The session itself never depended on admin, so it simply
+        // continues; only the uninstall-protection flag changes.
         TimerState.load(context)
-        if (TimerState.isRunning()) {
-            TimerState.reset(context)
-            try {
-                val stopIntent = Intent(context, TimerService::class.java).apply { action = "RESET" }
-                context.startService(stopIntent)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to stop TimerService on admin disable", e)
-            }
+        if (TimerState.strictMode) {
+            TimerState.strictMode = false
+            TimerState.save(context)
         }
 
         // Tamper signal: if this is a paired child device, a parent-authorized protection layer

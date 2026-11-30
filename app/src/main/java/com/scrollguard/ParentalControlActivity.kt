@@ -1048,20 +1048,10 @@ class ParentalControlActivity : AppCompatActivity() {
                         binding.btnDenyRequest.isEnabled = false
                         lifecycleScope.launch(Dispatchers.IO) {
                             try {
-                                // 1. Mark request APPROVED
-                                requestDoc.reference.update("status", "APPROVED").await()
-                                // 2. Increase allowance by mins * 60. Read the CURRENT allowance the
-                                // same way the +/- stepper does (a fresh Firestore read) —
-                                // ParentalControlState is only ever populated via refreshFromSync,
-                                // which is only ever called on a CHILD-role device, so on the parent
-                                // device reading it here was always null and silently fell back to
-                                // a hardcoded 3600s — meaning "approve" OVERWROTE the child's real
-                                // allowance instead of extending it.
-                                val appDoc = familyRef.collection("config").document("current")
-                                    .collection("apps").document(pkg).get().await()
-                                val currentAllowance = appDoc.getLong("allowanceSeconds")?.toInt() ?: 3600
-                                val newAllowance = (currentAllowance + (mins.toInt() * 60)).coerceAtMost(24 * 3600)
-                                val result = syncEngine.writeAppRestriction(familyId, pkg, appName, true, newAllowance)
+                                // [Core 10.1] Same-day bonus, written before the status flip.
+                                // The old inline code flipped APPROVED first and then raised the
+                                // PERMANENT daily allowance, inflating every later day.
+                                val result = syncEngine.approveTimeRequest(familyId, requestDoc.id)
                                 if (result.isFailure) throw result.exceptionOrNull() ?: Exception("write failed")
                             } catch (e: Exception) {
                                 withContext(Dispatchers.Main) {
@@ -1082,7 +1072,9 @@ class ParentalControlActivity : AppCompatActivity() {
                         binding.btnDenyRequest.isEnabled = false
                         lifecycleScope.launch(Dispatchers.IO) {
                             try {
-                                requestDoc.reference.update("status", "DENIED").await()
+                                // [Core 10.1]
+                                val denied = syncEngine.denyTimeRequest(familyId, requestDoc.id)
+                                if (denied.isFailure) throw denied.exceptionOrNull() ?: Exception("write failed")
                             } catch (e: Exception) {
                                 withContext(Dispatchers.Main) {
                                     Toast.makeText(
