@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Region
 import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -264,12 +265,22 @@ class BlockerAccessibilityService : AccessibilityService() {
         // screen): the old full-screen overlay was focusable, became the active window, made
         // activePkg == com.scrollguard, and the next pass removed it, so the blocked pane flashed
         // black and then stayed usable.
-        val appWindows = windows.mapNotNull { w ->
-            if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) return@mapNotNull null
-            val pkg = w.root?.packageName?.toString() ?: return@mapNotNull null
-            if (pkg == packageName) return@mapNotNull null
+        // Only windows not fully hidden behind a higher app window count (device finding: with
+        // BlockActivity full screen, HyperOS still enumerated YouTube's window behind it, which
+        // was mistaken for a second pane). Our overlays are not TYPE_APPLICATION, so they never
+        // hide the pane they cover.
+        val covered = Region()
+        val appWindows = mutableListOf<PaneWindow>()
+        for (w in windows.sortedByDescending { it.layer }) {
+            if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
             val b = Rect().also { w.getBoundsInScreen(it) }
-            if (b.isEmpty) null else PaneWindow(pkg, b, w.isInPictureInPictureMode)
+            if (b.isEmpty) continue
+            val visible = Region(b).apply { op(covered, Region.Op.DIFFERENCE) }
+            covered.op(b, Region.Op.UNION)
+            if (visible.isEmpty) continue
+            val pkg = w.root?.packageName?.toString() ?: continue
+            if (pkg == packageName) continue
+            appWindows += PaneWindow(pkg, b, w.isInPictureInPictureMode)
         }
 
         if (isMultiWindow(appWindows)) {

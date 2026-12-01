@@ -434,7 +434,7 @@ class BlockActivity : AppCompatActivity() {
     private fun updateAppRuleUI() {
         val pkg = blockedPackage ?: run { finish(); return }
         val decision = EnforcementCoordinator.decide(pkg)
-        if (decision !is PolicyDecision.Blocked) { finish(); return }
+        if (decision !is PolicyDecision.Blocked) { returnToApp(pkg); return }
         if (BlockerAccessibilityService.blockModeFor(decision.reason) != BlockerAccessibilityService.BLOCK_MODE_APP_RULE) {
             finish(); return // a different restriction now governs; the service relaunches with it
         }
@@ -454,6 +454,20 @@ class BlockActivity : AppCompatActivity() {
             binding.tvSubMessage.text = getString(R.string.core_unblock_unknown)
             binding.progressTimer.progress = 100
         }
+    }
+
+    /**
+     * The block has lifted: go back to the app the user was in. BlockActivity's task is started
+     * from the accessibility service, so simply finishing it returns to the launcher (device
+     * finding, HyperOS 3); the launch intent instead brings the app's existing task to front.
+     */
+    private fun returnToApp(pkg: String) {
+        val launch = packageManager.getLaunchIntentForPackage(pkg)
+        if (launch != null && hasWindowFocus()) {
+            launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { startActivity(launch) }
+        }
+        finish()
     }
 
     private fun cooldownTotalMs(pkg: String, reason: BlockReason): Long? {
