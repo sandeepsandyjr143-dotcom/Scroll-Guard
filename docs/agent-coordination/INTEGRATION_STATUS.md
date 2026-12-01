@@ -7,9 +7,9 @@ Integration owner: Core (Claude Code). Nothing has been pushed to any remote.
 | Branch | Worktree | Head | State |
 |---|---|---|---|
 | `main` | `ScrollGuard-main` | `0d3740e` (= `origin/main`) | Untouched baseline |
-| `feature/sg-core` | `../ScrollGuard-core` | see `git log` (contract v1.1 @ `fd28649`) | Core complete pending device validation |
+| `feature/sg-core` | `../ScrollGuard-core` | see `git log` (contract v1.1 @ `fd28649`; merge-write fix `79acc31`) | Core complete pending device validation |
 | `feature/sg-ui` | `../ScrollGuard-ui` | `8de4346` (merge of core @ `410e974` into UI `4987241`) | Round 2 in progress, uncommitted |
-| `integration/sg-release` | — | not created | Blocked on Gate 6 |
+| `integration/sg-release` | `../ScrollGuard-integration` | `90ccf04` | Built; see that branch's copy of this file for Gates 6–7 |
 
 ## Gates
 
@@ -17,7 +17,7 @@ Integration owner: Core (Claude Code). Nothing has been pushed to any remote.
 |---|---|---|---|
 | 1 | Baseline recorded | PASS | `0d3740e`: 34/34 unit tests (clean detached worktree) |
 | 2 | Contract published before UI integration | PASS | v1.0 `44509b3`, v1.1 `fd28649` |
-| 3 | Core unit tests | PASS | 97/97 `./gradlew testDebugUnitTest` |
+| 3 | Core unit tests | PASS | 86/86 `./gradlew testDebugUnitTest` (an earlier report of 97 was an arithmetic error) |
 | 4 | Firestore rules (emulator) | PASS | 55/55 (5 new holes proven failing on old rules first) |
 | 5 | Core lint / builds | PASS | lintDebug 0 errors (50 warnings); debug APK; release APK unsigned (no keystore) |
 | 6 | UI branch review (below) | **PENDING** — waiting for Antigravity's round-2 commit | |
