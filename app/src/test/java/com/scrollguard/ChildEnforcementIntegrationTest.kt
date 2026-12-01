@@ -121,5 +121,17 @@ class ChildEnforcementIntegrationTest {
 
         // 6. Usage counters were persisted to Room (process-death recovery source).
         waitUntil("usage persisted") { runBlocking { db.ruleDao().getAllUsage() }.any { it.packageName == yt } }
+
+        // 7. Editing an existing rule (same primary key) reaches the engine and the UI statuses
+        //    (device finding, HyperOS 3: an edited allowance stayed at its old value).
+        assertEquals(RuleWriteResult.Saved,
+            AppRulesRepository.setPersonalRule(ctx, yt, "YouTube", AppRule.UsageCycle(15 * 60_000L, 3 * 60_000L)))
+        waitUntil("edited rule reached the engine") {
+            (EnforcementCoordinator.engine.rulesFor(yt).single { it.source == RuleSource.PERSONAL }.rule
+                as AppRule.UsageCycle).usageAllowanceMs == 15 * 60_000L
+        }
+        waitUntil("edited rule reached the UI statuses") {
+            AppRulesRepository.statusFor(yt)?.cycles?.any { it.allowanceMs == 15 * 60_000L } == true
+        }
     }
 }

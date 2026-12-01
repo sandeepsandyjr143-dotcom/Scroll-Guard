@@ -160,7 +160,13 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
         }
 
         fun getDatabase(context: Context): ScrollGuardDatabase {
+            // Double-checked: without the re-check inside the lock the accessibility service,
+            // EnforcementCoordinator and MainActivity racing at process start could each build an
+            // instance. Device finding (HyperOS 3): the coordinator then observed one instance's
+            // invalidation tracker while rule edits were written through another, so an edited
+            // rule never reached the engine until the next process start.
             return INSTANCE ?: synchronized(this) {
+                INSTANCE?.let { return it }
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     ScrollGuardDatabase::class.java,
