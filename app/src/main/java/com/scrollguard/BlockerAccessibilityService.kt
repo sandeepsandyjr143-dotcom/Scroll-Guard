@@ -10,6 +10,16 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Build
+import android.util.TypedValue
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -206,9 +216,10 @@ class BlockerAccessibilityService : AccessibilityService() {
         // Credits the open interval and flushes on CoreScope (never cancelled) — previously the
         // flush was launched on serviceScope and cancelled on the next line, losing up to 15 s.
         EnforcementCoordinator.shutdown()
-        hidePipBlockOverlay()
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { unregisterReceiver(packageReceiver) }
+        removeAllPaneOverlays()
+        releaseAudioFocus()
         liveConfigListeners.forEach { it.remove() }
         serviceJob.cancel()
         super.onDestroy()
@@ -247,84 +258,160 @@ class BlockerAccessibilityService : AccessibilityService() {
         EnforcementCoordinator.onObservation(activePkg, interactive, keyguardLocked)
         TimerState.tick(applicationContext)
 
-        if (!usable) { hidePipBlockOverlay(); return }
+        if (!usable) { updatePaneOverlays(emptyList()); return }
 
-        // Whether a blocked package was found only via the all-windows scan (PiP, or the
-        // non-active pane of split-screen). Platform PiP windows stay on top of BlockActivity, so
-        // an accessibility overlay is required as a visual + touch backstop in that case.
-        var requiresOverlayBackstop = false
-        val activeWindowBounds = activeRoot?.let { root -> Rect().also { root.getBoundsInScreen(it) } }
-
-        val activeDecision = activePkg?.let { EnforcementCoordinator.decide(it) }
-        if (activeDecision is PolicyDecision.Blocked) {
-            triggerBlock(activeDecision)
-        } else {
-            for (window in windows) {
-                val windowPkg = window.root?.packageName?.toString() ?: continue
-                if (windowPkg == activePkg || !isGenuineMultiWindowMatch(window, activeWindowBounds)) continue
-                val d = EnforcementCoordinator.decide(windowPkg)
-                if (d is PolicyDecision.Blocked) {
-                    triggerBlock(d)
-                    requiresOverlayBackstop = true
-                    break
-                }
-            }
+        // Visible app windows, excluding ScrollGuard's own. Device finding (HyperOS 3, split
+        // screen): the old full-screen overlay was focusable, became the active window, made
+        // activePkg == com.scrollguard, and the next pass removed it, so the blocked pane flashed
+        // black and then stayed usable.
+        val appWindows = windows.mapNotNull { w ->
+            if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) return@mapNotNull null
+            val pkg = w.root?.packageName?.toString() ?: return@mapNotNull null
+            if (pkg == packageName) return@mapNotNull null
+            val b = Rect().also { w.getBoundsInScreen(it) }
+            if (b.isEmpty) null else PaneWindow(pkg, b, w.isInPictureInPictureMode)
         }
 
-        if (requiresOverlayBackstop) showPipBlockOverlay() else hidePipBlockOverlay()
+        if (isMultiWindow(appWindows)) {
+            // Split screen or PiP: a full-screen, non-resizeable BlockActivity cannot reliably cover
+            // one pane, so cover exactly the blocked pane(s) and leave the other pane usable.
+            val blockedPanes = appWindows.mapNotNull { pw ->
+                (EnforcementCoordinator.decide(pw.pkg) as? PolicyDecision.Blocked)?.let { pw to it }
+            }
+            updatePaneOverlays(blockedPanes)
+        } else {
+            updatePaneOverlays(emptyList())
+            val activeDecision = activePkg?.let { EnforcementCoordinator.decide(it) }
+            if (activeDecision is PolicyDecision.Blocked) triggerBlock(activeDecision)
+        }
     }
 
+    private data class PaneWindow(val pkg: String, val bounds: Rect, val pip: Boolean)
+
     /**
-     * True only if [window] is a genuinely, concurrently-visible second window — real PiP, or the
-     * non-focused pane of a real split-screen layout — as opposed to a background app's window
-     * that getWindows() still reports though nothing of it is on screen (some OEM window managers
-     * keep a stopped activity's window enumerable for a while, which used to trigger the opaque
-     * overlay on ordinary single-window blocks).
+     * True only for genuinely concurrent app windows: real PiP, or two panes of a real split
+     * screen (non-overlapping bounds). Not a background app's window that some OEM window managers
+     * keep enumerable while it is fully covered (those overlap the foreground window).
      */
-    private fun isGenuineMultiWindowMatch(window: AccessibilityWindowInfo, activeBounds: Rect?): Boolean {
-        if (window.isInPictureInPictureMode) return true
-        if (activeBounds == null) return true
-        val windowBounds = Rect()
-        window.getBoundsInScreen(windowBounds)
-        if (windowBounds.isEmpty) return false
-        return !Rect.intersects(windowBounds, activeBounds)
+    private fun isMultiWindow(ws: List<PaneWindow>): Boolean {
+        if (ws.any { it.pip }) return true
+        for (i in ws.indices) for (j in i + 1 until ws.size) {
+            if (!Rect.intersects(ws[i].bounds, ws[j].bounds)) return true
+        }
+        return false
     }
 
-    // ── PiP/split-screen overlay backstop ───────────────────────────────
+    // ── Split-screen / PiP pane overlays ────────────────────────────────
 
-    private var pipOverlayView: View? = null
+    private class PaneOverlay(val key: String, val view: View, val message: TextView, val countdown: TextView)
+
+    private val paneOverlays = mutableListOf<PaneOverlay>()
+    private var audioFocusRequest: AudioFocusRequest? = null
 
     /**
-     * Full-screen, opaque TYPE_ACCESSIBILITY_OVERLAY (reserved for bound accessibility services;
-     * draws over PiP windows without SYSTEM_ALERT_WINDOW) shown only while a blocked app is
-     * visible in PiP / a split-screen pane.
+     * Covers exactly each blocked pane with an opaque, touch-consuming TYPE_ACCESSIBILITY_OVERLAY
+     * (reserved for bound accessibility services; draws over PiP without SYSTEM_ALERT_WINDOW).
+     * NOT_FOCUSABLE so it never becomes the active window. While any pane is covered, transient
+     * audio focus is held so the hidden app's playback pauses.
      */
-    private fun showPipBlockOverlay() {
-        if (pipOverlayView != null) return
+    private fun updatePaneOverlays(blocked: List<Pair<PaneWindow, PolicyDecision.Blocked>>) {
+        val keys = blocked.map { (pw, _) -> "${pw.pkg}@${pw.bounds.flattenToString()}" }
+        if (keys != paneOverlays.map { it.key }) {
+            removeAllPaneOverlays()
+            blocked.forEachIndexed { i, (pw, _) -> addPaneOverlay(keys[i], pw) }
+        }
+        if (paneOverlays.isNotEmpty()) {
+            val nowWall = EnforcementCoordinator.trusted.nowWallMs()
+            blocked.forEachIndexed { i, (_, d) ->
+                val o = paneOverlays.getOrNull(i) ?: return@forEachIndexed
+                o.message.setText(BlockActivity.messageFor(d.reason))
+                val until = d.unblockAtWallMs
+                o.countdown.text = if (until != null && until > nowWall)
+                    getString(R.string.core_unblock_in_format, TimerState.fmtTime((until - nowWall + 999) / 1000))
+                else ""
+            }
+            holdAudioFocus()
+        } else {
+            releaseAudioFocus()
+        }
+    }
+
+    private fun addPaneOverlay(key: String, pw: PaneWindow) {
         try {
             val wm = getSystemService(WINDOW_SERVICE) as WindowManager
-            val overlay = View(this).apply { setBackgroundColor(Color.BLACK) }
+            fun tv(sizeSp: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+                setTextColor(color)
+                gravity = Gravity.CENTER
+                if (bold) typeface = Typeface.DEFAULT_BOLD
+                setPadding(0, 8, 0, 8)
+            }
+            val label = runCatching {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(pw.pkg, 0)).toString()
+            }.getOrDefault(pw.pkg)
+            val title = tv(20f, Color.WHITE, bold = true).apply { text = getString(R.string.core_pane_blocked_title, label) }
+            val message = tv(15f, Color.rgb(200, 200, 200))
+            val countdown = tv(15f, Color.rgb(242, 140, 40), bold = true)
+            val home = Button(this).apply {
+                setText(R.string.core_pane_go_home)
+                setOnClickListener { performGlobalAction(GLOBAL_ACTION_HOME) }
+            }
+            val root = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(48, 48, 48, 48)
+                setBackgroundColor(Color.rgb(17, 17, 17))
+                isClickable = true // consume touches meant for the covered pane
+                addView(title); addView(message); addView(countdown); addView(home)
+            }
             val params = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
+                pw.bounds.width(), pw.bounds.height(),
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                0,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.OPAQUE
-            )
-            wm.addView(overlay, params)
-            pipOverlayView = overlay
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = pw.bounds.left
+                y = pw.bounds.top
+            }
+            wm.addView(root, params)
+            paneOverlays += PaneOverlay(key, root, message, countdown)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to show PiP/multi-window block overlay", e)
+            Log.e(TAG, "Failed to show pane block overlay", e)
         }
     }
 
-    private fun hidePipBlockOverlay() {
-        val view = pipOverlayView ?: return
-        pipOverlayView = null
-        try {
-            (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to remove PiP/multi-window block overlay", e)
+    private fun removeAllPaneOverlays() {
+        if (paneOverlays.isEmpty()) return
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        paneOverlays.forEach { o ->
+            try { wm.removeView(o.view) } catch (e: Exception) { Log.e(TAG, "Failed to remove pane overlay", e) }
+        }
+        paneOverlays.clear()
+    }
+
+    private fun holdAudioFocus() {
+        if (audioFocusRequest != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val am = getSystemService(AUDIO_SERVICE) as AudioManager
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setOnAudioFocusChangeListener { }
+            .build()
+        if (am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) audioFocusRequest = req
+    }
+
+    private fun releaseAudioFocus() {
+        val req = audioFocusRequest ?: return
+        audioFocusRequest = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            (getSystemService(AUDIO_SERVICE) as AudioManager).abandonAudioFocusRequest(req)
         }
     }
 

@@ -332,6 +332,8 @@
     <string name="core_block_personal_daily">You\'ve reached today\'s limit for this app.</string>
     <string name="core_block_personal_cycle">Cooldown. You\'ve used this app\'s time for now.</string>
     <string name="core_unblock_in_format">Available again in %1$s</string>
+    <string name="core_pane_blocked_title">%1$s is paused</string>
+    <string name="core_pane_go_home">Go to home screen</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
 
     <!-- Integration wiring (MainActivity per-app rules / health) -->
