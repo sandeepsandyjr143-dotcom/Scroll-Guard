@@ -84,6 +84,7 @@
 
             <RadioButton
                 android:id="@+id/rbRepeatingCycle"
+                android:buttonTint="@color/primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -94,6 +95,7 @@
 
             <RadioButton
                 android:id="@+id/rbDailyAllowance"
+                android:buttonTint="@color/primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingVertical="8dp"
@@ -103,6 +105,7 @@
 
             <RadioButton
                 android:id="@+id/rbAlwaysBlocked"
+                android:buttonTint="@color/primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingVertical="8dp"
