@@ -31,6 +31,9 @@ class BlockActivity : AppCompatActivity() {
         /** APP_RULE mode: BlockReason.name and wall-ms unblock time (-1 = unknown). */
         const val EXTRA_BLOCK_REASON = "extra_block_reason"
         const val EXTRA_UNBLOCK_AT_WALL_MS = "extra_unblock_at_wall_ms"
+
+        /** User-facing message for a block reason (shared with the split-screen pane overlay). */
+        fun messageFor(reason: BlockReason): Int = MessageTable.of(reason)
     }
 
     /** GENTLE dismiss becomes available only after GENTLE_DISMISS_DELAY_MS — for the on-screen
@@ -464,7 +467,10 @@ class BlockActivity : AppCompatActivity() {
             ?.let { (it.rule as com.scrollguard.engine.AppRule.UsageCycle).cooldownMs }
     }
 
-    private fun messageFor(reason: BlockReason): Int = when (reason) {
+    private fun messageFor(reason: BlockReason): Int = Companion.messageFor(reason)
+
+    private object MessageTable {
+        fun of(reason: BlockReason): Int = when (reason) {
         BlockReason.PARENT_IMMEDIATE -> R.string.core_block_parent_immediate
         BlockReason.PARENT_SCHEDULE -> R.string.core_block_parent_schedule
         BlockReason.PARENT_CYCLE_COOLDOWN -> R.string.core_block_parent_cycle
@@ -473,6 +479,7 @@ class BlockActivity : AppCompatActivity() {
         BlockReason.PERSONAL_CYCLE_COOLDOWN -> R.string.core_block_personal_cycle
         BlockReason.PARENT_DAILY_LIMIT -> R.string.parental_limit_reached
         BlockReason.FOCUS_TIMER -> R.string.focus_mode_active
+        }
     }
 
     // ── Common setup ────────────────────────────────────────────────────
