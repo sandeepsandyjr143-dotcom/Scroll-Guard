@@ -15,6 +15,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.zxing.BarcodeFormat
@@ -207,6 +210,7 @@ class ParentalControlActivity : AppCompatActivity() {
         // Parent Auth
         binding.btnSignIn.setOnClickListener { performParentSignIn() }
         binding.btnCreateAccount.setOnClickListener { performParentCreateAccount() }
+        binding.btnGoogleSignIn.setOnClickListener { performGoogleSignIn() }
         binding.btnForgotPassword.setOnClickListener { performPasswordReset() }
 
         // Parent Claim Code & QR Scan
@@ -668,12 +672,76 @@ class ParentalControlActivity : AppCompatActivity() {
         binding.layoutParentAuth.visibility = View.VISIBLE
     }
 
+    private val googleSignInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { activityResult ->
+        val task = GoogleSignIn.getSignedInAccountFromIntent(activityResult.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            val idToken = account?.idToken
+            if (idToken.isNullOrEmpty()) {
+                binding.progressAuth.visibility = View.GONE
+                Toast.makeText(this, getString(R.string.error_google_sign_in_failed), Toast.LENGTH_LONG).show()
+                return@registerForActivityResult
+            }
+            binding.progressAuth.visibility = View.VISIBLE
+            lifecycleScope.launch(Dispatchers.IO) {
+                val result = ParentalAuthManager.signInWithGoogle(idToken)
+                withContext(Dispatchers.Main) {
+                    binding.progressAuth.visibility = View.GONE
+                    if (result.isSuccess) {
+                        val uid = ParentalAuthManager.getCurrentUid()
+                        if (uid != null) {
+                            val config = ParentalConfig(role = "parent", isPaired = true, parentUid = uid)
+                            lifecycleScope.launch(Dispatchers.IO) { parentalDao.upsertConfig(config) }
+                            currentConfig = config
+                        }
+                        showFamilyHub()
+                    } else {
+                        Toast.makeText(
+                            this@ParentalControlActivity,
+                            friendlyErrorMessage(result.exceptionOrNull()),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+        } catch (e: ApiException) {
+            binding.progressAuth.visibility = View.GONE
+            if (e.statusCode != com.google.android.gms.common.api.CommonStatusCodes.CANCELED &&
+                e.statusCode != 12501 // GoogleSignInStatusCodes.SIGN_IN_CANCELLED
+            ) {
+                Log.e(TAG, "Google sign-in ApiException status=${e.statusCode}", e)
+                Toast.makeText(
+                    this,
+                    "${getString(R.string.error_google_sign_in_failed)} (code ${e.statusCode})",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun performGoogleSignIn() {
+        val webClientId = getString(R.string.default_web_client_id)
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(webClientId)
+            .requestEmail()
+            .build()
+        val client = GoogleSignIn.getClient(this, gso)
+        binding.progressAuth.visibility = View.VISIBLE
+        googleSignInLauncher.launch(client.signInIntent)
+    }
+
     private fun performParentSignIn() {
         val email = binding.etEmail.text?.toString()?.trim() ?: ""
         val password = binding.etPassword.text?.toString()?.trim() ?: ""
 
         if (email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, getString(R.string.error_invalid_email), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -708,6 +776,10 @@ class ParentalControlActivity : AppCompatActivity() {
 
         if (email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, getString(R.string.error_invalid_email), Toast.LENGTH_SHORT).show()
             return
         }
         if (password.length < 6) {
@@ -746,6 +818,21 @@ class ParentalControlActivity : AppCompatActivity() {
             getString(R.string.error_account_exists)
         is com.google.firebase.auth.FirebaseAuthWeakPasswordException ->
             getString(R.string.error_password_short)
+        is com.google.firebase.FirebaseNetworkException ->
+            getString(R.string.error_no_connection)
+        is com.google.firebase.FirebaseTooManyRequestsException ->
+            getString(R.string.error_too_many_requests)
+        is com.google.firebase.auth.FirebaseAuthException ->
+            when (e.errorCode) {
+                "ERROR_API_KEY_NOT_VALID",
+                "ERROR_APP_NOT_AUTHORIZED",
+                "ERROR_INVALID_API_KEY" ->
+                    getString(R.string.error_firebase_not_configured)
+                "ERROR_OPERATION_NOT_ALLOWED",
+                "ERROR_ADMIN_RESTRICTED_OPERATION" ->
+                    getString(R.string.error_auth_provider_disabled)
+                else -> getString(R.string.error_generic_retry)
+            }
         is com.google.firebase.firestore.FirebaseFirestoreException ->
             when (e.code) {
                 com.google.firebase.firestore.FirebaseFirestoreException.Code.UNAVAILABLE ->

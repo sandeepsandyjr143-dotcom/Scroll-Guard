@@ -252,6 +252,25 @@
                 android:textAllCaps="false"
                 app:cornerRadius="12dp" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/or_divider"
+                android:gravity="center"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginVertical="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoogleSignIn"
+                style="@style/ScrollGuard.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="@string/continue_with_google"
+                android:textAllCaps="false"
+                app:cornerRadius="12dp" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnForgotPassword"
                 style="@style/Widget.MaterialComponents.Button.TextButton"

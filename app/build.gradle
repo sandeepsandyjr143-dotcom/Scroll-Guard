@@ -151,6 +151,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-auth-ktx'
     implementation 'com.google.firebase:firebase-firestore-ktx'
     implementation 'com.google.firebase:firebase-messaging-ktx'
+    // Google Sign-In for Parent Auth
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
     // Crash reporting — there was previously no visibility into production crashes at all.
     // Requires Analytics as a transitive dependency of the Crashlytics SDK itself.
     implementation 'com.google.firebase:firebase-crashlytics-ktx'

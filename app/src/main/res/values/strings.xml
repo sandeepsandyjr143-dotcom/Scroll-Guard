@@ -357,4 +357,13 @@
     <string name="ui_health_missing_overlay">\"Display over other apps\" is off.</string>
     <string name="ui_health_missing_battery">Battery optimization may stop ScrollGuard in the background.</string>
     <string name="ui_configure_rules">Configure rules</string>
+
+    <!-- Google Sign-In & Auth Diagnostics -->
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="or_divider">OR</string>
+    <string name="error_google_sign_in_failed">Google sign-in failed. Please check your Google account and try again.</string>
+    <string name="error_invalid_email">Please enter a valid email address.</string>
+    <string name="error_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
+    <string name="error_firebase_not_configured">Firebase is not configured for this build (missing valid google-services.json).</string>
+    <string name="error_auth_provider_disabled">This sign-in method is disabled in Firebase Authentication.</string>
 </resources>

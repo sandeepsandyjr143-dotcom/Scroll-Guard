@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -82,6 +83,23 @@ object ParentalAuthManager {
             Result.success(user)
         } catch (e: Exception) {
             Log.e(TAG, "Email sign-in failed", e)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Signs in or creates a parent account using a Google ID token.
+     */
+    suspend fun signInWithGoogle(idToken: String): Result<FirebaseUser> {
+        return try {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val result = auth.signInWithCredential(credential).await()
+            val user = result.user
+                ?: return Result.failure(Exception("Google sign-in returned null user"))
+            Log.i(TAG, "Signed in parent with Google")
+            Result.success(user)
+        } catch (e: Exception) {
+            Log.e(TAG, "Google sign-in failed", e)
             Result.failure(e)
         }
     }
