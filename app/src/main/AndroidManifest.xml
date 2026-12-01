@@ -98,6 +98,7 @@
             android:name=".BlockActivity"
             android:exported="false"
             android:launchMode="singleTask"
+            android:taskAffinity="com.scrollguard.block"
             android:excludeFromRecents="true"
             android:resizeableActivity="false"
             android:theme="@style/Theme.ScrollGuard.Block" />
