@@ -531,6 +531,7 @@ class MainActivity : AppCompatActivity() {
         binding.rvAppStatuses.adapter = appStatusAdapter
         binding.rvAppStatuses.isNestedScrollingEnabled = false
         binding.btnAddPerAppRule.setOnClickListener { pickAppForNewRule() }
+        setupPrivacyFooter()
 
         val shownAt = System.currentTimeMillis()
         lifecycleScope.launch {
@@ -581,20 +582,34 @@ class MainActivity : AppCompatActivity() {
         binding.tvHealthStatusSubtitle.visibility = View.VISIBLE
     }
 
-    private fun pickAppForNewRule() {
-        lifecycleScope.launch {
-            val apps = withContext(Dispatchers.IO) { InstalledAppRepository.getEligibleApps(applicationContext) }
-            if (isFinishing || apps.isEmpty()) return@launch
-            AlertDialog.Builder(this@MainActivity)
-                .setTitle(R.string.ui_pick_app_for_rule)
-                .setItems(apps.map { it.label }.toTypedArray()) { _, which ->
-                    val app = apps[which]
-                    val existing = AppRulesRepository.statusFor(app.packageName)
-                    openPersonalRuleDialog(app.packageName, app.label, existing?.let(::personalRuleOf))
+    /** Plain-language privacy summary (works offline) with a link to the full hosted policy. */
+    private fun setupPrivacyFooter() {
+        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
+        binding.tvVersion.text = getString(R.string.ui_version_format, version ?: "?")
+        binding.cardPrivacy.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.ui_privacy_dialog_title)
+                .setMessage(R.string.ui_privacy_dialog_body)
+                .setPositiveButton(R.string.ui_privacy_read_full) { _, _ ->
+                    runCatching {
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.ui_privacy_policy_url))))
+                    }.onFailure { Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show() }
                 }
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.ui_close, null)
                 .show()
         }
+    }
+
+    private fun pickAppForNewRule() {
+        com.scrollguard.ui.rules.RuleAppPickerSheet(
+            context = this,
+            scope = lifecycleScope,
+            hasRule = { pkg -> AppRulesRepository.statusFor(pkg) != null },
+            onPicked = { pkg, label ->
+                val existing = AppRulesRepository.statusFor(pkg)
+                openPersonalRuleDialog(pkg, label, existing?.let(::personalRuleOf))
+            }
+        ).show()
     }
 
     private fun onStatusRowClicked(status: AppRuleStatus) {

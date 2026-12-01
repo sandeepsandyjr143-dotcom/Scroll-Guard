@@ -103,9 +103,9 @@ class AppTimerSettingsDialog(
         // Usage minutes steppers
         binding.btnUsageMinus.setOnClickListener {
             if (binding.rbRepeatingCycle.isChecked) {
-                usageMinutes = (usageMinutes - 5).coerceAtLeast(1)
+                usageMinutes = stepDown(usageMinutes)
             } else {
-                dailyAllowanceMinutes = (dailyAllowanceMinutes - 5).coerceAtLeast(1)
+                dailyAllowanceMinutes = stepDown(dailyAllowanceMinutes)
             }
             updateSteppersDisplay()
             updateRuleExplanations()
@@ -113,9 +113,9 @@ class AppTimerSettingsDialog(
 
         binding.btnUsagePlus.setOnClickListener {
             if (binding.rbRepeatingCycle.isChecked) {
-                usageMinutes = (usageMinutes + 5).coerceAtMost(1440)
+                usageMinutes = stepUp(usageMinutes)
             } else {
-                dailyAllowanceMinutes = (dailyAllowanceMinutes + 5).coerceAtMost(1440)
+                dailyAllowanceMinutes = stepUp(dailyAllowanceMinutes)
             }
             updateSteppersDisplay()
             updateRuleExplanations()
@@ -296,4 +296,16 @@ class AppTimerSettingsDialog(
         alert.show()
         return alert
     }
+
+    /**
+     * Minute stepper: 1-minute steps up to 5, then snaps to multiples of 5 (device finding: a
+     * flat +/-5 from 1 gave 6, 11, 16 and made 10 or 15 unreachable).
+     */
+    private fun stepUp(v: Int): Int = (if (v < 5) v + 1 else (v / 5 + 1) * 5).coerceAtMost(1440)
+
+    private fun stepDown(v: Int): Int = when {
+        v <= 5 -> v - 1
+        v % 5 != 0 -> v / 5 * 5
+        else -> v - 5
+    }.coerceAtLeast(1)
 }
