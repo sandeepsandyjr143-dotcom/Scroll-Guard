@@ -365,7 +365,16 @@ class BlockerAccessibilityService : AccessibilityService() {
             val countdown = tv(15f, Color.rgb(242, 140, 40), bold = true)
             val home = Button(this).apply {
                 setText(R.string.core_pane_go_home)
-                setOnClickListener { performGlobalAction(GLOBAL_ACTION_HOME) }
+                // A plain launcher intent, not performGlobalAction: the service performs no
+                // accessibility actions (docs/compliance/ACCESSIBILITY_SERVICE_COMPLIANCE.md).
+                setOnClickListener {
+                    runCatching {
+                        startActivity(
+                            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                }
             }
             val root = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
