@@ -269,6 +269,11 @@
                 android:layout_height="56dp"
                 android:text="@string/continue_with_google"
                 android:textAllCaps="false"
+                app:icon="@drawable/ic_google_g"
+                app:iconTint="@null"
+                app:iconSize="20dp"
+                app:iconPadding="12dp"
+                app:iconGravity="textStart"
                 app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton

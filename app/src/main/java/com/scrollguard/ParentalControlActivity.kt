@@ -358,12 +358,16 @@ class ParentalControlActivity : AppCompatActivity() {
                         // PERMISSION_DENIED, with the regenerate button just silently staying
                         // disabled forever (no error surfaced) instead of explaining what's
                         // actually wrong.
-                        if (ParentalAuthManager.isSignedIn()) {
-                            // Resuming waiting for pair — restore whatever code survived
-                            // rotation via onSaveInstanceState (Room never stores the raw code).
+                        if (pendingPairingCode != null && ParentalAuthManager.isSignedIn()) {
+                            // Rotation / process restore while the code is on screen — keep it.
                             showChildPairingView(config.familyId, pendingPairingCode)
                         } else {
-                            showChildNeedsRepair()
+                            // Not paired yet, so nothing is being enforced: open on the role choice
+                            // (parent login / create account, or child) instead of jumping straight
+                            // into a pairing code (device finding — a phone that once tapped
+                            // "Set up as Child" could never reach the parent login again).
+                            // "Set up as Child" resumes this same family (see setupAsChild).
+                            showRoleSelection()
                         }
                     } else {
                         showRoleSelection()
@@ -425,6 +429,14 @@ class ParentalControlActivity : AppCompatActivity() {
 
     private fun setupAsChild() {
         if (roleSetupInFlight) return
+        // Resume the unpaired family this device already created rather than creating another.
+        val pending = currentConfig
+        if (pending?.role == "child" && !pending.isPaired && pending.familyId != null &&
+            ParentalAuthManager.isSignedIn()
+        ) {
+            showChildPairingView(pending.familyId, pendingPairingCode)
+            return
+        }
         roleSetupInFlight = true
         showLoading(true)
         lifecycleScope.launch(Dispatchers.IO) {
@@ -499,25 +511,34 @@ class ParentalControlActivity : AppCompatActivity() {
             binding.tvQrHint.visibility = View.GONE
             binding.tvPairingCode.visibility = View.GONE
             binding.tvPairingStatus.visibility = View.GONE
-            binding.btnRegenerateCode.visibility = View.VISIBLE
-            binding.btnRegenerateCode.setOnClickListener {
-                binding.btnRegenerateCode.isEnabled = false
-                lifecycleScope.launch(Dispatchers.IO) {
-                    val result = PairingManager.regeneratePairingCode(familyId)
-                    withContext(Dispatchers.Main) {
-                        binding.btnRegenerateCode.isEnabled = true
-                        val newCode = result.getOrNull()
-                        if (newCode != null) {
-                            pendingPairingCode = newCode
-                            showChildPairingView(familyId, newCode)
-                        } else {
-                            Toast.makeText(
-                                this@ParentalControlActivity,
-                                getString(R.string.error_generate_code_failed),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
+            binding.btnRegenerateCode.visibility = View.GONE
+            binding.btnRegenerateCode.setOnClickListener { regenerateChildCode(familyId) }
+            // Device finding: reopening this screen showed only "Your Pairing Code" and a blank
+            // area until the child noticed and tapped "Get a New Code". Fetch one automatically;
+            // the button only appears if that attempt fails (e.g. offline).
+            regenerateChildCode(familyId)
+        }
+    }
+
+    private fun regenerateChildCode(familyId: String) {
+        binding.btnRegenerateCode.isEnabled = false
+        showLoading(true)
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = PairingManager.regeneratePairingCode(familyId)
+            withContext(Dispatchers.Main) {
+                showLoading(false)
+                binding.btnRegenerateCode.isEnabled = true
+                val newCode = result.getOrNull()
+                if (newCode != null) {
+                    pendingPairingCode = newCode
+                    showChildPairingView(familyId, newCode)
+                } else {
+                    binding.btnRegenerateCode.visibility = View.VISIBLE
+                    Toast.makeText(
+                        this@ParentalControlActivity,
+                        getString(R.string.error_generate_code_failed),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         }
@@ -667,8 +688,14 @@ class ParentalControlActivity : AppCompatActivity() {
         when {
             ParentalAuthManager.isParentSignedIn() -> onParentSignedIn()
             else -> {
-                // A leftover anonymous (child) session must not count as a parent login.
+                // A leftover anonymous (child) session must not count as a parent login, and an
+                // unpaired child setup on this device is abandoned in favour of the parent role.
                 if (ParentalAuthManager.isSignedIn()) ParentalAuthManager.signOut()
+                pairingListener?.remove()
+                pendingPairingCode = null
+                val parentPending = ParentalConfig(role = "parent", isPaired = false)
+                currentConfig = parentPending
+                lifecycleScope.launch(Dispatchers.IO) { parentalDao.upsertConfig(parentPending) }
                 showParentAuthView()
             }
         }
@@ -1628,11 +1655,16 @@ class ParentalControlActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             clearLocalParentalState()
             runCatching { googleSignInClient.signOut().await() }
+            // Keep this device's "parent" role so the login screen (email, Create Account and
+            // Continue with Google) comes straight back now and on every reopen until re-login.
+            val signedOutParent = ParentalConfig(role = "parent", isPaired = false)
+            parentalDao.upsertConfig(signedOutParent)
+            currentConfig = signedOutParent
             withContext(Dispatchers.Main) {
                 showLoading(false)
                 binding.etPassword.text?.clear()
                 Toast.makeText(this@ParentalControlActivity, getString(R.string.signed_out), Toast.LENGTH_SHORT).show()
-                showRoleSelection()
+                showParentAuthView()
             }
         }
     }
