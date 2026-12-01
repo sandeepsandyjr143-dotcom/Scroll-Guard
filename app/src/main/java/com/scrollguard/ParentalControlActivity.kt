@@ -667,6 +667,10 @@ class ParentalControlActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
             return
         }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, getString(R.string.error_invalid_email), Toast.LENGTH_SHORT).show()
+            return
+        }
 
         binding.progressAuth.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
@@ -699,6 +703,10 @@ class ParentalControlActivity : AppCompatActivity() {
 
         if (email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, getString(R.string.error_invalid_email), Toast.LENGTH_SHORT).show()
             return
         }
         if (password.length < 6) {
@@ -737,6 +745,21 @@ class ParentalControlActivity : AppCompatActivity() {
             getString(R.string.error_account_exists)
         is com.google.firebase.auth.FirebaseAuthWeakPasswordException ->
             getString(R.string.error_password_short)
+        is com.google.firebase.FirebaseNetworkException ->
+            getString(R.string.error_no_connection)
+        is com.google.firebase.FirebaseTooManyRequestsException ->
+            getString(R.string.error_too_many_requests)
+        is com.google.firebase.auth.FirebaseAuthException ->
+            when (e.errorCode) {
+                "ERROR_API_KEY_NOT_VALID",
+                "ERROR_APP_NOT_AUTHORIZED",
+                "ERROR_INVALID_API_KEY" ->
+                    getString(R.string.error_firebase_not_configured)
+                "ERROR_OPERATION_NOT_ALLOWED",
+                "ERROR_ADMIN_RESTRICTED_OPERATION" ->
+                    getString(R.string.error_auth_provider_disabled)
+                else -> getString(R.string.error_generic_retry)
+            }
         is com.google.firebase.firestore.FirebaseFirestoreException ->
             when (e.code) {
                 com.google.firebase.firestore.FirebaseFirestoreException.Code.UNAVAILABLE ->

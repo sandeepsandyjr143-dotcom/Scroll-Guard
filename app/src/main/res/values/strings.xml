@@ -312,4 +312,10 @@
     <string name="child_in_break">Break in progress</string>
     <string name="synced_active">Active</string>
     <string name="your_monitored_apps">YOUR MONITORED APPS</string>
+
+    <!-- Parental Auth Diagnostics -->
+    <string name="error_invalid_email">Please enter a valid email address.</string>
+    <string name="error_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
+    <string name="error_firebase_not_configured">Firebase is not configured for this build (missing valid google-services.json).</string>
+    <string name="error_auth_provider_disabled">This sign-in method is disabled in Firebase Authentication.</string>
 </resources>
