@@ -24,7 +24,7 @@
   <div class="nav"><a href="/">Home</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a><a href="/delete-account.html">Delete My Account</a></div>
 
   <h1>ScrollGuard Privacy Policy</h1>
-  <p class="updated">Last updated: August 31, 2026</p>
+  <p class="updated">Last updated: December 1, 2026</p>
 
   <p>ScrollGuard ("the app," "we," "us") is a screen-time and focus app with two features: a
   personal Focus Timer that anyone can use, and an optional Parental Control mode that lets a
@@ -33,13 +33,15 @@
   — not generic boilerplate.</p>
 
   <h2>1. What ScrollGuard does</h2>
-  <p><strong>Focus Timer</strong> (no account needed): you pick apps to restrict, set a lock cycle,
-  and the app blocks those apps on a schedule you control. This works entirely on your device —
-  nothing about your app selections, usage, or lock cycles is sent anywhere.</p>
+  <p><strong>Focus Timer and per-app limits</strong> (no account needed): you pick apps to restrict
+  and set a Focus session, a repeating usage cycle (for example 10 minutes of use, then a 2-minute
+  break), or a daily limit. This works entirely on your device — nothing about your app
+  selections, rules, usage, or cycles is sent anywhere.</p>
   <p><strong>Parental Control</strong> (optional, account required): a parent creates an account
-  and pairs with a child's device using a one-time code. The parent then sets daily time
-  allowances for specific apps on the child's device, and the child's device reports back how much
-  time has been used so the parent can see it.</p>
+  and pairs with a child's device using a one-time code. The parent then sets rules for specific apps
+  on the child's device — a daily time allowance, a repeating usage cycle, or "always blocked" — and
+  can approve requests for extra time. The child's device reports back how much time has been used
+  so the parent can see it.</p>
 
   <h2>2. Information we collect</h2>
 
@@ -52,7 +54,7 @@
   <table>
     <tr><th>Data</th><th>Why we collect it</th></tr>
     <tr><td>Email address and password</td><td>To create and secure your account (handled by Google Firebase Authentication)</td></tr>
-    <tr><td>The apps you choose to restrict and the time limits you set</td><td>To enforce your restrictions on the paired child device</td></tr>
+    <tr><td>The apps you choose to restrict and the rules you set (daily allowance, usage cycle, always blocked, extra time you approve)</td><td>To enforce your restrictions on the paired child device</td></tr>
     <tr><td>The child device's reported usage/consumption data</td><td>So you can see how much time has been used</td></tr>
     <tr><td>A device name for the paired device (e.g. "Alex's Phone")</td><td>So you can identify which device you're managing — this field is editable, so please avoid putting a child's full name in it if you'd rather not have that stored</td></tr>
   </table>
@@ -63,6 +65,8 @@
     <tr><td>An anonymous device identity</td><td>Created automatically to link your device to the pairing parent's account — this is not a personal account, has no email or password, and cannot be used to sign in anywhere else</td></tr>
     <tr><td>The list of apps installed on the device (names and package identifiers only)</td><td>So the parent can choose which apps to restrict — we don't see what you do inside those apps</td></tr>
     <tr><td>How much time is used in each restricted app, per day</td><td>To enforce the parent's time limits and let them see usage</td></tr>
+    <tr><td>Whether ScrollGuard's protection is currently switched on</td><td>So the parent knows if restrictions are actually being enforced</td></tr>
+    <tr><td>Requests the child sends (for example, asking for extra time)</td><td>So the parent can approve or deny them; deleted once answered</td></tr>
   </table>
 
   <h3>What we do NOT collect, from any device</h3>
@@ -86,8 +90,15 @@
   <p>ScrollGuard uses Android's Accessibility API for one purpose only: detecting which app is
   currently open on the screen, so it knows when to show a block screen. It does <strong>not</strong>
   read on-screen text, take screenshots, record what you do inside other apps, or perform any
-  actions on your behalf. Nothing this feature detects is ever sent off your device — the decision
-  to show a block screen is made entirely locally.</p>
+  actions on your behalf. The decision to show a block screen is made entirely on the device. What it
+  detects is never sent anywhere — except that, on a device paired as a child, the total time used
+  in parent-restricted apps is reported to the paired parent (see Section 2).</p>
+
+  <h3>Usage Access</h3>
+  <p>ScrollGuard can also use Android's Usage Access permission to read how long apps were used
+  today. This is used to keep time limits accurate (for example after the phone restarts) and to
+  show you your own usage when choosing apps. It stays on the device, except for the per-app totals
+  of parent-restricted apps on a paired child device.</p>
 
   <h2>5. Analytics and crash reporting</h2>
   <p>We use Firebase Crashlytics to learn about app crashes so we can fix them — this includes
