@@ -194,12 +194,17 @@ class ParentalControlActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         pairingListener?.remove()
-        dashboardConfigListener?.remove()
-        dashboardAppsListener?.remove()
-        dashboardStatusListener?.remove()
-        dashboardRequestsListener?.remove()
+        removeDashboardListeners()
         unpairRequestListener?.remove()
         super.onDestroy()
+    }
+
+    /** Detaches the parent dashboard's Firestore listeners (they'd fail PERMISSION_DENIED once signed out). */
+    private fun removeDashboardListeners() {
+        dashboardConfigListener?.remove(); dashboardConfigListener = null
+        dashboardAppsListener?.remove(); dashboardAppsListener = null
+        dashboardStatusListener?.remove(); dashboardStatusListener = null
+        dashboardRequestsListener?.remove(); dashboardRequestsListener = null
     }
 
     private fun setupUI() {
@@ -238,7 +243,10 @@ class ParentalControlActivity : AppCompatActivity() {
         binding.rvFamilyHub.adapter = familyHubAdapter
         
         binding.btnPairAnotherChild.setOnClickListener { showParentPairingView() }
-        binding.btnFamilyHubSignOut.setOnClickListener { confirmDeleteAccount() }
+        // This button is labelled "Sign Out" — it was wired to confirmDeleteAccount(), so a parent
+        // trying to sign out was walked into permanently deleting their account and family data.
+        binding.btnFamilyHubSignOut.setOnClickListener { confirmParentSignOut() }
+        binding.btnSignOutFromPairing.setOnClickListener { confirmParentSignOut() }
 
         // Parent Dashboard
         binding.rvRestrictedApps.layoutManager = LinearLayoutManager(this)
@@ -361,12 +369,8 @@ class ParentalControlActivity : AppCompatActivity() {
                         showRoleSelection()
                     }
                 } else if (config.role == "parent") {
-                    if (ParentalAuthManager.isSignedIn()) {
-                        if (config.isPaired) {
-                            showFamilyHub()
-                        } else {
-                            showParentPairingView()
-                        }
+                    if (ParentalAuthManager.isParentSignedIn()) {
+                        showFamilyHub()
                     } else {
                         showParentAuthView()
                     }
@@ -660,77 +664,121 @@ class ParentalControlActivity : AppCompatActivity() {
     // ── Parent Flow ─────────────────────────────────────────────────────
 
     private fun setupAsParent() {
-        if (ParentalAuthManager.isSignedIn()) {
-            showParentPairingView()
-        } else {
-            showParentAuthView()
+        when {
+            ParentalAuthManager.isParentSignedIn() -> onParentSignedIn()
+            else -> {
+                // A leftover anonymous (child) session must not count as a parent login.
+                if (ParentalAuthManager.isSignedIn()) ParentalAuthManager.signOut()
+                showParentAuthView()
+            }
         }
     }
 
     private fun showParentAuthView() {
         hideAllViews()
+        setAuthBusy(false)
         binding.layoutParentAuth.visibility = View.VISIBLE
     }
+
+    /** Disables every auth button while a request is in flight so double taps can't race. */
+    private fun setAuthBusy(busy: Boolean) {
+        binding.progressAuth.visibility = if (busy) View.VISIBLE else View.GONE
+        binding.btnSignIn.isEnabled = !busy
+        binding.btnCreateAccount.isEnabled = !busy
+        binding.btnGoogleSignIn.isEnabled = !busy
+        binding.btnForgotPassword.isEnabled = !busy
+    }
+
+    /**
+     * Single landing path for every successful parent sign-in / sign-up (email, Google, or a
+     * still-valid session): persist the parent role so the next launch skips the login screen,
+     * then open the Family Hub (which falls through to the pairing screen when no child is paired).
+     */
+    private fun onParentSignedIn() {
+        val uid = ParentalAuthManager.getCurrentUid() ?: run { showParentAuthView(); return }
+        val config = ParentalConfig(role = "parent", isPaired = true, parentUid = uid)
+        currentConfig = config
+        lifecycleScope.launch(Dispatchers.IO) { parentalDao.upsertConfig(config) }
+        showFamilyHub()
+    }
+
+    private val googleSignInClient by lazy {
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(getString(R.string.default_web_client_id))
+            .requestEmail()
+            .build()
+        GoogleSignIn.getClient(this, gso)
+    }
+
+    /** What the pending Google account picker result is for. */
+    private var googleFlowForDelete = false
 
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { activityResult ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(activityResult.data)
-        try {
-            val account = task.getResult(ApiException::class.java)
-            val idToken = account?.idToken
-            if (idToken.isNullOrEmpty()) {
-                binding.progressAuth.visibility = View.GONE
-                Toast.makeText(this, getString(R.string.error_google_sign_in_failed), Toast.LENGTH_LONG).show()
-                return@registerForActivityResult
-            }
-            binding.progressAuth.visibility = View.VISIBLE
-            lifecycleScope.launch(Dispatchers.IO) {
-                val result = ParentalAuthManager.signInWithGoogle(idToken)
-                withContext(Dispatchers.Main) {
-                    binding.progressAuth.visibility = View.GONE
-                    if (result.isSuccess) {
-                        val uid = ParentalAuthManager.getCurrentUid()
-                        if (uid != null) {
-                            val config = ParentalConfig(role = "parent", isPaired = true, parentUid = uid)
-                            lifecycleScope.launch(Dispatchers.IO) { parentalDao.upsertConfig(config) }
-                            currentConfig = config
-                        }
-                        showFamilyHub()
-                    } else {
-                        Toast.makeText(
-                            this@ParentalControlActivity,
-                            friendlyErrorMessage(result.exceptionOrNull()),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-            }
+        val forDelete = googleFlowForDelete
+        googleFlowForDelete = false
+        val idToken = try {
+            GoogleSignIn.getSignedInAccountFromIntent(activityResult.data)
+                .getResult(ApiException::class.java)?.idToken
         } catch (e: ApiException) {
-            binding.progressAuth.visibility = View.GONE
-            if (e.statusCode != com.google.android.gms.common.api.CommonStatusCodes.CANCELED &&
-                e.statusCode != 12501 // GoogleSignInStatusCodes.SIGN_IN_CANCELLED
-            ) {
+            setAuthBusy(false)
+            showLoading(false)
+            // 12501 = GoogleSignInStatusCodes.SIGN_IN_CANCELLED (user backed out) — not an error.
+            if (e.statusCode != com.google.android.gms.common.api.CommonStatusCodes.CANCELED && e.statusCode != 12501) {
                 Log.e(TAG, "Google sign-in ApiException status=${e.statusCode}", e)
-                Toast.makeText(
-                    this,
-                    "${getString(R.string.error_google_sign_in_failed)} (code ${e.statusCode})",
-                    Toast.LENGTH_LONG
-                ).show()
+                val msg = when (e.statusCode) {
+                    com.google.android.gms.common.api.CommonStatusCodes.NETWORK_ERROR -> getString(R.string.error_no_connection)
+                    // 10 = DEVELOPER_ERROR: this build's signing SHA-1 isn't registered in Firebase.
+                    10 -> getString(R.string.error_google_not_configured)
+                    else -> "${getString(R.string.error_google_sign_in_failed)} (code ${e.statusCode})"
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            }
+            return@registerForActivityResult
+        }
+        if (idToken.isNullOrEmpty()) {
+            setAuthBusy(false)
+            showLoading(false)
+            Toast.makeText(this, getString(R.string.error_google_sign_in_failed), Toast.LENGTH_LONG).show()
+            return@registerForActivityResult
+        }
+        if (forDelete) {
+            performDeleteAccount { ParentalAuthManager.reauthenticateWithGoogle(idToken) }
+            return@registerForActivityResult
+        }
+        setAuthBusy(true)
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = ParentalAuthManager.signInWithGoogle(idToken)
+            withContext(Dispatchers.Main) {
+                setAuthBusy(false)
+                if (result.isSuccess) {
+                    onParentSignedIn()
+                } else {
+                    Toast.makeText(
+                        this@ParentalControlActivity,
+                        friendlyErrorMessage(result.exceptionOrNull()),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
 
-    private fun performGoogleSignIn() {
-        val webClientId = getString(R.string.default_web_client_id)
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(webClientId)
-            .requestEmail()
-            .build()
-        val client = GoogleSignIn.getClient(this, gso)
-        binding.progressAuth.visibility = View.VISIBLE
-        googleSignInLauncher.launch(client.signInIntent)
+    /**
+     * Launches the Google account picker. The cached Google account is cleared first so the
+     * picker always appears — otherwise, after signing out, "Continue with Google" silently
+     * re-used the previous account and a parent could never switch accounts.
+     */
+    private fun launchGoogleAccountPicker(forDelete: Boolean) {
+        googleFlowForDelete = forDelete
+        if (!forDelete) setAuthBusy(true)
+        googleSignInClient.signOut().addOnCompleteListener {
+            googleSignInLauncher.launch(googleSignInClient.signInIntent)
+        }
     }
+
+    private fun performGoogleSignIn() = launchGoogleAccountPicker(forDelete = false)
 
     private fun performParentSignIn() {
         val email = binding.etEmail.text?.toString()?.trim() ?: ""
@@ -745,20 +793,13 @@ class ParentalControlActivity : AppCompatActivity() {
             return
         }
 
-        binding.progressAuth.visibility = View.VISIBLE
+        setAuthBusy(true)
         lifecycleScope.launch(Dispatchers.IO) {
             val result = ParentalAuthManager.signInWithEmail(email, password)
             withContext(Dispatchers.Main) {
-                binding.progressAuth.visibility = View.GONE
+                setAuthBusy(false)
                 if (result.isSuccess) {
-                    val uid = ParentalAuthManager.getCurrentUid()
-                    if (uid != null) {
-                        // We sign in as a parent, assume paired if we reach here
-                        val config = ParentalConfig(role = "parent", isPaired = true, parentUid = uid)
-                        lifecycleScope.launch(Dispatchers.IO) { parentalDao.upsertConfig(config) }
-                        currentConfig = config
-                    }
-                    showFamilyHub()
+                    onParentSignedIn()
                 } else {
                     Toast.makeText(
                         this@ParentalControlActivity,
@@ -787,13 +828,15 @@ class ParentalControlActivity : AppCompatActivity() {
             return
         }
 
-        binding.progressAuth.visibility = View.VISIBLE
+        setAuthBusy(true)
         lifecycleScope.launch(Dispatchers.IO) {
             val result = ParentalAuthManager.createAccount(email, password)
             withContext(Dispatchers.Main) {
-                binding.progressAuth.visibility = View.GONE
+                setAuthBusy(false)
                 if (result.isSuccess) {
-                    showParentPairingView()
+                    // Previously went straight to the pairing view without saving the parent role,
+                    // so reopening the screen dropped the new parent back at role selection.
+                    onParentSignedIn()
                 } else {
                     Toast.makeText(
                         this@ParentalControlActivity,
@@ -811,13 +854,16 @@ class ParentalControlActivity : AppCompatActivity() {
      * error text a non-technical user can't act on.
      */
     private fun friendlyErrorMessage(e: Throwable?): String = when (e) {
+        // WeakPassword extends InvalidCredentials, so it must be matched first.
+        is com.google.firebase.auth.FirebaseAuthWeakPasswordException ->
+            getString(R.string.error_password_short)
+        is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException ->
+            getString(R.string.error_recent_login_required)
         is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException,
         is com.google.firebase.auth.FirebaseAuthInvalidUserException ->
             getString(R.string.error_invalid_credentials)
         is com.google.firebase.auth.FirebaseAuthUserCollisionException ->
             getString(R.string.error_account_exists)
-        is com.google.firebase.auth.FirebaseAuthWeakPasswordException ->
-            getString(R.string.error_password_short)
         is com.google.firebase.FirebaseNetworkException ->
             getString(R.string.error_no_connection)
         is com.google.firebase.FirebaseTooManyRequestsException ->
@@ -860,16 +906,20 @@ class ParentalControlActivity : AppCompatActivity() {
     private fun performPasswordReset() {
         val email = binding.etEmail.text?.toString()?.trim() ?: ""
         if (email.isEmpty()) {
-            Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error_enter_email_for_reset), Toast.LENGTH_SHORT).show()
             return
         }
-        binding.progressAuth.visibility = View.VISIBLE
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, getString(R.string.error_invalid_email), Toast.LENGTH_SHORT).show()
+            return
+        }
+        setAuthBusy(true)
         lifecycleScope.launch(Dispatchers.IO) {
             // Result intentionally unused for branching: the same neutral message is shown
             // whether or not an account exists for this email, to avoid account enumeration.
             ParentalAuthManager.sendPasswordResetEmail(email)
             withContext(Dispatchers.Main) {
-                binding.progressAuth.visibility = View.GONE
+                setAuthBusy(false)
                 Toast.makeText(this@ParentalControlActivity, getString(R.string.password_reset_sent), Toast.LENGTH_LONG).show()
             }
         }
@@ -1009,8 +1059,12 @@ class ParentalControlActivity : AppCompatActivity() {
         binding.layoutFamilyHub.visibility = View.VISIBLE
         showLoading(true)
         
-        val uid = ParentalAuthManager.getCurrentUid() ?: return
-        
+        val uid = ParentalAuthManager.getCurrentUid() ?: run {
+            showLoading(false)
+            showParentAuthView()
+            return
+        }
+
         firestore.collection("families")
             .whereEqualTo("parentUid", uid)
             .get()
@@ -1435,7 +1489,17 @@ class ParentalControlActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.delete_my_account))
             .setMessage(getString(R.string.delete_account_confirm_message))
-            .setPositiveButton(getString(R.string.delete_my_account)) { _, _ -> promptPasswordAndDeleteAccount() }
+            .setPositiveButton(getString(R.string.delete_my_account)) { _, _ ->
+                // Google accounts have no password to re-enter — re-confirm through the Google
+                // account picker instead (previously this always asked for a password, so a parent
+                // who signed up with Google could never delete their account).
+                if (ParentalAuthManager.hasPasswordProvider()) {
+                    promptPasswordAndDeleteAccount()
+                } else {
+                    showLoading(true)
+                    launchGoogleAccountPicker(forDelete = true)
+                }
+            }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
@@ -1467,17 +1531,16 @@ class ParentalControlActivity : AppCompatActivity() {
                     Toast.makeText(this, getString(R.string.error_fill_fields), Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                performDeleteAccount(password)
+                performDeleteAccount { ParentalAuthManager.reauthenticateWithPassword(password) }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun performDeleteAccount(password: String) {
+    private fun performDeleteAccount(reauthenticate: suspend () -> Result<Unit>) {
         showLoading(true)
-        val fid = currentConfig?.familyId
         lifecycleScope.launch(Dispatchers.IO) {
-            val reauth = ParentalAuthManager.reauthenticateWithPassword(password)
+            val reauth = reauthenticate()
             if (reauth.isFailure) {
                 withContext(Dispatchers.Main) {
                     showLoading(false)
@@ -1493,8 +1556,31 @@ class ParentalControlActivity : AppCompatActivity() {
             // Delete Firestore data BEFORE the Auth identity — Firestore rules key everything off
             // request.auth.uid, which stops existing the instant deleteCurrentUser() succeeds, so
             // doing it in the other order would leave this family's data orphaned and undeletable.
-            if (fid != null) {
-                PairingManager.unpair(fid)
+            // Every family this parent owns is removed (Family Hub supports several children; the
+            // old code only removed currentConfig.familyId, which is null after a plain sign-in).
+            val uid = ParentalAuthManager.getCurrentUid()
+            val familyIds = buildSet {
+                currentConfig?.familyId?.let { add(it) }
+                if (uid != null) {
+                    runCatching {
+                        firestore.collection("families").whereEqualTo("parentUid", uid).get().await()
+                            .documents.forEach { add(it.id) }
+                    }.onFailure { Log.w(TAG, "Could not list families before account deletion", it) }
+                }
+            }
+            val unpairFailed = familyIds.map { PairingManager.unpair(it) }.any { it.isFailure }
+            if (unpairFailed) {
+                // Stop here rather than deleting the identity: with the account gone, whatever
+                // family data survived could never be deleted by anyone.
+                withContext(Dispatchers.Main) {
+                    showLoading(false)
+                    Toast.makeText(
+                        this@ParentalControlActivity,
+                        getString(R.string.error_change_not_saved, getString(R.string.error_no_connection)),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                return@launch
             }
 
             val deleted = ParentalAuthManager.deleteCurrentUser()
@@ -1511,10 +1597,41 @@ class ParentalControlActivity : AppCompatActivity() {
             }
 
             clearLocalParentalState()
+            runCatching { googleSignInClient.revokeAccess().await() }
 
             withContext(Dispatchers.Main) {
                 showLoading(false)
                 Toast.makeText(this@ParentalControlActivity, getString(R.string.delete_account_success), Toast.LENGTH_LONG).show()
+                showRoleSelection()
+            }
+        }
+    }
+
+    // ── Parent sign-out ──────────────────────────────────────────────────
+
+    private fun confirmParentSignOut() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.sign_out))
+            .setMessage(getString(R.string.sign_out_confirm))
+            .setPositiveButton(getString(R.string.sign_out)) { _, _ -> performParentSignOut() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * Signs the parent out of this device only. Paired children and their rules are untouched —
+     * the child keeps enforcing the last-synced policy, and the parent can sign back in anywhere.
+     */
+    private fun performParentSignOut() {
+        removeDashboardListeners()
+        showLoading(true)
+        lifecycleScope.launch(Dispatchers.IO) {
+            clearLocalParentalState()
+            runCatching { googleSignInClient.signOut().await() }
+            withContext(Dispatchers.Main) {
+                showLoading(false)
+                binding.etPassword.text?.clear()
+                Toast.makeText(this@ParentalControlActivity, getString(R.string.signed_out), Toast.LENGTH_SHORT).show()
                 showRoleSelection()
             }
         }

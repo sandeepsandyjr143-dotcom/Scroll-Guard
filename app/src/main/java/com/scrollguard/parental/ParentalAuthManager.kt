@@ -11,7 +11,7 @@ import kotlinx.coroutines.tasks.await
  * Wrapper around Firebase Auth for parental control identity management.
  *
  * - **Child devices** use anonymous auth (no email/password required).
- * - **Parent devices** use email/password auth.
+ * - **Parent devices** use email/password or Google auth.
  * - Both identities are bound into the family document at pairing time.
  */
 object ParentalAuthManager {
@@ -27,6 +27,18 @@ object ParentalAuthManager {
 
     /** Returns true if there is a currently signed-in user. */
     fun isSignedIn(): Boolean = auth.currentUser != null
+
+    /**
+     * True only for a real parent identity (email/password or Google). An anonymous session is a
+     * child identity — e.g. left over from tapping "This is my child's device" and backing out —
+     * and must never be treated as a signed-in parent (it would skip the login screen and claim
+     * children under a throwaway anonymous uid the parent can never sign back into).
+     */
+    fun isParentSignedIn(): Boolean = auth.currentUser?.let { !it.isAnonymous } ?: false
+
+    /** True when the current account can re-authenticate with a password (has the password provider). */
+    fun hasPasswordProvider(): Boolean =
+        auth.currentUser?.providerData?.any { it.providerId == EmailAuthProvider.PROVIDER_ID } == true
 
     // ── Child (anonymous) ───────────────────────────────────────────────
 
@@ -100,6 +112,21 @@ object ParentalAuthManager {
             Result.success(user)
         } catch (e: Exception) {
             Log.e(TAG, "Google sign-in failed", e)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Re-authenticates the current (Google) parent with a fresh Google ID token — required before
+     * [deleteCurrentUser] for accounts that have no password to re-enter.
+     */
+    suspend fun reauthenticateWithGoogle(idToken: String): Result<Unit> {
+        return try {
+            val user = auth.currentUser ?: return Result.failure(Exception("Not signed in"))
+            user.reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Google re-authentication failed", e)
             Result.failure(e)
         }
     }

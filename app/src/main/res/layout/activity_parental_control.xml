@@ -367,6 +367,17 @@
                 android:layout_marginTop="16dp"
                 android:visibility="gone" />
 
+            <!-- Sign Out (a parent with no paired child previously had no way out but deleting the account) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSignOutFromPairing"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="24dp"
+                android:text="@string/sign_out"
+                android:textColor="@color/text_secondary"
+                android:textAllCaps="false" />
+
             <!-- Delete Account Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDeleteAccountFromPairing"
@@ -376,7 +387,7 @@
                 android:text="@string/delete_my_account"
                 android:textColor="@color/error"
                 android:textAllCaps="false"
-                android:layout_marginTop="24dp" />
+                android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <!-- Parent Family Hub (Multi-Child) -->

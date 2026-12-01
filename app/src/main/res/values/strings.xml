@@ -365,5 +365,10 @@
     <string name="error_invalid_email">Please enter a valid email address.</string>
     <string name="error_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
     <string name="error_firebase_not_configured">Firebase is not configured for this build (missing valid google-services.json).</string>
+    <string name="error_google_not_configured">Google sign-in is not available in this version of the app. Please use email and password instead.</string>
+    <string name="error_recent_login_required">For your security, please sign in again and retry.</string>
+    <string name="error_enter_email_for_reset">Enter your email address above, then tap \"Forgot password\" again.</string>
+    <string name="sign_out_confirm">Sign out of your parent account on this device? Your children stay paired and their rules keep working.</string>
+    <string name="signed_out">Signed out</string>
     <string name="error_auth_provider_disabled">This sign-in method is disabled in Firebase Authentication.</string>
 </resources>
