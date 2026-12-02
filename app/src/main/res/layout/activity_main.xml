@@ -5,10 +5,59 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sg_background"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:titleTextColor="@color/sg_text_primary">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_minutemine_mark" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings_title"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/sg_text_primary" />
+        </com.google.android.material.appbar.MaterialToolbar>
+    </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="80dp"
         android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
@@ -16,627 +65,554 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
 
-            <!-- Timer Card -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/ScrollGuard.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="32dp">
-
-                    <TextView
-                        android:id="@+id/tvPhase"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/ready"
-                        android:textColor="@color/accent"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.3"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tvTimer"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary"
-                        android:textSize="56sp"
-                        android:textStyle="bold"
-                        android:fontFamily="sans-serif-condensed-light"
-                        android:layout_marginVertical="16dp"
-                        tools:text="00:45:00" />
-
-                    <TextView
-                        android:id="@+id/tvSub"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/select_apps_start"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp"
-                        android:gravity="center" />
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Quick Actions Row -->
+            <!-- ═══ HOME TAB ═════════════════════════════════════════════════════════════ -->
             <LinearLayout
+                android:id="@+id/layoutHomeTab"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="24dp">
+                android:orientation="vertical">
 
+                <!-- Protection Health / Permissions Banner -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/btnApps"
+                    android:id="@+id/cardPermissions"
                     style="@style/ScrollGuard.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="@string/choose_apps">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="@string/apps_label"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:lines="2"
-                        android:paddingHorizontal="4dp"
-                        app:drawableTopCompat="@android:drawable/ic_menu_agenda"
-                        app:drawableTint="@color/primary"
-                        android:drawablePadding="8dp" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/btnStats"
-                    style="@style/ScrollGuard.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_weight="1"
-                    android:layout_marginHorizontal="4dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="@string/analytics">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="@string/analytics"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:lines="2"
-                        android:paddingHorizontal="4dp"
-                        app:drawableTopCompat="@android:drawable/ic_menu_sort_by_size"
-                        app:drawableTint="@color/primary"
-                        android:drawablePadding="8dp" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/btnParental"
-                    style="@style/ScrollGuard.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="@string/parental_control">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="@string/parental_control"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:lines="2"
-                        android:paddingHorizontal="4dp"
-                        app:drawableTopCompat="@android:drawable/ic_menu_manage"
-                        app:drawableTint="@color/primary"
-                        android:drawablePadding="8dp" />
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <!-- Configuration Card -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/ScrollGuard.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp">
-                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginBottom="16dp">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="@string/focus_configuration"
-                            android:textColor="@color/text_secondary"
-                            android:textStyle="bold"
-                            android:textSize="12sp"
-                            android:letterSpacing="0.1"/>
-                        <ImageButton
-                            android:id="@+id/btnTimeLimitInfo"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="-8dp"
-                            android:padding="10dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@android:drawable/ic_menu_info_details"
-                            app:tint="@color/text_secondary"
-                            android:contentDescription="@string/cd_info" />
-                    </LinearLayout>
+                    android:layout_marginBottom="16dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginBottom="12dp">
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="@string/free_time_min"
-                            android:textColor="@color/text_primary" />
-                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/tvPermissionsCardTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            app:cardCornerRadius="24dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/bg_surface_intense">
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:gravity="center_vertical">
-                            <Button
-                                android:id="@+id/btnFreeMinus"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:text="@string/symbol_minus"
-                                android:textSize="20sp"
-                                android:textColor="@color/text_primary"
-                                android:minWidth="0dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:contentDescription="@string/cd_decrease_free"/>
-                            <TextView
-                                android:id="@+id/tvFreeMin"
-                                android:layout_width="50dp"
-                                android:layout_height="wrap_content"
-                                tools:text="60"
-                                android:textColor="@color/text_primary"
-                                android:textSize="18sp"
-                                android:textStyle="bold"
-                                android:gravity="center"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/cd_edit_free_minutes"/>
-                            <Button
-                                android:id="@+id/btnFreePlus"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:text="@string/symbol_plus"
-                                android:textSize="20sp"
-                                android:textColor="@color/text_primary"
-                                android:minWidth="0dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:contentDescription="@string/cd_increase_free"/>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="@string/lock_time_min"
-                            android:textColor="@color/text_primary" />
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="24dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/bg_surface_intense">
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:gravity="center_vertical">
-                            <Button
-                                android:id="@+id/btnLockMinus"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:text="@string/symbol_minus"
-                                android:textSize="20sp"
-                                android:textColor="@color/text_primary"
-                                android:minWidth="0dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:contentDescription="@string/cd_decrease_lock"/>
-                            <TextView
-                                android:id="@+id/tvLockMin"
-                                android:layout_width="50dp"
-                                android:layout_height="wrap_content"
-                                tools:text="10"
-                                android:textColor="@color/text_primary"
-                                android:textSize="18sp"
-                                android:textStyle="bold"
-                                android:gravity="center"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/cd_edit_lock_minutes"/>
-                            <Button
-                                android:id="@+id/btnLockPlus"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:text="@string/symbol_plus"
-                                android:textSize="20sp"
-                                android:textColor="@color/text_primary"
-                                android:minWidth="0dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:contentDescription="@string/cd_increase_lock"/>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="12dp">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="@string/allow_time_min"
-                            android:textColor="@color/text_primary" />
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:cardCornerRadius="24dp"
-                            app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/bg_surface_intense">
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal"
-                                android:gravity="center_vertical">
-                            <Button
-                                android:id="@+id/btnAllowMinus"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:text="@string/symbol_minus"
-                                android:textSize="20sp"
-                                android:textColor="@color/text_primary"
-                                android:minWidth="0dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:contentDescription="@string/cd_decrease_break"/>
-                            <TextView
-                                android:id="@+id/tvAllowMin"
-                                android:layout_width="50dp"
-                                android:layout_height="wrap_content"
-                                tools:text="2"
-                                android:textColor="@color/text_primary"
-                                android:textSize="18sp"
-                                android:textStyle="bold"
-                                android:gravity="center"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="?attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/cd_edit_break_minutes"/>
-                            <Button
-                                android:id="@+id/btnAllowPlus"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:text="@string/symbol_plus"
-                                android:textSize="20sp"
-                                android:textColor="@color/text_primary"
-                                android:minWidth="0dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:contentDescription="@string/cd_increase_break"/>
-                            </LinearLayout>
-                        </com.google.android.material.card.MaterialCardView>
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/toggleStrictness"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        app:singleSelection="true"
-                        app:selectionRequired="true">
-                        <Button
-                            android:id="@+id/btnGentle"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="@string/gentle"
-                            android:textColor="@color/strictness_toggle_text"
-                            app:backgroundTint="@color/strictness_toggle_background"
-                            app:cornerRadius="24dp"
-                            app:strokeWidth="1.5dp"
-                            app:strokeColor="@color/strictness_toggle_stroke"/>
-                        <Button
-                            android:id="@+id/btnNuclear"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="@string/nuclear"
-                            android:textColor="@color/strictness_toggle_text"
-                            app:backgroundTint="@color/strictness_toggle_background"
-                            app:cornerRadius="24dp"
-                            app:strokeWidth="1.5dp"
-                            app:strokeColor="@color/strictness_toggle_stroke"/>
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                    <TextView
-                        android:id="@+id/tvModeDescription"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginHorizontal="4dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp"
-                        tools:text="@string/mode_desc_nuclear" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPermissions"
-                style="@style/ScrollGuard.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/sg_error_subtle"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/error"
-                app:strokeWidth="1dp"
-                android:layout_marginBottom="24dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-                    <TextView
-                        android:id="@+id/tvPermissionsCardTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/action_required"
-                        android:textColor="@color/error"
-                        android:textStyle="bold"
-                        android:textSize="14sp"
-                        android:letterSpacing="0.1"
-                        android:layout_marginBottom="8dp"/>
-
-                    <TextView
-                        android:id="@+id/tvHealthStatusSubtitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp"
-                        android:visibility="gone"
-                        tools:text="Missing overlay and battery optimization permissions."
-                        tools:visibility="visible" />
-
-                    <Button
-                        android:id="@+id/btnOverlay"
-                        style="@style/ScrollGuard.Button.Outlined"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/enable_overlay"
-                        android:layout_marginBottom="8dp" />
-                    <Button
-                        android:id="@+id/btnSetup"
-                        style="@style/ScrollGuard.Button.Outlined"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/complete_setup"
-                        android:layout_marginBottom="8dp"/>
-                    <Button
-                        android:id="@+id/btnBattery"
-                        style="@style/ScrollGuard.Button.Outlined"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/ignore_battery_opt" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Per-App Restrictions Live Status Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAppStatuses"
-                style="@style/ScrollGuard.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/per_app_restrictions_title"
-                            android:textColor="@color/text_primary"
+                            android:text="@string/action_required"
+                            android:textColor="@color/sg_error"
                             android:textSize="14sp"
-                            android:textStyle="bold"
-                            android:letterSpacing="0.1" />
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHealthStatusSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:lineSpacingExtra="2dp"
+                            android:textColor="@color/sg_text_secondary"
+                            android:textSize="13sp"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSetup"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="8dp"
+                                android:text="@string/complete_setup" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnOverlay"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="8dp"
+                                android:text="@string/enable_overlay" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnBattery"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/ignore_battery_opt" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Primary Focus Session Card -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/ScrollGuard.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            android:id="@+id/tvPhase"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/focus_session_idle_title"
+                            android:textColor="@color/mm_orange_dark"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTimer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="44sp"
+                            tools:text="20:00" />
+
+                        <TextView
+                            android:id="@+id/tvSub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/select_apps_start"
+                            android:textColor="@color/sg_text_secondary"
+                            android:textSize="14sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnStart"
+                                style="@style/ScrollGuard.Button"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="8dp"
+                                android:text="@string/start_focus_session" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnConfigureFocus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/configure_focus" />
+                        </LinearLayout>
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddPerAppRule"
-                            style="@style/Widget.MaterialComponents.Button.TextButton"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/btnReset"
+                            style="@style/ScrollGuard.Button.Outlined"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:minWidth="0dp"
-                            android:paddingHorizontal="8dp"
-                            android:text="@string/manage_apps"
-                            android:textColor="@color/sg_primary_orange" />
+                            android:layout_marginTop="12dp"
+                            android:text="@string/end_session_pin"
+                            android:textColor="@color/sg_error"
+                            android:visibility="gone"
+                            app:strokeColor="@color/sg_error" />
                     </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Initial Loading State (before first emission) -->
-                    <ProgressBar
-                        android:id="@+id/pbAppStatusesLoading"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginVertical="16dp"
-                        android:indeterminateTint="@color/sg_primary_orange" />
+                <!-- Collapsible Focus Configuration -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/layoutFocusConfig"
+                    style="@style/ScrollGuard.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
-                    <!-- Empty State (after first emission when list is genuinely empty) -->
-                    <TextView
-                        android:id="@+id/tvNoAppRules"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginVertical="12dp"
-                        android:gravity="center"
-                        android:text="@string/no_per_app_restrictions"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp"
-                        android:visibility="gone" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rvAppStatuses"
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="12dp">
+
+                            <TextView
+                                style="@style/MinuteMine.SectionHeader"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/focus_configuration" />
+
+                            <ImageButton
+                                android:id="@+id/btnTimeLimitInfo"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/cd_info"
+                                android:src="@android:drawable/ic_dialog_info"
+                                app:tint="@color/sg_text_secondary" />
+                        </LinearLayout>
+
+                        <!-- Free Time Stepper -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="12dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/free_time_min"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="15sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFreeMinus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/cd_decrease_free"
+                                android:padding="0dp"
+                                android:text="@string/symbol_minus" />
+
+                            <TextView
+                                android:id="@+id/tvFreeMin"
+                                android:layout_width="56dp"
+                                android:layout_height="48dp"
+                                android:clickable="true"
+                                android:contentDescription="@string/cd_edit_free_minutes"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="60" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFreePlus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/cd_increase_free"
+                                android:padding="0dp"
+                                android:text="@string/symbol_plus" />
+                        </LinearLayout>
+
+                        <!-- Lock Time Stepper -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="12dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/lock_time_min"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="15sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnLockMinus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/cd_decrease_lock"
+                                android:padding="0dp"
+                                android:text="@string/symbol_minus" />
+
+                            <TextView
+                                android:id="@+id/tvLockMin"
+                                android:layout_width="56dp"
+                                android:layout_height="48dp"
+                                android:clickable="true"
+                                android:contentDescription="@string/cd_edit_lock_minutes"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="10" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnLockPlus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/cd_increase_lock"
+                                android:padding="0dp"
+                                android:text="@string/symbol_plus" />
+                        </LinearLayout>
+
+                        <!-- Break Window Stepper -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="16dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/allow_time_min"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="15sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAllowMinus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/cd_decrease_break"
+                                android:padding="0dp"
+                                android:text="@string/symbol_minus" />
+
+                            <TextView
+                                android:id="@+id/tvAllowMin"
+                                android:layout_width="56dp"
+                                android:layout_height="48dp"
+                                android:clickable="true"
+                                android:contentDescription="@string/cd_edit_break_minutes"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="2" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAllowPlus"
+                                style="@style/ScrollGuard.Button.Outlined"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:contentDescription="@string/cd_increase_break"
+                                android:padding="0dp"
+                                android:text="@string/symbol_plus" />
+                        </LinearLayout>
+
+                        <!-- Gentle / Nuclear Toggle -->
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/toggleStrictness"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnGentle"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:text="@string/gentle" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnNuclear"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:text="@string/nuclear" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                        <TextView
+                            android:id="@+id/tvModeDescription"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textColor="@color/sg_text_secondary"
+                            android:textSize="12sp"
+                            tools:text="You can dismiss the block screen for a 1-minute break." />
+
+                        <View
+                            style="@style/MinuteMine.Divider"
+                            android:layout_marginVertical="12dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/strict_mode_uninstall"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchStrict"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Compact Managed Apps Preview -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/ScrollGuard.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false"
-                        android:visibility="gone" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
 
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/switchStrict"
+                            <TextView
+                                style="@style/MinuteMine.SectionHeader"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/managed_apps_preview_header" />
+
+                            <TextView
+                                android:id="@+id/tvManagedAppsSummary"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/no_managed_apps_hint"
+                                android:textColor="@color/sg_text_secondary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnManageAppsPreview"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:text="@string/view_all_apps"
+                            android:textColor="@color/mm_orange_dark" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Subtle Motivational Line -->
+                <TextView
+                    android:id="@+id/tvHomeMotivation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="8dp"
+                    android:text="@string/mm_growth_message"
+                    android:textColor="@color/sg_text_muted"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- ═══ APPS TAB ═════════════════════════════════════════════════════════════ -->
+            <LinearLayout
+                android:id="@+id/layoutAppsTab"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/strict_mode_uninstall"
-                android:textColor="@color/text_primary"
-                android:textStyle="bold"
-                app:trackTint="@color/switch_track_tint"
-                android:layout_marginBottom="32dp" />
-
-            <Button
-                android:id="@+id/btnStart"
-                style="@style/ScrollGuard.Button"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:text="@string/start_focus_session"
-                android:textSize="16sp"
-                android:backgroundTint="@color/primary"
-                android:elevation="8dp" />
-
-            <Button
-                android:id="@+id/btnReset"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp"
-                android:text="@string/end_session_pin"
-                android:textColor="@color/text_muted"
-                android:layout_marginTop="16dp"
-                android:visibility="gone" />
-
-            <!-- Trust footer: plain-language privacy summary + full policy. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPrivacy"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="@color/bg_surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/border"
-                app:strokeWidth="1dp">
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        style="@style/MinuteMine.SectionHeader"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/ui_privacy_card_title"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:layout_weight="1"
+                        android:text="@string/ui_per_app_rules_header" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/ui_privacy_card_body"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddPerAppRule"
+                        style="@style/ScrollGuard.Button.Subtle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="@string/ui_add_app" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/tvVersion"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="8dp"
-                android:gravity="center"
-                android:textColor="@color/text_muted"
-                android:textSize="12sp" />
+                <ProgressBar
+                    android:id="@+id/pbAppStatusesLoading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginVertical="24dp"
+                    android:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvNoAppRules"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="24dp"
+                    android:text="@string/ui_no_app_rules"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvAppStatuses"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:visibility="gone" />
+
+                <View
+                    style="@style/MinuteMine.Divider"
+                    android:layout_marginVertical="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnApps"
+                    style="@style/ScrollGuard.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/choose_apps" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAppGroups"
+                    style="@style/ScrollGuard.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/app_groups"
+                    android:visibility="gone" />
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/nav_bar_bg"
+        app:itemIconTint="@color/mm_orange"
+        app:itemTextColor="@color/sg_text_primary"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_bottom_nav" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

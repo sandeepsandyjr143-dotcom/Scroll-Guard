@@ -77,6 +77,8 @@ class BlockActivity : AppCompatActivity() {
             }
         })
 
+        renderMinuteMineBlockHeader()
+
         when (blockMode) {
             BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT -> setupParentalLimitMode()
             BlockerAccessibilityService.BLOCK_MODE_APP_RULE -> setupAppRuleMode()
@@ -111,6 +113,40 @@ class BlockActivity : AppCompatActivity() {
         } else {
             TimerState.load(applicationContext)
             updateFocusTimerUI()
+        }
+    }
+
+    private fun renderMinuteMineBlockHeader() {
+        val pkg = blockedPackage
+        if (!pkg.isNullOrBlank()) {
+            val label = runCatching {
+                val appInfo = packageManager.getApplicationInfo(pkg, 0)
+                binding.ivBlockedAppIcon.setImageDrawable(packageManager.getApplicationIcon(appInfo))
+                packageManager.getApplicationLabel(appInfo).toString()
+            }.getOrNull()
+            binding.tvBlockedAppTitle.text = if (!label.isNullOrBlank()) {
+                getString(R.string.app_paused_title_format, label)
+            } else {
+                getString(R.string.time_for_a_break)
+            }
+        } else {
+            binding.tvBlockedAppTitle.text = getString(R.string.time_for_a_break)
+        }
+
+        val quote = com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(this, pkg)
+        if (quote != null) {
+            binding.tvMotivationQuote.text = quote
+            binding.tvMotivationQuote.visibility = View.VISIBLE
+        } else {
+            binding.tvMotivationQuote.visibility = View.GONE
+        }
+
+        binding.btnGoHome.setOnClickListener {
+            val homeIntent = android.content.Intent(android.content.Intent.ACTION_MAIN).apply {
+                addCategory(android.content.Intent.CATEGORY_HOME)
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(homeIntent)
         }
     }
 

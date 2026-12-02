@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ScrollGuard" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/mm_orange</item>
+        <item name="colorPrimaryVariant">@color/mm_orange_dark</item>
+        <item name="colorOnPrimary">@color/sg_white</item>
+        <item name="colorPrimaryContainer">@color/mm_orange_container</item>
+        <item name="colorOnPrimaryContainer">@color/mm_on_orange_container</item>
+
+        <item name="colorSecondary">@color/mm_orange_container</item>
+        <item name="colorOnSecondary">@color/mm_on_orange_container</item>
+        <item name="colorSecondaryContainer">@color/mm_orange_container</item>
+        <item name="colorOnSecondaryContainer">@color/mm_on_orange_container</item>
+
+        <item name="colorSurface">@color/sg_surface</item>
+        <item name="colorOnSurface">@color/sg_text_primary</item>
+        <item name="colorSurfaceVariant">@color/sg_surface_subtle</item>
+        <item name="colorOnSurfaceVariant">@color/sg_text_secondary</item>
+        <item name="colorOutline">@color/sg_border</item>
+        <item name="colorError">@color/sg_error</item>
+
+        <item name="android:windowBackground">@color/sg_background</item>
+        <item name="android:statusBarColor">@color/sg_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/nav_bar_bg</item>
+        <item name="android:windowLightNavigationBar">false</item>
+
+        <!-- Android 12+ Native Splash Screen -->
+        <item name="android:windowSplashScreenBackground">@color/sg_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_minutemine_splash</item>
+    </style>
+</resources>

@@ -220,19 +220,48 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SetupGuideActivity::class.java))
         }
 
+        // Settings top bar action
+        binding.btnSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        // Bottom Navigation
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+                    binding.layoutHomeTab.visibility = View.VISIBLE
+                    binding.layoutAppsTab.visibility = View.GONE
+                    true
+                }
+                R.id.nav_apps -> {
+                    binding.layoutHomeTab.visibility = View.GONE
+                    binding.layoutAppsTab.visibility = View.VISIBLE
+                    true
+                }
+                R.id.nav_insights -> {
+                    TransitionUtil.startWithFade(this, Intent(this, UsageStatsActivity::class.java))
+                    false
+                }
+                R.id.nav_family -> {
+                    TransitionUtil.startWithFade(this, Intent(this, ParentalControlActivity::class.java))
+                    false
+                }
+                else -> false
+            }
+        }
+
+        binding.btnManageAppsPreview.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_apps
+        }
+
+        binding.btnConfigureFocus.setOnClickListener {
+            val isVisible = binding.layoutFocusConfig.visibility == View.VISIBLE
+            binding.layoutFocusConfig.visibility = if (isVisible) View.GONE else View.VISIBLE
+        }
+
         binding.btnApps.setOnClickListener { v ->
             v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             TransitionUtil.startWithFade(this, Intent(this, AppPickerActivity::class.java))
-        }
-
-        binding.btnStats.setOnClickListener { v ->
-            v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-            TransitionUtil.startWithFade(this, Intent(this, UsageStatsActivity::class.java))
-        }
-
-        binding.btnParental.setOnClickListener { v ->
-            v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-            TransitionUtil.startWithFade(this, Intent(this, ParentalControlActivity::class.java))
         }
 
         binding.toggleStrictness.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -341,9 +370,9 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun checkAndStartTracking() {
-        // "Display over other apps" is not required: blocking uses BlockActivity (started by the
-        // bound accessibility service) and accessibility overlays. Accessibility is the one gate.
         when {
+            // "Display over other apps" is not required: blocking uses BlockActivity (started by
+            // the bound accessibility service) and accessibility overlays.
             !AccessibilityUtils.isProtectionActive(this) ->
                 Toast.makeText(this, getString(R.string.toast_accessibility_required), Toast.LENGTH_LONG).show()
             else -> {
@@ -426,7 +455,7 @@ class MainActivity : AppCompatActivity() {
         if (!requiredOk) {
             binding.tvPermissionsCardTitle.text = getString(R.string.action_required)
             binding.tvPermissionsCardTitle.setTextColor(ContextCompat.getColor(this, R.color.error))
-            binding.cardPermissions.setCardBackgroundColor(Color.parseColor("#1AD93025"))
+            binding.cardPermissions.setCardBackgroundColor(ContextCompat.getColor(this, R.color.sg_error_subtle))
             binding.cardPermissions.strokeColor = ContextCompat.getColor(this, R.color.error)
         } else {
             binding.tvPermissionsCardTitle.text = getString(R.string.one_more_recommended_step)
@@ -435,25 +464,33 @@ class MainActivity : AppCompatActivity() {
             binding.cardPermissions.strokeColor = ContextCompat.getColor(this, R.color.primary)
         }
         binding.btnSetup.visibility   = if (accessOk && notifOk) View.GONE else View.VISIBLE
-        // Optional since accessibility overlays replaced it; never shown as a required action.
-        binding.btnOverlay.visibility = View.GONE
+        binding.btnOverlay.visibility = View.GONE // optional: accessibility overlays replaced it
         binding.btnBattery.visibility = if (batteryOk)  View.GONE else View.VISIBLE
 
         val remaining = TimerState.getRemainingSeconds()
         val phase = TimerState.phase
 
         binding.tvPhase.text = when (phase) {
-            TimerState.Phase.IDLE    -> getString(R.string.ready)
+            TimerState.Phase.IDLE    -> getString(R.string.focus_session_idle_title)
             TimerState.Phase.FREE    -> TimerState.Phase.FREE.name
             TimerState.Phase.LOCKED  -> TimerState.Phase.LOCKED.name
             TimerState.Phase.ALLOWED -> TimerState.Phase.ALLOWED.name
         }
-        binding.tvTimer.text = TimerState.fmtTime(remaining)
+        binding.tvTimer.text = if (phase == TimerState.Phase.IDLE) {
+            TimerState.fmtTime(TimerState.freeDuration)
+        } else {
+            TimerState.fmtTime(remaining)
+        }
 
         when (phase) {
             TimerState.Phase.IDLE -> {
-                binding.tvSub.text = getString(R.string.select_apps_start)
+                binding.tvSub.text = getString(
+                    R.string.focus_session_idle_subtitle,
+                    (TimerState.freeDuration / 60).toInt(),
+                    (TimerState.lockDuration / 60).toInt()
+                )
                 binding.btnStart.visibility  = View.VISIBLE
+                binding.btnConfigureFocus.visibility = View.VISIBLE
                 binding.btnReset.visibility  = View.GONE
                 binding.btnFreeMinus.isEnabled  = true
                 binding.btnFreePlus.isEnabled   = true
@@ -476,6 +513,8 @@ class MainActivity : AppCompatActivity() {
                     else -> ""
                 }
                 binding.btnStart.visibility  = View.GONE
+                binding.btnConfigureFocus.visibility = View.GONE
+                binding.layoutFocusConfig.visibility = View.GONE
                 binding.btnReset.visibility  = View.VISIBLE
                 binding.btnFreeMinus.isEnabled  = false
                 binding.btnFreePlus.isEnabled   = false
@@ -531,7 +570,6 @@ class MainActivity : AppCompatActivity() {
         binding.rvAppStatuses.adapter = appStatusAdapter
         binding.rvAppStatuses.isNestedScrollingEnabled = false
         binding.btnAddPerAppRule.setOnClickListener { pickAppForNewRule() }
-        setupPrivacyFooter()
 
         val shownAt = System.currentTimeMillis()
         lifecycleScope.launch {
@@ -547,6 +585,11 @@ class MainActivity : AppCompatActivity() {
                         binding.pbAppStatusesLoading.visibility = View.GONE
                         binding.tvNoAppRules.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
                         binding.rvAppStatuses.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
+                        binding.tvManagedAppsSummary.text = if (current.isEmpty()) {
+                            getString(R.string.no_managed_apps_hint)
+                        } else {
+                            "${current.size} apps with active rules"
+                        }
                         appStatusAdapter.submitList(current)
                     }
                 }
@@ -586,23 +629,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvHealthStatusSubtitle.visibility = View.VISIBLE
     }
 
-    /** Plain-language privacy summary (works offline) with a link to the full hosted policy. */
-    private fun setupPrivacyFooter() {
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
-        binding.tvVersion.text = getString(R.string.ui_version_format, version ?: "?")
-        binding.cardPrivacy.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.ui_privacy_dialog_title)
-                .setMessage(R.string.ui_privacy_dialog_body)
-                .setPositiveButton(R.string.ui_privacy_read_full) { _, _ ->
-                    runCatching {
-                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.ui_privacy_policy_url))))
-                    }.onFailure { Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show() }
-                }
-                .setNegativeButton(R.string.ui_close, null)
-                .show()
-        }
-    }
+    /** Privacy summary now lives in SettingsActivity. */
 
     private fun pickAppForNewRule() {
         com.scrollguard.ui.rules.RuleAppPickerSheet(

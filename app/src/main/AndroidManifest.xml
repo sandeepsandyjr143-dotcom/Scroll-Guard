@@ -46,6 +46,7 @@
          apps that want backup with per-file control — not needed when the goal is simply "no
          backup at all", so the lint suggestion doesn't apply here. -->
     <application
+        android:name=".MinuteMineApplication"
         android:allowBackup="false"
         tools:ignore="DataExtractionRules"
         android:icon="@drawable/ic_launcher"
@@ -91,7 +92,13 @@
         <activity
             android:name=".UsageStatsActivity"
             android:exported="false"
-            android:label="Analytics"
+            android:label="Insights"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title"
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity

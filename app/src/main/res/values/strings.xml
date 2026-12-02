@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">MinuteMine</string>
+    <string name="mm_tagline">Every minute belongs to you.</string>
+    <string name="mm_growth_message">Scale your life, minute by minute.</string>
+    <string name="mm_campaign_message">Less scrolling. More living.</string>
     <string name="admin_description">This app uses device administrator permissions to prevent unauthorized uninstallation during focus sessions.</string>
     <string name="accessibility_description">MinuteMine uses accessibility services solely to detect which app is open (its package name) and where its window is on screen, in order to enforce focus sessions, per-app usage timers and cooldowns, and to cover a restricted app with a block screen. It never reads screen content, text, messages or keystrokes and never takes screenshots. If this device is paired with a parent, only the list of installed apps (names and icons), the daily usage time of parent-restricted apps (kept for up to 30 days) and whether protection is on are shared with that parent.</string>
 
@@ -56,14 +59,14 @@
     <string name="focus_mode_active">FOCUS MODE ACTIVE</string>
     <string name="short_form_addictive">Short-form content is addictive. \nTake a breath. Reclaim your time.</string>
     <string name="gentle_dismiss">Tap here to dismiss (Gentle Mode)</string>
-    <string name="stay_strong">Stay strong! 💪</string>
+    <string name="stay_strong">Your future needs your attention.</string>
 
     <!-- Analytics -->
     <string name="analytics">Analytics</string>
     <string name="time_saved_weekly">TIME SAVED (WEEKLY)</string>
     <string name="total_discipline">Total Discipline</string>
     <string name="cycles_defeated">Cycles Defeated</string>
-    <string name="no_data_yet">Start focusing to see your progress!</string>
+    <string name="no_data_yet">Your progress starts here.\nStatistics will appear once activity is recorded.</string>
     <string name="time_saved_format">%1$dh %2$dm</string>
     <string name="chart_minutes_saved_label">Minutes Saved</string>
     <string name="error_loading_stats">Couldn\'t load your stats</string>
@@ -352,7 +355,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_no_data_dash">—</string>
     <string name="core_service_label">MinuteMine Blocker</string>
     <string name="core_admin_label">MinuteMine Strict Mode</string>
-    <string name="core_tagline">Every minute belongs to you.</string>
     <string name="core_cover_unlocks_in">Unlocks in %1$s</string>
     <string name="core_pane_go_home">Go home</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
@@ -370,6 +372,9 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="ui_privacy_read_full">Read full policy</string>
     <string name="ui_privacy_no_browser">No browser found to open the policy.</string>
     <string name="ui_privacy_policy_url" translatable="false">https://scrollguard-aba84.web.app/privacy-policy.html</string>
+    <string name="ui_per_app_rules_header">Per-app rules</string>
+    <string name="ui_add_app">Add app</string>
+    <string name="ui_no_app_rules">No per-app rules yet. Tap Add app to set a cycle or daily limit.</string>
     <string name="ui_close">Close</string>
     <string name="ui_version_format">MinuteMine %1$s</string>
     <string name="ui_rule_saved">Rule saved</string>
@@ -392,4 +397,57 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="sign_out_confirm">Sign out of your parent account on this device? Your children stay paired and their rules keep working.</string>
     <string name="signed_out">Signed out</string>
     <string name="error_auth_provider_disabled">This sign-in method is disabled in Firebase Authentication.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_family">Family</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- First Launch / Simplified Onboarding -->
+    <string name="welcome_subtitle">Take back your focus with calm app timers and intentional breaks.</string>
+    <string name="get_started">Get started</string>
+    <string name="privacy_policy_link">Privacy Policy</string>
+    <string name="onboarding_youre_ready">You\'re ready.</string>
+    <string name="onboarding_your_time_rules">Your time. Your rules.</string>
+
+    <!-- Home Dashboard -->
+    <string name="protection_setup_required">Setup required</string>
+    <string name="focus_session_idle_title">Focus session</string>
+    <string name="focus_session_idle_subtitle">Configured: %1$dm free, %2$dm pause</string>
+    <string name="managed_apps_preview_header">MANAGED APPS</string>
+    <string name="no_managed_apps_hint">No apps restricted yet. Tap Apps to add your first rule.</string>
+    <string name="view_all_apps">Manage</string>
+    <string name="configure_focus">Configure</string>
+
+    <!-- Fullscreen & Floating Blocker -->
+    <string name="app_paused_title_format">%1$s paused</string>
+    <string name="time_for_a_break">Time for a break</string>
+    <string name="daily_limit_reached_title">Daily limit reached</string>
+    <string name="daily_limit_resets_tomorrow">Resets tomorrow at midnight</string>
+    <string name="parental_pause_reason">Paused by parent rule</string>
+    <string name="go_home">Go home</string>
+    <string name="cd_blocked_app_icon">Blocked application icon</string>
+
+    <!-- Settings & Appearance -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_section_motivation">Motivation</string>
+    <string name="settings_motivation_toggle">Motivational block messages</string>
+    <string name="settings_motivation_category">Message focus</string>
+    <string name="settings_section_permissions">Permissions &amp; Health</string>
+    <string name="settings_protection_health">Protection health</string>
+    <string name="settings_section_privacy">Privacy &amp; Data</string>
+    <string name="settings_privacy_data">Privacy &amp; your data</string>
+    <string name="settings_clear_local_data">Clear local data</string>
+    <string name="settings_clear_local_confirm">Remove all local usage history, app rules, and session state from this device? This cannot be undone.</string>
+    <string name="settings_local_data_cleared">Local data cleared</string>
+    <string name="settings_section_about">Help &amp; About</string>
+    <string name="settings_help">Help &amp; troubleshooting</string>
+    <string name="settings_terms">Terms of Service</string>
+    <string name="settings_about">About MinuteMine</string>
 </resources>

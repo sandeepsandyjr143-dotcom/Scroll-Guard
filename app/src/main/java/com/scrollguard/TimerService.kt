@@ -173,7 +173,7 @@ class TimerService : Service() {
         val text = if (healthy) statusText else getString(R.string.notif_health_warning_prefix, statusText)
         // A single, unambiguous small icon communicates the health state instead of stacking
         // an emoji on top of the phase text — the icon changes, the text stays plain.
-        val icon = if (healthy) android.R.drawable.ic_lock_idle_alarm else android.R.drawable.ic_dialog_alert
+        val icon = if (healthy) R.drawable.ic_minutemine_notif else android.R.drawable.ic_dialog_alert
         // Intent for when the user swipes away the notification (Android 14+)
         val deleteIntent = PendingIntent.getService(
             this, 1, Intent(this, TimerService::class.java).apply { action = "DISMISS_NOTIF" }, flags
