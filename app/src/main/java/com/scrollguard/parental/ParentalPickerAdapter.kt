@@ -21,6 +21,8 @@ class ParentalPickerAdapter(
 
     private var filteredList = allItems.toList()
     var onVisibleCountChanged: ((Int) -> Unit)? = null
+    /** Family whose child-device icons to show (AppIconLoader). */
+    var familyId: String? = null
 
     class ViewHolder(val binding: ItemParentalPickerBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -34,7 +36,7 @@ class ParentalPickerAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = filteredList[position]
         with(holder.binding) {
-            tvMonogram.text = item.label.firstOrNull()?.uppercase() ?: "A"
+            com.scrollguard.icons.AppIconLoader.bind(ivAppIcon, tvMonogram, familyId, item.packageName, item.label)
             tvAppName.text = item.label
             tvPackageName.text = item.packageName
 

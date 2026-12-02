@@ -1149,6 +1149,7 @@ class ParentalControlActivity : AppCompatActivity() {
         // misleading connection status") for however long the first read takes, especially
         // if the parent itself is offline when opening the dashboard.
         binding.tvChildStatus.text = getString(R.string.child_status_loading)
+        appAdapter?.familyId = familyId
 
         // Listen for child family doc updates (device name, etc.)
         val familyRef = firestore.collection("families").document(familyId)
@@ -1461,6 +1462,7 @@ class ParentalControlActivity : AppCompatActivity() {
         ParentalControlState.clear()
         SyncWorker.cancel(applicationContext)
         ParentalAuthManager.signOut()
+        com.scrollguard.icons.AppIconLoader.clear(applicationContext)
         currentConfig = null
     }
 

@@ -16,6 +16,9 @@ class ParentalAppAdapter(
     private val onConfigureClicked: ((ParentalAppRestriction) -> Unit)? = null
 ) : RecyclerView.Adapter<ParentalAppAdapter.ViewHolder>() {
 
+    /** Family whose child-device icons to show (AppIconLoader). */
+    var familyId: String? = null
+
     class ViewHolder(val binding: ItemParentalAppBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -46,7 +49,7 @@ class ParentalAppAdapter(
                 progressRemaining.progress = progress
             }
 
-            tvMonogram.text = item.appName.firstOrNull()?.uppercase() ?: "A"
+            com.scrollguard.icons.AppIconLoader.bind(ivAppIcon, tvMonogram, familyId, item.packageName, item.appName)
             tvAppName.text = item.appName
             renderAllowance(item)
 

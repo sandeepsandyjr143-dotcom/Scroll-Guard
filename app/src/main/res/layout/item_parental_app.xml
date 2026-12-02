@@ -21,18 +21,31 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <!-- Monogram badge -->
-            <TextView
-                android:id="@+id/tvMonogram"
+            <!-- App icon (genuine, via AppIconLoader) over the monogram fallback -->
+            <FrameLayout
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_monogram"
-                android:gravity="center"
-                android:textColor="@color/white"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginEnd="12dp"
-                tools:text="Y" />
+                android:layout_marginEnd="12dp">
+
+                <TextView
+                    android:id="@+id/tvMonogram"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_monogram"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="Y" />
+
+                <ImageView
+                    android:id="@+id/ivAppIcon"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"

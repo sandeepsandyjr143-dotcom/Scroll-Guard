@@ -342,8 +342,59 @@ class SyncEngine(private val context: Context) {
         val fresh = System.currentTimeMillis() - prefs.getLong("pushedAt", 0L) < maxAgeMs
         if (prefs.getInt("hash", 0) == hash && fresh) return Result.success(Unit)
         val result = pushCatalog(apps)
-        if (result.isSuccess) prefs.edit().putInt("hash", hash).putLong("pushedAt", System.currentTimeMillis()).apply()
+        if (result.isSuccess) {
+            prefs.edit().putInt("hash", hash).putLong("pushedAt", System.currentTimeMillis()).apply()
+            pushIconsIfChanged()
+        }
         return result
+    }
+
+    /**
+     * Uploads bounded 48 px icons (IconCodec) for the catalog's apps to
+     * families/{familyId}/icons/{pkg} — only icons whose fingerprint changed since the last
+     * successful upload, and deletes icons of removed apps. One small doc per app keeps every
+     * document far below Firestore's 1 MiB limit (an icon array inside catalog/current would not
+     * scale). Runs on the same throttle as the catalog (change or daily), never per tick.
+     */
+    suspend fun pushIconsIfChanged(): Result<Unit> {
+        val config = parentalDao.getConfig() ?: return Result.success(Unit)
+        if (config.role != "child" || !config.isPaired) return Result.success(Unit)
+        val familyId = config.familyId ?: return Result.success(Unit)
+        val prefs = context.getSharedPreferences("sg_icons_$familyId", Context.MODE_PRIVATE)
+        return try {
+            val current = HashMap<String, String>()
+            val changed = ArrayList<Triple<String, ByteArray, String>>()
+            InstalledAppRepository.getEligibleApps(context).forEach { app ->
+                val d = InstalledAppRepository.loadIcon(context, app.packageName) ?: return@forEach
+                val bytes = com.scrollguard.icons.IconCodec.encode(d) ?: return@forEach
+                val fp = com.scrollguard.icons.IconCodec.fingerprint(bytes)
+                current[app.packageName] = fp
+                if (prefs.getString(app.packageName, null) != fp) changed += Triple(app.packageName, bytes, fp)
+            }
+            val removed = prefs.all.keys.filter { it !in current }
+            val icons = firestore.collection("families").document(familyId).collection("icons")
+            val ops = changed.map { it.first } + removed
+            ops.chunked(400).forEach { chunk ->
+                val batch = firestore.batch()
+                chunk.forEach { pkg ->
+                    val c = changed.firstOrNull { it.first == pkg }
+                    if (c != null) batch.set(icons.document(pkg), mapOf(
+                        "png" to com.google.firebase.firestore.Blob.fromBytes(c.second),
+                        "fp" to c.third,
+                        "v" to 1
+                    )) else batch.delete(icons.document(pkg))
+                }
+                batch.commit().await()
+                prefs.edit().apply {
+                    chunk.forEach { pkg -> current[pkg]?.let { putString(pkg, it) } ?: remove(pkg) }
+                }.apply()
+            }
+            if (ops.isNotEmpty()) Log.i(TAG, "Icons synced: ${changed.size} changed, ${removed.size} removed")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to sync icons", e)
+            Result.failure(e)
+        }
     }
 
     // ── Parent-side: read status from Firestore ─────────────────────────

@@ -179,6 +179,21 @@ service cloud.firestore {
         allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
       }
 
+      // ── App icons (Child → Parent) ─────────────────────────────────────
+      // One bounded 48 px PNG per app (IconCodec). Size-capped here so a buggy or hostile client
+      // cannot store large payloads; parent may delete (unpair cleanup) but never write.
+      match /icons/{packageName} {
+        allow read: if isFamilyMember(familyId);
+        allow create, update: if isChildOfFamily(familyId) &&
+                              packageName.size() <= 255 &&
+                              request.resource.data.keys().hasOnly(['png', 'fp', 'v']) &&
+                              request.resource.data.png is bytes &&
+                              request.resource.data.png.size() <= 8192 &&
+                              request.resource.data.fp is string &&
+                              request.resource.data.fp.size() <= 64;
+        allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
+      }
+
       // ── Time Requests Subcollection (Child → Parent) ──────────────────
       match /requests/{requestId} {
         allow read: if isFamilyMember(familyId);

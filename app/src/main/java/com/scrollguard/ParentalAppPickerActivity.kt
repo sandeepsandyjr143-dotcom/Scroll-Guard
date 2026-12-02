@@ -21,6 +21,7 @@ class ParentalAppPickerActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_FAMILY_ID = "extra_family_id"
+        private const val KEY_SELECTED = "selected_packages"
     }
 
     private lateinit var binding: ActivityParentalAppPickerBinding
@@ -39,12 +40,90 @@ class ParentalAppPickerActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener { leaveOrConfirmDiscard() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leaveOrConfirmDiscard()
+        })
+        binding.btnConfirmSelection.setOnClickListener { saveSelection() }
+        savedInstanceState?.getStringArrayList(KEY_SELECTED)?.let { restoredSelection = it.toHashSet() }
 
         binding.rvApps.layoutManager = LinearLayoutManager(this)
 
         setupSearch()
         loadChildCatalog()
+    }
+
+    /** Rules present when the screen loaded (null until a successful load). */
+    private var initialSelection: Set<String>? = null
+    /** Selection carried across recreation (rotation / process restore). */
+    private var restoredSelection: Set<String>? = null
+    private var items: List<ParentalCatalogItem> = emptyList()
+    private var saving = false
+
+    private fun currentSelection(): Set<String> = items.filter { it.isSelected }.map { it.packageName }.toSet()
+    private fun hasUnsavedChanges(): Boolean = initialSelection != null && currentSelection() != initialSelection
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (initialSelection != null) outState.putStringArrayList(KEY_SELECTED, ArrayList(currentSelection()))
+    }
+
+    private fun updateSelectionUi() {
+        val selected = currentSelection().size
+        supportActionBar?.subtitle = getString(R.string.core_picker_selected_count, selected)
+        val dirty = hasUnsavedChanges()
+        binding.btnConfirmSelection.isEnabled = dirty && !saving
+        binding.btnConfirmSelection.text = if (dirty) getString(R.string.core_picker_save_changes, selected)
+            else getString(R.string.core_picker_no_changes)
+    }
+
+    private fun leaveOrConfirmDiscard() {
+        if (!hasUnsavedChanges() || saving) { finish(); return }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.core_picker_discard_title)
+            .setMessage(R.string.core_picker_discard_body)
+            .setPositiveButton(R.string.core_picker_discard) { _, _ -> finish() }
+            .setNegativeButton(R.string.core_picker_keep_editing, null)
+            .show()
+    }
+
+    /**
+     * Writes only the difference against the rules that existed when the screen loaded:
+     * newly selected apps get the default allowance, deselected ones are removed, untouched
+     * rules are never rewritten (previously every checkbox tap wrote immediately, so rapid taps
+     * raced, and an offline load showed everything unchecked). Returns to the dashboard only
+     * after every write succeeded.
+     */
+    private fun saveSelection() {
+        val fid = familyId ?: return
+        val initial = initialSelection ?: return
+        if (saving) return
+        val selected = currentSelection()
+        val added = selected - initial
+        val removed = initial - selected
+        if (added.isEmpty() && removed.isEmpty()) { finish(); return }
+        saving = true
+        updateSelectionUi()
+        binding.progressBar.visibility = View.VISIBLE
+        val labels = items.associate { it.packageName to it.label }
+        lifecycleScope.launch(Dispatchers.IO) {
+            var ok = true
+            added.forEach { pkg ->
+                ok = syncEngine.writeAppRestriction(fid, pkg, labels[pkg] ?: pkg, true, 3600).isSuccess && ok
+            }
+            removed.forEach { pkg -> ok = syncEngine.removeAppRestriction(fid, pkg).isSuccess && ok }
+            withContext(Dispatchers.Main) {
+                saving = false
+                binding.progressBar.visibility = View.GONE
+                if (ok) {
+                    setResult(RESULT_OK)
+                    finish()
+                } else {
+                    Toast.makeText(this@ParentalAppPickerActivity, R.string.core_picker_save_failed, Toast.LENGTH_LONG).show()
+                    updateSelectionUi()
+                }
+            }
+        }
     }
 
     private fun setupSearch() {
@@ -79,8 +158,17 @@ class ParentalAppPickerActivity : AppCompatActivity() {
                     .collection("apps").get().await()
                 snapshot.documents.map { it.id }.toSet()
             } catch (e: Exception) {
-                emptySet()
+                null // unknown — must not be shown as "nothing selected" and then saved
             }
+            if (existingRestrictions == null) {
+                withContext(Dispatchers.Main) {
+                    binding.progressBar.visibility = View.GONE
+                    Toast.makeText(this@ParentalAppPickerActivity, R.string.core_picker_load_failed, Toast.LENGTH_LONG).show()
+                    finish()
+                }
+                return@launch
+            }
+            val selectionToShow = restoredSelection ?: existingRestrictions
 
             val items = appsList.mapNotNull { map ->
                 val pkg = map["packageName"] as? String ?: return@mapNotNull null
@@ -88,7 +176,7 @@ class ParentalAppPickerActivity : AppCompatActivity() {
                 ParentalCatalogItem(
                     packageName = pkg,
                     label = label,
-                    isSelected = existingRestrictions.contains(pkg)
+                    isSelected = selectionToShow.contains(pkg)
                 )
             }.sortedBy { it.label.lowercase() }
 
@@ -100,19 +188,13 @@ class ParentalAppPickerActivity : AppCompatActivity() {
                     return@withContext
                 }
 
-                val newAdapter = ParentalPickerAdapter(items) { item, isChecked ->
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        if (isChecked) {
-                            // Add default 60 min restriction
-                            syncEngine.writeAppRestriction(
-                                fid, item.packageName, item.label, true, 3600
-                            )
-                        } else {
-                            // Remove restriction
-                            syncEngine.removeAppRestriction(fid, item.packageName)
-                        }
-                    }
-                }
+                this@ParentalAppPickerActivity.items = items
+                initialSelection = existingRestrictions
+                // Selection lives on the items (kept across search filtering and scrolling);
+                // nothing is written until "Save".
+                val newAdapter = ParentalPickerAdapter(items) { _, _ -> updateSelectionUi() }
+                newAdapter.familyId = fid
+                updateSelectionUi()
 
                 newAdapter.onVisibleCountChanged = { count ->
                     binding.layoutEmptyState.visibility = if (count == 0) View.VISIBLE else View.GONE

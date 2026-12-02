@@ -536,6 +536,41 @@ describe("[hardening P0] parent unpair / account deletion is fully authorized", 
   });
 });
 
+describe("[hardening] families/{familyId}/icons/{pkg} (bounded child icons)", () => {
+  const { Bytes } = require("firebase/firestore");
+  const small = () => Bytes.fromUint8Array(new Uint8Array(3000));
+  const huge = () => Bytes.fromUint8Array(new Uint8Array(9000));
+  const path = `families/${FAMILY_ID}/icons/com.instagram.android`;
+
+  it("lets the child write a bounded icon; the parent can read it", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const c = testEnv.authenticatedContext(CHILD_UID).firestore();
+    await assertSucceeds(setDoc(doc(c, path), { png: small(), fp: "0123456789abcdef", v: 1 }));
+    const p = testEnv.authenticatedContext(PARENT_UID).firestore();
+    await assertSucceeds(getDoc(doc(p, path)));
+  });
+
+  it("rejects oversized icons, extra fields and non-bytes payloads", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const c = testEnv.authenticatedContext(CHILD_UID).firestore();
+    await assertFails(setDoc(doc(c, path), { png: huge(), fp: "x", v: 1 }));
+    await assertFails(setDoc(doc(c, path), { png: small(), fp: "x", v: 1, extra: true }));
+    await assertFails(setDoc(doc(c, path), { png: "not-bytes", fp: "x", v: 1 }));
+  });
+
+  it("denies the parent writing icons and an unrelated user reading them", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const p = testEnv.authenticatedContext(PARENT_UID).firestore();
+    await assertFails(setDoc(doc(p, path), { png: small(), fp: "x", v: 1 }));
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), path), { png: small(), fp: "x", v: 1 });
+    });
+    const o = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(getDoc(doc(o, path)));
+    await assertSucceeds(deleteDoc(doc(p, path))); // unpair cleanup
+  });
+});
+
 describe("families/{familyId}/requests/{requestId} (child asks, parent decides)", () => {
   it("lets the child create a PENDING TIME request", async () => {
     await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });

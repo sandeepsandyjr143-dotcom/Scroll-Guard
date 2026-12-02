@@ -336,6 +336,15 @@
     <string name="core_enter_minutes_title">Enter minutes</string>
     <string name="core_minutes_range_hint">%1$d–%2$d</string>
     <string name="core_minutes_range_error">Enter a whole number from %1$d to %2$d.</string>
+    <string name="core_picker_no_changes">No changes</string>
+    <string name="core_picker_save_changes">Save (%1$d selected)</string>
+    <string name="core_picker_selected_count">%1$d selected</string>
+    <string name="core_picker_discard_title">Discard changes?</string>
+    <string name="core_picker_discard_body">Your app selection has not been saved.</string>
+    <string name="core_picker_discard">Discard</string>
+    <string name="core_picker_keep_editing">Keep editing</string>
+    <string name="core_picker_load_failed">Could not load the current rules. Check the connection and try again.</string>
+    <string name="core_picker_save_failed">Some changes were not saved. Check the connection and try again.</string>
     <string name="core_cover_unlocks_in">Unlocks in %1$s</string>
     <string name="core_pane_go_home">Go home</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>

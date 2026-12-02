@@ -244,6 +244,7 @@ object PairingManager {
                 step("status") { familyRef.collection("status").document("current").delete().await() }
                 step("catalog") { familyRef.collection("catalog").document("current").delete().await() }
                 step("requests") { deleteCollection(familyRef.collection("requests")) }
+                step("icons") { deleteCollection(familyRef.collection("icons")) }
                 firstError?.let { throw it }
 
                 familyRef.delete().await()
