@@ -108,7 +108,7 @@
     <string name="notif_phase_idle">Not started</string>
     <string name="notif_health_warning_prefix">Blocking paused — %1$s</string>
     <string name="notif_accessibility_lost_title">MinuteMine can\'t block apps right now</string>
-    <string name="notif_accessibility_lost_text">The Accessibility service was turned off or stopped. Tap to fix it.</string>
+    <string name="notif_accessibility_lost_text">The Accessibility service was turned off or stopped (on Xiaomi phones, \"Clear all\" in Recents can do this). Tap to turn it back on.</string>
 
     <!-- Parental Control: Block Activity -->
     <string name="parental_limit_reached">DAILY LIMIT REACHED</string>
@@ -270,8 +270,10 @@
     <string name="setup_step_battery_title">Ignore battery optimization</string>
     <string name="setup_step_battery_why">Android aggressively pauses background apps to save power, which can stop MinuteMine\'s timer from running while your screen is off. Exempting MinuteMine keeps it working reliably.\n\nTap \"Open Settings\" and allow MinuteMine to run in the background, then come back here.</string>
     <string name="setup_step_xiaomi_autostart_title">Xiaomi Autostart</string>
-    <string name="setup_step_xiaomi_autostart_short">Your phone may stop MinuteMine in the background unless Autostart is on.</string>
-    <string name="setup_step_xiaomi_autostart_why">Xiaomi phones have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop MinuteMine from running in the background — which would let blocking quietly stop working without any warning.\n\nTo keep MinuteMine protecting your apps when you\'re not actively using it, Xiaomi requires this setting.\n\nTap \"Open Settings\", find MinuteMine in the Autostart list, and turn it on. MinuteMine can\'t check whether this is actually on from inside the app — Android doesn\'t allow that — so please confirm it yourself in that list.\n\nWhile you\'re there: also check Xiaomi\'s battery saver setting for MinuteMine and set it to \"No restrictions\" rather than the default, and make sure \"Close apps after N minutes of background activity\" is off for MinuteMine specifically.</string>
+    <string name="setup_step_xiaomi_autostart_short">Turn on Autostart, and lock MinuteMine in Recents so \"Clear all\" cannot stop it.</string>
+    <string name="setup_step_xiaomi_autostart_why">Xiaomi phones have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop MinuteMine from running in the background — which would let blocking quietly stop working without any warning.\n\nTo keep MinuteMine protecting your apps when you\'re not actively using it, Xiaomi requires this setting.\n\nTap \"Open Settings\", find MinuteMine in the Autostart list, and turn it on. MinuteMine can\'t check whether this is actually on from inside the app — Android doesn\'t allow that — so please confirm it yourself in that list.\n\nWhile you\'re there: also check Xiaomi\'s battery saver setting for MinuteMine and set it to \"No restrictions\" rather than the default, and make sure \"Close apps after N minutes of background activity\" is off for MinuteMine specifically.
+
+Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine card, and tap the lock icon. On Xiaomi/Redmi/POCO phones, \"Clear all\" in Recents otherwise closes MinuteMine, and Android then keeps its Accessibility service switched off until you turn it on again.</string>
     <string name="setup_step_xiaomi_autostart_acknowledged">Opened — please double-check it\'s turned on</string>
     <string name="setup_step_samsung_battery_title">Samsung Device Care</string>
     <string name="setup_step_samsung_battery_short">Samsung may put MinuteMine to sleep in the background unless it\'s excluded.</string>
