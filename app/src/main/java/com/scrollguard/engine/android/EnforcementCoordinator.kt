@@ -63,6 +63,16 @@ object EnforcementCoordinator {
     @Volatile private var lastWrittenVersion = -1L
     @Volatile private var hydrated = false
 
+    /** Startup / recovery state of per-app enforcement (surfaced in protection health). */
+    enum class Hydration { INITIALIZING, READY, RECOVERY_REQUIRED }
+    @Volatile var hydration: Hydration = Hydration.INITIALIZING
+        private set
+
+    private const val KEY_STARTUP_SNAPSHOT = "startupBlockSnapshot"
+    /** Engine block candidates from before this process started; used only until hydration. */
+    @Volatile private var startupSnapshot: Map<String, List<com.scrollguard.engine.BlockCandidate>> = emptyMap()
+    private var lastSavedSnapshot: String? = null
+
     private val _statuses = MutableStateFlow<List<AppRuleStatus>>(emptyList())
     val statuses: StateFlow<List<AppRuleStatus>> = _statuses.asStateFlow()
 
@@ -78,22 +88,35 @@ object EnforcementCoordinator {
         ParentalControlState.todayProvider = { trusted.today().toEpochDay() }
         ParentalControlState.nextMidnightProvider = { trusted.nextMidnightWallMs() }
         ParentalControlState.exemptionChecker = { InstalledAppRepository.isExempt(appContext, it) }
+        val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        lastSavedSnapshot = prefs.getString(KEY_STARTUP_SNAPSHOT, null)
+        startupSnapshot = com.scrollguard.engine.StartupBlockSnapshot.decode(lastSavedSnapshot, trusted.nowWallMs())
         initialized = true
 
         CoreScope.io.launch {
             val dao = ScrollGuardDatabase.getDatabase(appContext).ruleDao()
-            try {
-                val rows = dao.getAllRules()
-                rows.forEach { appNames[it.packageName] = it.appName }
-                engine.replaceAllRules(RuleMapper.group(rows))
-                engine.restore(dao.getAllUsage().mapNotNull(RuleMapper::toCounters))
-                engine.replaceAllRules(RuleMapper.group(rows)) // re-run config reconciliation on restored counters
-                hydrated = true
-                reconcileFromUsageEvents()
-                publishStatuses()
-            } catch (e: Exception) {
-                Log.e(TAG, "Hydration failed — enforcing with empty per-app rules until next change", e)
-                hydrated = true
+            // Retry recoverable failures with bounded backoff. Previously a failure marked the
+            // engine "hydrated" with EMPTY rules, silently lifting every restriction. While
+            // retrying, the startup snapshot keeps enforcing what was blocked before.
+            var attempt = 0
+            while (!hydrated) {
+                try {
+                    val rows = dao.getAllRules()
+                    rows.forEach { appNames[it.packageName] = it.appName }
+                    engine.replaceAllRules(RuleMapper.group(rows))
+                    engine.restore(dao.getAllUsage().mapNotNull(RuleMapper::toCounters))
+                    engine.replaceAllRules(RuleMapper.group(rows)) // re-run config reconciliation on restored counters
+                    hydrated = true
+                    hydration = Hydration.READY
+                    startupSnapshot = emptyMap()
+                    reconcileFromUsageEvents()
+                    publishStatuses()
+                } catch (e: Exception) {
+                    attempt++
+                    Log.e(TAG, "Hydration attempt $attempt failed", e)
+                    if (attempt >= 5) hydration = Hydration.RECOVERY_REQUIRED
+                    kotlinx.coroutines.delay(minOf(60_000L, 1_000L shl minOf(attempt, 6)))
+                }
             }
             // Any rule write (personal via repository, parent via SyncEngine pull) lands in Room and
             // propagates here, in-process, with no Activity involved.
@@ -107,7 +130,8 @@ object EnforcementCoordinator {
 
     // ── Decisions ──────────────────────────────────────────────────────────────────────────
 
-    /** The merged verdict for [packageName] (contract §3.2). Safe before hydration (allows). */
+    /** The merged verdict for [packageName] (contract §3.2). Before hydration, per-app rules come
+     *  from the persisted startup snapshot (never extended past their own deadlines). */
     fun decide(packageName: String): PolicyDecision {
         if (!initialized) return PolicyDecision.Allowed(packageName)
         val focusBlocked = TimerState.isAppBlocked(packageName)
@@ -116,7 +140,10 @@ object EnforcementCoordinator {
                 packageName = packageName,
                 exempt = InstalledAppRepository.isExempt(appContext, packageName),
                 parentControlsActive = parentControlsActive(),
-                engineCandidates = engine.blockCandidates(packageName),
+                engineCandidates = if (hydrated) engine.blockCandidates(packageName)
+                    else startupSnapshot[packageName].orEmpty().filter { c ->
+                        c.unblockAtWallMs == null || c.unblockAtWallMs > trusted.nowWallMs()
+                    },
                 parentDailyExhausted = ParentalControlState.isAppQuotaExhausted(packageName),
                 parentDailyResetsAtWallMs = trusted.nextMidnightWallMs(),
                 focusTimerBlocked = focusBlocked,
@@ -326,5 +353,16 @@ object EnforcementCoordinator {
             )
         }.sortedWith(compareBy<AppRuleStatus> { it.decision is PolicyDecision.Allowed }.thenBy { it.appName.lowercase() })
         _statuses.value = rows
+        if (hydrated) saveStartupSnapshotIfChanged()
+    }
+
+    private fun saveStartupSnapshotIfChanged() {
+        val encoded = com.scrollguard.engine.StartupBlockSnapshot.encode(
+            engine.packagesWithRules().associateWith { engine.blockCandidates(it) }
+        )
+        if (encoded == lastSavedSnapshot) return
+        lastSavedSnapshot = encoded
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_STARTUP_SNAPSHOT, encoded).apply()
     }
 }

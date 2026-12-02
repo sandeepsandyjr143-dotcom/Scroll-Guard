@@ -24,7 +24,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
-enum class EnforcementLevel { ACTIVE, DEGRADED, INACTIVE }
+/**
+ * Protection health contract (UI reads it via [AppRulesRepository.health]):
+ * INITIALIZING — service up, rules still loading (startup snapshot enforced meanwhile);
+ * ACTIVE — accessibility running and rules loaded; DEGRADED — working, but something reduces
+ * reliability or accuracy (battery optimization on, Usage Access off); INACTIVE — accessibility
+ * off / not running (= Disabled); RECOVERY_REQUIRED — rules could not be loaded after retries.
+ * "Display over other apps" is no longer required: every block surface is either BlockActivity
+ * (started by the bound accessibility service) or a TYPE_ACCESSIBILITY_OVERLAY.
+ */
+enum class EnforcementLevel { ACTIVE, DEGRADED, INACTIVE, INITIALIZING, RECOVERY_REQUIRED }
 
 data class EnforcementHealth(
     val level: EnforcementLevel,
@@ -133,9 +142,16 @@ object AppRulesRepository {
         val battery = (app.getSystemService(Context.POWER_SERVICE) as? PowerManager)
             ?.isIgnoringBatteryOptimizations(app.packageName) ?: false
         val pairedChild = ParentalControlState.isPaired && ParentalControlState.role == "child"
+        val usageAccess = EnforcementCoordinator.hasUsageAccess(app)
         val level = when {
             a11y != AccessibilityUtils.ProtectionState.ACTIVE -> EnforcementLevel.INACTIVE
-            !overlay || !battery -> EnforcementLevel.DEGRADED
+            EnforcementCoordinator.isInitialized &&
+                EnforcementCoordinator.hydration == EnforcementCoordinator.Hydration.RECOVERY_REQUIRED ->
+                EnforcementLevel.RECOVERY_REQUIRED
+            EnforcementCoordinator.isInitialized &&
+                EnforcementCoordinator.hydration == EnforcementCoordinator.Hydration.INITIALIZING ->
+                EnforcementLevel.INITIALIZING
+            !battery -> EnforcementLevel.DEGRADED
             else -> EnforcementLevel.ACTIVE
         }
         _health.value = EnforcementHealth(
@@ -143,7 +159,7 @@ object AppRulesRepository {
             accessibilityState = a11y.name,
             overlayPermission = overlay,
             batteryOptimizationIgnored = battery,
-            usageAccessGranted = EnforcementCoordinator.hasUsageAccess(app),
+            usageAccessGranted = usageAccess,
             lastPolicySyncWallMs = if (pairedChild) ParentalControlState.lastSuccessfulSyncWallMs else null,
             isPairedChild = pairedChild
         )

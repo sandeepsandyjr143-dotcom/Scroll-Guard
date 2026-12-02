@@ -341,9 +341,9 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun checkAndStartTracking() {
+        // "Display over other apps" is not required: blocking uses BlockActivity (started by the
+        // bound accessibility service) and accessibility overlays. Accessibility is the one gate.
         when {
-            !Settings.canDrawOverlays(this) ->
-                Toast.makeText(this, getString(R.string.toast_overlay_required), Toast.LENGTH_LONG).show()
             !AccessibilityUtils.isProtectionActive(this) ->
                 Toast.makeText(this, getString(R.string.toast_accessibility_required), Toast.LENGTH_LONG).show()
             else -> {
@@ -404,7 +404,6 @@ class MainActivity : AppCompatActivity() {
         TimerState.load(applicationContext)
 
         val accessOk = AccessibilityUtils.isProtectionActive(this)
-        val overlayOk = Settings.canDrawOverlays(this)
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)
         // Notifications aren't gated by their own button in this card (Android 13+ only, and
@@ -422,7 +421,7 @@ class MainActivity : AppCompatActivity() {
         // reserved for the genuinely-required items; if only battery is outstanding, the same
         // card still shows (so it stays the one reachable path back into the Setup Guide) but
         // with calm, non-alarming styling instead.
-        val requiredOk = accessOk && overlayOk && notifOk
+        val requiredOk = accessOk && notifOk
         binding.cardPermissions.visibility = if (requiredOk && batteryOk) View.GONE else View.VISIBLE
         if (!requiredOk) {
             binding.tvPermissionsCardTitle.text = getString(R.string.action_required)
@@ -436,7 +435,8 @@ class MainActivity : AppCompatActivity() {
             binding.cardPermissions.strokeColor = ContextCompat.getColor(this, R.color.primary)
         }
         binding.btnSetup.visibility   = if (accessOk && notifOk) View.GONE else View.VISIBLE
-        binding.btnOverlay.visibility = if (overlayOk)  View.GONE else View.VISIBLE
+        // Optional since accessibility overlays replaced it; never shown as a required action.
+        binding.btnOverlay.visibility = View.GONE
         binding.btnBattery.visibility = if (batteryOk)  View.GONE else View.VISIBLE
 
         val remaining = TimerState.getRemainingSeconds()
@@ -572,11 +572,15 @@ class MainActivity : AppCompatActivity() {
         }
         val problems = buildList {
             if (h.accessibilityState != "ACTIVE") add(getString(R.string.ui_health_missing_accessibility))
-            if (!h.overlayPermission) add(getString(R.string.ui_health_missing_overlay))
             if (!h.batteryOptimizationIgnored) add(getString(R.string.ui_health_missing_battery))
         }
         val headline = getString(
-            if (h.level == EnforcementLevel.DEGRADED) R.string.protection_degraded else R.string.protection_inactive
+            when (h.level) {
+                EnforcementLevel.DEGRADED -> R.string.protection_degraded
+                EnforcementLevel.INITIALIZING -> R.string.core_protection_initializing
+                EnforcementLevel.RECOVERY_REQUIRED -> R.string.core_protection_recovery
+                else -> R.string.protection_inactive
+            }
         )
         binding.tvHealthStatusSubtitle.text = (listOf(headline) + problems).joinToString("\n")
         binding.tvHealthStatusSubtitle.visibility = View.VISIBLE

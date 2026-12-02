@@ -359,7 +359,7 @@ class SetupGuideActivity : AppCompatActivity() {
         setRowState(binding.tvNotificationsCheck, binding.tvNotificationsStatus, binding.btnNotificationsAction, notifOk)
 
         binding.tvAllDone.visibility =
-            if (appsChosen && accessibilityActive && overlayOk && batteryOk && notifOk) View.VISIBLE else View.GONE
+            if (appsChosen && accessibilityActive && batteryOk && notifOk) View.VISIBLE else View.GONE
     }
 
     private fun setRowState(
