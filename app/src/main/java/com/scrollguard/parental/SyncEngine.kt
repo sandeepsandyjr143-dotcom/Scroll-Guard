@@ -175,7 +175,17 @@ class SyncEngine(private val context: Context) {
      *  collapses into one pull instead of two-plus racing ones. */
     private var pendingConfigPull: Job? = null
 
-    fun attachLiveConfigListener(familyId: String, scope: CoroutineScope): List<ListenerRegistration> {
+    /**
+     * @param onFamilyRemoved called once when the server confirms config/current no longer exists.
+     *   That document is created at pairing setup and deleted only by PairingManager.unpair, so
+     *   its confirmed (non-cache) absence means the parent unpaired / deleted their account —
+     *   previously the child never noticed and kept enforcing the stale policy indefinitely.
+     */
+    fun attachLiveConfigListener(
+        familyId: String,
+        scope: CoroutineScope,
+        onFamilyRemoved: () -> Unit = {}
+    ): List<ListenerRegistration> {
         val configRef = firestore.collection("families").document(familyId)
             .collection("config").document("current")
 
@@ -187,8 +197,19 @@ class SyncEngine(private val context: Context) {
             }
         }
 
-        val configListener = configRef.addSnapshotListener { _, error ->
-            if (error != null) Log.w(TAG, "Live config listener error", error) else scheduleDebouncedPull()
+        var removalReported = false
+        val configListener = configRef.addSnapshotListener { snap, error ->
+            when {
+                error != null -> Log.w(TAG, "Live config listener error", error)
+                snap != null && !snap.exists() && !snap.metadata.isFromCache -> {
+                    if (!removalReported) {
+                        removalReported = true
+                        Log.i(TAG, "Family config removed by parent — releasing this device")
+                        onFamilyRemoved()
+                    }
+                }
+                else -> scheduleDebouncedPull()
+            }
         }
         val appsListener = configRef.collection("apps").addSnapshotListener { _, error ->
             if (error != null) Log.w(TAG, "Live apps listener error", error) else scheduleDebouncedPull()

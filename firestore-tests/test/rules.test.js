@@ -481,6 +481,61 @@ describe("families/{familyId}/status/current and catalog/current (child-owned)",
   });
 });
 
+describe("[hardening P0] parent unpair / account deletion is fully authorized", () => {
+  async function seedFullFamily() {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, `families/${FAMILY_ID}/config/current`), { enabled: true, configVersion: 3 });
+      await setDoc(doc(db, `families/${FAMILY_ID}/config/current/apps/com.instagram.android`), { enabled: true });
+      await setDoc(doc(db, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 1 });
+      await setDoc(doc(db, `families/${FAMILY_ID}/catalog/current`), { apps: [] });
+      await setDoc(doc(db, `families/${FAMILY_ID}/requests/r1`), { type: "TIME", status: "PENDING" });
+    });
+  }
+
+  it("lets the parent delete every family document in PairingManager.unpair order", async () => {
+    await seedFullFamily();
+    const p = testEnv.authenticatedContext(PARENT_UID).firestore();
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/config/current/apps/com.instagram.android`)));
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/config/current`)));
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/status/current`)));
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/catalog/current`)));
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/requests/r1`)));
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}`)));
+  });
+
+  it("deleting already-deleted subdocuments is idempotent for the parent (retry after interruption)", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const p = testEnv.authenticatedContext(PARENT_UID).firestore();
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/status/current`)));
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}/catalog/current`)));
+  });
+
+  it("still denies the parent WRITING child-owned status/catalog (delete-only grant)", async () => {
+    await seedFullFamily();
+    const p = testEnv.authenticatedContext(PARENT_UID).firestore();
+    await assertFails(updateDoc(doc(p, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 9 }));
+    await assertFails(updateDoc(doc(p, `families/${FAMILY_ID}/catalog/current`), { apps: [] }));
+  });
+
+  it("denies an unrelated user deleting another family's status or catalog", async () => {
+    await seedFullFamily();
+    const o = testEnv.authenticatedContext(OTHER_UID).firestore();
+    await assertFails(deleteDoc(doc(o, `families/${FAMILY_ID}/status/current`)));
+    await assertFails(deleteDoc(doc(o, `families/${FAMILY_ID}/catalog/current`)));
+  });
+
+  it("after the family is deleted the child cannot recreate status/catalog via sync", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const p = testEnv.authenticatedContext(PARENT_UID).firestore();
+    await assertSucceeds(deleteDoc(doc(p, `families/${FAMILY_ID}`)));
+    const c = testEnv.authenticatedContext(CHILD_UID).firestore();
+    await assertFails(setDoc(doc(c, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 1 }));
+    await assertFails(setDoc(doc(c, `families/${FAMILY_ID}/catalog/current`), { apps: [] }));
+  });
+});
+
 describe("families/{familyId}/requests/{requestId} (child asks, parent decides)", () => {
   it("lets the child create a PENDING TIME request", async () => {
     await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });

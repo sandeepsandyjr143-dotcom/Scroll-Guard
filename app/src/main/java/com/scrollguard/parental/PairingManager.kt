@@ -210,41 +210,59 @@ object PairingManager {
      */
     suspend fun unpair(familyId: String): Result<Unit> {
         return try {
-            val familyRef = firestore.collection("families").document(familyId)
-
-            // Clean up the family's pairing code (claimed or not — either way it's dead once
-            // unpaired) by its tracked ID. The pairing collection's rules grant no `list` access
-            // (enumeration is deliberately blocked), so this direct-by-ID delete is the only safe
-            // way to reach it; best-effort so a failure here doesn't block the rest of unpair.
-            val currentCode = familyRef.get().await().getString("currentPairingCode")
-            if (currentCode != null) {
-                try {
-                    firestore.collection("pairing").document(currentCode).delete().await()
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to delete pairing code during unpair (non-fatal)", e)
+            withTimeout(FIRESTORE_OP_TIMEOUT_MS * 4) {
+                val familyRef = firestore.collection("families").document(familyId)
+                val family = familyRef.get().await()
+                if (!family.exists()) {
+                    // Idempotent: an earlier (possibly interrupted) unpair already finished.
+                    Log.i(TAG, "Unpair: family already deleted")
+                    return@withTimeout Result.success(Unit)
                 }
-            }
 
-            deleteCollection(familyRef.collection("config").document("current").collection("apps"))
-            familyRef.collection("config").document("current").delete().await()
-            familyRef.collection("status").document("current").delete().await()
-            familyRef.collection("catalog").document("current").delete().await()
-            deleteCollection(familyRef.collection("requests"))
-            familyRef.delete().await()
-            Log.i(TAG, "Unpaired and cleared family data")
-            Result.success(Unit)
+                // Clean up the family's pairing code by its tracked ID (the pairing collection
+                // grants no `list`). Best-effort: an expired/claimed code is harmless.
+                family.getString("currentPairingCode")?.let { code ->
+                    runCatching { firestore.collection("pairing").document(code).delete().await() }
+                        .onFailure { Log.w(TAG, "Pairing code cleanup failed (non-fatal)", it) }
+                }
+
+                // Every subdocument is attempted even if one fails, so a retry has less to do;
+                // the family doc goes LAST and only when everything under it is gone — rules
+                // authorize subcollection deletes through the family doc, so deleting it first
+                // would orphan the rest permanently. Deleting an absent doc succeeds, so the
+                // whole sequence is safe to re-run after an interruption.
+                val config = familyRef.collection("config").document("current")
+                var firstError: Exception? = null
+                suspend fun step(name: String, block: suspend () -> Unit) {
+                    try { block() } catch (e: Exception) {
+                        Log.e(TAG, "Unpair step failed: $name", e)
+                        if (firstError == null) firstError = e
+                    }
+                }
+                step("config/apps") { deleteCollection(config.collection("apps")) }
+                step("config") { config.delete().await() }
+                step("status") { familyRef.collection("status").document("current").delete().await() }
+                step("catalog") { familyRef.collection("catalog").document("current").delete().await() }
+                step("requests") { deleteCollection(familyRef.collection("requests")) }
+                firstError?.let { throw it }
+
+                familyRef.delete().await()
+                Log.i(TAG, "Unpaired and cleared family data")
+                Result.success(Unit)
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to unpair", e)
             Result.failure(e)
         }
     }
 
-    /** Deletes every document in a collection. Fine at this app's per-family scale (at most a
-     *  handful of restricted apps / pending requests) — not intended for large collections. */
+    /** Deletes every document in [collection] in batches of ≤ 450 writes. */
     private suspend fun deleteCollection(collection: com.google.firebase.firestore.CollectionReference) {
-        val docs = collection.get().await()
-        for (doc in docs.documents) {
-            doc.reference.delete().await()
+        val docs = collection.get().await().documents
+        docs.chunked(450).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach { batch.delete(it.reference) }
+            batch.commit().await()
         }
     }
 

@@ -190,10 +190,30 @@ class BlockerAccessibilityService : AccessibilityService() {
                         catch (e: Exception) { Log.e(TAG, "Re-hydrate on pairing change failed", e) }
                     }
                     val engine = SyncEngine(applicationContext)
-                    liveConfigListeners = engine.attachLiveConfigListener(familyId, serviceScope)
+                    liveConfigListeners = engine.attachLiveConfigListener(familyId, serviceScope) {
+                        releaseRemovedFamily(familyId)
+                    }
                     Log.i(TAG, "Live parental config listener attached")
                     pushCatalogIfPairedChild()
                 }
+        }
+    }
+
+    /** The parent unpaired / deleted their account: drop local parental state (Room-driven, so
+     *  observePairingState detaches the listeners and enforcement lifts on the next pass). */
+    private fun releaseRemovedFamily(familyId: String) {
+        serviceScope.launch(Dispatchers.IO) {
+            try {
+                val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
+                if (dao.getConfig()?.familyId != familyId) return@launch
+                dao.clearConfig()
+                dao.clearAllRestrictions()
+                ParentalControlState.clear()
+                com.scrollguard.parental.SyncWorker.cancel(applicationContext)
+                com.scrollguard.parental.ParentalAuthManager.signOut()
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to release removed family", e)
+            }
         }
     }
 

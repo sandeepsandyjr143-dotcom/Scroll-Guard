@@ -164,15 +164,19 @@ service cloud.firestore {
       // ── Status Subcollection (Child → Parent) ─────────────────────────
       match /status/current {
         allow read: if isFamilyMember(familyId);
-        // Only child can write status
-        allow write: if isChildOfFamily(familyId);
+        // Only the child writes status. The parent may only DELETE it, as part of unpair /
+        // account deletion: previously parent-side PairingManager.unpair() hit PERMISSION_DENIED
+        // here, aborted, and left the whole family (config, requests, family doc) orphaned.
+        allow create, update: if isChildOfFamily(familyId);
+        allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
       }
 
       // ── Catalog Subcollection (Child → Parent) ────────────────────────
       match /catalog/current {
         allow read: if isFamilyMember(familyId);
-        // Only child can write app catalog
-        allow write: if isChildOfFamily(familyId);
+        // Only the child writes the app catalog; the parent may only delete it (unpair cleanup).
+        allow create, update: if isChildOfFamily(familyId);
+        allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
       }
 
       // ── Time Requests Subcollection (Child → Parent) ──────────────────
