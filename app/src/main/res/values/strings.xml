@@ -347,6 +347,7 @@
     <string name="core_picker_save_failed">Some changes were not saved. Check the connection and try again.</string>
     <string name="core_protection_initializing">Starting protection… your previous restrictions stay in force meanwhile.</string>
     <string name="core_protection_recovery">Your app rules could not be loaded. Restrictions that were active stay in force; reopen the app to retry.</string>
+    <string name="core_no_data_dash">—</string>
     <string name="core_cover_unlocks_in">Unlocks in %1$s</string>
     <string name="core_pane_go_home">Go home</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>

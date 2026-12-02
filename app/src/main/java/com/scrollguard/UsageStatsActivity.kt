@@ -84,16 +84,18 @@ class UsageStatsActivity : AppCompatActivity() {
             try {
                 val records = repository.recentUsage.first().reversed()
 
-                val totalSecs = records.sumOf { it.secondsSaved }
-                val totalCycles = records.sumOf { it.cyclesCompleted }
+                // Real measurements only (AnalyticsCalculator): the old score showed 70 % with no
+                // data and 70 + 4 × cycles otherwise, regardless of what actually happened.
+                val summary = com.scrollguard.analytics.AnalyticsCalculator.summarize(
+                    records.map { com.scrollguard.analytics.AnalyticsCalculator.DayRecord(it.date, it.secondsSaved, it.cyclesCompleted) },
+                    java.time.LocalDate.now(), 7, java.time.ZoneId.systemDefault()
+                )
+                val totalSecs = summary.lockedSeconds
                 val h = totalSecs / 3600
                 val m = (totalSecs % 3600) / 60
                 binding.tvTotalSaved.text = getString(R.string.time_saved_format, h, m)
-                binding.tvTotalCycles.text = totalCycles.toString()
-
-                // Calculate discipline score (50% base + cycles reward)
-                val disciplineScore = if (records.isEmpty()) 70 else (70 + (totalCycles * 4)).coerceIn(50, 100)
-                binding.tvDisciplineScore.text = "$disciplineScore%"
+                binding.tvTotalCycles.text = summary.cyclesCompleted.toString()
+                binding.tvDisciplineScore.text = summary.consistencyPercent?.let { "$it%" } ?: getString(R.string.core_no_data_dash)
 
                 if (records.isEmpty()) {
                     binding.chart.visibility = android.view.View.GONE

@@ -28,7 +28,20 @@ class DataRepository private constructor(context: Context) {
     suspend fun setAppGroup(packageName: String, groupId: String?) =
         appDao.updateAppGroup(packageName, groupId)
 
+    /** Last logged block per package+mode (elapsed ms), to drop re-logs of the same block. */
+    private val lastBlockLog = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /**
+     * Logs one block event. The block screen can be re-created for the same continuing block
+     * (activity recreation, re-affirmation after Recents); those re-logs inflated "times
+     * blocked". A repeat for the same package and mode within [BLOCK_DEDUPE_MS] is ignored.
+     */
     suspend fun logBlockEvent(packageName: String, appName: String, blockMode: String) {
+        val key = "$packageName|$blockMode"
+        val now = android.os.SystemClock.elapsedRealtime()
+        val last = lastBlockLog[key]
+        if (last != null && now - last < BLOCK_DEDUPE_MS) return
+        lastBlockLog[key] = now
         val today = LocalDate.now().toEpochDay()
         appDao.insertBlockEvent(
             BlockEvent(
@@ -63,6 +76,7 @@ class DataRepository private constructor(context: Context) {
     }
 
     companion object {
+        private const val BLOCK_DEDUPE_MS = 120_000L
         @Volatile
         private var INSTANCE: DataRepository? = null
 
