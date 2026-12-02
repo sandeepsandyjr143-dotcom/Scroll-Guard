@@ -152,6 +152,7 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.rowAbout.setOnClickListener {
             AlertDialog.Builder(this)
+                .setIcon(R.drawable.ic_minutemine_mark)
                 .setTitle(R.string.app_name)
                 .setMessage("${getString(R.string.mm_tagline)}\n\n${getString(R.string.mm_growth_message)}")
                 .setPositiveButton(android.R.string.ok, null)

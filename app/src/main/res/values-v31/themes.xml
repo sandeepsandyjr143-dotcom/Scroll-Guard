@@ -27,6 +27,6 @@
 
         <!-- Android 12+ Native Splash Screen -->
         <item name="android:windowSplashScreenBackground">@color/sg_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_minutemine_splash</item>
     </style>
 </resources>

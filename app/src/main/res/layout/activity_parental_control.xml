@@ -17,8 +17,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:title="@string/parental_control"
-            app:navigationIcon="?attr/homeAsUpIndicator" />
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@color/sg_text_primary"
+            app:title="@string/nav_family"
+            app:titleTextColor="@color/sg_text_primary" />
 
         <!-- Role Selection (shown when not configured) -->
         <LinearLayout
