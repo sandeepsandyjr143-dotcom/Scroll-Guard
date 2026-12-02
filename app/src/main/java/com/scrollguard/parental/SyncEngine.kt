@@ -246,8 +246,17 @@ class SyncEngine(private val context: Context) {
             }
 
             val today = ParentalControlState.todayProvider()
+            // Bounded daily history (≤ 30 finished days) for the parent's Yesterday / 7 / 30-day
+            // views — aggregated totals only, pushed on the existing status cadence (no extra writes).
+            val todaySeconds = restrictions.filter { it.consumedEpochDay == today }
+                .associate { it.packageName to it.consumedSeconds }
+            com.scrollguard.reporting.UsageHistoryStore.record(context, today, todaySeconds, today)
+            val history = com.scrollguard.reporting.UsageHistoryStore.read(context)
+                .filterKeys { it < today }
+                .mapKeys { it.key.toString() }
             statusRef.set(mapOf(
                 "consumedByPackage" to consumedMap,
+                "history" to history,
                 "consumedEpochDay" to today,
                 "lastSeen" to FieldValue.serverTimestamp(),
                 // Previously hardcoded to true regardless of reality — TimerState.accessibilityHealthy

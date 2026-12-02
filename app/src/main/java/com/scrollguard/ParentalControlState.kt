@@ -314,9 +314,21 @@ object ParentalControlState {
      * Checks if the current calendar day has changed and resets consumed
      * counters for all apps if it has. Returns true if a reset occurred.
      */
-    fun resetDayIfNeeded(@Suppress("UNUSED_PARAMETER") context: Context): Boolean {
+    fun resetDayIfNeeded(context: Context): Boolean {
         val todayEpochDay = todayProvider()
         if (todayEpochDay == currentEpochDay) return false
+        // Archive the finished day(s) before zeroing, so parent reports keep real history.
+        try {
+            val byDay = synchronized(this) {
+                restrictions.values.filter { it.consumedEpochDay in 1 until todayEpochDay }
+                    .groupBy({ it.consumedEpochDay }, { it.packageName to it.consumedSeconds })
+            }
+            byDay.forEach { (day, pairs) ->
+                com.scrollguard.reporting.UsageHistoryStore.record(context, day, pairs.toMap(), todayEpochDay)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Usage history archive failed (non-fatal)", e)
+        }
         // todayProvider is TrustedClock-backed in the app: an apparent day change here is a real
         // midnight rollover (or a post-reboot re-anchor), never a manual clock edit within a boot.
         synchronized(this) {

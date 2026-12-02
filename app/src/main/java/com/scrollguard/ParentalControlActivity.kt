@@ -1463,6 +1463,7 @@ class ParentalControlActivity : AppCompatActivity() {
         SyncWorker.cancel(applicationContext)
         ParentalAuthManager.signOut()
         com.scrollguard.icons.AppIconLoader.clear(applicationContext)
+        com.scrollguard.reporting.UsageHistoryStore.clear(applicationContext)
         currentConfig = null
     }
 

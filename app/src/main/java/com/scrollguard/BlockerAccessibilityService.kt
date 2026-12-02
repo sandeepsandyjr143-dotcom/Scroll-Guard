@@ -212,6 +212,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 com.scrollguard.parental.SyncWorker.cancel(applicationContext)
                 com.scrollguard.parental.ParentalAuthManager.signOut()
                 deleteSharedPreferences("sg_icons_$familyId")
+                com.scrollguard.reporting.UsageHistoryStore.clear(applicationContext)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to release removed family", e)
             }
