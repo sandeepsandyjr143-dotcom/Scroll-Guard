@@ -46,6 +46,11 @@ class AppTimerSettingsDialog(
     var cooldownMinutes: Int = 2
     var dailyAllowanceMinutes: Int = 60
 
+    // Editor ceilings: 180 min, or a longer value the rule was already saved with (never truncated).
+    private var usageCeiling = MinuteDuration.EDITOR_MAX
+    private var cooldownCeiling = MinuteDuration.EDITOR_MAX
+    private var dailyCeiling = MinuteDuration.EDITOR_MAX
+
     init {
         setupViews()
     }
@@ -74,12 +79,15 @@ class AppTimerSettingsDialog(
         // Initialize values from initialRule
         when (initialRule) {
             is AppRule.UsageCycle -> {
-                usageMinutes = (initialRule.usageAllowanceMs / 60_000L).toInt().coerceIn(1, 1440)
-                cooldownMinutes = (initialRule.cooldownMs / 60_000L).toInt().coerceIn(1, 1440)
+                usageMinutes = (initialRule.usageAllowanceMs / 60_000L).toInt().coerceAtLeast(1)
+                cooldownMinutes = (initialRule.cooldownMs / 60_000L).toInt().coerceAtLeast(1)
+                usageCeiling = MinuteDuration.ceilingFor(usageMinutes)
+                cooldownCeiling = MinuteDuration.ceilingFor(cooldownMinutes)
                 binding.rbRepeatingCycle.isChecked = true
             }
             is AppRule.DailyAllowance -> {
-                dailyAllowanceMinutes = (initialRule.allowanceMs / 60_000L).toInt().coerceIn(1, 1440)
+                dailyAllowanceMinutes = (initialRule.allowanceMs / 60_000L).toInt().coerceAtLeast(1)
+                dailyCeiling = MinuteDuration.ceilingFor(dailyAllowanceMinutes)
                 binding.rbDailyAllowance.isChecked = true
             }
             is AppRule.ImmediateBlock -> {
@@ -100,38 +108,24 @@ class AppTimerSettingsDialog(
             updateRuleExplanations()
         }
 
-        // Usage minutes steppers
-        binding.btnUsageMinus.setOnClickListener {
+        // Steppers: exactly ±1 minute (1..180), press-and-hold repeats, tap the value to type it.
+        bindStepper(binding.btnUsageMinus, -1) { adjustUsage(it) }
+        bindStepper(binding.btnUsagePlus, +1) { adjustUsage(it) }
+        bindStepper(binding.btnBlockMinus, -1) { delta ->
+            cooldownMinutes = MinuteDuration.clamp(cooldownMinutes + delta, cooldownCeiling)
+        }
+        bindStepper(binding.btnBlockPlus, +1) { delta ->
+            cooldownMinutes = MinuteDuration.clamp(cooldownMinutes + delta, cooldownCeiling)
+        }
+        binding.tvAllowedMinutes.setOnClickListener {
             if (binding.rbRepeatingCycle.isChecked) {
-                usageMinutes = stepDown(usageMinutes)
+                promptMinutes(usageMinutes, usageCeiling) { usageMinutes = it }
             } else {
-                dailyAllowanceMinutes = stepDown(dailyAllowanceMinutes)
+                promptMinutes(dailyAllowanceMinutes, dailyCeiling) { dailyAllowanceMinutes = it }
             }
-            updateSteppersDisplay()
-            updateRuleExplanations()
         }
-
-        binding.btnUsagePlus.setOnClickListener {
-            if (binding.rbRepeatingCycle.isChecked) {
-                usageMinutes = stepUp(usageMinutes)
-            } else {
-                dailyAllowanceMinutes = stepUp(dailyAllowanceMinutes)
-            }
-            updateSteppersDisplay()
-            updateRuleExplanations()
-        }
-
-        // Block duration steppers
-        binding.btnBlockMinus.setOnClickListener {
-            cooldownMinutes = (cooldownMinutes - 1).coerceAtLeast(1)
-            updateSteppersDisplay()
-            updateRuleExplanations()
-        }
-
-        binding.btnBlockPlus.setOnClickListener {
-            cooldownMinutes = (cooldownMinutes + 1).coerceAtMost(1440)
-            updateSteppersDisplay()
-            updateRuleExplanations()
+        binding.tvBlockMinutes.setOnClickListener {
+            promptMinutes(cooldownMinutes, cooldownCeiling) { cooldownMinutes = it }
         }
 
         // Cancel
@@ -149,13 +143,13 @@ class AppTimerSettingsDialog(
         if (binding.rbRepeatingCycle.isChecked) {
             binding.layoutAllowedUsage.visibility = View.VISIBLE
             binding.tvAllowedUsageLabel.text = context.getString(R.string.allowed_usage_minutes)
-            binding.tvAllowedMinutes.text = usageMinutes.toString()
+            binding.tvAllowedMinutes.text = MinuteDuration.format(usageMinutes)
             binding.layoutBlockDuration.visibility = View.VISIBLE
-            binding.tvBlockMinutes.text = cooldownMinutes.toString()
+            binding.tvBlockMinutes.text = MinuteDuration.format(cooldownMinutes)
         } else if (binding.rbDailyAllowance.isChecked) {
             binding.layoutAllowedUsage.visibility = View.VISIBLE
             binding.tvAllowedUsageLabel.text = context.getString(R.string.set_daily_limit)
-            binding.tvAllowedMinutes.text = dailyAllowanceMinutes.toString()
+            binding.tvAllowedMinutes.text = MinuteDuration.format(dailyAllowanceMinutes)
             binding.layoutBlockDuration.visibility = View.GONE
         } else {
             // Always blocked
@@ -168,16 +162,16 @@ class AppTimerSettingsDialog(
         val explanation = when {
             binding.rbRepeatingCycle.isChecked -> {
                 if (mode == Mode.PERSONAL) {
-                    context.getString(R.string.rule_cycle_personal_explanation, appName, usageMinutes, cooldownMinutes)
+                    context.getString(R.string.rule_cycle_personal_explanation, appName, MinuteDuration.format(usageMinutes), MinuteDuration.format(cooldownMinutes))
                 } else {
-                    context.getString(R.string.rule_cycle_explanation, appName, usageMinutes, cooldownMinutes)
+                    context.getString(R.string.rule_cycle_explanation, appName, MinuteDuration.format(usageMinutes), MinuteDuration.format(cooldownMinutes))
                 }
             }
             binding.rbDailyAllowance.isChecked -> {
                 if (mode == Mode.PERSONAL) {
-                    context.getString(R.string.rule_daily_personal_explanation, appName, dailyAllowanceMinutes)
+                    context.getString(R.string.rule_daily_personal_explanation, appName, MinuteDuration.format(dailyAllowanceMinutes))
                 } else {
-                    context.getString(R.string.rule_daily_explanation, appName, dailyAllowanceMinutes)
+                    context.getString(R.string.rule_daily_explanation, appName, MinuteDuration.format(dailyAllowanceMinutes))
                 }
             }
             else -> {
@@ -297,15 +291,78 @@ class AppTimerSettingsDialog(
         return alert
     }
 
-    /**
-     * Minute stepper: 1-minute steps up to 5, then snaps to multiples of 5 (device finding: a
-     * flat +/-5 from 1 gave 6, 11, 16 and made 10 or 15 unreachable).
-     */
-    private fun stepUp(v: Int): Int = (if (v < 5) v + 1 else (v / 5 + 1) * 5).coerceAtMost(1440)
+    private fun adjustUsage(delta: Int) {
+        if (binding.rbRepeatingCycle.isChecked) {
+            usageMinutes = MinuteDuration.clamp(usageMinutes + delta, usageCeiling)
+        } else {
+            dailyAllowanceMinutes = MinuteDuration.clamp(dailyAllowanceMinutes + delta, dailyCeiling)
+        }
+    }
 
-    private fun stepDown(v: Int): Int = when {
-        v <= 5 -> v - 1
-        v % 5 != 0 -> v / 5 * 5
-        else -> v - 5
-    }.coerceAtLeast(1)
+    /**
+     * ±1 minute per tap (device finding: fixed 5-minute steps made values like 7 or 47
+     * unreachable). Holding the button repeats, accelerating after a second, so 1 → 180 stays
+     * quick without coarse increments.
+     */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun bindStepper(button: View, direction: Int, apply: (Int) -> Unit) {
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        var repeats = 0
+        val repeater = object : Runnable {
+            override fun run() {
+                repeats++
+                apply(direction)
+                refresh()
+                handler.postDelayed(this, if (repeats > 10) 40L else 110L)
+            }
+        }
+        button.setOnClickListener { apply(direction); refresh() }
+        button.setOnLongClickListener {
+            repeats = 0
+            handler.post(repeater)
+            true
+        }
+        button.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == android.view.MotionEvent.ACTION_UP ||
+                ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL
+            ) handler.removeCallbacks(repeater)
+            false
+        }
+    }
+
+    private fun refresh() {
+        updateSteppersDisplay()
+        updateRuleExplanations()
+    }
+
+    /** Direct numeric entry, validated to whole minutes in 1..[ceiling]. */
+    private fun promptMinutes(current: Int, ceiling: Int, onValid: (Int) -> Unit) {
+        val input = android.widget.EditText(context).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(current.toString())
+            setSelection(text.length)
+            hint = context.getString(R.string.core_minutes_range_hint, MinuteDuration.MIN, ceiling)
+        }
+        val pad = (20 * context.resources.displayMetrics.density).toInt()
+        val box = android.widget.FrameLayout(context).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        val dlg = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.core_enter_minutes_title)
+            .setView(box)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dlg.setOnShowListener {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val v = MinuteDuration.parse(input.text?.toString(), ceiling)
+                if (v == null) {
+                    input.error = context.getString(R.string.core_minutes_range_error, MinuteDuration.MIN, ceiling)
+                } else {
+                    onValid(v)
+                    refresh()
+                    dlg.dismiss()
+                }
+            }
+        }
+        dlg.show()
+    }
 }
