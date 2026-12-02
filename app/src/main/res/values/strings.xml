@@ -1,7 +1,10 @@
 <resources>
-    <string name="app_name">ScrollGuard</string>
+    <string name="app_name">MinuteMine</string>
+    <string name="mm_tagline">Every minute belongs to you.</string>
+    <string name="mm_growth_message">Scale your life, minute by minute.</string>
+    <string name="mm_campaign_message">Less scrolling. More living.</string>
     <string name="admin_description">This app uses device administrator permissions to prevent unauthorized uninstallation during focus sessions.</string>
-    <string name="accessibility_description">ScrollGuard uses accessibility services solely to detect the open app\'s package name in order to enforce focus sessions, per-app usage timers, and cooldowns. It never inspects screen content, messages, or keystrokes and never takes screenshots. If this device is paired with a parent, only the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent.</string>
+    <string name="accessibility_description">MinuteMine uses accessibility services solely to detect the open app\'s package name in order to enforce focus sessions, per-app usage timers, and cooldowns. It never inspects screen content, messages, or keystrokes and never takes screenshots. If this device is paired with a parent, only the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent.</string>
 
     <!-- Main Dashboard -->
     <string name="ready">READY</string>
@@ -19,7 +22,7 @@
     <string name="gentle">GENTLE</string>
     <string name="nuclear">NUCLEAR</string>
     <string name="mode_desc_gentle">You can dismiss the block screen for a 1-minute break, once per lock — then it locks again automatically. The break only applies to the app you dismissed it from; other restricted apps stay blocked.</string>
-    <string name="mode_desc_nuclear">The block screen cannot be dismissed until the timer runs out. Note: pressing Home or opening Recents can still switch away from the block screen — ScrollGuard will show it again as soon as you return to the restricted app, but it can\'t stop you from using Home/Recents themselves.</string>
+    <string name="mode_desc_nuclear">The block screen cannot be dismissed until the timer runs out. Note: pressing Home or opening Recents can still switch away from the block screen — MinuteMine will show it again as soon as you return to the restricted app, but it can\'t stop you from using Home/Recents themselves.</string>
     <string name="enter_minutes_title">Enter minutes</string>
     <string name="symbol_minus">-</string>
     <string name="symbol_plus">+</string>
@@ -56,14 +59,14 @@
     <string name="focus_mode_active">FOCUS MODE ACTIVE</string>
     <string name="short_form_addictive">Short-form content is addictive. \nTake a breath. Reclaim your time.</string>
     <string name="gentle_dismiss">Tap here to dismiss (Gentle Mode)</string>
-    <string name="stay_strong">Stay strong! 💪</string>
+    <string name="stay_strong">Your future needs your attention.</string>
 
     <!-- Analytics -->
     <string name="analytics">Analytics</string>
     <string name="time_saved_weekly">TIME SAVED (WEEKLY)</string>
     <string name="total_discipline">Total Discipline</string>
     <string name="cycles_defeated">Cycles Defeated</string>
-    <string name="no_data_yet">Start focusing to see your progress!</string>
+    <string name="no_data_yet">Your progress starts here.\nStatistics will appear once activity is recorded.</string>
     <string name="time_saved_format">%1$dh %2$dm</string>
     <string name="chart_minutes_saved_label">Minutes Saved</string>
     <string name="error_loading_stats">Couldn\'t load your stats</string>
@@ -94,20 +97,20 @@
     <string name="toast_select_apps">Please select apps to monitor first!</string>
     <string name="toast_overlay_required">Allow overlay permission first!</string>
     <string name="toast_accessibility_required">Enable Accessibility first!</string>
-    <string name="toast_protection_enabled">ScrollGuard: Protection Enabled</string>
-    <string name="toast_protection_disabled">ScrollGuard: Protection Disabled</string>
+    <string name="toast_protection_enabled">MinuteMine: Protection Enabled</string>
+    <string name="toast_protection_disabled">MinuteMine: Protection Disabled</string>
     <string name="toast_admin_removal_failed">This device won\'t allow removing admin access from within the app. Remove it from Settings ▸ Security ▸ Device Admin Apps.</string>
     <string name="toast_notifications_denied">Without notification permission, you won\'t see the ongoing timer or alerts if blocking stops working.</string>
 
     <!-- Service notifications -->
-    <string name="notif_title_active">ScrollGuard Active</string>
-    <string name="notif_title_action_needed">ScrollGuard — Action Needed</string>
+    <string name="notif_title_active">MinuteMine Active</string>
+    <string name="notif_title_action_needed">MinuteMine — Action Needed</string>
     <string name="notif_phase_free">Free time: %1$s left</string>
     <string name="notif_phase_locked">Locked: %1$s remaining</string>
     <string name="notif_phase_open">Open: %1$s remaining</string>
     <string name="notif_phase_idle">Not started</string>
     <string name="notif_health_warning_prefix">Blocking paused — %1$s</string>
-    <string name="notif_accessibility_lost_title">ScrollGuard can\'t block apps right now</string>
+    <string name="notif_accessibility_lost_title">MinuteMine can\'t block apps right now</string>
     <string name="notif_accessibility_lost_text">The Accessibility service was turned off or stopped. Tap to fix it.</string>
 
     <!-- Parental Control: Block Activity -->
@@ -146,7 +149,7 @@
     <string name="parent_pairing_heading">Connect to your child\'s device</string>
     <string name="regenerate_pairing_code">Get a New Code</string>
     <string name="camera_permission_rationale_title">Camera Access</string>
-    <string name="camera_permission_rationale_body">ScrollGuard needs your camera to scan your child\'s pairing QR code. Nothing is recorded or stored — it\'s only used to read the code on screen.</string>
+    <string name="camera_permission_rationale_body">MinuteMine needs your camera to scan your child\'s pairing QR code. Nothing is recorded or stored — it\'s only used to read the code on screen.</string>
     <string name="camera_permission_denied">Camera access is needed to scan the QR code. You can still enter the 6-digit code manually below.</string>
 
     <!-- Parental Control: Parent Dashboard -->
@@ -245,49 +248,49 @@
     <string name="child_needs_repair">Connection lost with this account. Unpair below, then set up as a child again to reconnect.</string>
 
     <!-- Setup Guide -->
-    <string name="setup_guide_title">Get ScrollGuard Ready</string>
-    <string name="setup_guide_intro">ScrollGuard blocks distracting apps on a timer you control: usable for a while, then locked, on repeat. To do that reliably, it needs a few permissions from your phone — here\'s exactly what and why.</string>
+    <string name="setup_guide_title">Get MinuteMine Ready</string>
+    <string name="setup_guide_intro">MinuteMine blocks distracting apps on a timer you control: usable for a while, then locked, on repeat. To do that reliably, it needs a few permissions from your phone — here\'s exactly what and why.</string>
     <string name="setup_step_apps_title">Choose apps to restrict</string>
-    <string name="setup_step_apps_why">Pick which apps ScrollGuard should block once your locked time begins. You can change this anytime.</string>
+    <string name="setup_step_apps_why">Pick which apps MinuteMine should block once your locked time begins. You can change this anytime.</string>
     <string name="setup_step_accessibility_title">Accessibility access</string>
-    <string name="setup_step_accessibility_short">Needed so ScrollGuard can detect when you open a restricted app.</string>
+    <string name="setup_step_accessibility_short">Needed so MinuteMine can detect when you open a restricted app.</string>
     <string name="setup_step_accessibility_short_may_be_restricted">Not available yet — Android may be restricting this. Tap for details.</string>
     <string name="setup_step_accessibility_short_stopped">Protection is NOT active — it was working, but has stopped.</string>
-    <string name="setup_step_accessibility_why">ScrollGuard needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, ScrollGuard cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: ScrollGuard NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: ScrollGuard NEVER takes screenshots or captures on-screen activity.\n• On-device decisions: blocking decisions are made on your phone and work offline.\n• Parent pairing: only if this device is paired with a parent, the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent.\n• Crash reports: if the app crashes, a diagnostic report (device model, Android version, the error) is sent so it can be fixed. It never includes screen content, rules or usage.\n\nTap \"Agree &amp; Open Settings\", find \"ScrollGuard Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
+    <string name="setup_step_accessibility_why">MinuteMine needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, MinuteMine cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: MinuteMine NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: MinuteMine NEVER takes screenshots or captures on-screen activity.\n• On-device decisions: blocking decisions are made on your phone and work offline.\n• Parent pairing: only if this device is paired with a parent, the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent.\n• Crash reports: if the app crashes, a diagnostic report (device model, Android version, the error) is sent so it can be fixed. It never includes screen content, rules or usage.\n\nTap \"Agree &amp; Open Settings\", find \"ScrollGuard Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
     <string name="setup_step_accessibility_agree">Agree &amp; Open Settings</string>
     <string name="setup_accessibility_disclosure_title">Accessibility &amp; Privacy Consent</string>
 
     <string name="setup_step_usage_access_title">Usage Access (Optional)</string>
-    <string name="setup_step_usage_access_short">Used only locally to recover usage if ScrollGuard was stopped.</string>
-    <string name="setup_step_usage_access_why">Usage Access is used exclusively on your device to recover accumulated usage if the system temporarily stops ScrollGuard in the background.\n\nUsage data is processed strictly on-device and is NEVER uploaded or shared with any server.\n\nTap \"Grant Usage Access\" to enable, or skip this step if you prefer.</string>
+    <string name="setup_step_usage_access_short">Used only locally to recover usage if MinuteMine was stopped.</string>
+    <string name="setup_step_usage_access_why">Usage Access is used exclusively on your device to recover accumulated usage if the system temporarily stops MinuteMine in the background.\n\nUsage data is processed strictly on-device and is NEVER uploaded or shared with any server.\n\nTap \"Grant Usage Access\" to enable, or skip this step if you prefer.</string>
     <string name="setup_step_usage_access_action">Grant Usage Access</string>
-    <string name="setup_step_accessibility_why_may_be_restricted">Protection is NOT active.\n\nScrollGuard doesn\'t appear as enabled in Accessibility settings. This can happen when an app is installed from outside the Play Store (for example, via ADB or a downloaded APK) — Android calls this Restricted Settings, and it\'s a deliberate security feature, not a bug. ScrollGuard cannot and will not try to bypass it.\n\nTap \"Open Settings\" and look for ScrollGuard Blocker under Accessibility. If Android reports the setting as restricted, follow whatever instructions Android itself offers there for allowing it — the exact screen and wording vary by device and Android version, so ScrollGuard can\'t point to one specific menu. Installing ScrollGuard from the Play Store avoids this restriction entirely.\n\nScrollGuard will automatically update this screen once the service is actually running. Until then, protection is NOT active.</string>
-    <string name="setup_step_accessibility_why_stopped">Protection is NOT active.\n\nScrollGuard\'s Accessibility service was working before but isn\'t connected right now — this can happen if the system stopped it to save battery, if it crashed, or after a reboot.\n\nTap \"Open Settings\", turn ScrollGuard Blocker off and back on, then come back here — ScrollGuard will verify it reconnected before showing protection as active again.</string>
-    <string name="setup_continue_without_accessibility_warning">Accessibility access isn\'t on yet, so ScrollGuard can\'t detect or block restricted apps. Continue anyway?</string>
+    <string name="setup_step_accessibility_why_may_be_restricted">Protection is NOT active.\n\nMinuteMine doesn\'t appear as enabled in Accessibility settings. This can happen when an app is installed from outside the Play Store (for example, via ADB or a downloaded APK) — Android calls this Restricted Settings, and it\'s a deliberate security feature, not a bug. MinuteMine cannot and will not try to bypass it.\n\nTap \"Open Settings\" and look for ScrollGuard Blocker under Accessibility. If Android reports the setting as restricted, follow whatever instructions Android itself offers there for allowing it — the exact screen and wording vary by device and Android version, so MinuteMine can\'t point to one specific menu. Installing MinuteMine from the Play Store avoids this restriction entirely.\n\nMinuteMine will automatically update this screen once the service is actually running. Until then, protection is NOT active.</string>
+    <string name="setup_step_accessibility_why_stopped">Protection is NOT active.\n\nMinuteMine\'s Accessibility service was working before but isn\'t connected right now — this can happen if the system stopped it to save battery, if it crashed, or after a reboot.\n\nTap \"Open Settings\", turn ScrollGuard Blocker off and back on, then come back here — MinuteMine will verify it reconnected before showing protection as active again.</string>
+    <string name="setup_continue_without_accessibility_warning">Accessibility access isn\'t on yet, so MinuteMine can\'t detect or block restricted apps. Continue anyway?</string>
     <string name="setup_continue_anyway">Continue Anyway</string>
     <string name="setup_step_overlay_title">Display over other apps</string>
-    <string name="setup_step_overlay_why">The lock screen ScrollGuard shows has to appear on top of the app you\'re trying to use — this permission is what allows that.\n\nTap \"Open Settings\" and turn the switch on for ScrollGuard, then come back here.</string>
+    <string name="setup_step_overlay_why">The lock screen MinuteMine shows has to appear on top of the app you\'re trying to use — this permission is what allows that.\n\nTap \"Open Settings\" and turn the switch on for MinuteMine, then come back here.</string>
     <string name="setup_step_battery_title">Ignore battery optimization</string>
-    <string name="setup_step_battery_why">Android aggressively pauses background apps to save power, which can stop ScrollGuard\'s timer from running while your screen is off. Exempting ScrollGuard keeps it working reliably.\n\nTap \"Open Settings\" and allow ScrollGuard to run in the background, then come back here.</string>
+    <string name="setup_step_battery_why">Android aggressively pauses background apps to save power, which can stop MinuteMine\'s timer from running while your screen is off. Exempting MinuteMine keeps it working reliably.\n\nTap \"Open Settings\" and allow MinuteMine to run in the background, then come back here.</string>
     <string name="setup_step_xiaomi_autostart_title">Xiaomi Autostart</string>
-    <string name="setup_step_xiaomi_autostart_short">Your phone may stop ScrollGuard in the background unless Autostart is on.</string>
-    <string name="setup_step_xiaomi_autostart_why">Xiaomi phones have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop ScrollGuard from running in the background — which would let blocking quietly stop working without any warning.\n\nTo keep ScrollGuard protecting your apps when you\'re not actively using it, Xiaomi requires this setting.\n\nTap \"Open Settings\", find ScrollGuard in the Autostart list, and turn it on. ScrollGuard can\'t check whether this is actually on from inside the app — Android doesn\'t allow that — so please confirm it yourself in that list.\n\nWhile you\'re there: also check Xiaomi\'s battery saver setting for ScrollGuard and set it to \"No restrictions\" rather than the default, and make sure \"Close apps after N minutes of background activity\" is off for ScrollGuard specifically.</string>
+    <string name="setup_step_xiaomi_autostart_short">Your phone may stop MinuteMine in the background unless Autostart is on.</string>
+    <string name="setup_step_xiaomi_autostart_why">Xiaomi phones have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop MinuteMine from running in the background — which would let blocking quietly stop working without any warning.\n\nTo keep MinuteMine protecting your apps when you\'re not actively using it, Xiaomi requires this setting.\n\nTap \"Open Settings\", find MinuteMine in the Autostart list, and turn it on. MinuteMine can\'t check whether this is actually on from inside the app — Android doesn\'t allow that — so please confirm it yourself in that list.\n\nWhile you\'re there: also check Xiaomi\'s battery saver setting for MinuteMine and set it to \"No restrictions\" rather than the default, and make sure \"Close apps after N minutes of background activity\" is off for MinuteMine specifically.</string>
     <string name="setup_step_xiaomi_autostart_acknowledged">Opened — please double-check it\'s turned on</string>
     <string name="setup_step_samsung_battery_title">Samsung Device Care</string>
-    <string name="setup_step_samsung_battery_short">Samsung may put ScrollGuard to sleep in the background unless it\'s excluded.</string>
-    <string name="setup_step_samsung_battery_why">Samsung phones have their own Device Care battery management, separate from Android\'s own battery settings, that can put ScrollGuard to sleep in the background — which would let blocking quietly stop working without any warning.\n\nTap \"Open Settings\", find ScrollGuard under Battery usage / Sleeping apps, and make sure it is NOT in the sleeping or deep-sleeping list. ScrollGuard can\'t check this from inside the app — Android doesn\'t allow that — so please confirm it yourself.</string>
+    <string name="setup_step_samsung_battery_short">Samsung may put MinuteMine to sleep in the background unless it\'s excluded.</string>
+    <string name="setup_step_samsung_battery_why">Samsung phones have their own Device Care battery management, separate from Android\'s own battery settings, that can put MinuteMine to sleep in the background — which would let blocking quietly stop working without any warning.\n\nTap \"Open Settings\", find MinuteMine under Battery usage / Sleeping apps, and make sure it is NOT in the sleeping or deep-sleeping list. MinuteMine can\'t check this from inside the app — Android doesn\'t allow that — so please confirm it yourself.</string>
     <string name="setup_step_samsung_battery_acknowledged">Opened — please double-check it\'s excluded from sleep</string>
     <string name="setup_step_oneplus_battery_title">OnePlus Battery Optimization</string>
-    <string name="setup_step_oneplus_battery_short">OxygenOS may restrict ScrollGuard in the background unless it\'s allowed.</string>
-    <string name="setup_step_oneplus_battery_why">OnePlus phones (OxygenOS) have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop ScrollGuard from running in the background — which would let blocking quietly stop working without any warning.\n\nTap \"Open Settings\" and allow ScrollGuard to auto-launch / run without restriction. ScrollGuard can\'t check this from inside the app — Android doesn\'t allow that — so please confirm it yourself.</string>
+    <string name="setup_step_oneplus_battery_short">OxygenOS may restrict MinuteMine in the background unless it\'s allowed.</string>
+    <string name="setup_step_oneplus_battery_why">OnePlus phones (OxygenOS) have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop MinuteMine from running in the background — which would let blocking quietly stop working without any warning.\n\nTap \"Open Settings\" and allow MinuteMine to auto-launch / run without restriction. MinuteMine can\'t check this from inside the app — Android doesn\'t allow that — so please confirm it yourself.</string>
     <string name="setup_step_oneplus_battery_acknowledged">Opened — please double-check it\'s allowed to run</string>
     <string name="setup_step_notifications_title">Notifications</string>
-    <string name="setup_step_notifications_why">ScrollGuard shows an ongoing notification with your remaining time, and will alert you if blocking ever stops working. Tap \"Allow\" on the prompt.</string>
+    <string name="setup_step_notifications_why">MinuteMine shows an ongoing notification with your remaining time, and will alert you if blocking ever stops working. Tap \"Allow\" on the prompt.</string>
     <string name="setup_step_done">Done</string>
     <string name="setup_step_action_needed">Action needed</string>
     <string name="setup_step_open_settings">Open Settings</string>
     <string name="setup_step_allow">Allow</string>
-    <string name="setup_guide_continue">Continue to ScrollGuard</string>
+    <string name="setup_guide_continue">Continue to MinuteMine</string>
     <string name="setup_guide_all_done">Everything\'s set up — you\'re ready to go.</string>
     <string name="setup_guide_recommended_label">Recommended</string>
     <string name="cd_info">More information</string>
@@ -344,18 +347,21 @@
     <string name="ui_pick_app_empty">No apps match your search.</string>
     <string name="ui_privacy_card_title">Privacy &amp; your data</string>
     <string name="ui_privacy_card_body">Your own limits and history stay on this phone. No ads, no tracking. Tap to see exactly what is and isn\'t shared.</string>
-    <string name="ui_privacy_dialog_title">What ScrollGuard does with your data</string>
-    <string name="ui_privacy_dialog_body">On this phone only\n• Your own app rules, timers, usage history and block log are stored only on this device and are never uploaded.\n• Accessibility is used only to see which app is open (its package name). ScrollGuard never reads screen content, text, messages or keystrokes, and never takes screenshots.\n• Usage Access is used only to measure time spent in apps and to show it to you.\n\nOnly if this phone is paired with a parent\n• The list of installed apps (names only), the time used in parent-restricted apps, and whether protection is switched on are shared with that parent through Google Firebase.\n\nAlways\n• Crash reports (device model, Android version, what went wrong) are sent so bugs can be fixed. They never include your rules or usage.\n• No ads, no advertising ID, no selling or sharing of data.\n\nYou can unpair, or delete a parent account, at any time from Parental Control.</string>
+    <string name="ui_privacy_dialog_title">What MinuteMine does with your data</string>
+    <string name="ui_privacy_dialog_body">On this phone only\n• Your own app rules, timers, usage history and block log are stored only on this device and are never uploaded.\n• Accessibility is used only to see which app is open (its package name). MinuteMine never reads screen content, text, messages or keystrokes, and never takes screenshots.\n• Usage Access is used only to measure time spent in apps and to show it to you.\n\nOnly if this phone is paired with a parent\n• The list of installed apps (names only), the time used in parent-restricted apps, and whether protection is switched on are shared with that parent through Google Firebase.\n\nAlways\n• Crash reports (device model, Android version, what went wrong) are sent so bugs can be fixed. They never include your rules or usage.\n• No ads, no advertising ID, no selling or sharing of data.\n\nYou can unpair, or delete a parent account, at any time from Parental Control.</string>
     <string name="ui_privacy_read_full">Read full policy</string>
     <string name="ui_privacy_no_browser">No browser found to open the policy.</string>
     <string name="ui_privacy_policy_url" translatable="false">https://scrollguard-aba84.web.app/privacy-policy.html</string>
+    <string name="ui_per_app_rules_header">Per-app rules</string>
+    <string name="ui_add_app">Add app</string>
+    <string name="ui_no_app_rules">No per-app rules yet. Tap Add app to set a cycle or daily limit.</string>
     <string name="ui_close">Close</string>
-    <string name="ui_version_format">ScrollGuard %1$s</string>
+    <string name="ui_version_format">MinuteMine %1$s</string>
     <string name="ui_rule_saved">Rule saved</string>
     <string name="ui_rule_set_by_parent">This app is managed by your parent.</string>
     <string name="ui_health_missing_accessibility">Accessibility service is not running.</string>
     <string name="ui_health_missing_overlay">\"Display over other apps\" is off.</string>
-    <string name="ui_health_missing_battery">Battery optimization may stop ScrollGuard in the background.</string>
+    <string name="ui_health_missing_battery">Battery optimization may stop MinuteMine in the background.</string>
     <string name="ui_configure_rules">Configure rules</string>
 
     <!-- Google Sign-In & Auth Diagnostics -->
@@ -371,4 +377,57 @@
     <string name="sign_out_confirm">Sign out of your parent account on this device? Your children stay paired and their rules keep working.</string>
     <string name="signed_out">Signed out</string>
     <string name="error_auth_provider_disabled">This sign-in method is disabled in Firebase Authentication.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_family">Family</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- First Launch / Simplified Onboarding -->
+    <string name="welcome_subtitle">Take back your focus with calm app timers and intentional breaks.</string>
+    <string name="get_started">Get started</string>
+    <string name="privacy_policy_link">Privacy Policy</string>
+    <string name="onboarding_youre_ready">You\'re ready.</string>
+    <string name="onboarding_your_time_rules">Your time. Your rules.</string>
+
+    <!-- Home Dashboard -->
+    <string name="protection_setup_required">Setup required</string>
+    <string name="focus_session_idle_title">Focus session</string>
+    <string name="focus_session_idle_subtitle">Configured: %1$dm free, %2$dm pause</string>
+    <string name="managed_apps_preview_header">MANAGED APPS</string>
+    <string name="no_managed_apps_hint">No apps restricted yet. Tap Apps to add your first rule.</string>
+    <string name="view_all_apps">Manage</string>
+    <string name="configure_focus">Configure</string>
+
+    <!-- Fullscreen & Floating Blocker -->
+    <string name="app_paused_title_format">%1$s paused</string>
+    <string name="time_for_a_break">Time for a break</string>
+    <string name="daily_limit_reached_title">Daily limit reached</string>
+    <string name="daily_limit_resets_tomorrow">Resets tomorrow at midnight</string>
+    <string name="parental_pause_reason">Paused by parent rule</string>
+    <string name="go_home">Go home</string>
+    <string name="cd_blocked_app_icon">Blocked application icon</string>
+
+    <!-- Settings & Appearance -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_section_motivation">Motivation</string>
+    <string name="settings_motivation_toggle">Motivational block messages</string>
+    <string name="settings_motivation_category">Message focus</string>
+    <string name="settings_section_permissions">Permissions &amp; Health</string>
+    <string name="settings_protection_health">Protection health</string>
+    <string name="settings_section_privacy">Privacy &amp; Data</string>
+    <string name="settings_privacy_data">Privacy &amp; your data</string>
+    <string name="settings_clear_local_data">Clear local data</string>
+    <string name="settings_clear_local_confirm">Remove all local usage history, app rules, and session state from this device? This cannot be undone.</string>
+    <string name="settings_local_data_cleared">Local data cleared</string>
+    <string name="settings_section_about">Help &amp; About</string>
+    <string name="settings_help">Help &amp; troubleshooting</string>
+    <string name="settings_terms">Terms of Service</string>
+    <string name="settings_about">About MinuteMine</string>
 </resources>

@@ -10,142 +10,173 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="32dp">
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="36dp">
 
-        <!-- Progress Ring & Illustration -->
-        <ProgressBar
-            android:id="@+id/progressTimer"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:indeterminate="false"
-            android:max="100"
-            android:progress="65"
-            android:progressDrawable="@drawable/circular_progress_bar"
-            app:layout_constraintBottom_toBottomOf="@+id/lottieWarning"
-            app:layout_constraintEnd_toEndOf="@+id/lottieWarning"
-            app:layout_constraintStart_toStartOf="@+id/lottieWarning"
-            app:layout_constraintTop_toTopOf="@+id/lottieWarning" />
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/lottieWarning"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
-            app:layout_constraintBottom_toTopOf="@id/cardTimer"
+        <!-- Genuine Restricted App Icon -->
+        <ImageView
+            android:id="@+id/ivBlockedAppIcon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:contentDescription="@string/cd_blocked_app_icon"
+            android:src="@drawable/ic_launcher"
+            app:layout_constraintBottom_toTopOf="@id/tvBlockedAppTitle"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_rawRes="@raw/lottie_warning" />
+            app:layout_constraintVertical_chainStyle="packed" />
 
-        <!-- Timer / Focus State Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardTimer"
-            style="@style/ScrollGuard.Card"
-            android:layout_width="match_parent"
+        <!-- Short Title: "[App] paused" -->
+        <TextView
+            android:id="@+id/tvBlockedAppTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="28dp"
-            android:layout_marginTop="36dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="2dp"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="@color/sg_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@id/tvMessage"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivBlockedAppIcon"
+            tools:text="Instagram paused" />
+
+        <!-- Restriction Reason -->
+        <TextView
+            android:id="@+id/tvMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_pill_badge"
+            android:backgroundTint="@color/mm_orange_container"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="@string/focus_mode_active"
+            android:textColor="@color/mm_on_orange_container"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@id/frameTimer"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvBlockedAppTitle" />
+
+        <!-- Remaining Time + Restrained Progress Ring -->
+        <FrameLayout
+            android:id="@+id/frameTimer"
+            android:layout_width="196dp"
+            android:layout_height="196dp"
+            android:layout_marginTop="28dp"
             app:layout_constraintBottom_toTopOf="@id/tvSubMessage"
-            app:layout_constraintTop_toBottomOf="@id/lottieWarning">
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvMessage">
 
-            <LinearLayout
+            <ProgressBar
+                android:id="@+id/progressTimer"
+                style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="65"
+                android:progressDrawable="@drawable/circular_progress_bar" />
+
+            <TextView
+                android:id="@+id/tvTimer"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingHorizontal="24dp"
-                android:paddingVertical="28dp">
+                android:layout_gravity="center"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/sg_text_primary"
+                android:textSize="40sp"
+                tools:text="04:59" />
+        </FrameLayout>
 
-                <TextView
-                    android:id="@+id/tvMessage"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.15"
-                    android:text="@string/focus_mode_active"
-                    android:textAllCaps="true"
-                    android:textColor="@color/sg_primary_orange"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/tvTimer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="12dp"
-                    android:fontFamily="sans-serif-condensed-light"
-                    android:textColor="@color/sg_text_primary"
-                    android:textSize="58sp"
-                    android:textStyle="bold"
-                    tools:text="14:59" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Subtitle / Explanation -->
+        <!-- Authoritative Sub-message / Reset Info -->
         <TextView
             android:id="@+id/tvSubMessage"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="40dp"
             android:layout_marginTop="20dp"
-            android:fontFamily="sans-serif"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="@string/short_form_addictive"
             android:textColor="@color/sg_text_secondary"
-            android:textSize="15sp"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toTopOf="@id/tvMotivationQuote"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/cardTimer" />
+            app:layout_constraintTop_toBottomOf="@id/frameTimer" />
+
+        <!-- One Strong Motivational Message -->
+        <TextView
+            android:id="@+id/tvMotivationQuote"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/stay_strong"
+            android:textColor="@color/sg_text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@id/btnGoHome"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvSubMessage" />
+
+        <!-- Clear Primary Action: Go home -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGoHome"
+            style="@style/ScrollGuard.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/go_home"
+            app:layout_constraintBottom_toTopOf="@id/btnEmergencyPass"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvMotivationQuote" />
 
         <!-- Personal Mode: 5-minute Emergency Pass -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEmergencyPass"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:text="@string/emergency_pass_btn"
             android:textAllCaps="false"
             android:textColor="@color/sg_text_secondary"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvSubMessage" />
+            app:layout_constraintTop_toBottomOf="@id/btnGoHome" />
 
         <!-- Parental Mode: Ask for +10 Min -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRequestTime"
-            style="@style/ScrollGuard.Button"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:paddingHorizontal="24dp"
+            style="@style/ScrollGuard.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:text="@string/ask_extra_time_btn"
-            android:textAllCaps="false"
-            android:textColor="@color/sg_white"
-            android:textSize="14sp"
             android:visibility="gone"
-            app:backgroundTint="@color/sg_primary_orange"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvSubMessage" />
+            app:layout_constraintTop_toBottomOf="@id/btnGoHome" />
 
-        <!-- Status text for emergency requests -->
+        <!-- Status text for emergency / time requests -->
         <TextView
             android:id="@+id/tvOverrideStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="32dp"
             android:layout_marginTop="12dp"
-            android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:textColor="@color/sg_primary_orange"
+            android:textColor="@color/mm_orange_dark"
             android:textSize="14sp"
+            android:textStyle="bold"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

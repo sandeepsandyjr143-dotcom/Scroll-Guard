@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MinuteMine Brand & Dark Mode Palette -->
+    <color name="mm_orange">#FF9638</color>
+    <color name="mm_orange_dark">#FFAD61</color>
+    <color name="mm_orange_container">#3B230E</color>
+    <color name="mm_on_orange_container">#FFD8B8</color>
+
+    <!-- Surfaces & Backgrounds (Dark) -->
+    <color name="sg_primary_orange">#FF9638</color>
+    <color name="sg_dark_orange">#FFAD61</color>
+    <color name="sg_soft_orange">#3B230E</color>
+    <color name="sg_white">#FFFFFF</color>
+    <color name="sg_background">#121214</color>
+    <color name="sg_surface">#1C1C20</color>
+    <color name="sg_surface_subtle">#25252A</color>
+    <color name="sg_border">#2E2E35</color>
+
+    <!-- Text (Dark) -->
+    <color name="sg_text_primary">#F2F2F5</color>
+    <color name="sg_text_secondary">#A0A4AD</color>
+    <color name="sg_text_muted">#747882</color>
+
+    <!-- Semantic Status Colors (Dark) -->
+    <color name="sg_success">#34D399</color>
+    <color name="sg_success_container">#123526</color>
+    <color name="sg_amber">#FBBF24</color>
+    <color name="sg_amber_container">#3B2C0A</color>
+    <color name="sg_error">#F87171</color>
+    <color name="sg_error_subtle">#3B1717</color>
+    <color name="sg_warning">#FBBF24</color>
+
+    <!-- System Aliases -->
+    <color name="primary">#FF9638</color>
+    <color name="primary_variant">#FFAD61</color>
+    <color name="secondary">#3B230E</color>
+    <color name="accent">#FF9638</color>
+    <color name="bg_dark">#121214</color>
+    <color name="bg_surface">#1C1C20</color>
+    <color name="bg_surface_intense">#3B230E</color>
+    <color name="border">#2E2E35</color>
+    <color name="error">#F87171</color>
+    <color name="warning">#FBBF24</color>
+    <color name="success">#34D399</color>
+    <color name="text_primary">#F2F2F5</color>
+    <color name="text_secondary">#A0A4AD</color>
+    <color name="text_muted">#747882</color>
+    <color name="white">#FFFFFF</color>
+    <color name="nav_bar_bg">#18181C</color>
+</resources>

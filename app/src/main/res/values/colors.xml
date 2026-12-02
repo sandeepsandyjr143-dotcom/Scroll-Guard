@@ -1,42 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ScrollGuard Brand Identity (Orange & White) -->
+    <!-- MinuteMine Brand & Light Mode Palette -->
+    <color name="mm_orange">#F58220</color>
+    <color name="mm_orange_dark">#C95B00</color>
+    <color name="mm_orange_container">#FFF2E6</color>
+    <color name="mm_on_orange_container">#662B00</color>
+
+    <!-- Surfaces & Backgrounds (Light) -->
     <color name="sg_primary_orange">#F58220</color>
-    <color name="sg_dark_orange">#D9660D</color>
-    <color name="sg_soft_orange">#FFF1E6</color>
+    <color name="sg_dark_orange">#C95B00</color>
+    <color name="sg_soft_orange">#FFF2E6</color>
     <color name="sg_white">#FFFFFF</color>
     <color name="sg_background">#FAFAF8</color>
     <color name="sg_surface">#FFFFFF</color>
-    <color name="sg_surface_subtle">#F5F5F3</color>
-    <color name="sg_border">#E8E8E8</color>
-    <color name="sg_text_primary">#202124</color>
-    <color name="sg_text_secondary">#667085</color>
-    <color name="sg_text_muted">#9AA2A9</color>
-    <color name="sg_success">#21875B</color>
+    <color name="sg_surface_subtle">#F3F3F0</color>
+    <color name="sg_border">#E5E5E0</color>
+
+    <!-- Text (Light) -->
+    <color name="sg_text_primary">#1C1B1F</color>
+    <color name="sg_text_secondary">#5F6368</color>
+    <color name="sg_text_muted">#80868B</color>
+
+    <!-- Semantic Status Colors (Light) -->
+    <color name="sg_success">#1E7E52</color>
+    <color name="sg_success_container">#E6F4EC</color>
+    <color name="sg_amber">#B45309</color>
+    <color name="sg_amber_container">#FEF3C7</color>
     <color name="sg_error">#C73E36</color>
-    <color name="sg_error_subtle">#1AC73E36</color>
-    <color name="sg_warning">#D9660D</color>
+    <color name="sg_error_subtle">#FCE8E6</color>
+    <color name="sg_warning">#B45309</color>
 
-    <!-- Semantic System Aliases for Component Integration -->
+    <!-- System Aliases -->
     <color name="primary">#F58220</color>
-    <color name="primary_variant">#D9660D</color>
-    <color name="secondary">#FFF1E6</color>
+    <color name="primary_variant">#C95B00</color>
+    <color name="secondary">#FFF2E6</color>
     <color name="accent">#F58220</color>
-
-    <!-- Backgrounds & Surfaces -->
     <color name="bg_dark">#FAFAF8</color>
     <color name="bg_surface">#FFFFFF</color>
-    <color name="bg_surface_intense">#FFF1E6</color>
-    <color name="border">#E8E8E8</color>
-
-    <!-- Status Colors -->
+    <color name="bg_surface_intense">#FFF2E6</color>
+    <color name="border">#E5E5E0</color>
     <color name="error">#C73E36</color>
-    <color name="warning">#D9660D</color>
-    <color name="success">#21875B</color>
-
-    <!-- Text -->
-    <color name="text_primary">#202124</color>
-    <color name="text_secondary">#667085</color>
-    <color name="text_muted">#9AA2A9</color>
+    <color name="warning">#B45309</color>
+    <color name="success">#1E7E52</color>
+    <color name="text_primary">#1C1B1F</color>
+    <color name="text_secondary">#5F6368</color>
+    <color name="text_muted">#80868B</color>
     <color name="white">#FFFFFF</color>
+    <color name="nav_bar_bg">#FFFFFF</color>
 </resources>
