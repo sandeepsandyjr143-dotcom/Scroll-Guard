@@ -10,7 +10,6 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.Region
 import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -36,6 +35,7 @@ import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.engine.BlockReason
 import com.scrollguard.engine.PolicyDecision
+import com.scrollguard.engine.WindowPlanner
 import com.scrollguard.engine.android.EnforcementCoordinator
 import com.scrollguard.parental.SyncEngine
 import com.scrollguard.rules.AppRulesRepository
@@ -259,112 +259,154 @@ class BlockerAccessibilityService : AccessibilityService() {
         EnforcementCoordinator.onObservation(activePkg, interactive, keyguardLocked)
         TimerState.tick(applicationContext)
 
-        if (!usable) { updatePaneOverlays(emptyList()); return }
+        if (!usable) { applyCovers(emptyList()); return }
 
-        // Visible app windows, excluding ScrollGuard's own. Device finding (HyperOS 3, split
-        // screen): the old full-screen overlay was focusable, became the active window, made
-        // activePkg == com.scrollguard, and the next pass removed it, so the blocked pane flashed
-        // black and then stayed usable.
-        // Only windows not fully hidden behind a higher app window count (device finding: with
-        // BlockActivity full screen, HyperOS still enumerated YouTube's window behind it, which
-        // was mistaken for a second pane). Our overlays are not TYPE_APPLICATION, so they never
-        // hide the pane they cover.
-        val covered = Region()
-        val appWindows = mutableListOf<PaneWindow>()
-        for (w in windows.sortedByDescending { it.layer }) {
-            if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
-            val b = Rect().also { w.getBoundsInScreen(it) }
-            if (b.isEmpty) continue
-            val visible = Region(b).apply { op(covered, Region.Op.DIFFERENCE) }
-            covered.op(b, Region.Op.UNION)
-            if (visible.isEmpty) continue
-            val pkg = w.root?.packageName?.toString() ?: continue
-            if (pkg == packageName) continue
-            appWindows += PaneWindow(pkg, b, w.isInPictureInPictureMode)
-        }
-
-        if (isMultiWindow(appWindows)) {
-            // Split screen or PiP: a full-screen, non-resizeable BlockActivity cannot reliably cover
-            // one pane, so cover exactly the blocked pane(s) and leave the other pane usable.
-            val blockedPanes = appWindows.mapNotNull { pw ->
-                (EnforcementCoordinator.decide(pw.pkg) as? PolicyDecision.Blocked)?.let { pw to it }
-            }
-            updatePaneOverlays(blockedPanes)
-        } else {
-            updatePaneOverlays(emptyList())
+        // One authoritative plan per pass (WindowPlanner): every visible restricted window is
+        // covered in this same pass by a focus-less overlay, and the full-screen block screen is
+        // requested when a restricted app is the top full-screen window. See WindowPlanner's KDoc
+        // for the Recent Apps / floating-window bypasses this closes. All entry points (events,
+        // 1 s tick, screen broadcasts) run on the main looper, so passes are serialized and each
+        // one rebuilds state from the live window list — no delayed callback can resurrect a
+        // removed overlay.
+        val snapshots = snapshotWindows()
+        if (snapshots.none { it.isApplication && it.pkg != null }) {
+            // Window list unavailable (OEM quirk / transient): fall back to the active window.
+            applyCovers(emptyList())
             val activeDecision = activePkg?.let { EnforcementCoordinator.decide(it) }
             if (activeDecision is PolicyDecision.Blocked) triggerBlock(activeDecision)
+            return
+        }
+        val plan = WindowPlanner.plan(snapshots, screenBox(), packageName) { EnforcementCoordinator.decide(it) }
+        logPlanIfChanged(plan)
+        applyCovers(plan.covers)
+        plan.fullScreen?.let { triggerBlock(it) }
+    }
+
+    private fun snapshotWindows(): List<WindowPlanner.Window> {
+        val list = try { windows } catch (e: Exception) { emptyList<AccessibilityWindowInfo>() }
+        return list.map { w ->
+            val r = Rect().also { w.getBoundsInScreen(it) }
+            val isApp = w.type == AccessibilityWindowInfo.TYPE_APPLICATION
+            WindowPlanner.Window(
+                id = w.id,
+                pkg = if (isApp) runCatching { w.root?.packageName?.toString() }.getOrNull() else null,
+                bounds = WindowPlanner.Box(r.left, r.top, r.right, r.bottom),
+                layer = w.layer,
+                isApplication = isApp,
+                pip = w.isInPictureInPictureMode
+            )
         }
     }
 
-    private data class PaneWindow(val pkg: String, val bounds: Rect, val pip: Boolean)
-
-    /**
-     * True only for genuinely concurrent app windows: real PiP, or two panes of a real split
-     * screen (non-overlapping bounds). Not a background app's window that some OEM window managers
-     * keep enumerable while it is fully covered (those overlap the foreground window).
-     */
-    private fun isMultiWindow(ws: List<PaneWindow>): Boolean {
-        if (ws.any { it.pip }) return true
-        for (i in ws.indices) for (j in i + 1 until ws.size) {
-            if (!Rect.intersects(ws[i].bounds, ws[j].bounds)) return true
+    @Suppress("DEPRECATION")
+    private fun screenBox(): WindowPlanner.Box {
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val b = wm.currentWindowMetrics.bounds
+            WindowPlanner.Box(b.left, b.top, b.right, b.bottom)
+        } else {
+            val p = android.graphics.Point().also { wm.defaultDisplay.getRealSize(it) }
+            WindowPlanner.Box(0, 0, p.x, p.y)
         }
-        return false
     }
 
-    // ── Split-screen / PiP pane overlays ────────────────────────────────
+    private var lastPlanSignature = ""
 
-    private class PaneOverlay(val key: String, val view: View, val message: TextView, val countdown: TextView)
+    /** Debuggable builds only: one line per *change* of plan, for device enforcement tests. */
+    private fun logPlanIfChanged(plan: WindowPlanner.Plan) {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        val sig = "visible=${plan.visiblePackages} covers=${plan.covers.map { "${it.pkg}#${it.windowId}x${it.fragments.size}" }} " +
+            "full=${plan.fullScreen?.packageName}"
+        if (sig != lastPlanSignature) {
+            lastPlanSignature = sig
+            Log.d("SG-WIN", sig)
+        }
+    }
 
-    private val paneOverlays = mutableListOf<PaneOverlay>()
+    // ── Restricted-window cover overlays ─────────────────────────────────
+
+    private class CoverOverlay(
+        val key: String,
+        val view: View,
+        var bounds: WindowPlanner.Box,
+        val primary: Boolean,
+        val title: TextView?,
+        val message: TextView?,
+        val countdown: TextView?,
+        val home: Button?
+    )
+
+    private val overlays = LinkedHashMap<String, CoverOverlay>()
+    private val labelCache = HashMap<String, String>()
     private var audioFocusRequest: AudioFocusRequest? = null
 
     /**
-     * Covers exactly each blocked pane with an opaque, touch-consuming TYPE_ACCESSIBILITY_OVERLAY
-     * (reserved for bound accessibility services; draws over PiP without SYSTEM_ALERT_WINDOW).
-     * NOT_FOCUSABLE so it never becomes the active window. While any pane is covered, transient
-     * audio focus is held so the hidden app's playback pauses.
+     * Reconciles on-screen cover overlays with [covers]: one opaque, touch-consuming,
+     * NOT_FOCUSABLE TYPE_ACCESSIBILITY_OVERLAY per visible fragment of each restricted window
+     * (draws over PiP/freeform without SYSTEM_ALERT_WINDOW and never becomes the active window).
+     * Overlays whose window disappeared are removed in the same pass; moved windows are updated in
+     * place. While anything is covered, transient audio focus pauses the hidden app's playback.
      */
-    private fun updatePaneOverlays(blocked: List<Pair<PaneWindow, PolicyDecision.Blocked>>) {
-        val keys = blocked.map { (pw, _) -> "${pw.pkg}@${pw.bounds.flattenToString()}" }
-        if (keys != paneOverlays.map { it.key }) {
-            removeAllPaneOverlays()
-            blocked.forEachIndexed { i, (pw, _) -> addPaneOverlay(keys[i], pw) }
+    private fun applyCovers(covers: List<WindowPlanner.Cover>) {
+        data class Want(val box: WindowPlanner.Box, val primary: Boolean, val cover: WindowPlanner.Cover)
+        val wanted = LinkedHashMap<String, Want>()
+        covers.forEach { c ->
+            val primary = c.primary
+            c.fragments.forEachIndexed { i, f -> wanted["${c.windowId}:${c.pkg}:$i"] = Want(f, f == primary, c) }
         }
-        if (paneOverlays.isNotEmpty()) {
-            val nowWall = EnforcementCoordinator.trusted.nowWallMs()
-            blocked.forEachIndexed { i, (_, d) ->
-                val o = paneOverlays.getOrNull(i) ?: return@forEachIndexed
-                o.message.setText(BlockActivity.messageFor(d.reason))
-                val until = d.unblockAtWallMs
-                o.countdown.text = if (until != null && until > nowWall)
-                    getString(R.string.core_unblock_in_format, TimerState.fmtTime((until - nowWall + 999) / 1000))
-                else ""
-            }
-            holdAudioFocus()
-        } else {
-            releaseAudioFocus()
+        overlays.keys.filter { k -> wanted[k]?.primary != overlays[k]?.primary }.forEach(::removeOverlay)
+        val nowWall = EnforcementCoordinator.trusted.nowWallMs()
+        for ((key, w) in wanted) {
+            val o = overlays[key] ?: addOverlay(key, w.box, w.primary) ?: continue
+            if (o.bounds != w.box) moveOverlay(o, w.box)
+            if (o.primary) bindCover(o, w.cover, nowWall)
         }
+        if (overlays.isEmpty()) releaseAudioFocus() else holdAudioFocus()
     }
 
-    private fun addPaneOverlay(key: String, pw: PaneWindow) {
-        try {
-            val wm = getSystemService(WINDOW_SERVICE) as WindowManager
-            fun tv(sizeSp: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-                setTextColor(color)
-                gravity = Gravity.CENTER
-                if (bold) typeface = Typeface.DEFAULT_BOLD
-                setPadding(0, 8, 0, 8)
-            }
-            val label = runCatching {
-                packageManager.getApplicationLabel(packageManager.getApplicationInfo(pw.pkg, 0)).toString()
-            }.getOrDefault(pw.pkg)
-            val title = tv(20f, Color.WHITE, bold = true).apply { text = getString(R.string.core_pane_blocked_title, label) }
-            val message = tv(15f, Color.rgb(200, 200, 200))
-            val countdown = tv(15f, Color.rgb(242, 140, 40), bold = true)
-            val home = Button(this).apply {
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun overlayParams(b: WindowPlanner.Box) = WindowManager.LayoutParams(
+        b.width, b.height,
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.OPAQUE
+    ).apply {
+        gravity = Gravity.TOP or Gravity.START
+        x = b.left
+        y = b.top
+    }
+
+    private fun addOverlay(key: String, b: WindowPlanner.Box, primary: Boolean): CoverOverlay? = try {
+        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        fun tv(sizeSp: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+            setTextColor(color)
+            gravity = Gravity.CENTER
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setPadding(0, dp(4), 0, dp(4))
+            maxLines = 3
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            setBackgroundColor(Color.rgb(17, 17, 17))
+            isClickable = true // consume touches meant for the covered window
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        }
+        var title: TextView? = null; var message: TextView? = null
+        var countdown: TextView? = null; var home: Button? = null
+        if (primary) {
+            title = tv(18f, Color.WHITE, bold = true)
+            message = tv(14f, Color.rgb(200, 200, 200))
+            countdown = tv(14f, Color.rgb(242, 140, 40), bold = true)
+            home = Button(this).apply {
                 setText(R.string.core_pane_go_home)
+                isAllCaps = false
                 // A plain launcher intent, not performGlobalAction: the service performs no
                 // accessibility actions (docs/compliance/ACCESSIBILITY_SERVICE_COMPLIANCE.md).
                 setOnClickListener {
@@ -376,40 +418,53 @@ class BlockerAccessibilityService : AccessibilityService() {
                     }
                 }
             }
-            val root = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(48, 48, 48, 48)
-                setBackgroundColor(Color.rgb(17, 17, 17))
-                isClickable = true // consume touches meant for the covered pane
-                addView(title); addView(message); addView(countdown); addView(home)
-            }
-            val params = WindowManager.LayoutParams(
-                pw.bounds.width(), pw.bounds.height(),
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.OPAQUE
-            ).apply {
-                gravity = Gravity.TOP or Gravity.START
-                x = pw.bounds.left
-                y = pw.bounds.top
-            }
-            wm.addView(root, params)
-            paneOverlays += PaneOverlay(key, root, message, countdown)
+            root.addView(title); root.addView(message); root.addView(countdown); root.addView(home)
+        }
+        wm.addView(root, overlayParams(b))
+        CoverOverlay(key, root, b, primary, title, message, countdown, home).also { overlays[key] = it }
+    } catch (e: Exception) {
+        Log.e(TAG, "Failed to show cover overlay", e)
+        null
+    }
+
+    private fun moveOverlay(o: CoverOverlay, b: WindowPlanner.Box) {
+        try {
+            (getSystemService(WINDOW_SERVICE) as WindowManager).updateViewLayout(o.view, overlayParams(b))
+            o.bounds = b
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to show pane block overlay", e)
+            Log.e(TAG, "Failed to move cover overlay", e)
+            removeOverlay(o.key)
         }
     }
 
-    private fun removeAllPaneOverlays() {
-        if (paneOverlays.isEmpty()) return
-        val wm = getSystemService(WINDOW_SERVICE) as WindowManager
-        paneOverlays.forEach { o ->
-            try { wm.removeView(o.view) } catch (e: Exception) { Log.e(TAG, "Failed to remove pane overlay", e) }
+    /** Same reason/deadline as the full-screen block screen; layout adapts to small windows. */
+    private fun bindCover(o: CoverOverlay, c: WindowPlanner.Cover, nowWall: Long) {
+        val label = labelCache.getOrPut(c.pkg) {
+            runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(c.pkg, 0)).toString() }
+                .getOrDefault(c.pkg)
         }
-        paneOverlays.clear()
+        val compact = o.bounds.height < dp(360) || o.bounds.width < dp(280)
+        val tiny = o.bounds.height < dp(170) || o.bounds.width < dp(200)
+        o.title?.text = getString(R.string.core_pane_blocked_title, label)
+        o.title?.maxLines = if (compact) 2 else 3
+        o.message?.setText(BlockActivity.messageFor(c.decision.reason))
+        o.message?.visibility = if (compact) View.GONE else View.VISIBLE
+        val until = c.decision.unblockAtWallMs
+        val countdownText = if (until != null && until > nowWall)
+            getString(R.string.core_cover_unlocks_in, TimerState.fmtTime((until - nowWall + 999) / 1000)) else ""
+        o.countdown?.text = countdownText
+        o.countdown?.visibility = if (countdownText.isEmpty() || tiny) View.GONE else View.VISIBLE
+        o.home?.visibility = if (tiny) View.GONE else View.VISIBLE
+    }
+
+    private fun removeOverlay(key: String) {
+        val o = overlays.remove(key) ?: return
+        try { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(o.view) }
+        catch (e: Exception) { Log.e(TAG, "Failed to remove cover overlay", e) }
+    }
+
+    private fun removeAllPaneOverlays() {
+        overlays.keys.toList().forEach(::removeOverlay)
     }
 
     private fun holdAudioFocus() {
