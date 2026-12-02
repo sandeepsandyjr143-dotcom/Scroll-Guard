@@ -40,6 +40,7 @@ import java.time.LocalDate
 class SyncEngine(private val context: Context) {
 
     companion object {
+        private const val STATUS_HEARTBEAT_MS = 60 * 60_000L
         private const val TAG = "SyncEngine"
 
         /** How long attachLiveConfigListener waits for a second listener to fire before actually
@@ -254,6 +255,14 @@ class SyncEngine(private val context: Context) {
             val history = com.scrollguard.reporting.UsageHistoryStore.read(context)
                 .filterKeys { it < today }
                 .mapKeys { it.key.toString() }
+            // Change-based push: identical payloads are re-sent only as an hourly heartbeat (so the
+            // parent's "last sync" stays meaningful). Idle devices previously wrote every 15 min.
+            val fingerprint = listOf(consumedMap, history, today, TimerState.accessibilityHealthy).hashCode()
+            val syncPrefs = context.getSharedPreferences("sg_status_push", Context.MODE_PRIVATE)
+            val sinceLast = System.currentTimeMillis() - syncPrefs.getLong("at_$familyId", 0L)
+            if (syncPrefs.getInt("fp_$familyId", 0) == fingerprint && sinceLast in 0 until STATUS_HEARTBEAT_MS) {
+                return Result.success(Unit)
+            }
             statusRef.set(mapOf(
                 "consumedByPackage" to consumedMap,
                 "history" to history,
@@ -266,6 +275,7 @@ class SyncEngine(private val context: Context) {
                 "accessibilityHealthy" to TimerState.accessibilityHealthy
             )).await()
 
+            syncPrefs.edit().putInt("fp_$familyId", fingerprint).putLong("at_$familyId", System.currentTimeMillis()).apply()
             Log.i(TAG, "Status pushed: ${restrictions.size} apps, epochDay=$today")
             Result.success(Unit)
         } catch (e: Exception) {
