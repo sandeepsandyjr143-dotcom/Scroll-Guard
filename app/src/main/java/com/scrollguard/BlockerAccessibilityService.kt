@@ -299,6 +299,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             return
         }
         val plan = WindowPlanner.plan(snapshots, screenBox(), packageName) { EnforcementCoordinator.decide(it) }
+        logRawIfChanged(snapshots)
         logPlanIfChanged(plan)
         applyCovers(plan.covers)
         plan.fullScreen?.let { triggerBlock(it) }
@@ -330,6 +331,17 @@ class BlockerAccessibilityService : AccessibilityService() {
             val p = android.graphics.Point().also { wm.defaultDisplay.getRealSize(it) }
             WindowPlanner.Box(0, 0, p.x, p.y)
         }
+    }
+
+    private var lastRawSignature = ""
+
+    /** Debuggable builds only: the raw window list (type/pkg/layer/bounds) on change. */
+    private fun logRawIfChanged(ws: List<WindowPlanner.Window>) {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        val sig = ws.sortedByDescending { it.layer }.joinToString(" | ") {
+            "${if (it.isApplication) "APP" else "SYS"}:${it.pkg ?: "-"}:L${it.layer}:${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
+        }
+        if (sig != lastRawSignature) { lastRawSignature = sig; Log.d("SG-WINRAW", sig) }
     }
 
     private var lastPlanSignature = ""
