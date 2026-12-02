@@ -91,6 +91,17 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
 
     /** Set whenever counters change; the persistence layer clears it after writing. */
     @Volatile var dirty: Boolean = false
+        private set(value) {
+            if (value) version++
+            field = value
+        }
+
+    /**
+     * Incremented on every counter change. Persistence acknowledges a write with [markCleanIf]
+     * using the version it snapshotted, so a write that fails — or completes after newer changes
+     * — never marks unsaved state clean.
+     */
+    @Volatile var version: Long = 0L
         private set
 
     // ── Rules ────────────────────────────────────────────────────────────────────────────────
@@ -172,8 +183,20 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
     @Synchronized
     fun snapshot(): List<UsageCounters> = counters.values.toList()
 
+    /** Counters plus the [version] they correspond to, taken atomically. */
+    @Synchronized
+    fun versionedSnapshot(): Pair<Long, List<UsageCounters>> = version to counters.values.toList()
+
     @Synchronized
     fun markClean() { dirty = false }
+
+    /** Clears [dirty] only if nothing changed since the snapshot at [snapshotVersion] was taken. */
+    @Synchronized
+    fun markCleanIf(snapshotVersion: Long): Boolean {
+        if (version != snapshotVersion) return false
+        dirty = false
+        return true
+    }
 
     // ── Usage ───────────────────────────────────────────────────────────────────────────────
 

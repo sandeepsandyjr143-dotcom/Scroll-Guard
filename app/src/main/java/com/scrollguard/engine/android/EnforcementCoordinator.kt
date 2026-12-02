@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -52,7 +53,14 @@ object EnforcementCoordinator {
     private val appNames = ConcurrentHashMap<String, String>()
     private val parentalRemainderMs = HashMap<String, Long>()
     private val parentalPendingSeconds = HashMap<String, Long>()
+    /** Epoch day the pending parental seconds were accrued on (they never cross a rollover). */
+    private var parentalPendingDay = -1L
     private var lastPersistElapsed = 0L
+
+    /** Serializes every Room write from this object, in submission order. */
+    private val persistMutex = kotlinx.coroutines.sync.Mutex()
+    /** Highest engine version durably written; older snapshots are never written after it. */
+    @Volatile private var lastWrittenVersion = -1L
     @Volatile private var hydrated = false
 
     private val _statuses = MutableStateFlow<List<AppRuleStatus>>(emptyList())
@@ -153,6 +161,8 @@ object EnforcementCoordinator {
             parentalRemainderMs[pkg] = total % 1000
             if (seconds > 0) {
                 ParentalControlState.addConsumedSeconds(pkg, seconds)
+                val today = trusted.today().toEpochDay()
+                if (parentalPendingDay != today) { parentalPendingSeconds.clear(); parentalPendingDay = today }
                 parentalPendingSeconds[pkg] = (parentalPendingSeconds[pkg] ?: 0L) + seconds
             }
         }
@@ -164,9 +174,12 @@ object EnforcementCoordinator {
         if (ParentalControlState.resetDayIfNeeded(appContext)) {
             synchronized(parentalPendingSeconds) { parentalPendingSeconds.clear(); parentalRemainderMs.clear() }
             val today = trusted.today().toEpochDay()
+            // Same serialized queue as flushes, so yesterday's in-flight flush cannot land after it.
             CoreScope.io.launch {
-                try { ScrollGuardDatabase.getDatabase(appContext).parentalDao().resetConsumedForNewDay(today) }
-                catch (e: Exception) { Log.e(TAG, "Failed to persist parental day reset", e) }
+                persistMutex.withLock {
+                    try { ScrollGuardDatabase.getDatabase(appContext).parentalDao().resetConsumedForNewDay(today) }
+                    catch (e: Exception) { Log.e(TAG, "Failed to persist parental day reset", e) }
+                }
             }
         }
         val transitions = engine.tick()
@@ -181,32 +194,62 @@ object EnforcementCoordinator {
         persist(force = true)
     }
 
+    /**
+     * Snapshots engine counters and pending parental seconds and writes them on [CoreScope.io],
+     * strictly one write at a time (persistMutex). Guarantees:
+     *  - counters are marked clean only after Room confirms the write, and only if nothing changed
+     *    since the snapshot (markCleanIf) — a failed write is retried on the next interval;
+     *  - a snapshot older than one already written is skipped (no stale overwrite);
+     *  - the reconciliation checkpoint advances only when counters are durable, so time credited
+     *    after a failed write is re-derived from usage events after process death, never lost;
+     *  - parental seconds go in one transaction; on failure all of them are re-queued (none were
+     *    applied), and only if still the same day — no double counting, no cross-day leakage.
+     */
     private fun persist(force: Boolean) {
         val now = clock.elapsedRealtimeMs()
         if (!force && now - lastPersistElapsed < PERSIST_INTERVAL_MS) return
         lastPersistElapsed = now
         val nowWall = trusted.nowWallMs()
-        val usage = if (engine.dirty || force) engine.snapshot().map { RuleMapper.toEntity(it, nowWall) } else null
-        engine.markClean()
-        val parental = synchronized(parentalPendingSeconds) {
-            HashMap(parentalPendingSeconds).also { parentalPendingSeconds.clear() }
+        val snap = if (engine.dirty || force) engine.versionedSnapshot() else null
+        val usage = snap?.let { (v, list) -> v to list.map { RuleMapper.toEntity(it, nowWall) } }
+        val (parental, parentalDay) = synchronized(parentalPendingSeconds) {
+            (HashMap(parentalPendingSeconds) to parentalPendingDay).also { parentalPendingSeconds.clear() }
         }
         CoreScope.io.launch {
-            val db = ScrollGuardDatabase.getDatabase(appContext)
-            try {
-                usage?.let { db.ruleDao().replaceUsage(it) }
-                appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                    .putLong(KEY_LAST_ACCOUNTED_WALL, nowWall).apply()
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to persist usage counters", e)
-            }
-            try {
-                parental.forEach { (pkg, secs) -> db.parentalDao().incrementConsumed(pkg, secs) }
-            } catch (e: Exception) {
-                synchronized(parentalPendingSeconds) {
-                    parental.forEach { (pkg, secs) -> parentalPendingSeconds[pkg] = (parentalPendingSeconds[pkg] ?: 0L) + secs }
+            persistMutex.withLock {
+                val db = ScrollGuardDatabase.getDatabase(appContext)
+                var durable = !engine.dirty
+                if (usage != null) {
+                    val (version, rows) = usage
+                    if (version <= lastWrittenVersion) {
+                        durable = !engine.dirty
+                    } else try {
+                        db.ruleDao().replaceUsage(rows)
+                        lastWrittenVersion = version
+                        engine.markCleanIf(version)
+                        durable = true
+                    } catch (e: Exception) {
+                        durable = false
+                        Log.e(TAG, "Failed to persist usage counters; will retry", e)
+                    }
                 }
-                Log.e(TAG, "Failed to persist parental consumption; will retry", e)
+                if (durable) {
+                    appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        .putLong(KEY_LAST_ACCOUNTED_WALL, nowWall).apply()
+                }
+                if (parental.isNotEmpty()) try {
+                    db.parentalDao().incrementConsumedAll(parental, parentalDay)
+                } catch (e: Exception) {
+                    synchronized(parentalPendingSeconds) {
+                        if (parentalPendingDay == parentalDay || parentalPendingSeconds.isEmpty()) {
+                            parentalPendingDay = parentalDay
+                            parental.forEach { (pkg, secs) ->
+                                parentalPendingSeconds[pkg] = (parentalPendingSeconds[pkg] ?: 0L) + secs
+                            }
+                        }
+                    }
+                    Log.e(TAG, "Failed to persist parental consumption; will retry", e)
+                }
             }
         }
     }

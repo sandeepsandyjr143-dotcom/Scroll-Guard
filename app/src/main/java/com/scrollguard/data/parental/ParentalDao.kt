@@ -60,6 +60,25 @@ interface ParentalDao {
     """)
     suspend fun incrementConsumed(packageName: String, deltaSeconds: Long)
 
+    /** Like [incrementConsumed], but only while the row still belongs to [epochDay]. */
+    @Query("""
+        UPDATE parental_app_restrictions
+        SET consumedSeconds = consumedSeconds + :deltaSeconds
+        WHERE packageName = :packageName AND consumedEpochDay = :epochDay
+    """)
+    suspend fun incrementConsumedForDay(packageName: String, deltaSeconds: Long, epochDay: Long)
+
+    /**
+     * Applies a whole flush of pending parental seconds atomically. Previously each package was
+     * incremented separately; a failure part-way re-queued *every* package, double-counting the
+     * ones already written on the retry. Seconds accrued on [epochDay] never land on a row that
+     * has already rolled to a newer day.
+     */
+    @Transaction
+    suspend fun incrementConsumedAll(deltas: Map<String, Long>, epochDay: Long) {
+        deltas.forEach { (pkg, secs) -> incrementConsumedForDay(pkg, secs, epochDay) }
+    }
+
     /**
      * Resets consumedSeconds to 0 and updates consumedEpochDay for ALL
      * restricted apps. Called when a day boundary is crossed.
