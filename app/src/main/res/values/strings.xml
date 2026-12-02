@@ -331,7 +331,7 @@
     <string name="core_block_personal_schedule">You scheduled this app to be off right now.</string>
     <string name="core_block_personal_daily">You\'ve reached today\'s limit for this app.</string>
     <string name="core_block_personal_cycle">Cooldown. You\'ve used this app\'s time for now.</string>
-    <string name="core_unblock_in_format">Available again in %1$s</string>
+    <string name="core_unblock_in_format">Unlocks in %1$s</string>
     <string name="core_pane_blocked_title">%1$s is paused</string>
     <string name="core_enter_minutes_title">Enter minutes</string>
     <string name="core_minutes_range_hint">%1$d–%2$d</string>
