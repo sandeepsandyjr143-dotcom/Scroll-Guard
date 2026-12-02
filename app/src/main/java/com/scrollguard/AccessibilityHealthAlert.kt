@@ -24,7 +24,7 @@ object AccessibilityHealthAlert {
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
-            NotificationChannel(ALERT_CHANNEL, "ScrollGuard Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(ALERT_CHANNEL, "MinuteMine Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Warns you if blocking stops working during a session"
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }

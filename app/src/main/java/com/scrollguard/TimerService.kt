@@ -195,7 +195,7 @@ class TimerService : Service() {
     private fun createNotificationChannels() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "ScrollGuard Timer", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL, "MinuteMine Timer", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "App usage timer"
                 setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC

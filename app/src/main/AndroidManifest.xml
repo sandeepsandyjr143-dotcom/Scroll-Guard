@@ -79,7 +79,7 @@
         <activity
             android:name=".SetupGuideActivity"
             android:exported="false"
-            android:label="Get ScrollGuard Ready"
+            android:label="@string/setup_guide_title"
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity
@@ -138,7 +138,7 @@
         <service
             android:name=".BlockerAccessibilityService"
             android:exported="true"
-            android:label="ScrollGuard Blocker"
+            android:label="@string/core_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -164,7 +164,7 @@
 
         <receiver
             android:name=".AdminReceiver"
-            android:label="ScrollGuard Strict Mode"
+            android:label="@string/core_admin_label"
             android:description="@string/admin_description"
             android:permission="android.permission.BIND_DEVICE_ADMIN"
             android:exported="true">
