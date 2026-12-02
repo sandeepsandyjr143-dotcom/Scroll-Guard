@@ -170,21 +170,36 @@ class ParentalControlActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener {
-            if (binding.layoutParentDashboard.visibility == View.VISIBLE && currentConfig?.role == "parent") {
-                showFamilyHub()
-            } else if (binding.layoutParentPairing.visibility == View.VISIBLE && currentConfig?.role == "parent") {
-                // If they are paired but in pairing view, go back to Hub
-                if (currentConfig?.isPaired == true) showFamilyHub() else finish()
-            } else {
-                finish()
-            }
-        }
+        // Toolbar Up and system Back share one path: one screen at a time, never a loop.
+        binding.toolbar.setNavigationOnClickListener { navigateBack() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = navigateBack()
+        })
 
         pendingPairingCode = savedInstanceState?.getString(KEY_PENDING_PAIRING_CODE)
 
         setupUI()
         loadInitialState()
+    }
+
+    /** Children in the parent's Family Hub as of the last successful load. */
+    private var hubChildCount = 0
+
+    /**
+     * Device findings: system Back closed Parental Control from any sub-screen, and Up on the
+     * pairing screen of a parent with no child looped forever (Up → Family Hub → no children →
+     * pairing screen, because every signed-in parent is stored with isPaired=true).
+     */
+    private fun navigateBack() {
+        val parent = currentConfig?.role == "parent"
+        when {
+            binding.layoutParentDashboard.visibility == View.VISIBLE && parent -> showFamilyHub()
+            binding.layoutParentPairing.visibility == View.VISIBLE && parent && hubChildCount > 0 -> showFamilyHub()
+            // Not signed in / not paired yet: step back to the role choice instead of leaving.
+            binding.layoutParentAuth.visibility == View.VISIBLE -> showRoleSelection()
+            binding.layoutChildPairing.visibility == View.VISIBLE && currentConfig?.isPaired != true -> showRoleSelection()
+            else -> finish()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -407,6 +422,11 @@ class ParentalControlActivity : AppCompatActivity() {
     // ── Visibility Helpers ──────────────────────────────────────────────
 
     private fun hideAllViews() {
+        // Screen-scoped listeners belong to the screen being left. Previously the dashboard's
+        // four listeners stayed attached after returning to the Family Hub, re-reading the apps
+        // collection on every child status push while the dashboard was no longer visible.
+        removeDashboardListeners()
+        pairingListener?.remove(); pairingListener = null
         binding.layoutRoleSelection.visibility = View.GONE
         binding.layoutChildPairing.visibility = View.GONE
         binding.layoutParentAuth.visibility = View.GONE
@@ -1000,6 +1020,8 @@ class ParentalControlActivity : AppCompatActivity() {
         }
 
         val parentUid = ParentalAuthManager.getCurrentUid() ?: return
+        if (!binding.btnClaimCode.isEnabled) return // claim already in flight (rapid taps)
+        binding.btnClaimCode.isEnabled = false
         binding.progressClaim.visibility = View.VISIBLE
 
         lifecycleScope.launch(Dispatchers.IO) {
@@ -1008,6 +1030,7 @@ class ParentalControlActivity : AppCompatActivity() {
 
             withContext(Dispatchers.Main) {
                 binding.progressClaim.visibility = View.GONE
+                binding.btnClaimCode.isEnabled = true
                 if (familyId != null) {
                     val config = ParentalConfig(
                         role = "parent",
@@ -1096,6 +1119,7 @@ class ParentalControlActivity : AppCompatActivity() {
             .whereEqualTo("parentUid", uid)
             .get()
             .addOnSuccessListener { querySnapshot ->
+                if (isDestroyed) return@addOnSuccessListener
                 showLoading(false)
                 val items = querySnapshot.documents.mapNotNull { doc ->
                     val fid = doc.id
@@ -1103,6 +1127,7 @@ class ParentalControlActivity : AppCompatActivity() {
                     FamilyHubItem(fid, deviceName)
                 }
                 
+                hubChildCount = items.size
                 if (items.isEmpty()) {
                     showParentPairingView()
                 } else {
@@ -1110,6 +1135,7 @@ class ParentalControlActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener {
+                if (isDestroyed) return@addOnFailureListener
                 showLoading(false)
                 Toast.makeText(this, getString(R.string.error_sync_failed), Toast.LENGTH_SHORT).show()
             }
@@ -1128,10 +1154,12 @@ class ParentalControlActivity : AppCompatActivity() {
         val familyRef = firestore.collection("families").document(familyId)
         familyRef.get()
             .addOnSuccessListener { snapshot ->
+                if (isDestroyed) return@addOnSuccessListener
                 val deviceName = snapshot.getString("childDeviceName") ?: getString(R.string.child_device)
                 binding.tvChildDeviceName.text = deviceName
             }
             .addOnFailureListener { e ->
+                if (isDestroyed) return@addOnFailureListener
                 Log.e(TAG, "Failed to read family document", e)
                 Toast.makeText(this, getString(R.string.error_sync_failed), Toast.LENGTH_SHORT).show()
             }
@@ -1355,6 +1383,7 @@ class ParentalControlActivity : AppCompatActivity() {
         val familyRef = firestore.collection("families").document(familyId)
         familyRef.collection("config").document("current")
             .collection("apps").get().addOnSuccessListener { snapshot ->
+                if (isDestroyed || binding.layoutParentDashboard.visibility != View.VISIBLE) return@addOnSuccessListener
                 val list = snapshot.documents.map { doc ->
                     val pkg = doc.id
                     val label = doc.getString("label") ?: pkg
