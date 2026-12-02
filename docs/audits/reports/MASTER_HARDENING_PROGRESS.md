@@ -23,3 +23,28 @@
 | 14 | Brand MinuteMine (user-facing) + disclosures match behaviour | DONE | `2b77f7d` |
 | 15 | Release builds (lintRelease, assembleRelease, bundleRelease) | PASS (unsigned; keystore is owner-held) | — |
 | 16 | Docs, contracts, Play package | DONE | this commit |
+
+## Device session 2026-12-02 (Redmi 24069PC21I, HyperOS 3 / Android 16)
+
+| Check | Result |
+|---|---|
+| Blocks without "Display over other apps" | PASS |
+| 1-min limit → cover → block screen | PASS (YouTube, Instagram, Chrome); cover → block screen in about 0.4–0.6 s |
+| Block survives app update (startup snapshot) | PASS |
+| Block lifts on time and returns to the app | PASS |
+| Recents/Home/rapid/switch transitions | 55 transitions (25 + 30), 0 exposures, 0 stale covers, 0 dual blockers |
+| Clear all Recents, app NOT locked | **FAIL (OEM)** — HyperOS kills the process and Android keeps the a11y service "crashed" until the user re-enables it. A foreground service does not help. |
+| Clear all Recents, app locked in Recents | PASS 10/10 and 5/5 in stress; guidance added (`56d75cb`) |
+| Floating window | PASS — covered at 0.5 s; maximize hands over to the block screen with no dual blocker |
+| Split screen (after the second app is chosen) | PASS — only the restricted pane covered, the other usable |
+| Split-screen picker preview strip | LIMITATION — HyperOS does not expose that window to accessibility; static, non-interactive strip |
+| Event delay | notificationTimeout 100 → 0 ms (`9ea5aed`) |
+| PiP, parental pairing on device | NOT TESTED |
+
+## Integration
+
+`integration/mm-release` @ `07a92f4` = core hardening + `feature/mm-ui` (`e968d42`).
+
+- Unit tests: 124/124.
+- Lint: 0 errors.
+- Installed on device: launches, rules preserved, notification icon shown.
