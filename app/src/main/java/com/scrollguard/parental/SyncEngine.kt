@@ -575,27 +575,37 @@ class SyncEngine(private val context: Context) {
      * the extra time is already on its way down the live listener. The permanent daily allowance
      * is never changed (it used to be increased forever on every approval).
      */
+    /**
+     * Grants a pending TIME request exactly once. The PENDING check, the bonus write, the config
+     * version bump and the APPROVED status flip happen in ONE transaction — previously the check
+     * ran outside it, so a double tap (or two parent devices) could both see PENDING and both add
+     * the bonus, and a failed status update after a successful grant re-granted on retry.
+     * The bonus is dated with the CHILD's reported day (status.consumedEpochDay) so a parent in
+     * another time zone does not grant it for the wrong day.
+     */
     suspend fun approveTimeRequest(familyId: String, requestId: String): Result<Unit> {
         return try {
             val familyRef = firestore.collection("families").document(familyId)
             val reqRef = familyRef.collection("requests").document(requestId)
-            val req = reqRef.get(Source.SERVER).await()
-            if (req.getString("status") != "PENDING") return Result.failure(IllegalStateException("Request is no longer pending"))
-            val pkg = req.getString("packageName") ?: return Result.failure(IllegalStateException("Request has no package"))
-            val minutes = (req.getLong("minutes") ?: 10L).coerceIn(1L, 240L)
-            val today = java.time.LocalDate.now().toEpochDay()
-            val appRef = familyRef.collection("config").document("current").collection("apps").document(pkg)
+            val configRef = familyRef.collection("config").document("current")
+            val statusRef = familyRef.collection("status").document("current")
             firestore.runTransaction { tx ->
+                val req = tx.get(reqRef)
+                if (req.getString("status") != "PENDING") throw IllegalStateException("Request is no longer pending")
+                val pkg = req.getString("packageName") ?: throw IllegalStateException("Request has no package")
+                val minutes = (req.getLong("minutes") ?: 10L).coerceIn(1L, 240L)
+                val childDay = tx.get(statusRef).getLong("consumedEpochDay")?.takeIf { it > 0 }
+                val today = childDay ?: java.time.LocalDate.now().toEpochDay()
+                val appRef = configRef.collection("apps").document(pkg)
                 val app = tx.get(appRef)
                 val sameDay = (app.getLong("bonusEpochDay") ?: 0L) == today
                 val existing = if (sameDay) (app.getLong("bonusSeconds") ?: 0L) else 0L
                 val bonus = (existing + minutes * 60).coerceAtMost(24 * 3600L)
                 tx.set(appRef, mapOf("bonusSeconds" to bonus, "bonusEpochDay" to today), SetOptions.merge())
+                tx.update(configRef, mapOf("configVersion" to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp()))
+                tx.update(reqRef, "status", "APPROVED")
                 null
             }.await()
-            familyRef.collection("config").document("current")
-                .update(mapOf("configVersion" to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp())).await()
-            reqRef.update("status", "APPROVED").await()
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to approve time request", e)
