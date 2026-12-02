@@ -1,0 +1,14 @@
+# MinuteMine seed messages (original wording). Replace/extend with the approved library.
+# id	category	tone	childSafe	text
+mm-0001	build	ambition	true	Create before you consume.
+mm-0002	growth	calm	true	Protect the minutes that build your future.
+mm-0003	growth	calm	true	Your dreams deserve uninterrupted attention.
+mm-0004	build	ambition	true	Stop scrolling. Start building.
+mm-0005	growth	ambition	true	Scale your life, minute by minute.
+mm-0006	wellbeing	calm	true	Less scrolling. More living.
+mm-0007	study	calm	true	Ten focused minutes now is a page you will not have to reread later.
+mm-0008	skills	ambition	true	The skill you practise today is the one you get to use tomorrow.
+mm-0009	career	ambition	false	The work you do while others scroll is the work that sets you apart.
+mm-0010	wellbeing	calm	true	Take a breath. The feed will still be there; this moment will not.
+mm-0011	study	ambition	true	Open the book, not the app.
+mm-0012	build	calm	true	Small things built every day become big things.
