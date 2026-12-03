@@ -56,7 +56,7 @@ class ChildUsageReportTest {
         val r = ChildUsageReport.build(listOf(policy(ig)), emptyMap(), null, emptyMap(), null, now)
         assertTrue(r.stale)
         assertNull(r.childDay)
-        assertFalse(r.last30Days.hasData)
+        assertFalse(r.last7Days.hasData)
         assertEquals(0L, r.rows.single().todaySeconds)
     }
 }

@@ -10,7 +10,7 @@ class UsageHistoryTest {
         h = UsageHistory.merge(h, 100, mapOf("a.b" to 30L, "c.d" to 5L), today = 100)
         assertEquals(50L, h[100]!!["a.b"])
         assertEquals(5L, h[100]!!["c.d"])
-        h = UsageHistory.merge(h, 140, mapOf("a.b" to 1L), today = 140)
+        h = UsageHistory.merge(h, 107, mapOf("a.b" to 1L), today = 107)
         assertTrue(100L !in h.keys)
     }
 

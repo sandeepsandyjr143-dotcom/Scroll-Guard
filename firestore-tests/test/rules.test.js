@@ -537,12 +537,12 @@ describe("[hardening P0] parent unpair / account deletion is fully authorized", 
 });
 
 describe("[hardening] status history is bounded", () => {
-  it("accepts ≤ 31 history days and rejects more", async () => {
+  it("accepts ≤ 8 history days and rejects more", async () => {
     await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
     const c = testEnv.authenticatedContext(CHILD_UID).firestore();
     const days = (n) => Object.fromEntries([...Array(n).keys()].map((i) => [String(20000 + i), { "a.b": 60 }]));
-    await assertSucceeds(setDoc(doc(c, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 1, history: days(30) }));
-    await assertFails(setDoc(doc(c, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 1, history: days(40) }));
+    await assertSucceeds(setDoc(doc(c, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 1, history: days(7) }));
+    await assertFails(setDoc(doc(c, `families/${FAMILY_ID}/status/current`), { consumedEpochDay: 1, history: days(12) }));
   });
 });
 

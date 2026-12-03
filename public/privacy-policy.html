@@ -64,7 +64,7 @@
     <tr><th>Data</th><th>Why we collect it</th></tr>
     <tr><td>An anonymous device identity</td><td>Created automatically to link your device to the pairing parent's account — this is not a personal account, has no email or password, and cannot be used to sign in anywhere else</td></tr>
     <tr><td>The list of apps installed on the device (names, package identifiers and small 48&times;48 app icons)</td><td>So the parent can recognise and choose which apps to restrict — we don't see what you do inside those apps</td></tr>
-    <tr><td>How much time is used in each restricted app, per day (today plus up to the previous 30 days)</td><td>To enforce the parent's time limits and let them see usage today, yesterday and over the last 7 and 30 days. Older days are discarded automatically.</td></tr>
+    <tr><td>How much time is used in each restricted app, per day (today plus up to the previous 7 days)</td><td>To enforce the parent's time limits and let them see usage today, yesterday and over the last 7 days. Older days are discarded automatically.</td></tr>
     <tr><td>Whether MinuteMine's protection is currently switched on</td><td>So the parent knows if restrictions are actually being enforced</td></tr>
     <tr><td>Requests the child sends (for example, asking for extra time)</td><td>So the parent can approve or deny them; deleted once answered</td></tr>
   </table>
@@ -100,18 +100,18 @@
   show you your own usage when choosing apps. It stays on the device, except for the per-app totals
   of parent-restricted apps on a paired child device.</p>
 
-  <h2>5. Analytics and crash reporting</h2>
-  <p>We use Firebase Crashlytics to learn about app crashes so we can fix them — this includes
-  basic diagnostic data (device model, OS version, and what the app was doing when it crashed), but
-  not the content of your restrictions or usage data. We do <strong>not</strong> use general
-  analytics tracking (Firebase Analytics collection is explicitly disabled in the app), and we do
-  <strong>not</strong> collect or transmit an advertising identifier from any device. MinuteMine
-  has no ads and no ad SDK.</p>
+  <h2>5. No analytics, crash reporting or tracking</h2>
+  <p>MinuteMine contains no analytics, crash-reporting, advertising or tracking SDK. It does not
+  send crash reports or usage statistics to us, and it does not collect or transmit an advertising
+  identifier. Personal Mode works entirely offline. Nearby Family Mode exchanges data directly
+  between your paired devices over your local connection (Wi-Fi, hotspot or Bluetooth), encrypted
+  and authenticated, without going through any server.</p>
 
   <h2>6. Who we share information with</h2>
   <p>We don't sell your data or share it with advertisers. The only outside party involved is
-  <strong>Google Firebase</strong>, which provides the authentication, database, and crash-reporting
-  infrastructure this app runs on, acting as our service provider. No other third party has access
+  <strong>Google Firebase</strong> (Authentication and Cloud Firestore), used only if you choose
+  Remote Family Mode, acting as our service provider. Firebase may process technical metadata
+  (such as IP address and device/app identifiers) as part of providing those services. No other third party has access
   to MinuteMine's data.</p>
 
   <h2>7. How long we keep information, and how to delete it</h2>

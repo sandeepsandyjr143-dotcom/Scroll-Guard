@@ -6,7 +6,7 @@ package com.scrollguard.reporting
  * needs no Room migration.
  */
 object UsageHistory {
-    const val RETENTION_DAYS = 30
+    const val RETENTION_DAYS = 7  // owner decision 2026-12-03: 7-day Family history
 
     /** Merges [values] into [history] for [day], keeping the larger figure per package (a day's
      *  counter only grows), then drops days older than the retention window ending at [today]. */

@@ -167,10 +167,10 @@ service cloud.firestore {
         // Only the child writes status. The parent may only DELETE it, as part of unpair /
         // account deletion: previously parent-side PairingManager.unpair() hit PERMISSION_DENIED
         // here, aborted, and left the whole family (config, requests, family doc) orphaned.
-        // Daily history is bounded to the 30-day retention window (+1 for the rollover day).
+        // Daily history is bounded to the 7-day retention window (+1 for the rollover day).
         allow create, update: if isChildOfFamily(familyId) &&
                               (!('history' in request.resource.data) ||
-                               (request.resource.data.history is map && request.resource.data.history.size() <= 31));
+                               (request.resource.data.history is map && request.resource.data.history.size() <= 8));
         allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
       }
 
