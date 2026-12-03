@@ -86,62 +86,19 @@ class SyncEngine(private val context: Context) {
             val appsSnapshot = familyRef.collection("config").document("current")
                 .collection("apps").get().await()
 
-            val today = ParentalControlState.todayProvider()
-
-            // Parent-owned fields only — consumedSeconds/consumedEpochDay below are just
-            // placeholders. parentalDao.applyPulledConfig() decides the real values
-            // atomically against whatever Room holds at write time, so a concurrent
-            // tick-loop batch-persist (BlockerAccessibilityService's incrementConsumed)
-            // can never be clobbered by a stale pre-fetched merge.
-            val nowWall = System.currentTimeMillis()
-            val parentRules = mutableListOf<AppRuleEntity>()
-            val pulledRestrictions = appsSnapshot.documents.mapNotNull { doc ->
-                val packageName = doc.id
-                val enabled = doc.getBoolean("enabled") ?: true
-                val allowanceSeconds = doc.getLong("allowanceSeconds")?.toInt() ?: 3600
-                val label = doc.getString("label") ?: packageName
-
-                // v5 parent rule fields (all optional; older parent builds simply omit them).
-                if (enabled) {
-                    parseParentRuleList(doc.data.orEmpty()).forEach { rule ->
-                        parentRules += RuleMapper.toEntity(packageName, label, SourcedRule(RuleSource.PARENT, rule), nowWall)
-                    }
-                }
-
-                ParentalAppRestriction(
-                    packageName = packageName,
-                    appName = label,
-                    enabled = enabled,
-                    allowanceSeconds = allowanceSeconds,
-                    consumedSeconds = 0L,
-                    consumedEpochDay = today,
-                    bonusSeconds = doc.getLong("bonusSeconds")?.toInt()?.coerceIn(0, 24 * 3600) ?: 0,
-                    bonusEpochDay = doc.getLong("bonusEpochDay") ?: 0L,
-                    dailyLimitEnabled = doc.getBoolean("dailyLimitEnabled") ?: true
-                )
-            }
-
-            // Update Room.
-            val updatedConfig = config.copy(
-                isPaired = parentUid != null,
-                parentUid = parentUid,
+            // Same transport-neutral path as the nearby links (PolicyApplier): one policy model,
+            // one restriction engine. force = true keeps the previous Firestore behaviour of
+            // re-applying an equal version (bonus/day fields can change without a version bump).
+            val snapshot = PolicySnapshot(
+                familyId = familyId,
                 globalEnabled = globalEnabled,
                 configVersion = configVersion,
-                lastSyncedAt = nowWall
+                parentBound = parentUid != null,
+                parentUid = parentUid,
+                apps = appsSnapshot.documents.associate { it.id to it.data.orEmpty() }
             )
-            parentalDao.upsertConfig(updatedConfig)
-            parentalDao.applyPulledConfig(pulledRestrictions, today)
-            // Offline mirror of parent per-app rules; EnforcementCoordinator observes this table.
-            db.ruleDao().replaceParentRules(if (parentUid != null) parentRules else emptyList())
-            ParentalControlState.lastSuccessfulSyncWallMs = nowWall
-
-            // Refresh in-memory cache from the now-authoritative Room state (the real
-            // consumedSeconds after the atomic merge above, not the placeholders).
-            val persistedRestrictions = parentalDao.getAllRestrictions()
-            ParentalControlState.refreshFromSync(updatedConfig, persistedRestrictions)
-
-            Log.i(TAG, "Config pulled: enabled=$globalEnabled, " +
-                    "apps=${persistedRestrictions.size}, version=$configVersion")
+            val outcome = PolicyApplier.apply(context, snapshot, force = true)
+            Log.i(TAG, "Config pulled: enabled=$globalEnabled, version=$configVersion, outcome=${outcome::class.simpleName}")
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to pull config", e)

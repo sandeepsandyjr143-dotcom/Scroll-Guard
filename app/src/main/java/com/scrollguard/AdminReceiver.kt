@@ -46,7 +46,9 @@ class AdminReceiver : DeviceAdminReceiver() {
                 val appContext = context.applicationContext
                 val dao = ScrollGuardDatabase.getDatabase(appContext).parentalDao()
                 ParentalControlState.hydrateFromRoom(appContext, dao)
-                if (ParentalControlState.isPaired && ParentalControlState.role == "child") {
+                val nearbyOnly = com.scrollguard.nearby.FamilyLinkStore.mode(appContext) ==
+                    com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY
+                if (ParentalControlState.isPaired && ParentalControlState.role == "child" && !nearbyOnly) {
                     SyncEngine(appContext).pushTamperAlert("device_admin_disabled")
                 }
             } catch (e: Exception) {
