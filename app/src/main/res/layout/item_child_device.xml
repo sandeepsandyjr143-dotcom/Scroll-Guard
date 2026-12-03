@@ -62,7 +62,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Edit Name" />
+            android:contentDescription="@string/mm_child_edit_name" />
 
         <ImageView
             android:layout_width="24dp"
@@ -71,7 +71,7 @@
             app:tint="@color/text_muted"
             android:rotation="180"
             android:layout_marginStart="8dp"
-            android:contentDescription="Select" />
+            android:contentDescription="@string/mm_child_select" />
             
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -133,7 +133,9 @@ class BlockActivity : AppCompatActivity() {
             binding.tvBlockedAppTitle.text = getString(R.string.time_for_a_break)
         }
 
-        val quote = com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(this, pkg)
+        val quote = com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(
+            this, pkg, "$pkg@${intent.getLongExtra(EXTRA_UNBLOCK_AT_WALL_MS, -1L) / 60_000L}"
+        )
         if (quote != null) {
             binding.tvMotivationQuote.text = quote
             binding.tvMotivationQuote.visibility = View.VISIBLE

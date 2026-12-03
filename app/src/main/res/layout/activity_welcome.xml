@@ -44,7 +44,7 @@
                 android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:lineSpacingExtra="4dp"
-                android:text="Take control of your screen time, build better habits and make more time for what matters."
+                android:text="@string/mm_welcome_take_control_of_your_screen_time_build_b"
                 android:textColor="@color/sg_text_secondary"
                 android:textSize="15sp" />
 
@@ -62,7 +62,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:layout_marginTop="8dp"
-                android:text="Explore the app"
+                android:text="@string/mm_welcome_explore_the_app"
                 android:textColor="@color/mm_orange_dark" />
 
             <com.google.android.material.button.MaterialButton
@@ -88,7 +88,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Your time. Your data. Your control."
+                android:text="@string/mm_welcome_your_time_your_data_your_control"
                 android:textColor="@color/sg_text_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -98,7 +98,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="4dp"
-                android:text="How MinuteMine works:"
+                android:text="@string/mm_welcome_how_minutemine_works"
                 android:textColor="@color/sg_text_secondary"
                 android:textSize="14sp" />
 
@@ -117,7 +117,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="1. Choose your distractions"
+                        android:text="@string/mm_welcome_1_choose_your_distractions"
                         android:textColor="@color/sg_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -126,7 +126,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Set repeating cycles, daily limits, or quiet focus sessions."
+                        android:text="@string/mm_welcome_set_repeating_cycles_daily_limits_or_qui"
                         android:textColor="@color/sg_text_secondary"
                         android:textSize="13sp" />
 
@@ -137,7 +137,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="2. Personal usage stays on this phone"
+                        android:text="@string/mm_welcome_2_personal_usage_stays_on_this_phone"
                         android:textColor="@color/sg_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -146,7 +146,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="No account is needed for personal use. No ads or ad tracking."
+                        android:text="@string/mm_welcome_no_account_is_needed_for_personal_use_no"
                         android:textColor="@color/sg_text_secondary"
                         android:textSize="13sp" />
 
@@ -157,7 +157,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="3. You control every permission"
+                        android:text="@string/mm_welcome_3_you_control_every_permission"
                         android:textColor="@color/sg_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -166,7 +166,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="We explain why access is needed before opening Android Settings, and you can turn it off anytime."
+                        android:text="@string/mm_welcome_we_explain_why_access_is_needed_before_o"
                         android:textColor="@color/sg_text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -178,7 +178,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Continue" />
+                android:text="@string/mm_welcome_continue" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPrivacySkip"
@@ -204,7 +204,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Choose your experience"
+                android:text="@string/mm_welcome_choose_your_experience"
                 android:textColor="@color/sg_text_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -213,7 +213,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="You can always switch or set up Family later."
+                android:text="@string/mm_welcome_you_can_always_switch_or_set_up_family_l"
                 android:textColor="@color/sg_text_secondary"
                 android:textSize="14sp" />
 
@@ -236,7 +236,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Personal Focus"
+                        android:text="@string/mm_welcome_personal_focus"
                         android:textColor="@color/mm_orange_dark"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -245,7 +245,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Manage your own screen time and build better focus habits."
+                        android:text="@string/mm_welcome_manage_your_own_screen_time_and_build_be"
                         android:textColor="@color/sg_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -269,7 +269,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Family Control"
+                        android:text="@string/mm_welcome_family_control"
                         android:textColor="@color/sg_text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -278,7 +278,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Help your child develop healthy digital habits."
+                        android:text="@string/mm_welcome_help_your_child_develop_healthy_digital_"
                         android:textColor="@color/sg_text_secondary"
                         android:textSize="14sp" />
                 </LinearLayout>

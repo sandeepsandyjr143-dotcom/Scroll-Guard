@@ -63,8 +63,8 @@
 
     <!-- Analytics -->
     <string name="analytics">Analytics</string>
-    <string name="time_saved_weekly">TIME SAVED (WEEKLY)</string>
-    <string name="total_discipline">Total Discipline</string>
+    <string name="time_saved_weekly">FOCUS LOCK TIME (7 DAYS)</string>
+    <string name="total_discipline">Focus lock time</string>
     <string name="cycles_defeated">Cycles Defeated</string>
     <string name="no_data_yet">Your progress starts here.\nStatistics will appear once activity is recorded.</string>
     <string name="time_saved_format">%1$dh %2$dm</string>
@@ -223,7 +223,7 @@
 
     <!-- Advanced Analytics -->
     <string name="top_blocked_apps">MOST BLOCKED APPS (WEEKLY)</string>
-    <string name="discipline_score_label">Discipline Score</string>
+    <string name="discipline_score_label">Consistency</string>
     <string name="times_blocked_format">%1$d blocks</string>
     <string name="total_blocks_count_format">%1$d total intercepts</string>
     <string name="no_blocks_yet">No blocked apps yet this week. Great job staying focused!</string>
@@ -450,4 +450,28 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="settings_help">Help &amp; troubleshooting</string>
     <string name="settings_terms">Terms of Service</string>
     <string name="settings_about">About MinuteMine</string>
+    <!-- Extracted from layouts / code (translation-ready) -->
+    <string name="mm_child_edit_name">Edit Name</string>
+    <string name="mm_child_select">Select</string>
+    <string name="mm_phase_break">Break</string>
+    <string name="mm_phase_free">Free time</string>
+    <string name="mm_phase_locked">Paused</string>
+    <string name="mm_settings_growth">Growth</string>
+    <string name="mm_welcome_1_choose_your_distractions">1. Choose your distractions</string>
+    <string name="mm_welcome_2_personal_usage_stays_on_this_phone">2. Personal usage stays on this phone</string>
+    <string name="mm_welcome_3_you_control_every_permission">3. You control every permission</string>
+    <string name="mm_welcome_choose_your_experience">Choose your experience</string>
+    <string name="mm_welcome_continue">Continue</string>
+    <string name="mm_welcome_explore_the_app">Explore the app</string>
+    <string name="mm_welcome_family_control">Family Control</string>
+    <string name="mm_welcome_help_your_child_develop_healthy_digital_">Help your child develop healthy digital habits.</string>
+    <string name="mm_welcome_how_minutemine_works">How MinuteMine works:</string>
+    <string name="mm_welcome_manage_your_own_screen_time_and_build_be">Manage your own screen time and build better focus habits.</string>
+    <string name="mm_welcome_no_account_is_needed_for_personal_use_no">No account is needed for personal use. No ads or ad tracking.</string>
+    <string name="mm_welcome_personal_focus">Personal Focus</string>
+    <string name="mm_welcome_set_repeating_cycles_daily_limits_or_qui">Set repeating cycles, daily limits, or quiet focus sessions.</string>
+    <string name="mm_welcome_take_control_of_your_screen_time_build_b">Take control of your screen time, build better habits and make more time for what matters.</string>
+    <string name="mm_welcome_we_explain_why_access_is_needed_before_o">We explain why access is needed before opening Android Settings, and you can turn it off anytime.</string>
+    <string name="mm_welcome_you_can_always_switch_or_set_up_family_l">You can always switch or set up Family later.</string>
+    <string name="mm_welcome_your_time_your_data_your_control">Your time. Your data. Your control.</string>
 </resources>

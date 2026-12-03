@@ -487,9 +487,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvPhase.text = when (phase) {
             TimerState.Phase.IDLE    -> getString(R.string.focus_session_idle_title)
-            TimerState.Phase.FREE    -> "Free time"
-            TimerState.Phase.LOCKED  -> "Paused"
-            TimerState.Phase.ALLOWED -> "Break"
+            TimerState.Phase.FREE    -> getString(R.string.mm_phase_free)
+            TimerState.Phase.LOCKED  -> getString(R.string.mm_phase_locked)
+            TimerState.Phase.ALLOWED -> getString(R.string.mm_phase_break)
         }
         binding.tvTimer.text = if (phase == TimerState.Phase.IDLE) {
             TimerState.fmtTime(TimerState.freeDuration)

@@ -99,9 +99,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowMotivationCategory.setOnClickListener {
-            val categories = arrayOf(
-                "Growth", "Study", "Career", "Entrepreneurship", "Discipline", "Calm", "General wellbeing"
-            )
+            val categories = com.scrollguard.ui.motivation.MotivationalLibrary.CATEGORIES.keys.toTypedArray()
             val current = motivationPrefs.getString("motivation_category", "Growth")
             val currentIdx = categories.indexOf(current).coerceAtLeast(0)
             AlertDialog.Builder(this)

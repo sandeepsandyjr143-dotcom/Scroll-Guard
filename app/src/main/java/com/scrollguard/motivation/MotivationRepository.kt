@@ -54,8 +54,11 @@ object MotivationRepository {
             .apply()
     }
 
+    fun messageForBlock(context: Context, blockKey: String): Message? =
+        messageForBlock(context, blockKey, prefs(context))
+
     @Synchronized
-    fun messageForBlock(context: Context, blockKey: String): Message? {
+    fun messageForBlock(context: Context, blockKey: String, prefs: MotivationPrefs): Message? {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val all = library(context)
         if (p.getString("blockKey", null) == blockKey) {
@@ -67,7 +70,7 @@ object MotivationRepository {
             filterKey = p.getString("filterKey", "")!!,
             lastId = p.getString("lastId", null)
         )
-        val (msg, next) = MessageRotation(java.util.Random()).next(all, prefs(context), state) ?: return null
+        val (msg, next) = MessageRotation(java.util.Random()).next(all, prefs, state) ?: return null
         p.edit()
             .putString("order", next.order.joinToString(","))
             .putInt("index", next.index)
