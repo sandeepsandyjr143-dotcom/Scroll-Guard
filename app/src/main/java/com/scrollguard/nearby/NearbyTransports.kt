@@ -82,6 +82,7 @@ object LanTransport : NearbyTransport {
 
     override fun serve(context: Context, pairingId: String, onLink: (Link) -> Unit): Closeable {
         val server = ServerSocket(0)
+        Log.i(TAG, "listening on port ${server.localPort}")
         val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
         val reg = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(info: NsdServiceInfo) { Log.i(TAG, "advertised ${info.serviceName}") }
