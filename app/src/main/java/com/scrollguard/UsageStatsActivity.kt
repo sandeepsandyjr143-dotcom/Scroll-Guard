@@ -172,6 +172,17 @@ class UsageStatsActivity : AppCompatActivity() {
                                 gravity = android.view.Gravity.CENTER_VERTICAL
                             }
 
+                            val iconSize = (28 * resources.displayMetrics.density).toInt()
+                            val iconMargin = (10 * resources.displayMetrics.density).toInt()
+                            val ivIcon = android.widget.ImageView(this@UsageStatsActivity).apply {
+                                val d = com.scrollguard.apps.InstalledAppRepository.loadIcon(this@UsageStatsActivity, item.packageName)
+                                if (d != null) setImageDrawable(d) else setImageResource(android.R.drawable.sym_def_app_icon)
+                                contentDescription = item.appName
+                                layoutParams = android.widget.LinearLayout.LayoutParams(iconSize, iconSize).apply {
+                                    marginEnd = iconMargin
+                                }
+                            }
+
                             val tvName = android.widget.TextView(this@UsageStatsActivity).apply {
                                 text = "$rank  ${item.appName}"
                                 setTextColor(ContextCompat.getColor(this@UsageStatsActivity, R.color.text_primary))
@@ -190,6 +201,7 @@ class UsageStatsActivity : AppCompatActivity() {
                                 textSize = 13f
                             }
 
+                            rowView.addView(ivIcon)
                             rowView.addView(tvName)
                             rowView.addView(tvCount)
                             binding.layoutTopBlockedApps.addView(rowView)

@@ -176,12 +176,13 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Row: Overlay -->
+            <!-- Row: Overlay (obsolete — replaced by Accessibility overlays) -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/ScrollGuard.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

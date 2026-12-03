@@ -84,6 +84,12 @@
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity
+            android:name=".WelcomeActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
             android:name=".AppPickerActivity"
             android:exported="false"
             android:label="Select Apps"

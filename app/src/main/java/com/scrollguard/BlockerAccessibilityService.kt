@@ -236,6 +236,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         isRuntimeConnected = false
         TimerState.accessibilityHealthy = false
         tickHandler.removeCallbacks(tickRunnable)
+        tickHandler.removeCallbacks(recheckRunnable)
         // Credits the open interval and flushes on CoreScope (never cancelled) — previously the
         // flush was launched on serviceScope and cancelled on the next line, losing up to 15 s.
         EnforcementCoordinator.shutdown()
@@ -248,8 +249,14 @@ class BlockerAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
+    private val recheckRunnable = Runnable { checkAndBlockCurrentApp() }
+    private var transientNullRetries = 0
+
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        checkAndBlockCurrentApp()
+        val eventPkg = if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            event.packageName?.toString()
+        } else null
+        checkAndBlockCurrentApp(eventPkg)
     }
 
     private fun onTick() {
@@ -266,9 +273,9 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     // ── Blocking logic ──────────────────────────────────────────────────
 
-    private fun checkAndBlockCurrentApp() {
+    private fun checkAndBlockCurrentApp(eventPkg: String? = null) {
         val activeRoot = rootInActiveWindow
-        val activePkg = activeRoot?.packageName?.toString()
+        val activePkg = activeRoot?.packageName?.toString() ?: eventPkg
         val (interactive, keyguardLocked) = isScreenUsable()
         val usable = interactive && !keyguardLocked
 
@@ -281,7 +288,12 @@ class BlockerAccessibilityService : AccessibilityService() {
         EnforcementCoordinator.onObservation(activePkg, interactive, keyguardLocked)
         TimerState.tick(applicationContext)
 
-        if (!usable) { applyCovers(emptyList()); return }
+        if (!usable) {
+            tickHandler.removeCallbacks(recheckRunnable)
+            transientNullRetries = 0
+            applyCovers(emptyList())
+            return
+        }
 
         // One authoritative plan per pass (WindowPlanner): every visible restricted window is
         // covered in this same pass by a focus-less overlay, and the full-screen block screen is
@@ -290,7 +302,17 @@ class BlockerAccessibilityService : AccessibilityService() {
         // 1 s tick, screen broadcasts) run on the main looper, so passes are serialized and each
         // one rebuilds state from the live window list — no delayed callback can resurrect a
         // removed overlay.
-        val snapshots = snapshotWindows()
+        val snapshots = snapshotWindows(activePkg)
+        val hasTransientNullAppWindow = snapshots.any { it.isApplication && it.pkg == null && !it.bounds.isEmpty }
+        if (hasTransientNullAppWindow && transientNullRetries < 6) {
+            transientNullRetries++
+            tickHandler.removeCallbacks(recheckRunnable)
+            tickHandler.postDelayed(recheckRunnable, 75L)
+        } else {
+            tickHandler.removeCallbacks(recheckRunnable)
+            transientNullRetries = 0
+        }
+
         if (snapshots.none { it.isApplication && it.pkg != null }) {
             // Window list unavailable (OEM quirk / transient): fall back to the active window.
             applyCovers(emptyList())
@@ -305,14 +327,18 @@ class BlockerAccessibilityService : AccessibilityService() {
         plan.fullScreen?.let { triggerBlock(it) }
     }
 
-    private fun snapshotWindows(): List<WindowPlanner.Window> {
+    private fun snapshotWindows(activePkg: String?): List<WindowPlanner.Window> {
         val list = try { windows } catch (e: Exception) { emptyList<AccessibilityWindowInfo>() }
         return list.map { w ->
             val r = Rect().also { w.getBoundsInScreen(it) }
             val isApp = w.type == AccessibilityWindowInfo.TYPE_APPLICATION
+            val resolvedPkg = if (isApp) {
+                runCatching { w.root?.packageName?.toString() }.getOrNull()
+                    ?: if ((w.isActive || w.isFocused) && !activePkg.isNullOrEmpty()) activePkg else null
+            } else null
             WindowPlanner.Window(
                 id = w.id,
-                pkg = if (isApp) runCatching { w.root?.packageName?.toString() }.getOrNull() else null,
+                pkg = resolvedPkg,
                 bounds = WindowPlanner.Box(r.left, r.top, r.right, r.bottom),
                 layer = w.layer,
                 isApplication = isApp,
@@ -364,6 +390,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val view: View,
         var bounds: WindowPlanner.Box,
         val primary: Boolean,
+        val icon: android.widget.ImageView?,
         val title: TextView?,
         val message: TextView?,
         val countdown: TextView?,
@@ -424,23 +451,35 @@ class BlockerAccessibilityService : AccessibilityService() {
             maxLines = 3
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
+        val bgColor = androidx.core.content.ContextCompat.getColor(this, R.color.sg_background)
+        val primaryTextColor = androidx.core.content.ContextCompat.getColor(this, R.color.sg_text_primary)
+        val secondaryTextColor = androidx.core.content.ContextCompat.getColor(this, R.color.sg_text_secondary)
+        val orangeColor = androidx.core.content.ContextCompat.getColor(this, R.color.mm_orange)
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(16), dp(16), dp(16))
-            setBackgroundColor(Color.rgb(17, 17, 17))
+            setBackgroundColor(bgColor)
             isClickable = true // consume touches meant for the covered window
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
+        var icon: android.widget.ImageView? = null
         var title: TextView? = null; var message: TextView? = null
         var countdown: TextView? = null; var home: Button? = null
         if (primary) {
-            title = tv(18f, Color.WHITE, bold = true)
-            message = tv(14f, Color.rgb(200, 200, 200))
-            countdown = tv(14f, Color.rgb(242, 140, 40), bold = true)
+            icon = android.widget.ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { bottomMargin = dp(8) }
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            title = tv(18f, primaryTextColor, bold = true)
+            message = tv(14f, secondaryTextColor)
+            countdown = tv(14f, orangeColor, bold = true)
             home = Button(this).apply {
                 setText(R.string.core_pane_go_home)
                 isAllCaps = false
+                setTextColor(Color.WHITE)
+                setBackgroundColor(orangeColor)
                 // A plain launcher intent, not performGlobalAction: the service performs no
                 // accessibility actions (docs/compliance/ACCESSIBILITY_SERVICE_COMPLIANCE.md).
                 setOnClickListener {
@@ -452,10 +491,10 @@ class BlockerAccessibilityService : AccessibilityService() {
                     }
                 }
             }
-            root.addView(title); root.addView(message); root.addView(countdown); root.addView(home)
+            root.addView(icon); root.addView(title); root.addView(message); root.addView(countdown); root.addView(home)
         }
         wm.addView(root, overlayParams(b))
-        CoverOverlay(key, root, b, primary, title, message, countdown, home).also { overlays[key] = it }
+        CoverOverlay(key, root, b, primary, icon, title, message, countdown, home).also { overlays[key] = it }
     } catch (e: Exception) {
         Log.e(TAG, "Failed to show cover overlay", e)
         null
@@ -479,6 +518,15 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
         val compact = o.bounds.height < dp(360) || o.bounds.width < dp(280)
         val tiny = o.bounds.height < dp(170) || o.bounds.width < dp(200)
+        o.icon?.let { iv ->
+            if (tiny) {
+                iv.visibility = View.GONE
+            } else {
+                val d = com.scrollguard.apps.InstalledAppRepository.loadIcon(this, c.pkg)
+                if (d != null) iv.setImageDrawable(d) else iv.setImageResource(android.R.drawable.sym_def_app_icon)
+                iv.visibility = View.VISIBLE
+            }
+        }
         o.title?.text = getString(R.string.core_pane_blocked_title, label)
         o.title?.maxLines = if (compact) 2 else 3
         o.message?.setText(BlockActivity.messageFor(c.decision.reason))

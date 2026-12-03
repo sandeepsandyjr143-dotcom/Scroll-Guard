@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/sg_background">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
@@ -76,7 +77,56 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Protection Health / Permissions Banner -->
+                <!-- Genuine Compact Protection Health Indicator -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardHealthPill"
+                    style="@style/ScrollGuard.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp">
+
+                        <ImageView
+                            android:id="@+id/ivHealthIcon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginEnd="10dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_check_circle"
+                            app:tint="@color/sg_success" />
+
+                        <TextView
+                            android:id="@+id/tvHealthHeadline"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/protection_active"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHealthAction"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_protection_health"
+                            android:textColor="@color/mm_orange_dark"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Protection Health / Permissions Banner (shown when setup/battery needed) -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardPermissions"
                     style="@style/ScrollGuard.Card"
@@ -144,7 +194,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Primary Focus Session Card -->
+                <!-- Primary Focus Session Card (Centered Prominent Timer + Progress Ring) -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/ScrollGuard.Card"
                     android:layout_width="match_parent"
@@ -154,33 +204,56 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
                         android:orientation="vertical"
-                        android:padding="20dp">
+                        android:paddingHorizontal="20dp"
+                        android:paddingVertical="20dp">
 
                         <TextView
                             android:id="@+id/tvPhase"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_badge"
+                            android:backgroundTint="@color/mm_orange_container"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="5dp"
                             android:text="@string/focus_session_idle_title"
-                            android:textColor="@color/mm_orange_dark"
+                            android:textColor="@color/mm_on_orange_container"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tvTimer"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/sg_text_primary"
-                            android:textSize="44sp"
-                            tools:text="20:00" />
+                        <FrameLayout
+                            android:layout_width="204dp"
+                            android:layout_height="204dp"
+                            android:layout_marginTop="14dp">
+
+                            <ProgressBar
+                                android:id="@+id/progressFocusCycle"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:indeterminate="false"
+                                android:max="100"
+                                android:progress="100"
+                                android:progressDrawable="@drawable/circular_progress_bar" />
+
+                            <TextView
+                                android:id="@+id/tvTimer"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/sg_text_primary"
+                                android:textSize="32sp"
+                                tools:text="20:00" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/tvSub"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center"
                             android:text="@string/select_apps_start"
                             android:textColor="@color/sg_text_secondary"
                             android:textSize="14sp" />
@@ -188,7 +261,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
+                            android:layout_marginTop="16dp"
                             android:orientation="horizontal">
 
                             <com.google.android.material.button.MaterialButton
@@ -196,8 +269,8 @@
                                 style="@style/ScrollGuard.Button"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
                                 android:text="@string/start_focus_session" />
 
                             <com.google.android.material.button.MaterialButton
@@ -210,14 +283,13 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnReset"
-                            style="@style/ScrollGuard.Button.Outlined"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="8dp"
                             android:text="@string/end_session_pin"
                             android:textColor="@color/sg_error"
-                            android:visibility="gone"
-                            app:strokeColor="@color/sg_error" />
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -465,51 +537,46 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Compact Managed Apps Preview -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/ScrollGuard.Card"
+                <!-- Managed Apps Preview (with live rows & icons) -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="4dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        style="@style/MinuteMine.SectionHeader"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="16dp">
+                        android:layout_weight="1"
+                        android:text="@string/managed_apps_preview_header" />
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnManageAppsPreview"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="@string/view_all_apps"
+                        android:textColor="@color/mm_orange_dark" />
+                </LinearLayout>
 
-                            <TextView
-                                style="@style/MinuteMine.SectionHeader"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/managed_apps_preview_header" />
+                <TextView
+                    android:id="@+id/tvManagedAppsSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/no_managed_apps_hint"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="13sp" />
 
-                            <TextView
-                                android:id="@+id/tvManagedAppsSummary"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="@string/no_managed_apps_hint"
-                                android:textColor="@color/sg_text_secondary"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnManageAppsPreview"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:text="@string/view_all_apps"
-                            android:textColor="@color/mm_orange_dark" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvHomeManagedPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:nestedScrollingEnabled="false"
+                    android:visibility="gone" />
 
                 <!-- Subtle Motivational Line -->
                 <TextView
@@ -610,8 +677,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@color/nav_bar_bg"
-        app:itemIconTint="@color/mm_orange"
-        app:itemTextColor="@color/sg_text_primary"
+        app:itemIconTint="@color/bottom_nav_item_color"
+        app:itemTextColor="@color/bottom_nav_item_color"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />
 

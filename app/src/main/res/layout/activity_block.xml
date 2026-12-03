@@ -64,8 +64,8 @@
         <!-- Remaining Time + Restrained Progress Ring -->
         <FrameLayout
             android:id="@+id/frameTimer"
-            android:layout_width="196dp"
-            android:layout_height="196dp"
+            android:layout_width="212dp"
+            android:layout_height="212dp"
             android:layout_marginTop="28dp"
             app:layout_constraintBottom_toTopOf="@id/tvSubMessage"
             app:layout_constraintEnd_toEndOf="parent"
@@ -89,7 +89,7 @@
                 android:layout_gravity="center"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="@color/sg_text_primary"
-                android:textSize="40sp"
+                android:textSize="34sp"
                 tools:text="04:59" />
         </FrameLayout>
 

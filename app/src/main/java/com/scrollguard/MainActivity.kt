@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
 
     // ── Per-app rules (contract §5.1) ───────────────────────────────────
     private lateinit var appStatusAdapter: AppStatusAdapter
+    private lateinit var homePreviewAdapter: AppStatusAdapter
 
     /** Continuation run only after PinActivity (verify-only mode) succeeds. */
     private var pendingVerification: (() -> Unit)? = null
@@ -89,7 +90,9 @@ class MainActivity : AppCompatActivity() {
         // of them — previously the very first thing a new user saw was a bare system
         // notification-permission dialog with zero context. Once the guide has been shown, it's
         // never auto-launched again (it stays reachable from the permissions card below).
-        if (!SetupGuideActivity.hasSeenGuide(this)) {
+        if (!WelcomeActivity.hasSeenWelcome(this) && !SetupGuideActivity.hasSeenGuide(this)) {
+            startActivity(Intent(this, WelcomeActivity::class.java))
+        } else if (!SetupGuideActivity.hasSeenGuide(this)) {
             startActivity(Intent(this, SetupGuideActivity::class.java))
         } else {
             checkNotificationPermission()
@@ -227,6 +230,10 @@ class MainActivity : AppCompatActivity() {
 
         // Bottom Navigation
         binding.bottomNav.setOnItemSelectedListener { item ->
+            androidx.transition.TransitionManager.beginDelayedTransition(
+                binding.scrollContent,
+                androidx.transition.Fade().setDuration(160)
+            )
             when (item.itemId) {
                 R.id.nav_home -> {
                     binding.layoutHomeTab.visibility = View.VISIBLE
@@ -250,11 +257,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.cardHealthPill.setOnClickListener {
+            startActivity(Intent(this, SetupGuideActivity::class.java))
+        }
+
         binding.btnManageAppsPreview.setOnClickListener {
             binding.bottomNav.selectedItemId = R.id.nav_apps
         }
 
         binding.btnConfigureFocus.setOnClickListener {
+            androidx.transition.TransitionManager.beginDelayedTransition(
+                binding.layoutHomeTab,
+                androidx.transition.AutoTransition().setDuration(180)
+            )
             val isVisible = binding.layoutFocusConfig.visibility == View.VISIBLE
             binding.layoutFocusConfig.visibility = if (isVisible) View.GONE else View.VISIBLE
         }
@@ -472,14 +487,25 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvPhase.text = when (phase) {
             TimerState.Phase.IDLE    -> getString(R.string.focus_session_idle_title)
-            TimerState.Phase.FREE    -> TimerState.Phase.FREE.name
-            TimerState.Phase.LOCKED  -> TimerState.Phase.LOCKED.name
-            TimerState.Phase.ALLOWED -> TimerState.Phase.ALLOWED.name
+            TimerState.Phase.FREE    -> "Free time"
+            TimerState.Phase.LOCKED  -> "Paused"
+            TimerState.Phase.ALLOWED -> "Break"
         }
         binding.tvTimer.text = if (phase == TimerState.Phase.IDLE) {
             TimerState.fmtTime(TimerState.freeDuration)
         } else {
             TimerState.fmtTime(remaining)
+        }
+        val totalPhaseSec = when (phase) {
+            TimerState.Phase.FREE -> TimerState.freeDuration
+            TimerState.Phase.LOCKED -> TimerState.lockDuration
+            TimerState.Phase.ALLOWED -> TimerState.allowDuration
+            TimerState.Phase.IDLE -> TimerState.freeDuration
+        }.coerceAtLeast(1L)
+        binding.progressFocusCycle.progress = if (phase == TimerState.Phase.IDLE) {
+            100
+        } else {
+            ((remaining.toFloat() / totalPhaseSec.toFloat()) * 100f).toInt().coerceIn(0, 100)
         }
 
         when (phase) {
@@ -569,6 +595,12 @@ class MainActivity : AppCompatActivity() {
         binding.rvAppStatuses.layoutManager = LinearLayoutManager(this)
         binding.rvAppStatuses.adapter = appStatusAdapter
         binding.rvAppStatuses.isNestedScrollingEnabled = false
+
+        homePreviewAdapter = AppStatusAdapter { status -> onStatusRowClicked(status) }
+        binding.rvHomeManagedPreview.layoutManager = LinearLayoutManager(this)
+        binding.rvHomeManagedPreview.adapter = homePreviewAdapter
+        binding.rvHomeManagedPreview.isNestedScrollingEnabled = false
+
         binding.btnAddPerAppRule.setOnClickListener { pickAppForNewRule() }
 
         val shownAt = System.currentTimeMillis()
@@ -585,11 +617,10 @@ class MainActivity : AppCompatActivity() {
                         binding.pbAppStatusesLoading.visibility = View.GONE
                         binding.tvNoAppRules.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
                         binding.rvAppStatuses.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
-                        binding.tvManagedAppsSummary.text = if (current.isEmpty()) {
-                            getString(R.string.no_managed_apps_hint)
-                        } else {
-                            "${current.size} apps with active rules"
-                        }
+                        binding.tvManagedAppsSummary.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
+                        binding.tvManagedAppsSummary.text = getString(R.string.no_managed_apps_hint)
+                        binding.rvHomeManagedPreview.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
+                        homePreviewAdapter.submitList(current.take(3))
                         appStatusAdapter.submitList(current)
                     }
                 }
@@ -599,8 +630,11 @@ class MainActivity : AppCompatActivity() {
                 launch {
                     while (true) {
                         delay(1_000)
-                        if (appStatusAdapter.itemCount > 0) {
+                        if (appStatusAdapter.itemCount > 0 && binding.layoutAppsTab.visibility == View.VISIBLE) {
                             appStatusAdapter.notifyItemRangeChanged(0, appStatusAdapter.itemCount)
+                        }
+                        if (homePreviewAdapter.itemCount > 0 && binding.layoutHomeTab.visibility == View.VISIBLE) {
+                            homePreviewAdapter.notifyItemRangeChanged(0, homePreviewAdapter.itemCount)
                         }
                     }
                 }
@@ -609,9 +643,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderHealth(h: EnforcementHealth) {
-        if (h.level == EnforcementLevel.ACTIVE) {
-            binding.tvHealthStatusSubtitle.visibility = View.GONE
-            return
+        when (h.level) {
+            EnforcementLevel.ACTIVE -> {
+                binding.ivHealthIcon.setImageResource(R.drawable.ic_check_circle)
+                binding.ivHealthIcon.setColorFilter(ContextCompat.getColor(this, R.color.sg_success))
+                binding.tvHealthHeadline.text = getString(R.string.protection_active)
+                binding.tvHealthAction.text = getString(R.string.settings_protection_health)
+                binding.tvHealthStatusSubtitle.visibility = View.GONE
+                return
+            }
+            EnforcementLevel.DEGRADED, EnforcementLevel.INITIALIZING -> {
+                binding.ivHealthIcon.setImageResource(R.drawable.ic_warning)
+                binding.ivHealthIcon.setColorFilter(ContextCompat.getColor(this, R.color.sg_amber))
+                binding.tvHealthHeadline.text = getString(
+                    if (h.level == EnforcementLevel.INITIALIZING) R.string.core_protection_initializing else R.string.protection_degraded
+                )
+                binding.tvHealthAction.text = getString(R.string.complete_setup)
+            }
+            else -> {
+                binding.ivHealthIcon.setImageResource(R.drawable.ic_warning)
+                binding.ivHealthIcon.setColorFilter(ContextCompat.getColor(this, R.color.sg_error))
+                binding.tvHealthHeadline.text = getString(
+                    if (h.level == EnforcementLevel.RECOVERY_REQUIRED) R.string.core_protection_recovery else R.string.protection_inactive
+                )
+                binding.tvHealthAction.text = getString(R.string.complete_setup)
+            }
         }
         val problems = buildList {
             if (h.accessibilityState != "ACTIVE") add(getString(R.string.ui_health_missing_accessibility))
