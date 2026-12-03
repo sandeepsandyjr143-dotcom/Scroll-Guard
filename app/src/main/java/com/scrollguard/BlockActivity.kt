@@ -359,8 +359,25 @@ class BlockActivity : AppCompatActivity() {
      * request the screen would never know and never unblock.
      */
     private fun setupParentalTimeRequest() {
-        val fid = ParentalControlState.familyId ?: return
         val pkg = blockedPackage ?: return
+        if (com.scrollguard.nearby.FamilyLinkStore.mode(this) == com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY) {
+            binding.btnRequestTime.isEnabled = true
+            binding.btnRequestTime.setOnClickListener {
+                binding.btnRequestTime.isEnabled = false
+                lifecycleScope.launch(Dispatchers.IO) {
+                    com.scrollguard.nearby.NearbyChild.requestTime(applicationContext, pkg, 10)
+                    withContext(Dispatchers.Main) {
+                        val msg = getString(R.string.nearby_request_sent)
+                        binding.btnRequestTime.text = msg
+                        binding.tvOverrideStatus.text = msg
+                        binding.tvOverrideStatus.visibility = View.VISIBLE
+                    }
+                }
+            }
+            return
+        }
+
+        val fid = ParentalControlState.familyId ?: return
         val appName = ParentalControlState.getRestriction(pkg)?.appName ?: pkg
         val requestsRef = com.google.firebase.firestore.FirebaseFirestore.getInstance()
             .collection("families").document(fid).collection("requests")

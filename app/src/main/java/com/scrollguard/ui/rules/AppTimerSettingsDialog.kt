@@ -33,7 +33,8 @@ class AppTimerSettingsDialog(
     private val initialRule: AppRule? = null,
     private val initialEnabled: Boolean = true,
     private val onSaved: (() -> Unit)? = null,
-    private val onLaunchVerification: ((onVerified: () -> Unit) -> Unit)? = null
+    private val onLaunchVerification: ((onVerified: () -> Unit) -> Unit)? = null,
+    private val onParentSave: ((ParentAppPolicy) -> Unit)? = null
 ) {
     enum class Mode { PERSONAL, PARENT }
 
@@ -240,13 +241,6 @@ class AppTimerSettingsDialog(
     }
 
     private fun saveParentRule() {
-        val fid = familyId
-        if (fid.isNullOrBlank()) {
-            binding.tvDialogError.text = context.getString(R.string.error_family_id_missing)
-            binding.tvDialogError.visibility = View.VISIBLE
-            return
-        }
-
         val cycle = if (binding.rbRepeatingCycle.isChecked) {
             AppRule.UsageCycle(usageMinutes * 60_000L, cooldownMinutes * 60_000L)
         } else null
@@ -266,6 +260,19 @@ class AppTimerSettingsDialog(
             schedule = null,
             blockNow = blockNow
         )
+
+        if (onParentSave != null) {
+            dialog?.dismiss()
+            onParentSave.invoke(policy)
+            return
+        }
+
+        val fid = familyId
+        if (fid.isNullOrBlank()) {
+            binding.tvDialogError.text = context.getString(R.string.error_family_id_missing)
+            binding.tvDialogError.visibility = View.VISIBLE
+            return
+        }
 
         scope.launch {
             val syncEngine = SyncEngine(context)

@@ -250,7 +250,12 @@ class MainActivity : AppCompatActivity() {
                     false
                 }
                 R.id.nav_family -> {
-                    TransitionUtil.startWithFade(this, Intent(this, ParentalControlActivity::class.java))
+                    val useNearby = com.scrollguard.nearby.NearbyParentStore.all(this).isNotEmpty() ||
+                        com.scrollguard.nearby.NearbyChild.isPaired(this) ||
+                        com.scrollguard.nearby.FamilyLinkStore.mode(this) != com.scrollguard.nearby.FamilyLinkMode.REMOTE ||
+                        !ParentalControlState.isPaired
+                    val target = if (useNearby) NearbyFamilyActivity::class.java else ParentalControlActivity::class.java
+                    TransitionUtil.startWithFade(this, Intent(this, target))
                     false
                 }
                 else -> false

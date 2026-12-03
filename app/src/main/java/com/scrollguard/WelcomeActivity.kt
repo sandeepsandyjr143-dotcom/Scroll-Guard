@@ -65,7 +65,7 @@ class WelcomeActivity : AppCompatActivity() {
 
         binding.cardExpFamily.setOnClickListener {
             markSeen(this)
-            startActivity(Intent(this, ParentalControlActivity::class.java))
+            startActivity(Intent(this, NearbyFamilyActivity::class.java))
             finish()
         }
 

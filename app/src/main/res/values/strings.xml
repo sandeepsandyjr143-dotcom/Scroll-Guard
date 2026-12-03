@@ -474,4 +474,19 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="mm_welcome_we_explain_why_access_is_needed_before_o">We explain why access is needed before opening Android Settings, and you can turn it off anytime.</string>
     <string name="mm_welcome_you_can_always_switch_or_set_up_family_l">You can always switch or set up Family later.</string>
     <string name="mm_welcome_your_time_your_data_your_control">Your time. Your data. Your control.</string>
+
+    <!-- Offline Family & Protection Contracts (A-F) -->
+    <string name="nearby_request_sent">Request sent — your parent will see it next time your phones connect</string>
+    <string name="settings_section_family">Family</string>
+    <string name="settings_connection_method">Connection method</string>
+    <string name="connection_automatic">Automatic (recommended)</string>
+    <string name="connection_wifi_hotspot">Wi-Fi / hotspot</string>
+    <string name="connection_bluetooth">Bluetooth</string>
+    <string name="bluetooth_permission_rationale">Used only to talk to your family\'s other phone. MinuteMine does not scan for or track other devices.</string>
+    <string name="settings_uninstall_protection">Uninstall protection</string>
+    <string name="protection_level_none">MinuteMine can be uninstalled like any app.</string>
+    <string name="protection_level_admin">Strict Mode makes uninstalling take an extra step in Settings. Anyone with the phone can still turn it off.</string>
+    <string name="protection_level_device_owner">This phone is set up as a managed family device. Uninstalling is blocked until a parent releases it, or the phone is factory reset.</string>
+    <string name="release_device_owner">Release</string>
+    <string name="device_owner_released">Managed device protection released</string>
 </resources>

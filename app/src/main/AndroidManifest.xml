@@ -137,6 +137,12 @@
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity
+            android:name=".NearbyFamilyActivity"
+            android:exported="false"
+            android:label="@string/nav_family"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
             android:name=".ParentalAppPickerActivity"
             android:exported="false"
             android:label="@string/select_apps_to_restrict"
