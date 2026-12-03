@@ -23,3 +23,18 @@
 | 14 | Brand MinuteMine (user-facing) + disclosures match behaviour | DONE | `2b77f7d` |
 | 15 | Release builds (lintRelease, assembleRelease, bundleRelease) | PASS (unsigned; keystore is owner-held) | — |
 | 16 | Docs, contracts, Play package | DONE | this commit |
+
+## Hybrid architecture batch (2026-12-03)
+
+| Item | Status |
+|---|---|
+| Crashlytics / Analytics / Messaging removed | PASS (APK dex scan: 0 classes) |
+| 7-day family history | PASS (unit + emulator 64/64) |
+| One policy engine (`PolicyApplier`) for Firestore + nearby | PASS (unit) |
+| Nearby crypto / handshake / idempotent exchange | PASS: 18 unit tests over real TCP loopback (RFC 5869 vector, tamper, replay, reorder, reflection, unauthorised peer, duplicate/stale policy, double decision, unpair) |
+| LAN / hotspot transport on device | **BLOCKED** — phone disconnected; PC test client `pc_parent.py` ready |
+| Bluetooth transport on device | **BLOCKED** — needs 2 phones |
+| Wi-Fi Direct, BLE | NOT IMPLEMENTED |
+| Firebase remote regression | Unit tests only; device NOT TESTED this batch |
+| Uninstall protection (device owner) | NOT TESTED — needs a dedicated, provisionable test device |
+| Nearby UI | Antigravity (contracts §11–13) |
