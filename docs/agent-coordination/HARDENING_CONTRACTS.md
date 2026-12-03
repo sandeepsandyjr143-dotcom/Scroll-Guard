@@ -105,3 +105,79 @@ Existing view IDs are preserved.
 - Unchanged: package `com.scrollguard`, class names, channel IDs, database names and the Firebase project.
 - `core_tagline` = "Every minute belongs to you."
 - Icons and launcher art are yours.
+
+---
+
+# Hybrid family architecture (2026-12-03)
+
+## 11. Family link modes and connection methods
+
+Package `com.scrollguard.nearby`.
+
+**Mode** — `FamilyLinkStore.mode(ctx)` / `setMode(ctx, mode, remoteFallbackAuthorized)`:
+
+| Mode | Behaviour |
+|---|---|
+| `NEARBY_ONLY` | Firebase is never used (listeners, SyncWorker, catalog and tamper pushes are skipped) |
+| `REMOTE` | The existing Firebase flow, unchanged |
+| `HYBRID` | Nearby first. Firebase only when the parent explicitly authorised fallback (`remoteFallbackAuthorized = true`). The UI must ask for that authorisation explicitly. |
+
+**Connection choice** — `FamilyLinkStore.manualTransport` / `setManualTransport(ctx, kind or null)`. `null` means automatic.
+
+**`TransportKind` status:**
+
+| Kind | Covers | Status |
+|---|---|---|
+| `LAN` | Same router, mobile hotspot, local-only hotspot | Implemented |
+| `BLUETOOTH` | Classic RFCOMM | Implemented |
+| `WIFI_DIRECT`, `BLE` | — | Defined but **not implemented**; show them as "coming later" or hide them |
+
+**Availability for the UI** — `LanTransport.isAvailable(ctx)` and `BluetoothTransport.isAvailable(ctx)`. Bluetooth needs `BLUETOOTH_CONNECT` granted at runtime (Android 12+). Ask for it in context, only when the user picks Bluetooth.
+
+## 12. Nearby pairing and sync
+
+**Child:**
+
+- `NearbyChild.beginPairing(ctx, label): PairingPayload` — show `payload.encode()` as a QR code, with manual text entry as a fallback.
+- The child hosts automatically from the accessibility service.
+- `NearbyChild.requestTime(ctx, pkg, minutes)` — "Ask for more time" in nearby mode.
+- `NearbyChild.lastSyncAt(ctx)`.
+
+**Parent:**
+
+- `PairingPayload.decode(scannedText)`, then `NearbyParentStore.accept(ctx, payload, mode)`.
+- `NearbyParentStore.all(ctx)` lists nearby children.
+
+**Per child (`NearbyParentStore`):**
+
+| Call | Purpose |
+|---|---|
+| `setAppPolicy(pkg, fields)` | Same field names as Firestore apps docs (`enabled`, `label`, `allowanceSeconds`, `dailyLimitEnabled`, `cycleUsageSeconds`, `cycleCooldownSeconds`, `schedule`, `blockNow`) |
+| `removeApp(pkg)`, `setEnabled(bool)` | Policy edits |
+| `requests()`, `decide(id, approve, minutes?)` | Extra time; idempotent |
+| `lastUsage()` | Per-day totals for restricted apps, today plus up to 7 days |
+| `lastSeen()` | Time and transport of the last sync |
+| `catalog()` | The child's apps; icons via `AppIconLoader.bind(..., familyId = store.familyId, ...)` |
+| `requestUnpair()` | Unpairing |
+
+**Syncing:**
+
+- `NearbyParentClient.sync(ctx, store, manual?)` returns `Synced(kind)`, `Unreachable(remoteAllowed)` or `NotPaired`. Call it when the parent dashboard opens.
+- `NearbySyncWorker` repeats it every ~15 min.
+- Show "last synced X ago via Y" from `lastSeen()`, never a fake "connected" state.
+
+## 13. Uninstall protection — `com.scrollguard.protection.UninstallProtection`
+
+- `state(ctx)` returns `State(level, deviceAdminActive, isDeviceOwner, uninstallBlocked)`.
+- **Levels:**
+  - `NONE` — ordinary install.
+  - `ADMIN_FRICTION` — Strict Mode. Removal still possible via Settings.
+  - `DEVICE_OWNER_BLOCKED` — provisioned device only.
+- `setUninstallBlocked(ctx, bool)` and `releaseDeviceOwner(ctx)` work only when the app is device owner. They require prior parent authorisation in the UI.
+- **Copy rule:** never say uninstall is impossible. Explain that a factory reset always removes it.
+
+## 14. Privacy changes
+
+- Crashlytics, Analytics and Messaging are removed; the APK contains none of their classes.
+- Personal Mode makes no Firebase calls from app code.
+- **Still to audit:** the `FirebaseInitProvider` content provider still runs at app start. It initialises the SDK locally without network calls, as far as we know, but this has not been verified with a traffic capture.
