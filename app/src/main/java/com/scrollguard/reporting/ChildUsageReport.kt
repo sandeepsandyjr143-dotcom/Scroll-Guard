@@ -14,8 +14,7 @@ data class ChildUsageReport(
     /** True when the last sync is older than [STALE_AFTER_MS] — show figures as possibly outdated. */
     val stale: Boolean,
     val yesterday: Period,
-    val last7Days: Period,
-    val last30Days: Period
+    val last7Days: Period
 ) {
     enum class Status { ALLOWED, LIMIT_REACHED, BLOCKED_BY_PARENT, RULE_OFF }
 
@@ -94,8 +93,7 @@ data class ChildUsageReport(
                 lastSyncMs = lastSyncMs,
                 stale = lastSyncMs == null || nowMs - lastSyncMs > STALE_AFTER_MS,
                 yesterday = period(1, includeToday = false),
-                last7Days = period(7, includeToday = true),
-                last30Days = period(30, includeToday = true)
+                last7Days = period(7, includeToday = true)
             )
         }
     }

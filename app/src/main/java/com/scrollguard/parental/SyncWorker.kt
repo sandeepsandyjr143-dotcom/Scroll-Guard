@@ -82,6 +82,14 @@ class SyncWorker(
 
         val role = ParentalControlState.role
 
+        // Nearby-only families never touch Firebase (no reads, writes or auth refresh): parent
+        // and child sync directly over LAN / hotspot / Bluetooth (NearbyChild / NearbyParentClient).
+        if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) ==
+            com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY) {
+            Log.i(TAG, "Nearby-only family — Firebase sync skipped")
+            return Result.success()
+        }
+
         return try {
             val syncEngine = SyncEngine(applicationContext)
 

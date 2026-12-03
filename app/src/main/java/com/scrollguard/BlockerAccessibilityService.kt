@@ -184,7 +184,23 @@ class BlockerAccessibilityService : AccessibilityService() {
                     liveConfigListeners.forEach { it.remove() }
                     liveConfigListeners = emptyList()
                     liveListenerFamilyId = familyId
-                    if (familyId == null) return@collect
+                    com.scrollguard.nearby.NearbyChild.stopHosting()
+                    if (familyId == null) {
+                        // A nearby child that is set up but not yet bound still has to be
+                        // reachable so the parent's first policy can arrive.
+                        if (com.scrollguard.nearby.NearbyChild.isPaired(applicationContext)) {
+                            withContext(Dispatchers.IO) { com.scrollguard.nearby.NearbyChild.startHosting(applicationContext) }
+                        }
+                        return@collect
+                    }
+                    if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) !=
+                        com.scrollguard.nearby.FamilyLinkMode.REMOTE) {
+                        // Nearby / hybrid child: host the encrypted local link. Enforcement already
+                        // runs from Room, so it continues with no connection at all.
+                        withContext(Dispatchers.IO) { com.scrollguard.nearby.NearbyChild.startHosting(applicationContext) }
+                        if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) ==
+                            com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY) return@collect // never Firebase
+                    }
                     withContext(Dispatchers.IO) {
                         try { ParentalControlState.hydrateFromRoom(applicationContext, dao) }
                         catch (e: Exception) { Log.e(TAG, "Re-hydrate on pairing change failed", e) }
@@ -221,6 +237,9 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     private fun pushCatalogIfPairedChild() {
         if (liveListenerFamilyId == null) return
+        // Nearby-only: the catalog travels in the nearby exchange instead; never Firestore.
+        if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) ==
+            com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY) return
         serviceScope.launch(Dispatchers.IO) {
             SyncEngine(applicationContext).pushCatalogIfChanged()
         }
@@ -245,6 +264,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         removeAllPaneOverlays()
         releaseAudioFocus()
         liveConfigListeners.forEach { it.remove() }
+        com.scrollguard.nearby.NearbyChild.stopHosting()
         serviceJob.cancel()
         super.onDestroy()
     }
@@ -522,8 +542,12 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (tiny) {
                 iv.visibility = View.GONE
             } else {
-                val d = com.scrollguard.apps.InstalledAppRepository.loadIcon(this, c.pkg)
-                if (d != null) iv.setImageDrawable(d) else iv.setImageResource(android.R.drawable.sym_def_app_icon)
+                // bindCover runs on every pass (~1 s): load the icon once per overlay, not per pass.
+                if (iv.tag != c.pkg) {
+                    val d = com.scrollguard.apps.InstalledAppRepository.loadIcon(this, c.pkg)
+                    if (d != null) iv.setImageDrawable(d) else iv.setImageResource(android.R.drawable.sym_def_app_icon)
+                    iv.tag = c.pkg
+                }
                 iv.visibility = View.VISIBLE
             }
         }
