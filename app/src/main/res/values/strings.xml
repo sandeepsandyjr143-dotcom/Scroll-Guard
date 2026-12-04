@@ -357,6 +357,29 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_admin_label">MinuteMine Strict Mode</string>
     <string name="core_cover_unlocks_in">Unlocks in %1$s</string>
     <string name="core_pane_go_home">Go home</string>
+    <!-- DEC04 core: End Session confirmation, commitment challenge, policy-source notices -->
+    <string name="core_end_session_title">End this focus session?</string>
+    <string name="core_end_session_body">%1$s left in the current phase. Your individual app rules and any parent-set limits stay as they are.</string>
+    <string name="core_end_session_confirm">End session</string>
+    <string name="core_continue_focusing">Continue focusing</string>
+    <string name="core_end_session_done">Focus session ended</string>
+    <string name="core_end_session_failed">Could not end the session: %1$s</string>
+    <string name="core_session_not_running">No focus session is running</string>
+    <string name="core_remove_from_session_title">Remove %1$s from the running session?</string>
+    <string name="core_remove_from_session_body">It is blocked by your focus session right now. Removing it lets you open it immediately.</string>
+    <string name="core_remove_from_session_confirm">Remove</string>
+    <string name="core_rule_loosen_title">Loosen an active restriction?</string>
+    <string name="core_rule_loosen_body">%1$s is blocked by this rule right now. Saving will lift or shorten that block.</string>
+    <string name="core_rule_loosen_confirm">Save anyway</string>
+    <string name="core_rule_off_still_focus">Rule turned off. %1$s stays blocked by your focus session until it ends.</string>
+    <string name="core_rule_off_still_parent">Rule turned off. %1$s is still limited by a parent-set rule.</string>
+    <string name="core_challenge_header">Keep your commitment?</string>
+    <string name="core_challenge_progress">Question %1$d of %2$d</string>
+    <string name="core_challenge_task">Solve: %1$s</string>
+    <string name="core_challenge_incorrect">Not quite. Here is a new one.</string>
+    <string name="core_challenge_retry_in">Try again in %1$ds</string>
+    <string name="core_challenge_expired">The restriction already ended. Nothing to verify.</string>
+    <string name="core_challenge_completed">Commitment check complete</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
 
     <!-- Integration wiring (MainActivity per-app rules / health) -->

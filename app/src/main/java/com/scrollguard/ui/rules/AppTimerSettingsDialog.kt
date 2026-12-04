@@ -33,7 +33,9 @@ class AppTimerSettingsDialog(
     private val initialRule: AppRule? = null,
     private val initialEnabled: Boolean = true,
     private val onSaved: (() -> Unit)? = null,
-    private val onLaunchVerification: ((onVerified: () -> Unit) -> Unit)? = null
+    /** Weakening an active personal block: the host confirms (or runs the voluntary commitment
+     *  challenge for [operation]) and then calls onVerified to save with force = true. */
+    private val onLaunchVerification: ((operation: com.scrollguard.commitment.CommitmentOperation, onVerified: () -> Unit) -> Unit)? = null
 ) {
     enum class Mode { PERSONAL, PARENT }
 
@@ -193,10 +195,10 @@ class AppTimerSettingsDialog(
     private fun savePersonalRule(force: Boolean) {
         scope.launch {
             if (!binding.swRestrictionEnabled.isChecked) {
-                // Removing existing rule
-                val ruleType = if (binding.rbRepeatingCycle.isChecked) RuleType.USAGE_CYCLE else RuleType.DAILY_ALLOWANCE
-                val result = AppRulesRepository.removePersonalRule(context, packageName, ruleType, force = force)
-                handlePersonalRuleResult(result, onRetryWithForce = { savePersonalRule(force = true) })
+                // Switch OFF = no personal restriction for this app: every personal rule type goes
+                // (deleting only the selected radio's type left other personal rules active).
+                val result = AppRulesRepository.disablePersonalRules(context, packageName, force = force)
+                handlePersonalRuleResult(result, onRetryWithForce = { savePersonalRule(force = true) }, disabled = true)
                 return@launch
             }
 
@@ -211,11 +213,12 @@ class AppTimerSettingsDialog(
         }
     }
 
-    private fun handlePersonalRuleResult(result: RuleWriteResult, onRetryWithForce: () -> Unit) {
+    private fun handlePersonalRuleResult(result: RuleWriteResult, onRetryWithForce: () -> Unit, disabled: Boolean = false) {
         when (result) {
             is RuleWriteResult.Saved -> {
                 dialog?.dismiss()
                 onSaved?.invoke()
+                if (disabled) notifyStillRestricted()
             }
             is RuleWriteResult.Invalid -> {
                 val errorMsg = result.errors.joinToString("\n") { it.toUserMessage() }
@@ -224,7 +227,9 @@ class AppTimerSettingsDialog(
             }
             is RuleWriteResult.RequiresVerification -> {
                 if (onLaunchVerification != null) {
-                    onLaunchVerification.invoke {
+                    val op = if (disabled) com.scrollguard.commitment.CommitmentOperation.DisablePersonalRule(packageName)
+                        else com.scrollguard.commitment.CommitmentOperation.LoosenPersonalRule(packageName)
+                    onLaunchVerification.invoke(op) {
                         onRetryWithForce()
                     }
                 } else {
@@ -237,6 +242,20 @@ class AppTimerSettingsDialog(
                 binding.tvDialogError.visibility = View.VISIBLE
             }
         }
+    }
+
+    /** The personal rule is gone, but a separate policy may still block the app: say which one,
+     *  so "disappeared from Managed Apps" is never read as "no longer restricted". */
+    private fun notifyStillRestricted() {
+        val sources = com.scrollguard.rules.AppPolicyRepository.view(context, packageName).activeRestrictions
+        val msg = when {
+            com.scrollguard.engine.PolicyResolver.Source.PARENT in sources ->
+                context.getString(R.string.core_rule_off_still_parent, appName)
+            com.scrollguard.engine.PolicyResolver.Source.FOCUS_SESSION in sources ->
+                context.getString(R.string.core_rule_off_still_focus, appName)
+            else -> null
+        }
+        msg?.let { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }
     }
 
     private fun saveParentRule() {

@@ -116,10 +116,30 @@ object AppRulesRepository {
         }
     }
 
-    private fun personalBlockActive(packageName: String): Boolean {
-        val d = EnforcementCoordinator.decide(packageName)
-        return d is PolicyDecision.Blocked && !d.reason.isParent && d.reason != BlockReason.FOCUS_TIMER
+    /**
+     * The rule editor's "Restriction" switch turned OFF: removes EVERY personal rule of the
+     * package (it used to delete only the type of the selected radio button, leaving e.g. a daily
+     * allowance active behind a cycle). Parent rules and Focus Session membership are untouched;
+     * use [AppPolicyRepository.view] afterwards to tell the user what still restricts the app.
+     */
+    suspend fun disablePersonalRules(
+        context: Context, packageName: String, force: Boolean = false
+    ): RuleWriteResult = withContext(Dispatchers.IO) {
+        init(context)
+        if (!force && personalBlockActive(packageName)) return@withContext RuleWriteResult.RequiresVerification
+        try {
+            ScrollGuardDatabase.getDatabase(context).ruleDao()
+                .deleteRulesFor(packageName, RuleSource.PERSONAL.name)
+            RuleWriteResult.Saved
+        } catch (e: Exception) {
+            Log.e(TAG, "disablePersonalRules failed", e)
+            RuleWriteResult.Failed(e.message ?: "delete failed")
+        }
     }
+
+    /** A PERSONAL rule is blocking right now (independent of any focus-session or parent block). */
+    private fun personalBlockActive(packageName: String): Boolean =
+        com.scrollguard.engine.PolicyResolver.Source.PERSONAL_RULE in EnforcementCoordinator.restrictionSources(packageName)
 
     /** Tightening a rule mid-block is always allowed; anything else during an active block is not. */
     private fun loosensActivePersonalBlock(packageName: String, rule: AppRule): Boolean {

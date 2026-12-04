@@ -134,9 +134,18 @@ object EnforcementCoordinator {
      *  from the persisted startup snapshot (never extended past their own deadlines). */
     fun decide(packageName: String): PolicyDecision {
         if (!initialized) return PolicyDecision.Allowed(packageName)
+        return PolicyResolver.resolve(inputsFor(packageName))
+    }
+
+    /** Every policy restricting [packageName] right now (focus session, personal rule, parent). */
+    fun restrictionSources(packageName: String): Set<PolicyResolver.Source> {
+        if (!initialized) return emptySet()
+        return PolicyResolver.activeSources(inputsFor(packageName))
+    }
+
+    private fun inputsFor(packageName: String): PolicyResolver.Inputs {
         val focusBlocked = TimerState.isAppBlocked(packageName)
-        return PolicyResolver.resolve(
-            PolicyResolver.Inputs(
+        return PolicyResolver.Inputs(
                 packageName = packageName,
                 exempt = InstalledAppRepository.isExempt(appContext, packageName),
                 parentControlsActive = parentControlsActive(),
@@ -150,7 +159,6 @@ object EnforcementCoordinator {
                 focusTimerUnblockAtWallMs = if (focusBlocked)
                     trusted.nowWallMs() + TimerState.getRemainingSeconds() * 1000 else null
             )
-        )
     }
 
     private fun parentControlsActive(): Boolean =

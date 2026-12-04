@@ -65,12 +65,66 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appStatusAdapter: AppStatusAdapter
     private lateinit var homePreviewAdapter: AppStatusAdapter
 
-    /** Continuation run only after PinActivity (verify-only mode) succeeds. */
-    private var pendingVerification: (() -> Unit)? = null
-    private val verifyLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        val next = pendingVerification
-        pendingVerification = null
-        if (r.resultCode == RESULT_OK) next?.invoke()
+    /** Continuation run after the voluntary commitment challenge completes (RESULT_OK only). */
+    private var pendingChallenge: ((com.scrollguard.commitment.CommitmentRepository.ExecResult) -> Unit)? = null
+    private val challengeLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val next = pendingChallenge
+        pendingChallenge = null
+        if (r.resultCode == RESULT_OK) lifecycleScope.launch {
+            // Exactly-once: a second claim (recreation, onResume recovery) returns AlreadyExecuted.
+            val result = com.scrollguard.commitment.CommitmentRepository.executeCompleted(applicationContext)
+            next?.invoke(result)
+            updateUI()
+        }
+    }
+
+    private fun launchChallenge(
+        op: com.scrollguard.commitment.CommitmentOperation,
+        onResult: (com.scrollguard.commitment.CommitmentRepository.ExecResult) -> Unit
+    ) {
+        pendingChallenge = onResult
+        challengeLauncher.launch(PinActivity.intentFor(this, op))
+    }
+
+    /**
+     * End Session (DEC04 §10): a plain confirmation — no arithmetic — unless the user voluntarily
+     * enabled commitment verification. Continue Focusing dismisses and changes nothing. Ending
+     * never touches individual app rules or parent-managed restrictions.
+     */
+    private fun requestEndSession() {
+        val ctl = com.scrollguard.session.FocusSessionController
+        when (val r = ctl.requestEnd(this)) {
+            com.scrollguard.session.FocusSessionController.EndRequest.NotRunning ->
+                Toast.makeText(this, R.string.core_session_not_running, Toast.LENGTH_SHORT).show()
+            is com.scrollguard.session.FocusSessionController.EndRequest.ConfirmOnly ->
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.core_end_session_title)
+                    .setMessage(getString(R.string.core_end_session_body, TimerState.fmtTime(r.remainingSeconds)))
+                    .setPositiveButton(R.string.core_end_session_confirm) { _, _ ->
+                        reportEnd(ctl.end(this, com.scrollguard.session.FocusSessionController.Authorization.CONFIRMED))
+                    }
+                    .setNegativeButton(R.string.core_continue_focusing, null)
+                    .show()
+            is com.scrollguard.session.FocusSessionController.EndRequest.RequiresCommitment ->
+                launchChallenge(com.scrollguard.commitment.CommitmentOperation.EndFocusSession) { res ->
+                    if (res is com.scrollguard.commitment.CommitmentRepository.ExecResult.Done) {
+                        Toast.makeText(this, R.string.core_end_session_done, Toast.LENGTH_SHORT).show()
+                    } else if (res is com.scrollguard.commitment.CommitmentRepository.ExecResult.Failed) {
+                        Toast.makeText(this, getString(R.string.core_end_session_failed, res.message), Toast.LENGTH_LONG).show()
+                    }
+                }
+        }
+    }
+
+    private fun reportEnd(r: com.scrollguard.session.FocusSessionController.EndResult) {
+        val msg = when (r) {
+            com.scrollguard.session.FocusSessionController.EndResult.Ended -> getString(R.string.core_end_session_done)
+            com.scrollguard.session.FocusSessionController.EndResult.NotRunning -> getString(R.string.core_session_not_running)
+            com.scrollguard.session.FocusSessionController.EndResult.NotAuthorized -> getString(R.string.core_end_session_failed, "verification required")
+            is com.scrollguard.session.FocusSessionController.EndResult.Failed -> getString(R.string.core_end_session_failed, r.message)
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        updateUI()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -321,7 +375,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnReset.setOnClickListener { v ->
             v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-            TransitionUtil.startWithFade(this, Intent(this, PinActivity::class.java))
+            requestEndSession()
         }
     }
 
@@ -402,6 +456,11 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         AppRulesRepository.refreshHealth(this)
         TimerState.load(applicationContext)
+        // A challenge that completed just before a process death still ends the session / removes
+        // the app exactly once (no-op otherwise).
+        lifecycleScope.launch {
+            if (com.scrollguard.commitment.CommitmentRepository.executePendingIfAny(applicationContext) != null) updateUI()
+        }
 
         // FIX C5: Send explicit "RESUME" action so TimerService.onStartCommand
         // knows this is a reconnect, not a fresh start. Without an action, the
@@ -724,11 +783,19 @@ class MainActivity : AppCompatActivity() {
             initialRule = initialRule,
             initialEnabled = true,
             onSaved = { Toast.makeText(this, R.string.ui_rule_saved, Toast.LENGTH_SHORT).show() },
-            onLaunchVerification = { onVerified ->
-                pendingVerification = onVerified
-                verifyLauncher.launch(
-                    Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_VERIFY_ONLY, true)
-                )
+            onLaunchVerification = { op, onVerified ->
+                if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this)) {
+                    launchChallenge(op) { res ->
+                        if (res is com.scrollguard.commitment.CommitmentRepository.ExecResult.AuthorizedForCaller) onVerified()
+                    }
+                } else {
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.core_rule_loosen_title)
+                        .setMessage(getString(R.string.core_rule_loosen_body, appName))
+                        .setPositiveButton(R.string.core_rule_loosen_confirm) { _, _ -> onVerified() }
+                        .setNegativeButton(R.string.core_continue_focusing, null)
+                        .show()
+                }
             }
         ).show()
     }

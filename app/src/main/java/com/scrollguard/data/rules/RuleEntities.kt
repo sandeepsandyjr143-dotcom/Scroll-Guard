@@ -68,6 +68,9 @@ interface RuleDao {
     @Query("DELETE FROM app_rules WHERE packageName = :packageName AND source = :source AND ruleType = :ruleType")
     suspend fun deleteRule(packageName: String, source: String, ruleType: String)
 
+    @Query("DELETE FROM app_rules WHERE packageName = :packageName AND source = :source")
+    suspend fun deleteRulesFor(packageName: String, source: String)
+
     @Query("DELETE FROM app_rules WHERE source = :source")
     suspend fun deleteAllForSource(source: String)
 

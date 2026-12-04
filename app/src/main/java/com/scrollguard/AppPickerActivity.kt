@@ -27,6 +27,67 @@ class AppPickerActivity : AppCompatActivity() {
     private lateinit var repository: DataRepository
     private var adapter: AppPickerAdapter? = null
 
+    /** Item whose removal from a running session awaits the commitment challenge. */
+    private var pendingRemoval: AppPickerItem? = null
+    private val challengeLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { r ->
+        val item = pendingRemoval
+        pendingRemoval = null
+        if (item != null && r.resultCode == RESULT_OK) lifecycleScope.launch {
+            val res = com.scrollguard.commitment.CommitmentRepository.executeCompleted(applicationContext)
+            if (res is com.scrollguard.commitment.CommitmentRepository.ExecResult.Done) applyMembership(item, false)
+        }
+    }
+
+    /**
+     * Focus-session membership goes through FocusSessionController (DEC04 §11). Adding is
+     * immediate. Removing an app while a session is running used to unblock it silently; it now
+     * needs a confirmation, or the challenge if the user enabled commitment verification.
+     */
+    private fun onMembershipToggled(item: AppPickerItem, member: Boolean) {
+        val ctl = com.scrollguard.session.FocusSessionController
+        when (ctl.setMember(this, item.packageName, member)) {
+            com.scrollguard.session.FocusSessionController.MembershipResult.Saved -> syncLegacyList(item, member)
+            com.scrollguard.session.FocusSessionController.MembershipResult.RequiresConfirmation -> {
+                revert(item)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(getString(R.string.core_remove_from_session_title, item.appName))
+                    .setMessage(R.string.core_remove_from_session_body)
+                    .setPositiveButton(R.string.core_remove_from_session_confirm) { _, _ ->
+                        if (ctl.setMember(this, item.packageName, false, force = true) ==
+                            com.scrollguard.session.FocusSessionController.MembershipResult.Saved) applyMembership(item, false)
+                    }
+                    .setNegativeButton(R.string.core_continue_focusing, null)
+                    .show()
+            }
+            com.scrollguard.session.FocusSessionController.MembershipResult.RequiresCommitment -> {
+                revert(item)
+                pendingRemoval = item
+                challengeLauncher.launch(PinActivity.intentFor(this,
+                    com.scrollguard.commitment.CommitmentOperation.RemoveFromFocusSession(item.packageName)))
+            }
+            is com.scrollguard.session.FocusSessionController.MembershipResult.Failed -> revert(item)
+        }
+    }
+
+    private fun revert(item: AppPickerItem) {
+        item.isMonitored = TimerState.monitoredApps.contains(item.packageName)
+        binding.rvApps.post { adapter?.notifyDataSetChanged() }
+    }
+
+    private fun applyMembership(item: AppPickerItem, member: Boolean) {
+        item.isMonitored = member
+        syncLegacyList(item, member)
+        binding.rvApps.post { adapter?.notifyDataSetChanged() }
+    }
+
+    private fun syncLegacyList(item: AppPickerItem, member: Boolean) {
+        lifecycleScope.launch {
+            if (member) repository.addApp(AppEntry(item.packageName, item.appName)) else repository.removeApp(item.packageName)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAppPickerBinding.inflate(layoutInflater)
@@ -142,14 +203,7 @@ class AppPickerActivity : AppCompatActivity() {
             withContext(Dispatchers.Main) {
                 binding.progressBar.visibility = View.GONE
                 val newAdapter = AppPickerAdapter(items) { item, isChecked ->
-                    if (isChecked) {
-                        TimerState.monitoredApps.add(item.packageName)
-                        lifecycleScope.launch { repository.addApp(AppEntry(item.packageName, item.appName)) }
-                    } else {
-                        TimerState.monitoredApps.remove(item.packageName)
-                        lifecycleScope.launch { repository.removeApp(item.packageName) }
-                    }
-                    TimerState.save(this@AppPickerActivity)
+                    onMembershipToggled(item, isChecked)
                 }
                 newAdapter.onVisibleCountChanged = { count ->
                     binding.layoutEmptyState.visibility = if (count == 0) View.VISIBLE else View.GONE

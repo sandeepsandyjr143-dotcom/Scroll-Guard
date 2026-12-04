@@ -23,6 +23,39 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
+        <!-- Commitment challenge (core-bound; Antigravity owns final styling). -->
+        <TextView
+            android:id="@+id/tvChallengeProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:textColor="@color/sg_text_secondary"
+            android:textSize="14sp"
+            tools:text="Question 2 of 5" />
+
+        <TextView
+            android:id="@+id/tvChallengeHeadline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:gravity="center"
+            android:textColor="@color/sg_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="The feed has no finish line." />
+
+        <TextView
+            android:id="@+id/tvChallengeMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:gravity="center"
+            android:textColor="@color/sg_text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone"
+            tools:text="Your goals do." />
+
         <TextView
             android:id="@+id/tvTask"
             android:layout_width="wrap_content"

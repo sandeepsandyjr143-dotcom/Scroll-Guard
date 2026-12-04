@@ -11,6 +11,23 @@ package com.scrollguard.engine
  */
 object PolicyResolver {
 
+    /** Which independent policies currently restrict a package (DEC04 contract: the UI must be
+     *  able to say "rule off, but still blocked by your focus session / your parent"). */
+    enum class Source { FOCUS_SESSION, PERSONAL_RULE, PARENT }
+
+    /** Every source that is blocking right now (same filtering as [resolve]); empty = allowed. */
+    fun activeSources(i: Inputs): Set<Source> {
+        if (i.exempt) return emptySet()
+        val out = LinkedHashSet<Source>()
+        if (i.focusTimerBlocked) out += Source.FOCUS_SESSION
+        i.engineCandidates.forEach { c ->
+            if (!c.reason.isParent && c.reason != BlockReason.FOCUS_TIMER) out += Source.PERSONAL_RULE
+            if (c.reason.isParent && i.parentControlsActive) out += Source.PARENT
+        }
+        if (i.parentDailyExhausted && i.parentControlsActive) out += Source.PARENT
+        return out
+    }
+
     data class Inputs(
         val packageName: String,
         /** Self, launcher, System UI, Settings, installer, dialer — never blocked. */
