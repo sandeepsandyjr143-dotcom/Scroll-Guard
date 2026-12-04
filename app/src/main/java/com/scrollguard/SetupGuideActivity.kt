@@ -121,12 +121,6 @@ class SetupGuideActivity : AppCompatActivity() {
         binding.btnAccessibilityAction.setOnClickListener { showAccessibilityDisclosure() }
         binding.btnAccessibilityInfo.setOnClickListener { showAccessibilityDisclosure() }
 
-        binding.btnOverlayAction.setOnClickListener { openOverlaySettings() }
-        binding.btnOverlayInfo.setOnClickListener {
-            showInfoDialog(R.string.setup_step_overlay_title, R.string.setup_step_overlay_why) {
-                openOverlaySettings()
-            }
-        }
 
         binding.btnBatteryAction.setOnClickListener { requestIgnoreBatteryOptimizations() }
         binding.btnBatteryInfo.setOnClickListener {
@@ -242,10 +236,6 @@ class SetupGuideActivity : AppCompatActivity() {
         refreshStatus()
     }
 
-    private fun openOverlaySettings() {
-        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri()))
-    }
-
     @SuppressLint("BatteryLife")
     private fun requestIgnoreBatteryOptimizations() {
         startActivity(
@@ -334,9 +324,6 @@ class SetupGuideActivity : AppCompatActivity() {
             binding.tvAccessibilityCheck, binding.tvAccessibilityStatus, binding.btnAccessibilityAction, accessibilityActive,
             actionNeededText = accessibilityHint
         )
-
-        val overlayOk = Settings.canDrawOverlays(this)
-        setRowState(binding.tvOverlayCheck, binding.tvOverlayStatus, binding.btnOverlayAction, overlayOk)
 
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)

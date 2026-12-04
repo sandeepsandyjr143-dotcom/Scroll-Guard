@@ -19,7 +19,7 @@ import com.scrollguard.AdminReceiver
  *    DevicePolicyManager.setUninstallBlocked. Only possible on a device deliberately provisioned
  *    for it (factory reset / QR provisioning, or `adb shell dpm set-device-owner` on a device with
  *    no accounts). Removal requires the parent-authorized [releaseDeviceOwner] path or a factory
- *    reset (always available as the system recovery path).
+ *    reset (always available as the system recovery path). Authorization: [OwnerReleaseGate].
  *
  * Never presented as impossible to bypass. No overlays, accessibility tricks or hidden settings
  * manipulation are used to stop removal.
@@ -59,6 +59,10 @@ object UninstallProtection {
      */
     fun setUninstallBlocked(context: Context, blocked: Boolean): Boolean {
         if (!state(context).isDeviceOwner) return false
+        if (!blocked && OwnerReleaseGate.evaluate(context) != OwnerReleaseGate.Decision.ALLOWED) {
+            Log.w(TAG, "Refused to unblock uninstall: not authorized (${OwnerReleaseGate.evaluate(context)})")
+            return false
+        }
         return runCatching {
             dpm(context).setUninstallBlocked(admin(context), context.packageName, blocked); true
         }.onFailure { Log.w(TAG, "setUninstallBlocked failed", it) }.getOrDefault(false)
@@ -71,6 +75,13 @@ object UninstallProtection {
     @Suppress("DEPRECATION") // clearDeviceOwnerApp is the supported self-release API
     fun releaseDeviceOwner(context: Context): Boolean {
         if (!state(context).isDeviceOwner) return false
+        // DEC04 §7: authorization is decided here from verifiable state, never by the caller and
+        // never by arithmetic verification. See OwnerReleaseGate.
+        val decision = OwnerReleaseGate.evaluate(context)
+        if (decision != OwnerReleaseGate.Decision.ALLOWED) {
+            Log.w(TAG, "Refused device-owner release: $decision")
+            return false
+        }
         setUninstallBlocked(context, false)
         return runCatching { dpm(context).clearDeviceOwnerApp(context.packageName); true }
             .onFailure { Log.w(TAG, "clearDeviceOwnerApp failed", it) }.getOrDefault(false)

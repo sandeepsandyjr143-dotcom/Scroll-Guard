@@ -39,7 +39,6 @@ data class EnforcementHealth(
     val level: EnforcementLevel,
     /** AccessibilityUtils.ProtectionState name. */
     val accessibilityState: String,
-    val overlayPermission: Boolean,
     val batteryOptimizationIgnored: Boolean,
     val usageAccessGranted: Boolean,
     /** Last successful parent-policy pull on a paired child; null otherwise. */
@@ -49,7 +48,7 @@ data class EnforcementHealth(
     val status: com.scrollguard.engine.ProtectionStatus? = null
 ) {
     companion object {
-        val UNKNOWN = EnforcementHealth(EnforcementLevel.INACTIVE, "DISABLED", false, false, false, null, false)
+        val UNKNOWN = EnforcementHealth(EnforcementLevel.INACTIVE, "DISABLED", false, false, null, false)
     }
 }
 
@@ -192,7 +191,6 @@ object AppRulesRepository {
     fun refreshHealth(context: Context) {
         val app = context.applicationContext
         val a11y = AccessibilityUtils.getProtectionState(app)
-        val overlay = Settings.canDrawOverlays(app)
         val battery = (app.getSystemService(Context.POWER_SERVICE) as? PowerManager)
             ?.isIgnoringBatteryOptimizations(app.packageName) ?: false
         val pairedChild = ParentalControlState.isPaired && ParentalControlState.role == "child"
@@ -213,7 +211,6 @@ object AppRulesRepository {
             status = status,
             level = level,
             accessibilityState = a11y.name,
-            overlayPermission = overlay,
             batteryOptimizationIgnored = battery,
             usageAccessGranted = usageAccess,
             lastPolicySyncWallMs = if (pairedChild) ParentalControlState.lastSuccessfulSyncWallMs else null,
