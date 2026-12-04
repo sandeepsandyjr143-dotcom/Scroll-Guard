@@ -25,22 +25,57 @@ import kotlin.random.Random
  */
 object CommitmentSettings {
     private const val PREFS = "mm_commitment"
+    /** Legacy boolean (before modes). Still written so a downgrade keeps the user's choice. */
     private const val KEY_ENABLED = "verificationEnabled"
+    private const val KEY_MODE = "verificationMode"
 
-    fun isEnabled(context: Context): Boolean =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
+    /**
+     * OFF (default): weakening a personal commitment only asks for a plain confirmation.
+     * ARITHMETIC: the five-question challenge. ACCESSIBLE: the same five stages and messages, each
+     * acknowledged after a short reading pause instead of answering arithmetic.
+     */
+    enum class Mode { OFF, ARITHMETIC, ACCESSIBLE }
 
-    /** Turning it ON is always allowed. Turning it OFF while a session is running would bypass
-     *  the commitment, so it only takes effect when no session is active. */
-    fun setEnabled(context: Context, enabled: Boolean): Boolean {
-        val app = context.applicationContext
-        if (!enabled && isEnabled(app)) {
-            TimerState.load(app)
-            if (TimerState.isRunning()) return false
-        }
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, enabled).apply()
-        return true
+    sealed class ChangeResult {
+        object Changed : ChangeResult()
+        /** Turning verification OFF now would bypass a commitment that is in force. */
+        object RefusedCommitmentActive : ChangeResult()
     }
+
+    /** Pure: stored mode, falling back to the legacy flag (true meant the arithmetic challenge). */
+    fun resolveMode(stored: String?, legacyEnabled: Boolean): Mode =
+        stored?.let { s -> Mode.values().firstOrNull { it.name == s } }
+            ?: if (legacyEnabled) Mode.ARITHMETIC else Mode.OFF
+
+    /** Pure: switching between ARITHMETIC and ACCESSIBLE is always allowed (both still verify);
+     *  turning verification OFF is refused while a session or a personal block is in force. */
+    fun canChange(from: Mode, to: Mode, sessionRunning: Boolean, personalBlockActive: Boolean): Boolean =
+        !(to == Mode.OFF && from != Mode.OFF && (sessionRunning || personalBlockActive))
+
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun mode(context: Context): Mode = prefs(context).let { resolveMode(it.getString(KEY_MODE, null), it.getBoolean(KEY_ENABLED, false)) }
+
+    fun isEnabled(context: Context): Boolean = mode(context) != Mode.OFF
+
+    fun setMode(context: Context, to: Mode): ChangeResult {
+        val app = context.applicationContext
+        val from = mode(app)
+        if (to == Mode.OFF && from != Mode.OFF) {
+            TimerState.load(app)
+            AppRulesRepository.init(app)
+            val personalBlock = EnforcementCoordinator.statuses.value.any {
+                com.scrollguard.engine.PolicyResolver.Source.PERSONAL_RULE in EnforcementCoordinator.restrictionSources(it.packageName)
+            }
+            if (!canChange(from, to, TimerState.isRunning(), personalBlock)) return ChangeResult.RefusedCommitmentActive
+        }
+        prefs(app).edit().putString(KEY_MODE, to.name).putBoolean(KEY_ENABLED, to != Mode.OFF).apply()
+        return ChangeResult.Changed
+    }
+
+    /** Kept for existing callers: true = ARITHMETIC. */
+    fun setEnabled(context: Context, enabled: Boolean): Boolean =
+        setMode(context, if (enabled) Mode.ARITHMETIC else Mode.OFF) == ChangeResult.Changed
 }
 
 /**
@@ -143,6 +178,11 @@ object CommitmentRepository {
     }
 
     fun cancel(context: Context, s: ChallengeState): ChallengeState = CommitmentChallenge.cancel(s).also { save(context, it) }
+
+    /** "Clear local data": drops the challenge state and the local recent-message history. */
+    fun clearPersisted(context: Context) {
+        prefs(context).edit().remove(KEY_STATE).remove(KEY_RECENT).commit()
+    }
 
     /** Whether the operation still needs verification right now (restriction may have expired). */
     fun stillRequired(context: Context, op: CommitmentOperation): Boolean {

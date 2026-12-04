@@ -105,10 +105,11 @@
     <!-- Service notifications -->
     <string name="notif_title_active">MinuteMine Active</string>
     <string name="notif_title_action_needed">MinuteMine — Action Needed</string>
-    <string name="notif_phase_free">Free time: %1$s left</string>
-    <string name="notif_phase_locked">Locked: %1$s remaining</string>
-    <string name="notif_phase_open">Open: %1$s remaining</string>
     <string name="notif_phase_idle">Not started</string>
+    <!-- Live variants: the notification's system chronometer shows the countdown next to these. -->
+    <string name="notif_phase_free_live">Free time left</string>
+    <string name="notif_phase_locked_live">Locked — time remaining</string>
+    <string name="notif_phase_open_live">Open — time remaining</string>
     <string name="notif_health_warning_prefix">Blocking paused — %1$s</string>
     <string name="notif_accessibility_lost_title">MinuteMine can\'t block apps right now</string>
     <string name="notif_accessibility_lost_text">The Accessibility service was turned off or stopped (on Xiaomi phones, \"Clear all\" in Recents can do this). Tap to turn it back on.</string>
@@ -384,6 +385,23 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_challenge_retry_in">Try again in %1$ds</string>
     <string name="core_challenge_expired">The restriction already ended. Nothing to verify.</string>
     <string name="core_challenge_completed">Commitment check complete</string>
+    <!-- Commitment challenge screen and mode (integrated from feature/mm-ui UI work) -->
+    <string name="commitment_verify_rule_title">Confirm rule change</string>
+    <string name="commitment_step_format">Step %1$d of %2$d</string>
+    <string name="commitment_remaining_focus_format">Focus remaining: %1$s</string>
+    <string name="commitment_accessible_next">I\'ve reflected — continue (%1$d/%2$d)</string>
+    <string name="commitment_accessible_wait">Take a moment to read (%1$ds)</string>
+    <string name="commitment_accessible_cd">Continue after reading this message</string>
+    <string name="commitment_mode_title">Commitment verification</string>
+    <string name="commitment_mode_off">Off: a simple confirmation</string>
+    <string name="commitment_mode_arithmetic">Five-question challenge</string>
+    <string name="commitment_mode_accessible">Mindful pause (no maths)</string>
+    <string name="commitment_mode_refused">Verification can\'t be turned off while a focus session or one of your own limits is active.</string>
+    <string name="settings_clear_refused_commitment">Your focus session is protected by commitment verification. End it first, then clear local data.</string>
+    <string name="settings_copy_diagnostics">Copy diagnostics</string>
+    <string name="settings_diagnostics_copied">Diagnostics copied (no personal data)</string>
+    <string name="settings_diagnostics_format">Version %1$s (%2$d) · Android API %3$d\nProtection: %4$s (accessibility %5$s)\nChild device: %6$b · Commitment: %7$s</string>
+    <string name="ui_version_code_format">%1$s (%2$d)</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
 
     <!-- Integration wiring (MainActivity per-app rules / health) -->

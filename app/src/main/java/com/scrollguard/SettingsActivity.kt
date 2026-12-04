@@ -65,11 +65,14 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "1.0"
-        binding.tvAboutVersion.text = getString(R.string.ui_version_format, version)
+        val pkgInfo = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        val version = pkgInfo?.versionName ?: "1.0"
+        val versionCode = pkgInfo?.let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) } ?: 1L
+        binding.tvAboutVersion.text = getString(R.string.ui_version_code_format, getString(R.string.ui_version_format, version), versionCode)
 
         setupAppearance()
         setupMotivation()
+        setupCommitmentMode()
         setupFamilyConnection()
         setupHealthAndPrivacy()
     }
@@ -148,6 +151,40 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
+    }
+
+    private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(
+        when (mode) {
+            com.scrollguard.commitment.CommitmentSettings.Mode.OFF -> R.string.commitment_mode_off
+            com.scrollguard.commitment.CommitmentSettings.Mode.ARITHMETIC -> R.string.commitment_mode_arithmetic
+            com.scrollguard.commitment.CommitmentSettings.Mode.ACCESSIBLE -> R.string.commitment_mode_accessible
+        }
+    )
+
+    /** Voluntary commitment verification. Default OFF; never applies to parent-managed rules. */
+    private fun setupCommitmentMode() {
+        val settings = com.scrollguard.commitment.CommitmentSettings
+        binding.tvCommitmentMode.text = commitmentModeLabel(settings.mode(this))
+        binding.rowCommitmentMode.setOnClickListener {
+            val modes = arrayOf(com.scrollguard.commitment.CommitmentSettings.Mode.OFF, com.scrollguard.commitment.CommitmentSettings.Mode.ARITHMETIC, com.scrollguard.commitment.CommitmentSettings.Mode.ACCESSIBLE)
+            val labels = modes.map { commitmentModeLabel(it) }.toTypedArray()
+            val current = modes.indexOf(settings.mode(this)).coerceAtLeast(0)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.commitment_mode_title)
+                .setSingleChoiceItems(labels, current) { dialog, which ->
+                    dialog.dismiss()
+                    lifecycleScope.launch {
+                        val result = withContext(Dispatchers.IO) { settings.setMode(applicationContext, modes[which]) }
+                        if (result is com.scrollguard.commitment.CommitmentSettings.ChangeResult.RefusedCommitmentActive) {
+                            Toast.makeText(this@SettingsActivity, R.string.commitment_mode_refused, Toast.LENGTH_LONG).show()
+                        }
+                        binding.tvCommitmentMode.text = commitmentModeLabel(settings.mode(this@SettingsActivity))
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        binding.rowCommitmentMode.contentDescription = getString(R.string.commitment_mode_title)
     }
 
     private fun setupFamilyConnection() {
@@ -276,6 +313,16 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowClearLocalData.setOnClickListener {
+            // Clearing Room and the timer would remove parent rules on a child device and end a
+            // committed session without verification: refuse both (DEC04 §7, §9).
+            if (com.scrollguard.protection.OwnerReleaseGate.isPairedChild(this)) {
+                Toast.makeText(this, R.string.ui_rule_set_by_parent, Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this) && TimerState.isRunning()) {
+                Toast.makeText(this, R.string.settings_clear_refused_commitment, Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
             AlertDialog.Builder(this)
                 .setTitle(R.string.settings_clear_local_data)
                 .setMessage(R.string.settings_clear_local_confirm)
@@ -284,6 +331,7 @@ class SettingsActivity : AppCompatActivity() {
                         val db = ScrollGuardDatabase.getDatabase(applicationContext)
                         db.clearAllTables()
                         TimerState.reset(applicationContext)
+                        com.scrollguard.commitment.CommitmentRepository.clearPersisted(applicationContext)
                         withContext(Dispatchers.Main) {
                             Toast.makeText(this@SettingsActivity, R.string.settings_local_data_cleared, Toast.LENGTH_SHORT).show()
                         }
@@ -294,10 +342,27 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowAbout.setOnClickListener {
+            // Sanitized diagnostics: versions and protection state only. No app names, usage,
+            // account identifiers or family identifiers.
+            val health = AppRulesRepository.health.value
+            val pkgInfo = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+            val code = pkgInfo?.let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) } ?: 1L
+            val summary = getString(
+                R.string.settings_diagnostics_format,
+                pkgInfo?.versionName ?: "1.0", code, Build.VERSION.SDK_INT,
+                health.level.name, health.accessibilityState.toString(),
+                com.scrollguard.protection.OwnerReleaseGate.isPairedChild(this),
+                com.scrollguard.commitment.CommitmentSettings.mode(this).name
+            )
             AlertDialog.Builder(this)
                 .setIcon(R.drawable.ic_minutemine_mark)
                 .setTitle(R.string.app_name)
-                .setMessage("${getString(R.string.mm_tagline)}\n\n${getString(R.string.mm_growth_message)}")
+                .setMessage("${getString(R.string.mm_tagline)}\n\n${getString(R.string.mm_growth_message)}\n\n$summary")
+                .setNeutralButton(R.string.settings_copy_diagnostics) { _, _ ->
+                    val cm = getSystemService(android.content.ClipboardManager::class.java)
+                    cm?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.app_name), summary))
+                    Toast.makeText(this, R.string.settings_diagnostics_copied, Toast.LENGTH_SHORT).show()
+                }
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
         }

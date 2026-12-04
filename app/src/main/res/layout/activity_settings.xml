@@ -137,6 +137,37 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <!-- Voluntary commitment verification (Off / five questions / accessible pause) -->
+            <LinearLayout
+                android:id="@+id/rowCommitmentMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="12dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/commitment_mode_title"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvCommitmentMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/commitment_mode_off"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
             <View style="@style/MinuteMine.Divider" />
 
             <!-- Permissions & Health Section -->
