@@ -237,9 +237,18 @@ class SettingsActivity : AppCompatActivity() {
                         .setTitle(R.string.settings_uninstall_protection)
                         .setMessage(R.string.protection_level_device_owner)
                         .setPositiveButton(R.string.release_device_owner) { _, _ ->
-                            releaseVerifyLauncher.launch(
-                                Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_VERIFY_ONLY, true)
-                            )
+                            // DEC04 contracts §8: device credential, never PIN/arithmetic. The gate in
+                            // UninstallProtection.releaseDeviceOwner() makes the final decision.
+                            com.scrollguard.protection.OwnerReleaseGate.prepare(this)
+                            val confirm = getSystemService(android.app.KeyguardManager::class.java)
+                                ?.createConfirmDeviceCredentialIntent(getString(R.string.release_device_owner), null)
+                            if (confirm != null) releaseVerifyLauncher.launch(confirm)
+                            else {
+                                if (UninstallProtection.releaseDeviceOwner(this)) {
+                                    Toast.makeText(this, R.string.device_owner_released, Toast.LENGTH_SHORT).show()
+                                }
+                                updateUninstallProtectionUI()
+                            }
                         }
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
