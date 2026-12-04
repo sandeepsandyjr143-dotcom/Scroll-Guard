@@ -25,7 +25,9 @@ class MinuteMineApplication : Application() {
         // Reopening Room and re-registering every reminder there wastes work. Reconcile once
         // when the user launches a visible surface, covering force-stop and alarm revocation.
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            private var started = 0
             override fun onActivityStarted(activity: Activity) {
+                started++
                 if (activity !is MainActivity && activity !is TasksActivity) return
                 if (!taskRecoveryStarted.compareAndSet(false, true)) return
                 CoroutineScope(Dispatchers.IO).launch {
@@ -39,7 +41,12 @@ class MinuteMineApplication : Application() {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
             override fun onActivityResumed(activity: Activity) = Unit
             override fun onActivityPaused(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) {
+                // App went to the background: re-arm the protection watchdog (KEEP = no-op when
+                // already scheduled). It cancels itself when nothing is configured to enforce.
+                started = (started - 1).coerceAtLeast(0)
+                if (started == 0) runCatching { AccessibilityHealthWorker.schedule(this@MinuteMineApplication) }
+            }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit
         })

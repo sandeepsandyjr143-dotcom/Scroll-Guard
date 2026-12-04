@@ -27,6 +27,13 @@ class RoutePlannerTest {
             RoutePlanner.plan(HYBRID, true, setOf(LAN), manual = BLUETOOTH).isEmpty())
     }
 
+    @Test fun unimplementedTransportsAreNeverPlanned() {
+        val all = TransportKind.values().toSet()
+        assertEquals(listOf(Route.Nearby(LAN), Route.Nearby(BLUETOOTH)), RoutePlanner.plan(NEARBY_ONLY, false, all))
+        assertTrue(RoutePlanner.plan(NEARBY_ONLY, false, all, manual = TransportKind.WIFI_DIRECT).isEmpty())
+        assertTrue(RoutePlanner.plan(NEARBY_ONLY, false, all, manual = TransportKind.BLE).isEmpty())
+    }
+
     @Test fun remoteModeUsesFirebase() {
         assertEquals(listOf(Route.Remote), RoutePlanner.plan(REMOTE, false, setOf(LAN)))
     }

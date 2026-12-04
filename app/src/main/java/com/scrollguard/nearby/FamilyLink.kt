@@ -29,7 +29,13 @@ sealed class Route {
  * exactly (no silent substitution). Remote is appended only when the family mode permits it.
  */
 object RoutePlanner {
-    val AUTO_ORDER = listOf(TransportKind.LAN, TransportKind.WIFI_DIRECT, TransportKind.BLUETOOTH, TransportKind.BLE)
+    /**
+     * Transports with a working implementation (NearbyTransports.kt). WIFI_DIRECT and BLE remain
+     * enum values only so stored preferences still decode; they are never planned, offered or
+     * reported as operational until implemented (DEC04 §11).
+     */
+    val IMPLEMENTED = setOf(TransportKind.LAN, TransportKind.BLUETOOTH)
+    val AUTO_ORDER = listOf(TransportKind.LAN, TransportKind.BLUETOOTH)
 
     fun plan(
         mode: FamilyLinkMode,
@@ -38,8 +44,9 @@ object RoutePlanner {
         manual: TransportKind? = null
     ): List<Route> {
         if (mode == FamilyLinkMode.REMOTE) return listOf(Route.Remote)
-        val nearby = if (manual != null) listOfNotNull(manual.takeIf { it in available }?.let { Route.Nearby(it) })
-            else AUTO_ORDER.filter { it in available }.map { Route.Nearby(it) }
+        val usable = available intersect IMPLEMENTED
+        val nearby = if (manual != null) listOfNotNull(manual.takeIf { it in usable }?.let { Route.Nearby(it) })
+            else AUTO_ORDER.filter { it in usable }.map { Route.Nearby(it) }
         val remote = mode == FamilyLinkMode.HYBRID && remoteFallbackAuthorized && manual == null
         return nearby + if (remote) listOf(Route.Remote) else emptyList()
     }

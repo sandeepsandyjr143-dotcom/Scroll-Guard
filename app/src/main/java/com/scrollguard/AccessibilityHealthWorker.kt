@@ -39,7 +39,11 @@ class AccessibilityHealthWorker(
         private const val TAG = "AccessibilityHealthWorker"
         private const val WORK_NAME = "accessibility_health_check"
 
-        /** Safe to call from any entry point (app open, boot, session start, pairing) —
+        /** Pure (unit-tested): whether the watchdog has anything to watch at all. */
+        fun shouldWatch(sessionRunning: Boolean, paired: Boolean, personalRulesExist: Boolean): Boolean =
+            sessionRunning || paired || personalRulesExist
+
+        /** Safe to call from any entry point (app open/background, boot, session start) —
          *  KEEP means an already-scheduled job is left alone. */
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<AccessibilityHealthWorker>(
@@ -63,7 +67,20 @@ class AccessibilityHealthWorker(
 
         val personalSessionActive = TimerState.isRunning()
         val parentalProtectionActive = ParentalControlState.isPaired && ParentalControlState.globalEnabled
-        if (!personalSessionActive && !parentalProtectionActive) {
+        // Per-app personal rules enforce without a session, through the same service.
+        val personalRulesExist = runCatching {
+            ScrollGuardDatabase.getDatabase(applicationContext).ruleDao().getAllRules()
+                .any { it.source == com.scrollguard.engine.RuleSource.PERSONAL.name }
+        }.getOrDefault(true)
+        val nearbyChild = com.scrollguard.protection.OwnerReleaseGate.isPairedChild(applicationContext)
+        if (!shouldWatch(personalSessionActive, ParentalControlState.isPaired || nearbyChild, personalRulesExist)) {
+            // Nothing is configured to enforce: stop waking the device every 15 minutes. The
+            // watchdog is re-armed when the app goes to the background, at boot and at session
+            // start, so it returns as soon as anything is configured.
+            WorkManager.getInstance(applicationContext).cancelUniqueWork(WORK_NAME)
+            return Result.success()
+        }
+        if (!personalSessionActive && !parentalProtectionActive && !personalRulesExist && !nearbyChild) {
             // Nothing is supposed to be enforcing right now — an unhealthy service isn't
             // actionable (there's nothing for it to be blocking), so don't alarm the user.
             return Result.success()

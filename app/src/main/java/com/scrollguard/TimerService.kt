@@ -36,6 +36,13 @@ class TimerService : Service() {
     private var notificationDismissed = false
     private var lastNotifiedPhase: TimerState.Phase? = null
 
+    /** What the posted notification currently shows. The countdown itself is drawn by the system
+     *  (a chronometer counting down to [lastPostedEndWall]), so the notification is re-posted only
+     *  when the phase, the protection health or the end time actually changes — not every second.
+     *  The 1 s tick below still drives TimerState and enforcement unchanged. */
+    private var lastPostedHealthy: Boolean? = null
+    private var lastPostedEndWall = 0L
+
     private val tickRunnable = object : Runnable {
         override fun run() {
             TimerState.tick(applicationContext)
@@ -151,10 +158,21 @@ class TimerService : Service() {
             if (TimerState.phase == lastNotifiedPhase && TimerState.accessibilityHealthy) return
             notificationDismissed = false // phase changed or protection degraded: worth surfacing again
         }
+        val endWall = endWallFor(TimerState.getRemainingSeconds())
+        val unchanged = TimerState.phase == lastNotifiedPhase &&
+            TimerState.accessibilityHealthy == lastPostedHealthy &&
+            kotlin.math.abs(endWall - lastPostedEndWall) < END_DRIFT_TOLERANCE_MS
+        if (unchanged) return
         lastNotifiedPhase = TimerState.phase
         val manager = getSystemService(NotificationManager::class.java)
         manager?.notify(NOTIF_ID, buildNotification())
     }
+
+    /** Integer-second remaining time jitters by < 1 s per tick; only a real jump (added time, a new
+     *  cycle, a clock correction) moves the end time by more than this. */
+    private val END_DRIFT_TOLERANCE_MS = 2_500L
+
+    private fun endWallFor(remainingSeconds: Long): Long = System.currentTimeMillis() + remainingSeconds * 1000L
 
     private fun buildNotification(): Notification {
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -162,12 +180,17 @@ class TimerService : Service() {
             this, 0, Intent(this, MainActivity::class.java), flags
         )
         val remaining = TimerState.getRemainingSeconds()
+        val endWall = endWallFor(remaining)
+        // Static phase text; the system chronometer shows the live countdown.
         val statusText = when (TimerState.phase) {
-            TimerState.Phase.FREE    -> getString(R.string.notif_phase_free, TimerState.fmtTime(remaining))
-            TimerState.Phase.LOCKED  -> getString(R.string.notif_phase_locked, TimerState.fmtTime(remaining))
-            TimerState.Phase.ALLOWED -> getString(R.string.notif_phase_open, TimerState.fmtTime(remaining))
+            TimerState.Phase.FREE    -> getString(R.string.notif_phase_free_live)
+            TimerState.Phase.LOCKED  -> getString(R.string.notif_phase_locked_live)
+            TimerState.Phase.ALLOWED -> getString(R.string.notif_phase_open_live)
             TimerState.Phase.IDLE    -> getString(R.string.notif_phase_idle)
         }
+        val counting = TimerState.phase != TimerState.Phase.IDLE && remaining > 0
+        lastPostedHealthy = TimerState.accessibilityHealthy
+        lastPostedEndWall = endWall
         val healthy = TimerState.accessibilityHealthy
         val title = if (healthy) getString(R.string.notif_title_active) else getString(R.string.notif_title_action_needed)
         val text = if (healthy) statusText else getString(R.string.notif_health_warning_prefix, statusText)
@@ -189,6 +212,11 @@ class TimerService : Service() {
             .setCategory(Notification.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(counting)
+            .setWhen(if (counting) endWall else System.currentTimeMillis())
+            .setUsesChronometer(counting)
+            .setChronometerCountDown(counting)
             .build()
     }
 
