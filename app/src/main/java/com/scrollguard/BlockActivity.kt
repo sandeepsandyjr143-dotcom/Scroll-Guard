@@ -32,6 +32,11 @@ class BlockActivity : AppCompatActivity() {
         const val EXTRA_BLOCK_REASON = "extra_block_reason"
         const val EXTRA_UNBLOCK_AT_WALL_MS = "extra_unblock_at_wall_ms"
 
+        /** Package this block screen is currently resumed for (main thread), or null. The service
+         *  uses it to avoid relaunch churn and to treat the screen as the episode's surface. */
+        @Volatile var visibleFor: String? = null
+            private set
+
         /** User-facing message for a block reason (shared with the split-screen pane overlay). */
         fun messageFor(reason: BlockReason): Int = MessageTable.of(reason)
     }
@@ -61,6 +66,7 @@ class BlockActivity : AppCompatActivity() {
         applyEdgeToEdge(binding.root)
         setupShowOverLockScreen()
         blockedPackage = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE)
+        reportFirstFrame()
         blockMode = intent.getStringExtra(EXTRA_BLOCK_MODE)
             ?: BlockerAccessibilityService.BLOCK_MODE_FOCUS_TIMER
 
@@ -84,6 +90,23 @@ class BlockActivity : AppCompatActivity() {
             BlockerAccessibilityService.BLOCK_MODE_APP_RULE -> setupAppRuleMode()
             else -> setupFocusTimerMode()
         }
+    }
+
+    /** Tells the service when this screen's first frame is on display, so the cover overlay it
+     *  replaces is removed only then (no exposed frame between the two surfaces). */
+    private fun reportFirstFrame() {
+        val pkg = blockedPackage
+        val decor = window.decorView
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            decor.viewTreeObserver.registerFrameCommitCallback { BlockerAccessibilityService.onBlockScreenRendered(pkg) }
+        } else {
+            decor.post { decor.post { BlockerAccessibilityService.onBlockScreenRendered(pkg) } }
+        }
+    }
+
+    override fun onPause() {
+        if (visibleFor == blockedPackage) visibleFor = null
+        super.onPause()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -553,6 +576,7 @@ class BlockActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        visibleFor = blockedPackage
         if (blockMode == BlockerAccessibilityService.BLOCK_MODE_APP_RULE) {
             updateAppRuleUI()
         } else if (blockMode == BlockerAccessibilityService.BLOCK_MODE_PARENTAL_LIMIT) {
@@ -571,6 +595,7 @@ class BlockActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (visibleFor == blockedPackage) visibleFor = null
         handler.removeCallbacksAndMessages(null)
         timeRequestListener?.remove()
         timeRequestListener = null

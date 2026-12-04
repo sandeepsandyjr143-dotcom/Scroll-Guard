@@ -36,6 +36,7 @@ import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.engine.BlockReason
 import com.scrollguard.engine.PolicyDecision
 import com.scrollguard.engine.WindowPlanner
+import com.scrollguard.engine.EnforcementTrace.Stage
 import com.scrollguard.engine.android.EnforcementCoordinator
 import com.scrollguard.parental.SyncEngine
 import com.scrollguard.rules.AppRulesRepository
@@ -72,6 +73,28 @@ class BlockerAccessibilityService : AccessibilityService() {
         @Volatile
         var isRuntimeConnected: Boolean = false
             private set
+
+        /** Blocking-path latency trace (see EnforcementTrace); read by tests and debug dumps. */
+        val trace = com.scrollguard.engine.EnforcementTrace()
+
+        /** Re-evaluation schedule after any change of plan, so covers follow windows that are
+         *  still moving (Recents/Home animations) instead of waiting for the next 1 s tick. */
+        private val SETTLE_BURST_MS = longArrayOf(16L, 50L, 120L, 250L, 500L)
+        /** A held handoff cover is dropped after this even if the block screen never reports. */
+        private const val HANDOFF_TIMEOUT_MS = 1_000L
+
+        @Volatile private var instance: java.lang.ref.WeakReference<BlockerAccessibilityService>? = null
+
+        /** BlockActivity's first frame for [pkg] was committed: release the handoff cover now. */
+        fun onBlockScreenRendered(pkg: String?) {
+            val now = SystemClock.uptimeMillis()
+            if (pkg != null) trace.mark(pkg, Stage.FULL_UI_RENDERED, now)
+            val svc = instance?.get() ?: return
+            svc.tickHandler.post {
+                if (pkg == null) svc.handoffPending.clear() else svc.handoffPending.remove(pkg)
+                svc.checkAndBlockCurrentApp()
+            }
+        }
 
         fun blockModeFor(reason: BlockReason): String = when (reason) {
             BlockReason.FOCUS_TIMER -> BLOCK_MODE_FOCUS_TIMER
@@ -129,6 +152,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         isRuntimeConnected = true
+        instance = java.lang.ref.WeakReference(this)
         TimerState.accessibilityHealthy = true
         powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
@@ -161,6 +185,9 @@ class BlockerAccessibilityService : AccessibilityService() {
             }
         }
         observePairingState()
+        serviceScope.launch(Dispatchers.IO) {
+            runCatching { com.scrollguard.motivation.MotivationRepository.library(applicationContext) }
+        }
 
         tickCollectJob = serviceScope.launch {
             TimerState.tickSignal.collect { checkAndBlockCurrentApp() }
@@ -253,6 +280,8 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         isRuntimeConnected = false
+        if (instance?.get() === this) instance = null
+        tickHandler.removeCallbacks(burstRunnable)
         TimerState.accessibilityHealthy = false
         tickHandler.removeCallbacks(tickRunnable)
         tickHandler.removeCallbacks(recheckRunnable)
@@ -276,7 +305,33 @@ class BlockerAccessibilityService : AccessibilityService() {
         val eventPkg = if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             event.packageName?.toString()
         } else null
-        checkAndBlockCurrentApp(eventPkg)
+        // event.eventTime is SystemClock.uptimeMillis-based: receipt − eventTime is the platform's
+        // delivery delay, separate from MinuteMine's own processing measured from receipt on.
+        checkAndBlockCurrentApp(eventPkg, event.eventTime)
+    }
+
+    /** Packages whose BlockActivity was requested (uptime ms) and has not drawn its first frame. */
+    private val handoffPending = HashMap<String, Long>()
+    private var burstIndex = 0
+    private val burstRunnable = object : Runnable {
+        override fun run() {
+            checkAndBlockCurrentApp(fromBurst = true)
+            if (++burstIndex < SETTLE_BURST_MS.size) {
+                tickHandler.postDelayed(this, SETTLE_BURST_MS[burstIndex] - SETTLE_BURST_MS[burstIndex - 1])
+            }
+        }
+    }
+
+    /** (Re)starts the bounded settle burst: at most 5 extra passes over 0.5 s per change. */
+    private fun startSettleBurst() {
+        tickHandler.removeCallbacks(burstRunnable)
+        burstIndex = 0
+        tickHandler.postDelayed(burstRunnable, SETTLE_BURST_MS[0])
+    }
+
+    private fun activeHandoffs(now: Long): Set<String> {
+        handoffPending.entries.removeAll { now - it.value > HANDOFF_TIMEOUT_MS }
+        return handoffPending.keys
     }
 
     private fun onTick() {
@@ -293,7 +348,10 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     // ── Blocking logic ──────────────────────────────────────────────────
 
-    private fun checkAndBlockCurrentApp(eventPkg: String? = null) {
+    private fun checkAndBlockCurrentApp(
+        eventPkg: String? = null, androidEventMs: Long? = null, fromBurst: Boolean = false
+    ) {
+        val passStart = SystemClock.uptimeMillis()
         val activeRoot = rootInActiveWindow
         val activePkg = activeRoot?.packageName?.toString() ?: eventPkg
         val (interactive, keyguardLocked) = isScreenUsable()
@@ -340,11 +398,27 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (activeDecision is PolicyDecision.Blocked) triggerBlock(activeDecision)
             return
         }
-        val plan = WindowPlanner.plan(snapshots, screenBox(), packageName) { EnforcementCoordinator.decide(it) }
+        val detectedAt = SystemClock.uptimeMillis()
+        val plan = WindowPlanner.plan(snapshots, screenBox(), packageName,
+            { EnforcementCoordinator.decide(it) }, activeHandoffs(detectedAt))
+        val evaluatedAt = SystemClock.uptimeMillis()
+        // Episode bookkeeping: a restricted package newly needing a surface starts an episode.
+        for (c in plan.covers) {
+            if (c.handoff) continue
+            if (!trace.isOpen(c.pkg)) {
+                trace.begin(c.pkg, passStart, androidEventMs)
+                trace.mark(c.pkg, Stage.RESTRICTED_DETECTED, detectedAt)
+                trace.mark(c.pkg, Stage.POLICY_EVALUATED, evaluatedAt)
+            }
+        }
         logRawIfChanged(snapshots)
-        logPlanIfChanged(plan)
+        val changed = logPlanIfChanged(plan)
         applyCovers(plan.covers)
         plan.fullScreen?.let { triggerBlock(it) }
+        // Any change of plan (cover added/moved/removed, block requested): keep re-evaluating for
+        // 0.5 s so covers track windows that are still animating. Burst passes do not re-arm it
+        // unless they themselves observe a further change.
+        if (changed || (!fromBurst && plan.covers.isNotEmpty())) startSettleBurst()
     }
 
     private fun snapshotWindows(activePkg: String?): List<WindowPlanner.Window> {
@@ -393,20 +467,22 @@ class BlockerAccessibilityService : AccessibilityService() {
     private var lastPlanSignature = ""
 
     /** Debuggable builds only: one line per *change* of plan, for device enforcement tests. */
-    private fun logPlanIfChanged(plan: WindowPlanner.Plan) {
-        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return
-        val sig = "visible=${plan.visiblePackages} covers=${plan.covers.map { "${it.pkg}#${it.windowId}x${it.fragments.size}" }} " +
-            "full=${plan.fullScreen?.packageName}"
-        if (sig != lastPlanSignature) {
-            lastPlanSignature = sig
-            Log.d("SG-WIN", sig)
-        }
+    /** Returns true when the plan differs from the previous pass (covers, bounds or full screen). */
+    private fun logPlanIfChanged(plan: WindowPlanner.Plan): Boolean {
+        val sig = "visible=${plan.visiblePackages} covers=${plan.covers.map { c ->
+            "${c.pkg}#${c.windowId}${if (c.handoff) "H" else ""}:" + c.fragments.joinToString("/") { "${it.left},${it.top},${it.right},${it.bottom}" }
+        }} full=${plan.fullScreen?.packageName}"
+        if (sig == lastPlanSignature) return false
+        lastPlanSignature = sig
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) Log.d("SG-WIN", sig)
+        return true
     }
 
     // ── Restricted-window cover overlays ─────────────────────────────────
 
     private class CoverOverlay(
         val key: String,
+        val pkg: String,
         val view: View,
         var bounds: WindowPlanner.Box,
         val primary: Boolean,
@@ -438,11 +514,38 @@ class BlockerAccessibilityService : AccessibilityService() {
         overlays.keys.filter { k -> wanted[k]?.primary != overlays[k]?.primary }.forEach(::removeOverlay)
         val nowWall = EnforcementCoordinator.trusted.nowWallMs()
         for ((key, w) in wanted) {
-            val o = overlays[key] ?: addOverlay(key, w.box, w.primary) ?: continue
+            val o = overlays[key] ?: run {
+                trace.mark(w.cover.pkg, Stage.BLOCK_REQUESTED, SystemClock.uptimeMillis())
+                addOverlay(key, w.box, w.primary, w.cover.pkg)
+            } ?: continue
             if (o.bounds != w.box) moveOverlay(o, w.box)
             if (o.primary) bindCover(o, w.cover, nowWall)
         }
         if (overlays.isEmpty()) releaseAudioFocus() else holdAudioFocus()
+        endEpisodesWithoutSurface()
+    }
+
+    /** Closes trace episodes for packages that no longer have any overlay or pending handoff. */
+    private fun endEpisodesWithoutSurface() {
+        val covered = overlays.values.mapTo(HashSet()) { it.pkg }
+        val now = SystemClock.uptimeMillis()
+        for (e in trace.openPackages()) {
+            if (e in covered || e in handoffPending || e == BlockActivity.visibleFor) continue
+            trace.end(e, now)?.let { ep ->
+                if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                    Log.d("SG-LAT", com.scrollguard.engine.EnforcementTrace.format(ep))
+                    if (trace.completed().size % 10 == 0) logLatencySummary()
+                }
+            }
+        }
+    }
+
+    private fun logLatencySummary() {
+        Log.d("SG-LAT", "platform(event->received) ${trace.stats(Stage.ANDROID_EVENT, Stage.EVENT_RECEIVED)}")
+        Log.d("SG-LAT", "app(received->attached) ${trace.stats(Stage.EVENT_RECEIVED, Stage.SURFACE_ATTACHED)}")
+        Log.d("SG-LAT", "app(received->firstFrame) ${trace.stats(Stage.EVENT_RECEIVED, Stage.FIRST_OPAQUE_FRAME)}")
+        Log.d("SG-LAT", "app(received->fullUi) ${trace.stats(Stage.EVENT_RECEIVED, Stage.FULL_UI_RENDERED)}")
+        Log.d("SG-LAT", "total(event->firstFrame) ${trace.stats(Stage.ANDROID_EVENT, Stage.FIRST_OPAQUE_FRAME)}")
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -460,7 +563,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         y = b.top
     }
 
-    private fun addOverlay(key: String, b: WindowPlanner.Box, primary: Boolean): CoverOverlay? = try {
+    private fun addOverlay(key: String, b: WindowPlanner.Box, primary: Boolean, pkg: String): CoverOverlay? = try {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         fun tv(sizeSp: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
@@ -513,11 +616,29 @@ class BlockerAccessibilityService : AccessibilityService() {
             }
             root.addView(icon); root.addView(title); root.addView(message); root.addView(countdown); root.addView(home)
         }
+        markFirstFrame(root, pkg)
         wm.addView(root, overlayParams(b))
-        CoverOverlay(key, root, b, primary, icon, title, message, countdown, home).also { overlays[key] = it }
+        trace.mark(pkg, Stage.SURFACE_ATTACHED, SystemClock.uptimeMillis())
+        CoverOverlay(key, pkg, root, b, primary, icon, title, message, countdown, home).also { overlays[key] = it }
     } catch (e: Exception) {
         Log.e(TAG, "Failed to show cover overlay", e)
         null
+    }
+
+    /** Stamps FIRST_OPAQUE_FRAME when the overlay's first frame is committed (draw on API < 29). */
+    private fun markFirstFrame(view: View, pkg: String) {
+        val stamp = { trace.mark(pkg, Stage.FIRST_OPAQUE_FRAME, SystemClock.uptimeMillis()) }
+        val vto = view.viewTreeObserver
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            vto.registerFrameCommitCallback { stamp() }
+        } else {
+            vto.addOnDrawListener(object : android.view.ViewTreeObserver.OnDrawListener {
+                override fun onDraw() {
+                    stamp()
+                    view.post { runCatching { view.viewTreeObserver.removeOnDrawListener(this) } }
+                }
+            })
+        }
     }
 
     private fun moveOverlay(o: CoverOverlay, b: WindowPlanner.Box) {
@@ -544,9 +665,14 @@ class BlockerAccessibilityService : AccessibilityService() {
             } else {
                 // bindCover runs on every pass (~1 s): load the icon once per overlay, not per pass.
                 if (iv.tag != c.pkg) {
-                    val d = com.scrollguard.apps.InstalledAppRepository.loadIcon(this, c.pkg)
-                    if (d != null) iv.setImageDrawable(d) else iv.setImageResource(android.R.drawable.sym_def_app_icon)
+                    // Decoded after the first frame: the opaque cover must not wait for an icon.
                     iv.tag = c.pkg
+                    val pkg = c.pkg
+                    iv.post {
+                        if (iv.tag != pkg) return@post
+                        val d = com.scrollguard.apps.InstalledAppRepository.loadIcon(this, pkg)
+                        if (d != null) iv.setImageDrawable(d) else iv.setImageResource(android.R.drawable.sym_def_app_icon)
+                    }
                 }
                 iv.visibility = View.VISIBLE
             }
@@ -604,8 +730,13 @@ class BlockerAccessibilityService : AccessibilityService() {
         // Flood guard against rapid duplicate events for the same package — not the GENTLE
         // dismiss loop guard (that's TimerState's grace window).
         if (packageName == lastLaunchedPackage && now - lastLaunch < 500) return
+        // Already showing for this package: no relaunch (onNewIntent churn), no new handoff.
+        if (BlockActivity.visibleFor == packageName) return
         lastLaunch = now
         lastLaunchedPackage = packageName
+        val up = SystemClock.uptimeMillis()
+        handoffPending[packageName] = up
+        trace.mark(packageName, Stage.BLOCK_REQUESTED, up)
 
         val intent = Intent(this, BlockActivity::class.java).apply {
             putExtra(BlockActivity.EXTRA_BLOCKED_PACKAGE, packageName)

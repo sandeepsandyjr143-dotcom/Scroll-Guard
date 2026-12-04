@@ -49,7 +49,9 @@ object WindowPlanner {
         val pkg: String,
         val bounds: Box,
         val fragments: List<Box>,
-        val decision: PolicyDecision.Blocked
+        val decision: PolicyDecision.Blocked,
+        /** Kept only until the block screen that now hides this window has drawn its first frame. */
+        val handoff: Boolean = false
     ) {
         /** The fragment that carries the message/countdown/Go-home controls. */
         val primary: Box get() = fragments.maxByOrNull { it.area } ?: bounds
@@ -69,16 +71,26 @@ object WindowPlanner {
     /** Visible slivers smaller than this share of the window (shadows, rounding) are ignored. */
     private const val MIN_VISIBLE_FRACTION = 0.02
 
+    /**
+     * @param holdForHandoff packages whose BlockActivity was requested but has not drawn yet. A
+     *   restricted window of such a package that is hidden *only because our own block screen's
+     *   window is now above it* keeps its cover: the block window is listed as soon as it is added,
+     *   before its first frame, and dropping the cover then exposed the app for a frame or more.
+     *   A window hidden by anything else (user went Home, launcher, another app) is never held,
+     *   so a held cover can never sit over the launcher or wallpaper.
+     */
     fun plan(
         windows: List<Window>,
         screen: Box,
         ownPackage: String,
-        decide: (String) -> PolicyDecision
+        decide: (String) -> PolicyDecision,
+        holdForHandoff: Set<String> = emptySet()
     ): Plan {
         val decisions = HashMap<String, PolicyDecision>()
         fun decisionFor(pkg: String) = decisions.getOrPut(pkg) { decide(pkg) }
 
         val coverers = ArrayList<Box>()
+        val ownAbove = ArrayList<Box>()
         val covers = ArrayList<Cover>()
         val visible = ArrayList<String>()
         var topVisibleSeen = false
@@ -89,7 +101,18 @@ object WindowPlanner {
             val fragments = visibleFragments(w.bounds, coverers)
             val visibleArea = fragments.sumOf { it.area }
             coverers += w.bounds
-            if (visibleArea <= 0L || visibleArea < w.bounds.area * MIN_VISIBLE_FRACTION) continue
+            if (visibleArea <= 0L || visibleArea < w.bounds.area * MIN_VISIBLE_FRACTION) {
+                val pkg = w.pkg
+                if (pkg != null && pkg != ownPackage && pkg in holdForHandoff &&
+                    visibleFragments(w.bounds, ownAbove).sumOf { it.area } < w.bounds.area * MIN_VISIBLE_FRACTION
+                ) {
+                    (decisionFor(pkg) as? PolicyDecision.Blocked)?.let { d ->
+                        covers += Cover(w.id, pkg, w.bounds, listOf(w.bounds), d, handoff = true)
+                    }
+                }
+                continue
+            }
+            if (w.pkg == ownPackage) ownAbove += w.bounds
 
             val isTop = !topVisibleSeen
             topVisibleSeen = true

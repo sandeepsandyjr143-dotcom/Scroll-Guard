@@ -112,4 +112,35 @@ class WindowPlannerTest {
         assertEquals(10_000L - 400L, WindowPlanner.visibleArea(a, listOf(Box(40, 40, 60, 60))))
         assertEquals(10_000L, WindowPlanner.visibleArea(a, listOf(Box(200, 200, 300, 300))))
     }
+
+    // ── Block-screen handoff (DEC04 P0): the cover stays until BlockActivity has drawn ──
+
+    @Test fun handoffPending_coverHeldWhileOwnBlockScreenIsAboveRestrictedWindow() {
+        val p = WindowPlanner.plan(
+            listOf(app(2, own, screen, 20), app(1, yt, screen, 10)), screen, own, decide, setOf(yt)
+        )
+        assertEquals(1, p.covers.size)
+        assertTrue(p.covers.single().handoff)
+        assertNull("no second block-screen launch for a held cover", p.fullScreen)
+    }
+
+    @Test fun handoffDone_coverDropped() {
+        val p = WindowPlanner.plan(listOf(app(2, own, screen, 20), app(1, yt, screen, 10)), screen, own, decide)
+        assertTrue(p.covers.isEmpty())
+    }
+
+    @Test fun handoffPending_launcherAboveRestrictedWindow_neverHeld() {
+        // User went Home before the block screen drew: holding would paint over the launcher.
+        val p = WindowPlanner.plan(
+            listOf(app(3, launcher, screen, 30), app(1, yt, screen, 10)), screen, own, decide, setOf(yt)
+        )
+        assertTrue(p.covers.isEmpty())
+    }
+
+    @Test fun handoffPending_unrestrictedAppIsNeverHeld() {
+        val p = WindowPlanner.plan(
+            listOf(app(2, own, screen, 20), app(1, calc, screen, 10)), screen, own, decide, setOf(calc)
+        )
+        assertTrue(p.covers.isEmpty())
+    }
 }
