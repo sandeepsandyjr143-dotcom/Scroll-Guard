@@ -21,12 +21,23 @@ class TaskNotifier(private val context: Context) {
         scheduler.ensureChannels()
         val attention = task.modeValue() == ReminderMode.ATTENTION
         val channel = if (attention) "personal_tasks_attention" else "personal_tasks_gentle"
-        val open = PendingIntent.getActivity(context, 0, Intent(context, TasksActivity::class.java).apply {
-            action = "com.scrollguard.tasks.OPEN"
-            data = Uri.parse("minutemine://task/${task.id}/open")
-            putExtra(EXTRA_OPEN_TASK_ID, task.id)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val targetIntent = if (attention) {
+            TaskReminderActivity.createIntent(context, task.id).apply {
+                action = "com.scrollguard.tasks.ATTENTION"
+                data = Uri.parse("minutemine://task/${task.id}/attention")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+        } else {
+            Intent(context, TasksActivity::class.java).apply {
+                action = "com.scrollguard.tasks.OPEN"
+                data = Uri.parse("minutemine://task/${task.id}/open")
+                putExtra(EXTRA_OPEN_TASK_ID, task.id)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+        }
+        val open = PendingIntent.getActivity(
+            context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_minutemine_notif)
             .setContentTitle(if (attention) "It's time for your task" else "Task reminder")

@@ -7,7 +7,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- User-granted special access; one-time Tasks still work approximately when denied. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Special/protected permission: cannot be granted via the manifest. The user grants it
@@ -102,6 +101,7 @@
 
         <activity android:name=".onboarding.PersonalizationActivity" android:exported="false" />
         <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
+        <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention" />
 
         <activity
             android:name=".AppPickerActivity"

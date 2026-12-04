@@ -65,8 +65,10 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "1.0"
-        binding.tvAboutVersion.text = getString(R.string.ui_version_format, version)
+        val pkgInfo = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        val version = pkgInfo?.versionName ?: "1.0"
+        val versionCode = pkgInfo?.longVersionCode ?: 1L
+        binding.tvAboutVersion.text = "${getString(R.string.ui_version_format, version)} ($versionCode)"
 
         setupAppearance()
         setupMotivation()
@@ -147,6 +149,13 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
+        }
+
+        binding.rowPersonalization.setOnClickListener {
+            startActivity(
+                Intent(this, com.scrollguard.onboarding.PersonalizationActivity::class.java)
+                    .putExtra(com.scrollguard.onboarding.PersonalizationActivity.EXTRA_EDIT, true)
+            )
         }
     }
 
@@ -238,7 +247,10 @@ class SettingsActivity : AppCompatActivity() {
                         .setMessage(R.string.protection_level_device_owner)
                         .setPositiveButton(R.string.release_device_owner) { _, _ ->
                             releaseVerifyLauncher.launch(
-                                Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_VERIFY_ONLY, true)
+                                PinActivity.createIntent(
+                                    this,
+                                    com.scrollguard.commitment.RequestedOperation.RELEASE_DEVICE_OWNER
+                                )
                             )
                         }
                         .setNegativeButton(android.R.string.cancel, null)
@@ -267,6 +279,10 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowClearLocalData.setOnClickListener {
+            if (ParentalControlState.isPaired && ParentalControlState.role == "child") {
+                Toast.makeText(this, R.string.ui_rule_set_by_parent, Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
             AlertDialog.Builder(this)
                 .setTitle(R.string.settings_clear_local_data)
                 .setMessage(R.string.settings_clear_local_confirm)
@@ -275,6 +291,7 @@ class SettingsActivity : AppCompatActivity() {
                         val db = ScrollGuardDatabase.getDatabase(applicationContext)
                         db.clearAllTables()
                         TimerState.reset(applicationContext)
+                        com.scrollguard.commitment.CommitmentChallengeEngine.clearPersisted(applicationContext)
                         withContext(Dispatchers.Main) {
                             Toast.makeText(this@SettingsActivity, R.string.settings_local_data_cleared, Toast.LENGTH_SHORT).show()
                         }
@@ -285,10 +302,24 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowAbout.setOnClickListener {
+            val health = AppRulesRepository.health.value
+            val pkgInfo = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+            val sanitizedSummary = buildString {
+                appendLine("App: MinuteMine ${pkgInfo?.versionName ?: "1.0"} (${pkgInfo?.longVersionCode ?: 1L})")
+                appendLine("Android API: ${Build.VERSION.SDK_INT}")
+                appendLine("Protection: ${health.level.name} (a11y=${health.accessibilityState})")
+                appendLine("Paired: ${ParentalControlState.isPaired} (role=${ParentalControlState.role ?: "none"})")
+                appendLine("Commitment Mode: ${com.scrollguard.commitment.CommitmentVerificationPrefs.getMode(this@SettingsActivity).name}")
+            }
             AlertDialog.Builder(this)
                 .setIcon(R.drawable.ic_minutemine_mark)
                 .setTitle(R.string.app_name)
-                .setMessage("${getString(R.string.mm_tagline)}\n\n${getString(R.string.mm_growth_message)}")
+                .setMessage("${getString(R.string.mm_tagline)}\n\n${getString(R.string.mm_growth_message)}\n\n$sanitizedSummary")
+                .setNeutralButton("Copy Diagnostics") { _, _ ->
+                    val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("MinuteMine Diagnostics", sanitizedSummary))
+                    Toast.makeText(this, "Sanitized diagnostics copied", Toast.LENGTH_SHORT).show()
+                }
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
         }

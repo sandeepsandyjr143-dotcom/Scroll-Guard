@@ -23,3 +23,5 @@
 # silently strip/rename SyncWorker, breaking the periodic parental-control safety-net sync with
 # no crash, only a caught ClassNotFoundException inside WorkManager's own error handling.
 -keep class com.scrollguard.parental.** { *; }
+-keep class com.scrollguard.AccessibilityHealthWorker { *; }
+-keep class com.scrollguard.nearby.NearbySyncWorker { *; }

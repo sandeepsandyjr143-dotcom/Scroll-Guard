@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,52 +10,150 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="18dp">
 
         <TextView
             android:id="@+id/tvHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="4dp"
             android:text="@string/admin_access"
             android:textColor="@color/sg_text_primary"
-            android:textSize="20sp"
+            android:textSize="19sp"
             android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvStepProgress"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/mm_orange_dark"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Step 1 of 5" />
+
+            <TextView
+                android:id="@+id/tvFocusRemaining"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="Focus remaining: 14:32"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressSteps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:max="5"
+            android:progress="1"
+            app:indicatorColor="@color/mm_orange_dark"
+            app:trackCornerRadius="4dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="@color/sg_surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="1dp"
+            app:strokeColor="@color/sg_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvMessageCategory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:textColor="@color/mm_orange_dark"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="Future Self and Ambition" />
+
+                <TextView
+                    android:id="@+id/tvMessageHeadline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    tools:text="Protect your six-month trajectory today." />
+
+                <TextView
+                    android:id="@+id/tvMessageSupporting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Your goals deserve more than leftover attention." />
+
+                <TextView
+                    android:id="@+id/tvReflectionQuestion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="italic"
+                    android:visibility="gone"
+                    tools:text="Would your future self make the same decision?"
+                    tools:visibility="visible" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/tvTask"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="12dp"
             android:textColor="@color/mm_orange_dark"
-            android:textSize="18sp"
+            android:textSize="22sp"
             android:textStyle="bold"
-            tools:text="Solve to unlock: 247 + 318" />
+            tools:text="26 + ? = 79" />
 
         <TextView
             android:id="@+id/tvDots"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="10dp"
             android:textColor="@color/sg_text_primary"
-            android:textSize="30sp"
-            tools:text="○  ○  ○" />
+            android:textSize="28sp"
+            tools:text="○  ○" />
 
         <TextView
             android:id="@+id/tvCooldown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:textColor="@color/sg_error"
             android:textSize="14sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="Too many wrong answers — try again in 3s"
+            tools:text="Pause for 10s before your next attempt"
             tools:visibility="visible" />
 
         <GridLayout
+            android:id="@+id/gridKeypad"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:columnCount="3"
@@ -122,6 +221,28 @@
                 android:contentDescription="@string/cd_pin_delete"
                 android:text="@string/pin_delete_symbol" />
         </GridLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAccessibleNext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@android:color/white"
+            android:visibility="gone"
+            app:backgroundTint="@color/mm_orange_dark"
+            app:cornerRadius="12dp"
+            tools:text="I've Reflected — Continue (1/5)" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnContinueFocusing"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/commitment_continue_focusing"
+            android:textColor="@color/mm_orange_dark"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/mm_orange_dark" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

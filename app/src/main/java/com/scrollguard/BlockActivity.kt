@@ -54,6 +54,7 @@ class BlockActivity : AppCompatActivity() {
     private var timeRequestListener: com.google.firebase.firestore.ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        disableBlockTransition()
         super.onCreate(savedInstanceState)
         binding = ActivityBlockBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -116,39 +117,56 @@ class BlockActivity : AppCompatActivity() {
         }
     }
 
+    private fun disableBlockTransition() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+    }
+
     private fun renderMinuteMineBlockHeader() {
         val pkg = blockedPackage
-        if (!pkg.isNullOrBlank()) {
-            val label = runCatching {
-                val appInfo = packageManager.getApplicationInfo(pkg, 0)
-                binding.ivBlockedAppIcon.setImageDrawable(packageManager.getApplicationIcon(appInfo))
-                packageManager.getApplicationLabel(appInfo).toString()
-            }.getOrNull()
-            binding.tvBlockedAppTitle.text = if (!label.isNullOrBlank()) {
-                getString(R.string.app_paused_title_format, label)
-            } else {
-                getString(R.string.time_for_a_break)
-            }
-        } else {
-            binding.tvBlockedAppTitle.text = getString(R.string.time_for_a_break)
-        }
-
-        val quote = com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(
-            this, pkg, "$pkg@${intent.getLongExtra(EXTRA_UNBLOCK_AT_WALL_MS, -1L) / 60_000L}"
-        )
-        if (quote != null) {
-            binding.tvMotivationQuote.text = quote
-            binding.tvMotivationQuote.visibility = View.VISIBLE
-        } else {
-            binding.tvMotivationQuote.visibility = View.GONE
-        }
-
+        binding.tvBlockedAppTitle.text = getString(R.string.time_for_a_break)
         binding.btnGoHome.setOnClickListener {
             val homeIntent = android.content.Intent(android.content.Intent.ACTION_MAIN).apply {
                 addCategory(android.content.Intent.CATEGORY_HOME)
                 flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
             }
             startActivity(homeIntent)
+        }
+
+        // Populate icon, app label, and psychological message off the critical first frame
+        val blockKey = "$pkg@${intent.getLongExtra(EXTRA_UNBLOCK_AT_WALL_MS, -1L) / 60_000L}"
+        lifecycleScope.launch(Dispatchers.IO) {
+            val resolved = if (!pkg.isNullOrBlank()) {
+                runCatching {
+                    val appInfo = packageManager.getApplicationInfo(pkg, 0)
+                    val icon = packageManager.getApplicationIcon(appInfo)
+                    val label = packageManager.getApplicationLabel(appInfo).toString()
+                    icon to label
+                }.getOrNull()
+            } else null
+
+            val quote = com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(
+                this@BlockActivity, pkg, blockKey
+            ) ?: com.scrollguard.motivation.MotivationRepository.selectNextCommitmentMessage(
+                this@BlockActivity, "block_interruption"
+            ).let { "${it.headline}\n${it.supportingMessage}" }
+
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (resolved != null) {
+                    binding.ivBlockedAppIcon.setImageDrawable(resolved.first)
+                    if (resolved.second.isNotBlank()) {
+                        binding.tvBlockedAppTitle.text = getString(R.string.app_paused_title_format, resolved.second)
+                    }
+                }
+                binding.tvMotivationQuote.text = quote
+                binding.tvMotivationQuote.visibility = View.VISIBLE
+            }
         }
     }
 

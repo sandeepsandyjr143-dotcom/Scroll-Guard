@@ -80,6 +80,8 @@
     <!-- Fullscreen Block Theme -->
     <style name="Theme.ScrollGuard.Block" parent="Theme.ScrollGuard">
         <item name="android:windowBackground">@color/sg_background</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowTranslucentStatus">false</item>
         <item name="android:windowTranslucentNavigation">false</item>
     </style>

@@ -81,6 +81,9 @@ class MainActivity : AppCompatActivity() {
         applyEdgeToEdge(binding.root)
 
         loadSavedConfig()
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.scrollguard.motivation.MotivationRepository.prewarmCommitmentLibrary(applicationContext)
+        }
         setupListeners()
         setupPerAppRules()
         AccessibilityHealthWorker.schedule(applicationContext)
@@ -330,7 +333,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnReset.setOnClickListener { v ->
             v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-            TransitionUtil.startWithFade(this, Intent(this, PinActivity::class.java))
+            launchCommitmentChallengeForEndSession()
         }
     }
 
@@ -736,9 +739,45 @@ class MainActivity : AppCompatActivity() {
             onLaunchVerification = { onVerified ->
                 pendingVerification = onVerified
                 verifyLauncher.launch(
-                    Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_VERIFY_ONLY, true)
+                    PinActivity.createIntent(
+                        this,
+                        com.scrollguard.commitment.RequestedOperation.REDUCE_COMMITMENT,
+                        packageName = packageName
+                    )
                 )
             }
         ).show()
+    }
+
+    private fun launchCommitmentChallengeForEndSession() {
+        val launch = {
+            TransitionUtil.startWithFade(
+                this,
+                PinActivity.createIntent(this, com.scrollguard.commitment.RequestedOperation.END_FOCUS_SESSION)
+            )
+        }
+        if (com.scrollguard.commitment.CommitmentVerificationPrefs.hasExplainedAndSelected(this)) {
+            launch()
+            return
+        }
+        val modes = arrayOf(
+            com.scrollguard.commitment.CommitmentVerificationMode.ARITHMETIC_FIVE_STEP,
+            com.scrollguard.commitment.CommitmentVerificationMode.ACCESSIBLE_MINDFUL_PAUSE,
+            com.scrollguard.commitment.CommitmentVerificationMode.OFF
+        )
+        val labels = arrayOf(
+            getString(R.string.commitment_mode_arithmetic),
+            getString(R.string.commitment_mode_accessible),
+            getString(R.string.commitment_mode_off)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.commitment_mode_title)
+            .setMessage(R.string.commitment_mode_explanation)
+            .setItems(labels) { _, which ->
+                com.scrollguard.commitment.CommitmentVerificationPrefs.setMode(this, modes[which])
+                launch()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }

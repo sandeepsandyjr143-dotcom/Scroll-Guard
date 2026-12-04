@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">MinuteMine</string>
-    <string name="mm_tagline">Every minute belongs to you.</string>
+    <string name="mm_tagline">EVERY MINUTE BELONGS TO YOU.</string>
     <string name="mm_growth_message">Scale your life, minute by minute.</string>
     <string name="mm_campaign_message">Less scrolling. More living.</string>
     <string name="admin_description">This app uses device administrator permissions to prevent unauthorized uninstallation during focus sessions.</string>
@@ -78,6 +78,18 @@
     <string name="pin_success">Focus Session Ended. ✅</string>
     <string name="pin_failure">Incorrect. Try again. ❌</string>
     <string name="pin_cooldown_format">Too many wrong answers — try again in %1$ds</string>
+    <string name="commitment_step_format">Step %1$d of %2$d</string>
+    <string name="commitment_remaining_focus_format">Focus remaining: %1$s</string>
+    <string name="commitment_continue_focusing">Continue Focusing</string>
+    <string name="commitment_accessible_next">I\'ve Reflected — Continue (%1$d/%2$d)</string>
+    <string name="commitment_expired_naturally">Your restriction has already ended.</string>
+    <string name="commitment_verify_rule_title">Confirm Rule Change</string>
+    <string name="commitment_retry_cooldown_format">Pause for %1$ds before your next attempt</string>
+    <string name="commitment_mode_title">Commitment Verification</string>
+    <string name="commitment_mode_arithmetic">5-Step Commitment Challenge (Recommended)</string>
+    <string name="commitment_mode_accessible">Accessible Mindful Pause (No Math)</string>
+    <string name="commitment_mode_off">Off (No Verification)</string>
+    <string name="commitment_mode_explanation">MinuteMine uses a 5-step psychological pause before ending focus sessions or loosening personal app limits. Choose the mode that works best for you — it is always free and works offline.</string>
     <string name="cd_pin_cancel">Cancel</string>
     <string name="cd_pin_delete">Delete last digit</string>
     <string name="pin_digit_0">0</string>
@@ -470,7 +482,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="mm_welcome_no_account_is_needed_for_personal_use_no">No account is needed for personal use. No ads or ad tracking.</string>
     <string name="mm_welcome_personal_focus">Personal Focus</string>
     <string name="mm_welcome_set_repeating_cycles_daily_limits_or_qui">Set repeating cycles, daily limits, or quiet focus sessions.</string>
-    <string name="mm_welcome_take_control_of_your_screen_time_build_b">Take control of your screen time, build better habits and make more time for what matters.</string>
+    <string name="mm_welcome_take_control_of_your_screen_time_build_b">Your phone was supposed to make life easier. Let\'s make sure it doesn\'t take over the time that matters.</string>
     <string name="mm_welcome_we_explain_why_access_is_needed_before_o">We explain why access is needed before opening Android Settings, and you can turn it off anytime.</string>
     <string name="mm_welcome_you_can_always_switch_or_set_up_family_l">You can always switch or set up Family later.</string>
     <string name="mm_welcome_your_time_your_data_your_control">Your time. Your data. Your control.</string>
