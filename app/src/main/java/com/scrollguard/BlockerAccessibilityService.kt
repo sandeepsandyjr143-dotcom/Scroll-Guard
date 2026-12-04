@@ -85,13 +85,23 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         @Volatile private var instance: java.lang.ref.WeakReference<BlockerAccessibilityService>? = null
 
-        /** BlockActivity's first frame for [pkg] was committed: release the handoff cover now. */
-        fun onBlockScreenRendered(pkg: String?) {
+        /**
+         * BlockActivity's first frame for [pkg] was committed: release the handoff cover now.
+         * [token] identifies the launch; a late callback from an older BlockActivity instance
+         * (different token) never releases a newer handoff. -1 = no token (legacy launch).
+         * A frame-commit callback is not proof of on-screen presentation; the handoff timeout
+         * bounds the cover either way.
+         */
+        fun onBlockScreenRendered(pkg: String?, token: Long = -1L) {
             val now = SystemClock.uptimeMillis()
             if (pkg != null) trace.mark(pkg, Stage.FULL_UI_RENDERED, now)
             val svc = instance?.get() ?: return
             svc.tickHandler.post {
-                if (pkg == null) svc.handoffPending.clear() else svc.handoffPending.remove(pkg)
+                when {
+                    pkg == null -> svc.handoffPending.clear()
+                    token == -1L || svc.handoffPending[pkg] == token -> svc.handoffPending.remove(pkg)
+                    else -> return@post // stale callback from an earlier launch
+                }
                 svc.checkAndBlockCurrentApp()
             }
         }
@@ -232,6 +242,8 @@ class BlockerAccessibilityService : AccessibilityService() {
                         try { ParentalControlState.hydrateFromRoom(applicationContext, dao) }
                         catch (e: Exception) { Log.e(TAG, "Re-hydrate on pairing change failed", e) }
                     }
+                    // Hybrid without parent-authorized remote fallback: nearby only, no Firestore.
+                    if (!com.scrollguard.parental.FirebaseGate.remoteAllowed(applicationContext)) return@collect
                     val engine = SyncEngine(applicationContext)
                     liveConfigListeners = engine.attachLiveConfigListener(familyId, serviceScope) {
                         releaseRemovedFamily(familyId)
@@ -740,6 +752,7 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         val intent = Intent(this, BlockActivity::class.java).apply {
             putExtra(BlockActivity.EXTRA_BLOCKED_PACKAGE, packageName)
+            putExtra(BlockActivity.EXTRA_HANDOFF_TOKEN, up)
             putExtra(BlockActivity.EXTRA_BLOCK_MODE, blockModeFor(decision.reason))
             putExtra(BlockActivity.EXTRA_BLOCK_REASON, decision.reason.name)
             putExtra(BlockActivity.EXTRA_UNBLOCK_AT_WALL_MS, decision.unblockAtWallMs ?: -1L)

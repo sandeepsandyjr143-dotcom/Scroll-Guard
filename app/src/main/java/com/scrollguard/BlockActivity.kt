@@ -27,6 +27,7 @@ class BlockActivity : AppCompatActivity() {
         /** Delay before showing the dismiss action in GENTLE mode (ms). */
         private const val GENTLE_DISMISS_DELAY_MS = 15_000L
         const val EXTRA_BLOCKED_PACKAGE = "extra_blocked_package"
+        const val EXTRA_HANDOFF_TOKEN = "extra_handoff_token"
         const val EXTRA_BLOCK_MODE = "extra_block_mode"
         /** APP_RULE mode: BlockReason.name and wall-ms unblock time (-1 = unknown). */
         const val EXTRA_BLOCK_REASON = "extra_block_reason"
@@ -96,11 +97,12 @@ class BlockActivity : AppCompatActivity() {
      *  replaces is removed only then (no exposed frame between the two surfaces). */
     private fun reportFirstFrame() {
         val pkg = blockedPackage
+        val token = intent.getLongExtra(EXTRA_HANDOFF_TOKEN, -1L)
         val decor = window.decorView
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            decor.viewTreeObserver.registerFrameCommitCallback { BlockerAccessibilityService.onBlockScreenRendered(pkg) }
+            decor.viewTreeObserver.registerFrameCommitCallback { BlockerAccessibilityService.onBlockScreenRendered(pkg, token) }
         } else {
-            decor.post { decor.post { BlockerAccessibilityService.onBlockScreenRendered(pkg) } }
+            decor.post { decor.post { BlockerAccessibilityService.onBlockScreenRendered(pkg, token) } }
         }
     }
 
@@ -385,7 +387,12 @@ class BlockActivity : AppCompatActivity() {
         val fid = ParentalControlState.familyId ?: return
         val pkg = blockedPackage ?: return
         val appName = ParentalControlState.getRestriction(pkg)?.appName ?: pkg
-        val requestsRef = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        // Additional-time requests use Firestore; never in Nearby-only or unauthorized Hybrid mode.
+        if (!com.scrollguard.parental.FirebaseGate.remoteAllowed(this)) {
+            binding.btnRequestTime.visibility = View.GONE
+            return
+        }
+        val requestsRef = com.scrollguard.parental.FirebaseGate.firestore()
             .collection("families").document(fid).collection("requests")
 
         binding.btnRequestTime.isEnabled = false

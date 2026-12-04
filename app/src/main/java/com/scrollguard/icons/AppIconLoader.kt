@@ -65,11 +65,12 @@ object AppIconLoader {
             return runCatching { d.toBitmap(96, 96) }.getOrNull()
         }
         if (familyId.isNullOrBlank() || !safeName(familyId) || !safeName(pkg)) return null
+        if (!com.scrollguard.parental.FirebaseGate.remoteAllowed(ctx)) return null
         val file = File(File(File(ctx.cacheDir, DIR), familyId), "$pkg.png")
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < DISK_TTL_MS
         if (fresh) IconCodec.decode(runCatching { file.readBytes() }.getOrNull())?.let { return it }
         val bytes = try {
-            FirebaseFirestore.getInstance().collection("families").document(familyId)
+            com.scrollguard.parental.FirebaseGate.firestore().collection("families").document(familyId)
                 .collection("icons").document(pkg).get().await()
                 .getBlob("png")?.toBytes()
         } catch (e: Exception) {

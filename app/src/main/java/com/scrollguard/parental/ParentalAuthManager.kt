@@ -17,7 +17,7 @@ import kotlinx.coroutines.tasks.await
 object ParentalAuthManager {
 
     private const val TAG = "ParentalAuthManager"
-    private val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
+    private val auth: FirebaseAuth by lazy { FirebaseGate.auth() }
 
     /** Returns the currently signed-in user, or null. */
     fun getCurrentUser(): FirebaseUser? = auth.currentUser

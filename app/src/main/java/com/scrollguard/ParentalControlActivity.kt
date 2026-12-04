@@ -59,7 +59,7 @@ class ParentalControlActivity : AppCompatActivity() {
     private val db by lazy { ScrollGuardDatabase.getDatabase(this) }
     private val parentalDao by lazy { db.parentalDao() }
     private val syncEngine by lazy { SyncEngine(this) }
-    private val firestore by lazy { FirebaseFirestore.getInstance() }
+    private val firestore by lazy { com.scrollguard.parental.FirebaseGate.firestore() }
 
     private var appAdapter: ParentalAppAdapter? = null
     private var familyHubAdapter: FamilyHubAdapter? = null

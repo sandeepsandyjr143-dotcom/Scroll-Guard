@@ -30,7 +30,7 @@ object PairingManager {
      *  stuck on a permanent loading spinner with no way to fail. */
     private const val FIRESTORE_OP_TIMEOUT_MS = 10_000L
 
-    private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
+    private val firestore: FirebaseFirestore by lazy { FirebaseGate.firestore() }
 
     /**
      * Generates a random alphanumeric pairing code.

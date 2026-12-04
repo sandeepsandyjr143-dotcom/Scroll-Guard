@@ -72,6 +72,13 @@
              handles child data. Disabling collection entirely (not just the ad-ID) is the
              minimum-necessary-access choice; Crashlytics's own crash/session data is unaffected,
              since it doesn't depend on Analytics collection being active. -->
+        <!-- DEC04 §8: no Firebase auto-initialization at process start. Remote Family code paths
+             initialize it lazily through parental/FirebaseGate. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+
         <meta-data
             android:name="firebase_analytics_collection_enabled"
             android:value="false" />

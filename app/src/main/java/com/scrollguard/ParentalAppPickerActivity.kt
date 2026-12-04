@@ -152,7 +152,7 @@ class ParentalAppPickerActivity : AppCompatActivity() {
 
             // Also read existing restricted apps from Firestore to know which ones are already checked
             val existingRestrictions = try {
-                val snapshot = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                val snapshot = com.scrollguard.parental.FirebaseGate.firestore()
                     .collection("families").document(fid)
                     .collection("config").document("current")
                     .collection("apps").get().await()

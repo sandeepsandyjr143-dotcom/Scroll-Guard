@@ -50,7 +50,7 @@ class SyncEngine(private val context: Context) {
         private const val LIVE_LISTENER_DEBOUNCE_MS = 400L
     }
 
-    private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
+    private val firestore: FirebaseFirestore by lazy { FirebaseGate.firestore() }
     private val db by lazy { ScrollGuardDatabase.getDatabase(context) }
     private val parentalDao by lazy { db.parentalDao() }
 
