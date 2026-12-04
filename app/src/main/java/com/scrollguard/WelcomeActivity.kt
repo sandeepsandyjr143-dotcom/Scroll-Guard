@@ -13,6 +13,7 @@ import androidx.transition.TransitionManager
 import com.scrollguard.databinding.ActivityWelcomeBinding
 import com.scrollguard.onboarding.Experience
 import com.scrollguard.onboarding.OnboardingRepository
+import com.scrollguard.onboarding.OnboardingStep
 import com.scrollguard.onboarding.PersonalizationActivity
 
 class WelcomeActivity : AppCompatActivity() {
@@ -35,6 +36,14 @@ class WelcomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val onboarding = OnboardingRepository(this).read()
+        if (!onboarding.isComplete && onboarding.currentStep in setOf(
+                OnboardingStep.SCREEN_TIME, OnboardingStep.PROFILE, OnboardingStep.GOALS,
+                OnboardingStep.EXPERIENCE)) {
+            startActivity(Intent(this, PersonalizationActivity::class.java))
+            finish()
+            return
+        }
         binding = ActivityWelcomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyEdgeToEdge(binding.root)

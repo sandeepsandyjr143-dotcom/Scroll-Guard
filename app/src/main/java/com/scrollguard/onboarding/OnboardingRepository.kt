@@ -117,6 +117,7 @@ class OnboardingRepository(context: Context) {
     /** Erases voluntary answers without sending an existing user through first-launch again. */
     fun clearAnswers() {
         preferences.edit().remove("screen_time").remove("profile").remove("goals")
+            .remove("experience").remove("completed_steps")
             .remove("onboarding_profiles").remove("onboarding_goals")
             .remove("onboarding_preferred_tone").remove("onboarding_skipped")
             .remove("skipped_steps").putBoolean("complete", true)

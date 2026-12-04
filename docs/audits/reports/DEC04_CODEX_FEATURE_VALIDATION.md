@@ -4,6 +4,7 @@
 
 - Authorized workspace: `C:\Users\prabh\Downloads\MinuteMine-ui`, branch `feature/mm-ui`, starting HEAD `dab0ff6`.
 - At baseline, `scripts/` was untracked and tracked files were clean. During implementation, another agent edited commitment challenge, settings, motivation, strings, and PIN layout files. Those edits were preserved and excluded from Codex's change set.
+- Feature commit: `518ce06` (`feat(tasks): add offline reminders and local onboarding`). Follow-up resume/clear refinement is in the next Codex commit.
 - Existing Room schema was 5; existing notifications were timer/health channels. No task reminder engine or exact alarm permission existed.
 
 ## Implementation and status
@@ -27,6 +28,7 @@
 - PASS — Isolated `:app:compileDebugKotlin` completed after the initial shared `app/build` file lock; Gradle output was redirected to a temporary directory.
 - PASS — Full `:app:testDebugUnitTest` and `:app:lintDebug` completed together in the isolated build directory after the UI and recovery changes (`BUILD SUCCESSFUL`, 2026-12-04).
 - PASS — Focused feature tests rerun after the last alarm-delivery fix: 8 tests in 4 suites, 0 failures (`TaskRepositoryTest`, `TaskLifecycleTest`, `TaskMigrationTest`, `OnboardingRepositoryTest`).
+- PASS — After the resume/clear refinement, `OnboardingRepositoryTest` and `TaskRepositoryTest` reran successfully (3 tests, 0 failures).
 
 ## Permissions and Play limits
 
