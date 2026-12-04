@@ -9,6 +9,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.ArrayAdapter
 import android.widget.TextView
@@ -174,7 +175,7 @@ class TasksActivity : AppCompatActivity() {
     private fun showActions(task: TaskEntity) {
         val actions = mutableListOf<Pair<String, suspend () -> Unit>>()
         when (task.statusValue()) {
-            TaskStatus.DUE, TaskStatus.OVERDUE -> actions += "I'll do it now" to { repository.acknowledge(task.id); Unit }
+            TaskStatus.DUE, TaskStatus.OVERDUE -> actions += "I'll do it now" to { showAcknowledgement(task) }
             else -> Unit
         }
         if (task.statusValue() !in setOf(TaskStatus.COMPLETED, TaskStatus.CANCELLED)) {
@@ -192,6 +193,36 @@ class TasksActivity : AppCompatActivity() {
             .setItems(actions.map { it.first }.toTypedArray()) { _, choice ->
                 lifecycleScope.launch { actions[choice].second() }
             }.setNegativeButton("Return to MinuteMine", null).show()
+    }
+
+    private fun showAcknowledgement(task: TaskEntity) {
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 12, 24, 8) }
+        panel.addView(TextView(this).apply { text = "Slide to start: ${task.title}"; textSize = 18f })
+        val slider = SeekBar(this).apply { max = 100; contentDescription = "Slide right to acknowledge task" }
+        panel.addView(slider)
+        val button = Button(this).apply { text = "I'll do it now"; contentDescription = "Acknowledge task and open details" }
+        panel.addView(button)
+        val dialog = AlertDialog.Builder(this).setView(panel).setNegativeButton("Not now", null).create()
+        var acknowledging = false
+        fun acknowledgeOnce() {
+            if (acknowledging) return
+            acknowledging = true
+            lifecycleScope.launch {
+                val updated = repository.acknowledge(task.id)
+                dialog.dismiss()
+                if (updated != null) showActions(updated)
+                else Toast.makeText(this@TasksActivity, "This reminder is no longer due.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) = Unit
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                if (slider.progress >= 90) acknowledgeOnce() else slider.progress = 0
+            }
+        })
+        button.setOnClickListener { acknowledgeOnce() }
+        dialog.show()
     }
 
     private fun showSnooze(task: TaskEntity) {

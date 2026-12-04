@@ -20,7 +20,7 @@
 | Notification actions and attention fallback | PASS | Gentle/default and Attention/high channels, Open, acknowledge, 5-minute snooze; no unsupported full-screen launch |
 | Boot/update/time/permission recovery | NOT TESTED | Recovery receiver and startup reconciliation compile; no physical device attached |
 | Focus restrictions coexistence | NOT TESTED | Task code does not call focus-engine APIs or mutate rules; on-device coexistence not exercised |
-| Swipe presentation | BLOCKED | `acknowledge(id)` and accessible button are implemented; final swipe gesture belongs to Antigravity UI |
+| Swipe acknowledgement | NOT TESTED | `TasksActivity` has a slide control and accessible button calling the tested `acknowledge(id)` operation; no device was available to exercise the gesture |
 | Physical-device reminder delivery, battery saving, Airplane Mode | BLOCKED | `adb devices` returned no attached device on 2026-12-04 |
 
 ## Validation
@@ -29,6 +29,8 @@
 - PASS — Full `:app:testDebugUnitTest` and `:app:lintDebug` completed together in the isolated build directory after the UI and recovery changes (`BUILD SUCCESSFUL`, 2026-12-04).
 - PASS — Focused feature tests rerun after the last alarm-delivery fix: 8 tests in 4 suites, 0 failures (`TaskRepositoryTest`, `TaskLifecycleTest`, `TaskMigrationTest`, `OnboardingRepositoryTest`).
 - PASS — After the resume/clear refinement, `OnboardingRepositoryTest` and `TaskRepositoryTest` reran successfully (3 tests, 0 failures).
+- PASS — `:app:compileDebugKotlin` reran after adding the interim slide interaction.
+- PASS — `TaskLifecycleTest` and `TaskRepositoryTest` reran after the task-history correction (5 tests, 0 failures).
 
 ## Permissions and Play limits
 

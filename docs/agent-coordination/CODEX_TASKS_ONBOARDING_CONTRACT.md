@@ -15,7 +15,7 @@ This implementation is on `feature/mm-ui`. Shared-file edits are limited to the 
 - `TaskRepository(context)` is the only task operation boundary. Use `create(TaskInput)`, `edit(id, TaskInput)`, `snooze(id, minutes)`, `acknowledge(id)`, `complete(id)`, `cancel(id)`, `delete(id)`, `clearHistory()`, `get(id)`, `all()`, and `observeAll()`.
 - `TaskSaveResult.Saved` contains the persisted task ID, actual next reminder time, and `SchedulingCapability`. `Rejected` contains a reason and relevant capability. Display precise and approximate scheduling distinctly.
 - `TaskHistory.filter` provides Today, Upcoming, In Progress, Overdue, Snoozed, Completed, and All. `TasksActivity` is a working interim surface; Antigravity may replace its views and keep the operations.
-- Swipe acknowledgement must call `acknowledge(id)`; also expose an equivalent accessible button. This changes DUE/OVERDUE to IN_PROGRESS, never COMPLETED. The notification action already calls the same operation.
+- Swipe acknowledgement must call `acknowledge(id)`; also expose an equivalent accessible button. `TasksActivity` has a working slide control and button. This changes DUE/OVERDUE to IN_PROGRESS, never COMPLETED. The notification action already calls the same operation.
 - Custom snooze accepts integer minutes `1..1440`; presets are 5, 10, 15, 30, and 60. Successful snooze returns the actual next time and preserves the original scheduled time.
 - Trust-based completion calls `complete(id)` and requires no evidence. Task operations do not alter `TimerState`, app rules, or Family policies.
 - Task rows remain in local Room until explicit deletion/history clearing or app removal. No seven-day personal-task purge and no cloud task backup exist.

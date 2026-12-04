@@ -34,4 +34,11 @@ class TaskLifecycleTest {
         assertThrows(IllegalArgumentException::class.java) { TaskLifecycle.snooze(TaskLifecycle.due(task, 200), 200, 0) }
         assertThrows(IllegalArgumentException::class.java) { TaskLifecycle.complete(TaskLifecycle.complete(task, 300), 400) }
     }
+
+    @Test fun overdueHistoryUsesPersistedState() {
+        val due = TaskLifecycle.due(task, 200)
+        assertTrue(TaskHistory.filter(listOf(due), TaskFilter.OVERDUE, 201).isEmpty())
+        val overdue = TaskLifecycle.overdue(due)
+        assertEquals(listOf(overdue), TaskHistory.filter(listOf(overdue), TaskFilter.OVERDUE, 201))
+    }
 }
