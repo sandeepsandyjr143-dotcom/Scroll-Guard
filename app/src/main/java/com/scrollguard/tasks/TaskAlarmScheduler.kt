@@ -73,15 +73,7 @@ class TaskAlarmScheduler(private val context: Context) {
         cancelOverdue(taskId)
     }
 
-    fun scheduleOverdue(task: TaskEntity) {
-        val delivered = task.lastDeliveredAt ?: return
-        val at = delivered + 15 * 60_000L
-        if (at <= System.currentTimeMillis()) return
-        overdueIntent(task.id, task.scheduleRevision, PendingIntent.FLAG_UPDATE_CURRENT)?.let {
-            runCatching { alarms?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, it) }
-        }
-    }
-
+    /** Removes alarms made by older releases; overdue is now classified on a visible read. */
     fun cancelOverdue(taskId: Long) {
         overdueIntent(taskId, 0, PendingIntent.FLAG_NO_CREATE)?.let { pending ->
             alarms?.cancel(pending)

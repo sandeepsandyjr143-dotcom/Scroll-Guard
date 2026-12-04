@@ -25,7 +25,8 @@ This implementation is on `feature/mm-ui`. Shared-file edits are limited to the 
 - `TaskAlarmScheduler.capability(mode)` returns PRECISE, APPROXIMATE, NOTIFICATIONS_DISABLED, or ALARMS_UNAVAILABLE. The app declares user-granted `SCHEDULE_EXACT_ALARM`, not `USE_EXACT_ALARM`.
 - `TaskPermissionContract.notificationSettings(context)` and `exactAlarmSettings(context)` supply contextual settings intents. Request access after the user chooses a timed reminder. Saving an approximate reminder is allowed with clear delivery wording.
 - Gentle notifications use a default-importance channel. Attention reminders use a high-importance channel and may show a heads-up alert when Android and the user allow it. Neither mode uses full-screen intent, AccessibilityService, overlays, or background Activity launch.
-- Alarms use task ID PendingIntent identity and schedule revisions to reject stale callbacks. Recovery responds to boot, package replacement, time/timezone changes, exact-alarm grant, and process startup.
+- Alarms use task ID PendingIntent identity and schedule revisions to reject stale callbacks. Recovery responds to boot, package replacement, time/timezone changes, exact-alarm grant, and the first visible Main/Tasks launch in a process. Background process startup does not reopen Room solely for task recovery.
+- DUE-to-OVERDUE classification occurs when Tasks becomes visible or another recovery event occurs. It does not schedule a second wakeup alarm merely to change a status label.
 - Android may delay even a precise alarm under device power policies. A denied notification permission or disabled channel rejects new reminder scheduling. Permission revocation after creation can suppress notification delivery; the app reconciles on next process start.
 
 ## Shared integration points

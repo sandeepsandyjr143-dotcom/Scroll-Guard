@@ -1,18 +1,44 @@
 package com.scrollguard
 
 import android.app.Application
+import android.app.Activity
+import android.os.Bundle
+import android.util.Log
 import com.scrollguard.ui.theme.ThemeManager
 import com.scrollguard.tasks.TaskRepository
+import com.scrollguard.tasks.TasksActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MinuteMineApplication : Application() {
+    private val taskRecoveryStarted = AtomicBoolean(false)
+
     override fun onCreate() {
         super.onCreate()
         ThemeManager.applySavedTheme(this)
-        // Exact-alarm revocation cancels alarms without a revocation broadcast. Reconcile the
-        // local task schedule on the next process start; ordinary alarms survive process death.
-        CoroutineScope(Dispatchers.IO).launch { runCatching { TaskRepository(this@MinuteMineApplication).recover() } }
+        // Alarm delivery or AccessibilityService may start this process in the background.
+        // Reopening Room and re-registering every reminder there wastes work. Reconcile once
+        // when the user launches a visible surface, covering force-stop and alarm revocation.
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                if (activity !is MainActivity && activity !is TasksActivity) return
+                if (!taskRecoveryStarted.compareAndSet(false, true)) return
+                CoroutineScope(Dispatchers.IO).launch {
+                    runCatching { TaskRepository(this@MinuteMineApplication).recover() }
+                        .onFailure {
+                            taskRecoveryStarted.set(false)
+                            Log.e("MinuteMineApplication", "Visible-launch task recovery failed", it)
+                        }
+                }
+            }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
     }
 }
