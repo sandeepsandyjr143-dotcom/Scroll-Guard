@@ -44,7 +44,9 @@ data class EnforcementHealth(
     val usageAccessGranted: Boolean,
     /** Last successful parent-policy pull on a paired child; null otherwise. */
     val lastPolicySyncWallMs: Long?,
-    val isPairedChild: Boolean
+    val isPairedChild: Boolean,
+    /** DEC04 §14: explicit, non-inferred protection state. Prefer this over [level] in new UI. */
+    val status: com.scrollguard.engine.ProtectionStatus? = null
 ) {
     companion object {
         val UNKNOWN = EnforcementHealth(EnforcementLevel.INACTIVE, "DISABLED", false, false, false, null, false)
@@ -155,6 +157,38 @@ object AppRulesRepository {
         }
     }
 
+    private fun protectionStatus(
+        app: Context, a11y: AccessibilityUtils.ProtectionState, battery: Boolean, usageAccess: Boolean, pairedChild: Boolean
+    ): com.scrollguard.engine.ProtectionStatus {
+        val coordinatorUp = EnforcementCoordinator.isInitialized
+        val rulePkgs = if (coordinatorUp) EnforcementCoordinator.engine.packagesWithRules() else emptySet()
+        val personalPkgs = rulePkgs.count { p -> EnforcementCoordinator.engine.rulesFor(p).any { it.source == RuleSource.PERSONAL } }
+        com.scrollguard.TimerState.load(app)
+        val parentPkgs = if (pairedChild && ParentalControlState.globalEnabled)
+            ParentalControlState.getAllRestrictions().keys.filter { ParentalControlState.isParentallyRestricted(it) }.toSet()
+        else emptySet()
+        val candidates = rulePkgs + com.scrollguard.TimerState.monitoredApps + parentPkgs
+        val sources = if (coordinatorUp) candidates.associateWith { EnforcementCoordinator.restrictionSources(it) } else emptyMap()
+        return com.scrollguard.engine.ProtectionStatusResolver.resolve(
+            com.scrollguard.engine.ProtectionStatusResolver.Inputs(
+                accessibilityEnabled = a11y == AccessibilityUtils.ProtectionState.ACTIVE ||
+                    a11y == AccessibilityUtils.ProtectionState.ENABLED_BUT_NOT_RUNNING,
+                serviceConnected = a11y == AccessibilityUtils.ProtectionState.ACTIVE,
+                hydrating = coordinatorUp && EnforcementCoordinator.hydration == EnforcementCoordinator.Hydration.INITIALIZING,
+                recoveryRequired = coordinatorUp && EnforcementCoordinator.hydration == EnforcementCoordinator.Hydration.RECOVERY_REQUIRED,
+                focusSessionMembers = com.scrollguard.TimerState.monitoredApps.size,
+                focusSessionActive = com.scrollguard.TimerState.isRunning(),
+                personalRulePackages = personalPkgs,
+                parentPolicyApplied = parentPkgs.isNotEmpty() || (pairedChild && ParentalControlState.globalEnabled &&
+                    rulePkgs.any { p -> EnforcementCoordinator.engine.rulesFor(p).any { it.source == RuleSource.PARENT } }),
+                personalRestrictionActive = sources.values.any { com.scrollguard.engine.PolicyResolver.Source.PERSONAL_RULE in it },
+                blockedAppCount = sources.values.count { it.isNotEmpty() },
+                batteryOptimizationIgnored = battery,
+                usageAccessGranted = usageAccess
+            )
+        )
+    }
+
     fun refreshHealth(context: Context) {
         val app = context.applicationContext
         val a11y = AccessibilityUtils.getProtectionState(app)
@@ -174,7 +208,9 @@ object AppRulesRepository {
             !battery -> EnforcementLevel.DEGRADED
             else -> EnforcementLevel.ACTIVE
         }
+        val status = runCatching { protectionStatus(app, a11y, battery, usageAccess, pairedChild) }.getOrNull()
         _health.value = EnforcementHealth(
+            status = status,
             level = level,
             accessibilityState = a11y.name,
             overlayPermission = overlay,

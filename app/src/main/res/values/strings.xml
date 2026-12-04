@@ -351,6 +351,10 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_picker_load_failed">Could not load the current rules. Check the connection and try again.</string>
     <string name="core_picker_save_failed">Some changes were not saved. Check the connection and try again.</string>
     <string name="core_protection_initializing">Starting protection… your previous restrictions stay in force meanwhile.</string>
+    <string name="core_protection_ready_nothing">Ready: nothing restricted yet</string>
+    <string name="core_protection_ready_nothing_hint">Add apps to a focus session or set an app rule to start protecting your time.</string>
+    <string name="core_protection_protecting">Protection active: apps restricted now</string>
+    <string name="core_protection_service_unavailable">Protection paused: the accessibility service is turned on but not running. Turn it off and on again in Settings.</string>
     <string name="core_protection_recovery">Your app rules could not be loaded. Restrictions that were active stay in force; reopen the app to retry.</string>
     <string name="core_no_data_dash">—</string>
     <string name="core_service_label">MinuteMine Blocker</string>

@@ -706,9 +706,22 @@ class MainActivity : AppCompatActivity() {
             EnforcementLevel.ACTIVE -> {
                 binding.ivHealthIcon.setImageResource(R.drawable.ic_check_circle)
                 binding.ivHealthIcon.setColorFilter(ContextCompat.getColor(this, R.color.sg_success))
-                binding.tvHealthHeadline.text = getString(R.string.protection_active)
+                val st = h.status
+                val nothingConfigured = st?.headline == com.scrollguard.engine.ProtectionHeadline.READY_NOTHING_CONFIGURED
+                binding.tvHealthHeadline.text = getString(
+                    when (st?.headline) {
+                        com.scrollguard.engine.ProtectionHeadline.READY_NOTHING_CONFIGURED -> R.string.core_protection_ready_nothing
+                        com.scrollguard.engine.ProtectionHeadline.PROTECTING -> R.string.core_protection_protecting
+                        else -> R.string.protection_active
+                    }
+                )
                 binding.tvHealthAction.text = getString(R.string.settings_protection_health)
-                binding.tvHealthStatusSubtitle.visibility = View.GONE
+                if (nothingConfigured) {
+                    binding.tvHealthStatusSubtitle.text = getString(R.string.core_protection_ready_nothing_hint)
+                    binding.tvHealthStatusSubtitle.visibility = View.VISIBLE
+                } else {
+                    binding.tvHealthStatusSubtitle.visibility = View.GONE
+                }
                 return
             }
             EnforcementLevel.DEGRADED, EnforcementLevel.INITIALIZING -> {
@@ -723,7 +736,12 @@ class MainActivity : AppCompatActivity() {
                 binding.ivHealthIcon.setImageResource(R.drawable.ic_warning)
                 binding.ivHealthIcon.setColorFilter(ContextCompat.getColor(this, R.color.sg_error))
                 binding.tvHealthHeadline.text = getString(
-                    if (h.level == EnforcementLevel.RECOVERY_REQUIRED) R.string.core_protection_recovery else R.string.protection_inactive
+                    when {
+                        h.level == EnforcementLevel.RECOVERY_REQUIRED -> R.string.core_protection_recovery
+                        h.status?.headline == com.scrollguard.engine.ProtectionHeadline.SERVICE_UNAVAILABLE ->
+                            R.string.core_protection_service_unavailable
+                        else -> R.string.protection_inactive
+                    }
                 )
                 binding.tvHealthAction.text = getString(R.string.complete_setup)
             }
