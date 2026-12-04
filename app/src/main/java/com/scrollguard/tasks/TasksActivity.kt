@@ -16,7 +16,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.scrollguard.onboarding.PersonalizationActivity
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -63,12 +65,14 @@ class TasksActivity : AppCompatActivity() {
         content.addView(ScrollView(this).apply { addView(rows) }, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(content)
         lifecycleScope.launch {
-            repository.observeAll().collect { tasks ->
-                currentTasks = tasks
-                renderRows()
-                intent.getLongExtra(TaskNotifier.EXTRA_OPEN_TASK_ID, -1).takeIf { it > 0 }?.let { id ->
-                    intent.removeExtra(TaskNotifier.EXTRA_OPEN_TASK_ID)
-                    tasks.firstOrNull { it.id == id }?.let { showActions(it) }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repository.observeAll().collect { tasks ->
+                    currentTasks = tasks
+                    renderRows()
+                    intent.getLongExtra(TaskNotifier.EXTRA_OPEN_TASK_ID, -1).takeIf { it > 0 }?.let { id ->
+                        intent.removeExtra(TaskNotifier.EXTRA_OPEN_TASK_ID)
+                        tasks.firstOrNull { it.id == id }?.let { showActions(it) }
+                    }
                 }
             }
         }

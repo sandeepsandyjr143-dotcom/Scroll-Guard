@@ -66,7 +66,6 @@ class TaskRepository(context: Context) {
         val result = scheduler.schedule(updated) // same PendingIntent identity replaces the old alarm
         if (!result.isScheduled) {
             dao.update(old)
-            scheduler.scheduleOverdue(old)
             return@withLock TaskSaveResult.Rejected(result.reason ?: "Could not reschedule reminder", result.capability)
         }
         NotificationManagerCompat.from(appContext).cancel(id.toInt())
@@ -85,7 +84,6 @@ class TaskRepository(context: Context) {
         val result = scheduler.schedule(updated)
         if (!result.isScheduled) {
             dao.update(old)
-            scheduler.scheduleOverdue(old)
             return@withLock TaskSaveResult.Rejected(result.reason ?: "Could not schedule snooze", result.capability)
         }
         NotificationManagerCompat.from(appContext).cancel(id.toInt())
@@ -156,18 +154,20 @@ class TaskRepository(context: Context) {
             dao.update(due)
             due
         }
-        due?.let { scheduler.scheduleOverdue(it) }
         due
     }
 
     /** Recreates alarms lost on reboot, app update, clock changes, or exact-alarm access changes. */
     suspend fun recover(now: Long = System.currentTimeMillis()): List<SchedulingResult> = operationMutex.withLock {
-        dao.dueBefore(now - 15 * 60_000L).forEach { dao.update(TaskLifecycle.overdue(it)) }
+        dao.dueBefore(Long.MAX_VALUE).forEach { task ->
+            scheduler.cancelOverdue(task.id)
+            if (task.lastDeliveredAt != null && task.lastDeliveredAt <= now - 15 * 60_000L)
+                dao.update(TaskLifecycle.overdue(task))
+        }
         dao.awaitingReminder().map { task ->
             if ((task.nextReminderAt ?: Long.MAX_VALUE) <= now) {
                 val due = recordDueDuringRecovery(task, now)
                 val posted = if (due != null) {
-                    scheduler.scheduleOverdue(due)
                     TaskNotifier(appContext).post(due)
                 } else false
                 SchedulingResult(if (posted) SchedulingCapability.APPROXIMATE else SchedulingCapability.NOTIFICATIONS_DISABLED,
