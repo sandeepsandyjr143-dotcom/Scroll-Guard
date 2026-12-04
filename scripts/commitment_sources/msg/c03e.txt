@@ -1,0 +1,71 @@
+D|Roughly a hundred focused hours can make you competent at a new skill.|Each scrolled hour is one you'll have to find again somewhere else.
+G|That broken thing at home could be fixed in the time a feed takes.|Fixing something real feels surprisingly good.
+I|The appointment you keep forgetting to book takes three minutes.|You were about to spend thirty on something that won't help you at all.
+D|Your tickets, bills and forms won't sort themselves out.|Ten minutes now spares you a stressful scramble later.
+G|Walk the dog, water the plants, open a window.|Small real-world tasks restore you in ways a screen can't.
+D|A job application takes about one focused evening.|One evening could change the next few years.|P:professional
+I|Your inbox has one reply that genuinely matters.|Send it before the feed eats the energy you need to write it well.|P:professional,business
+D|Helping a sibling with homework takes half an hour.|They'll remember it far longer than you'll remember any video.
+G|Write a short note to someone who helped you this year.|It costs ten minutes and can make their whole week.
+D|Reviewing your monthly spending takes fifteen minutes.|It's the kind of boring task that quietly improves your life.
+I|Your driving test, interview or audition won't prepare itself.|Rehearse now while the time is still yours.
+D|Reading the terms before you sign is dull and important.|Give it the attention you were about to give the feed.
+G|Learning a short piece of music is a joy that lasts.|The time it needs is sitting in this break.
+D|The laundry, the dishes, the bag for tomorrow: all ten-minute jobs.|Finishing them makes the evening feel lighter.
+I|Your savings plan won't make itself.|An hour of honest planning now is worth months of good intentions.|P:business,professional
+D|You've meant to back up your photos for months.|It's a twenty-minute job. Your future self will be very glad you did it.
+G|A real conversation over dinner beats a hundred comments online.|Put the phone in another room and talk.
+D|Making a reading list for next month takes a few minutes.|It gives your free time somewhere better to go than the feed.
+I|There's a person in your life who has been waiting for your call.|The minutes you were about to scroll belong to them.
+D|Researching a course properly takes one quiet hour.|That hour could shape the next year of your learning.|P:student,growth
+G|Your body would love a proper meal eaten slowly, without a screen.|Notice the taste for once.
+D|Learning basic first aid takes a single afternoon.|It's one of the most valuable afternoons you'll ever spend.
+I|The volunteer role you keep thinking about needs one email to start.|Write it instead of scrolling.
+D|Organising your study notes now saves days during revision.|Spend this time sorting them.|P:student,exam
+G|Sit somewhere comfortable and simply think for five minutes.|Some of your clearest decisions come from quiet moments like that.
+D|Your portfolio needs one more good piece.|A focused evening is exactly what it takes.|P:professional,student
+I|Every summer, people wonder where the time went.|Most of it went to screens. You can change that this year.
+D|Writing down your goals takes ten minutes.|People who write them down tend to remember them when it counts.
+G|Ask someone older about their life and actually listen.|Those conversations become treasured memories.
+D|Preparing a healthy lunch for tomorrow takes fifteen minutes.|It saves money, time and a rushed decision at noon.
+I|The online course you paid for is slowly expiring.|You've already invested money. Now invest the time.|P:growth
+D|Mapping out your week on Sunday evening takes twenty minutes.|It makes every day after it easier to navigate.
+G|Draw something, even badly.|Making something with your hands feels very different from watching.
+D|Learning to swim, cycle or cook properly starts with one session.|Book it or begin it now.
+I|Your exam syllabus has a topic you've been quietly hoping won't come up.|Study it now instead of hoping.|P:exam
+D|The client proposal you keep delaying is two hours of work.|Two hours could be a month of income.|P:business
+G|Look at old photos with someone you love.|Shared memories beat strangers' highlights.
+I|You keep paying for subscriptions you don't use.|Cancelling them takes five minutes. Do it instead of scrolling.
+D|Repotting a plant, cleaning a shelf, fixing a hinge.|Real-world progress gives a satisfaction screens never do.
+G|Write tomorrow's top three tasks on paper.|You'll wake up knowing exactly where to start.
+D|Learning ten minutes of history a day adds up to real understanding.|Pick a topic and begin.
+I|Every evening spent scrolling is an evening someone you love got less of you.|Give them some of it back tonight.
+D|Rewriting your study timetable takes half an hour.|A realistic plan makes every later session easier.|P:student,exam
+G|A slow stroll after dinner helps both digestion and sleep.|The feed helps neither.|P:sleep
+D|Your bike needs air, your shoes need cleaning, your desk needs sorting.|Small jobs, big relief.
+I|Your business numbers deserve an honest look this week.|Do it now while you have the focus.|P:business
+D|Learning keyboard shortcuts takes an hour and saves days over a year.|Small investments, big returns.|P:professional
+G|Plan a trip, even a small one.|Anticipation is a pleasure that scrolling rarely gives.
+I|You've watched people renovate, cook and travel for hours.|Spend one hour doing one of those things yourself.
+D|Sorting out tomorrow's commute, clothes and bag takes ten minutes.|Mornings go smoothly when evenings are used well.
+G|Meditate, pray or simply sit quietly for five minutes.|Stillness is restorative in a way no feed can match.
+D|Learning to type faster pays off in every piece of work you do.|Practise for this session.|P:student,professional
+I|The skill you'll need next year is learnable now.|Start before you need it.|P:professional,growth
+G|Call a friend you haven't spoken to in months.|They'll probably be thrilled to hear from you.
+D|Making flashcards for one chapter takes half an hour.|They'll save hours of re-reading later.|P:student,exam
+I|The best version of your weekend begins with tonight's decisions.|Decide well.
+D|Reading the feedback on your last piece of work takes twenty minutes.|It's the fastest way to improve the next one.|P:student,professional
+G|Cook something new tonight.|It's creative, useful and far more satisfying than watching someone else do it.
+D|An honest look at your screen-time report takes one minute.|What it shows might change what you do next.|P:screen_time
+I|Your future plans won't survive on leftover attention.|Give them first priority tonight.
+D|Setting up a simple budget spreadsheet takes one evening.|It will pay for itself many times over.|P:business,professional
+G|Lie down, put on calm music and let your mind wander.|That's real rest.|P:sleep
+D|Practising a language with a real person beats watching language clips.|Book a conversation.|P:growth
+I|Somewhere there's a version of you who used this hour brilliantly.|Close the gap between you and them.
+D|Updating your professional profile takes thirty minutes.|It could open a door you didn't know existed.|P:professional
+G|Hug someone, help someone, thank someone.|Small human acts make a day better than any feed.
+D|Finishing the last ten percent of a project feels hard.|It's also the part that makes everything before it count.
+I|You can't scroll your way to a healthier body or a fuller bank account.|Both need time you're about to give away.
+D|Reviewing one mistake from your last test is worth an hour of new material.|Learn from it now.|P:exam,student
+G|Spend a little time doing absolutely nothing.|Boredom is often where good ideas begin.
+D|Booking that ticket, form or appointment now removes one weight from your mind.|Do the small task and feel lighter.

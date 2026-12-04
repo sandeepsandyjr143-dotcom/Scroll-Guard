@@ -1,0 +1,62 @@
+D|The first ninety minutes of your workday are often your sharpest.|Spend them on the hardest task, not the feed.|P:professional
+G|Mid-morning slump? A glass of water and a short walk beat a scroll.|Come back and pick up where you left off.|P:professional
+I|After lunch is when "just a quick look" turns into half an hour.|Set a five-minute timer if you need a break at all.|P:professional
+D|The mid-afternoon dip is a good time for routine tasks, not deep work.|Clear small admin items instead of drifting online.|P:professional
+G|The last hour of the day is ideal for tidying loose ends.|Wrap up properly so tomorrow starts clean.|P:professional
+I|Friday afternoon focus is rare. That's exactly why it's valuable.|Finish one thing that would otherwise hang over your weekend.|P:professional
+D|Monday morning sets the pace for the week.|Write your three big goals before checking any app.|P:professional
+G|Before a holiday, a focused day clears your desk and your mind.|Handover notes now mean a calmer break.|P:professional
+I|Coming back from holiday to a full inbox is daunting.|Sort by importance, not by order of arrival.|P:professional
+D|Quarter-end deadlines leave little room for distraction.|Protect your focus until the numbers are in.|P:professional,business
+G|Launch days are hectic. Prepare the night before and get some sleep.|A rested mind handles surprises better.|P:business,professional
+I|Review week is coming. Your evidence is in the work you finish now.|Finish something you'll be proud to mention.|P:professional
+D|Working remotely means nobody notices if you drift. You do.|Hold yourself to the standard you'd keep in an office.|P:professional
+G|Remote work gives you control over your environment.|Use that control to keep distractions out of reach.|P:professional
+I|A home office with a phone on the desk is a distraction office.|Move it to another room during work hours.|P:professional
+D|Video calls with a phone in your hand show on your face.|Give the meeting your full attention.|P:professional
+G|Dressing for work, even at home, can help your brain switch into focus mode.|Small rituals help.|P:professional
+I|Hybrid workers often lose focus on home days.|Plan deep work for those days and protect it.|P:professional
+D|Ending this focus session now leaves the report half-finished over the weekend.|Finish it while you're in the flow.|C:end_session|P:professional
+G|Turning off this rule during the workday tends to cost more than it saves.|Leave it on until you log off.|C:disable_rule|P:professional
+I|A higher limit at work means more time drifting and less time delivering.|Keep the limit as it is.|C:loosen_rule|P:professional
+D|Removing the app from your work session invites it into every pause.|Keep it blocked until your work is done.|C:remove_app|P:professional
+G|You can catch up on news at lunch. The morning belongs to your priorities.|The headlines will be just as available at one o'clock.|P:professional
+D|A messy inbox is a source of stress. A cleared inbox is a source of calm.|Spend fifteen minutes tidying it.|P:professional
+I|Your team is counting on your contribution for the next deadline.|Focus on your part now.|P:professional
+D|If you're waiting for a reply, start another task rather than scrolling.|Waiting time can still be productive.|P:professional
+G|Short focus sprints work well on busy days.|Try twenty-five minutes on one task now.|P:professional
+I|You've got a full day. The feed will make it fuller without making it better.|Leave it closed.|P:professional
+D|Write a quick agenda before every meeting you run.|Meetings with agendas finish on time.|P:professional
+G|Taking a few minutes to plan can save hours of wasted effort.|Plan the rest of your day now.|P:professional
+I|The colleague who always delivers on time isn't scrolling in the background.|Be that colleague.|P:professional
+D|Write down distracting thoughts and come back to them later.|Keep your attention on the task at hand.|P:professional
+G|Every finished task gives you a small boost of energy.|Finish one now and feel the difference.|P:professional
+I|Working late because of an unproductive afternoon is a poor trade.|Make this afternoon productive.|P:professional
+D|Mute non-essential channels and keep the ones that need you.|Fewer pings, better work.|P:professional
+G|You can switch off from work properly when the day's work is done.|Get it done now.|P:professional
+I|The time between meetings is short. Use it for a quick task, not a scroll.|Small tasks fit in small gaps.|P:professional
+D|Use your calendar to block time for focused work.|Treat that time as non-negotiable.|P:professional
+G|Your evenings are freer when your workdays are focused.|Focus now for a freer evening.|P:professional
+I|A busy workday is no excuse to lose track of what really matters.|Check your priorities and act on the top one.|P:professional
+D|Take regular screen breaks to protect your eyes and your focus.|Look away from all screens for a minute.|P:professional
+G|If you're feeling scattered, start with the simplest task on your list.|Build momentum from there.|P:professional
+I|Your work quality drops when your attention is split.|Give one thing your full attention.|P:professional
+D|At the end of each day, note what went well and what didn't.|Small reflections improve your work over time.|P:professional
+G|Use your commute home to unwind without the phone.|Music, a podcast or just looking out of the window.|P:professional
+I|A distraction-free hour at work is a rare and valuable thing.|Create one now.|P:professional
+D|Keep your desk stocked with what you need so you don't wander off.|Water, notes, pen. Then focus.|P:professional
+G|You can handle a busy day one task at a time.|Pick the next one now.|P:professional
+I|Scrolling at your desk is often noticed more than you think.|Stay focused and professional.|P:professional
+D|Set clear goals for every working session.|Write today's goal at the top of your notes.|P:professional
+G|You'll feel more satisfied at the end of a focused workday.|Make today one of those days.|P:professional
+I|An unfocused morning leads to a rushed afternoon.|Focus now and avoid the rush.|P:professional
+D|Prepare tomorrow's tasks before you finish today.|You'll start tomorrow with clarity.|P:professional
+G|Celebrate small wins at work. They add up to big results.|Notice what you've achieved today.|P:professional
+I|Your work deserves better than divided attention.|Give it your best now.|P:professional
+D|Keep phone checks for breaks, not for the middle of tasks.|Finish what you're doing first.|P:professional
+G|Being focused at work is a skill you can keep improving.|Practise it this afternoon.|P:professional
+I|Your career moves forward on days like this one.|Move it forward now.|P:professional
+D|When you're tempted to scroll, ask whether it helps your work.|If not, wait until your break.|P:professional
+G|A productive workday ends with a sense of calm.|Work towards that calm.|P:professional
+I|Every hour of focused work builds your professional reputation.|People remember who delivers, long after they forget who replied fastest.|P:professional
+D|Plan your breaks so they actually refresh you.|A short walk beats a long scroll.|P:professional

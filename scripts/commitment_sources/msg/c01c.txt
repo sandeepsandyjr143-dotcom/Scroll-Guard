@@ -1,0 +1,119 @@
+D|Your admission letter starts with sessions like this.|Every chapter you study now is a line on that letter.|P:student,exam
+G|Picture yourself walking out of the exam hall relaxed.|That calm is made of the preparation you do now.|P:exam
+D|Your business idea is worth more than a few reels.|Give it the next block of time and see how it grows.|P:business
+I|Customers will never pay for the time you spent scrolling.|They pay for what you built in the hours you protected.|P:business
+D|The promotion you want is earned in quiet hours.|This is one of them. Use it well.|P:professional
+G|Imagine falling asleep tonight without that nagging feeling.|Finishing this session is how you earn that sleep.|P:sleep
+D|Less screen time is a goal you set. This is it in action.|Every protected minute is proof you meant it.|P:screen_time
+I|Your growth is not on anyone else's to-do list.|It has to be on yours, right now.|P:growth
+G|A calmer evening is closer than you think.|Stay with your plan and let the evening be yours.|P:sleep,screen_time
+D|Your career is shaped by skills nobody sees you practising.|Practise one now.|P:professional
+D|Removing this app from your session is easy. Rebuilding focus is not.|Keep the app on the list until the session ends.|C:remove_app
+G|You picked this app for a reason when your head was clear.|Trust that version of you a little longer.|C:remove_app
+I|Ending the session now trades a goal for a glance.|Is the glance really worth it?|C:end_session
+D|Your rule was set by the most thoughtful version of you.|Changing it in the middle of the urge rarely ends well.|C:disable_rule,loosen_rule
+G|Before you loosen the rule, remember why you made it.|That reason didn't expire.|C:loosen_rule
+D|Weaker rules make weaker habits.|Keep the rule as it is until you can review it calmly.|C:loosen_rule,disable_rule
+I|The future version of you set this limit on purpose.|Don't overrule them during a weak moment.|C:disable_rule
+G|What you start today shapes what you can do next year.|A small, steady start is plenty.
+D|Your ambitions deserve your sharpest hours.|Don't give the sharp hours to the feed and the tired ones to your goals.
+D|Imagine telling a friend you finished today's plan.|That conversation is worth more than another video.
+I|You can't be the person you described while acting like the person you were.|Act differently now.
+G|The road ahead will feel shorter if you keep walking.|Stopping makes it feel endless.
+D|Your goals need repetition, not inspiration.|Repetition is happening right now. Keep it going.
+D|You're one session closer than yesterday.|Make sure tomorrow can say the same.
+I|What story will you tell about this year?|Make sure it isn't the year you almost tried.
+G|A good future is usually a quiet accumulation of good days.|Make today a good one.
+D|Choose the effort you can be proud of.|Pride lasts. A quick distraction doesn't.
+D|What you protect grows. What you neglect fades.|Protect your goal right now.
+I|Your goal is not too hard. Your attention is too scattered.|Gather it back for this session.
+G|Every session builds a stronger, steadier you.|Let this one add to the foundation.
+D|Think of today as practice for the life you want.|Practise staying.
+D|Your plans need finishing, not more planning.|This session is where finishing happens.
+I|Comfort zones are lovely places where nothing grows.|Step out for a few more minutes.
+G|You are worth the effort you're about to give.|Don't sell yourself short now.
+D|Results are what's left after the excuses run out.|Let the excuses run out.
+D|Imagine you've already reached the goal. What did it take?|It took sessions you didn't end early.
+I|The moment you want to quit is the moment that matters most.|This is that moment.
+G|Not everything has to happen today. Something should.|Let something happen in this session.
+D|You can't outsource your future.|It needs your own hands and your own time.
+D|There's a version of next month that's lighter because of today.|Create it now.
+I|You know exactly what you'd be doing if you weren't avoiding it.|Do that.
+G|You are in the middle of something good.|Middles are hard. Stay for the ending.
+D|Your future has a waiting list. Today's work is first in line.|Serve it before anything else.
+D|A focused afternoon can change a whole week.|Make this afternoon count.
+I|Excuses are comfortable. Results are better.|Pick the better one.
+G|Hold your goal in mind like something precious.|Precious things deserve protection.
+D|Your best work comes from your deepest focus.|Go back to it.
+D|The future is built by people who can delay gratification.|Delay it a little longer.
+I|One day the opportunity will arrive. Will you be ready?|Readiness is built in sessions like this.
+G|Even a few more minutes make a difference.|Give them generously.
+D|Start where you are. Use what you have. Stay a little longer.|That is enough to make progress today.
+D|Tomorrow's confidence is built on today's follow-through.|Follow through now.
+I|You can't scroll past your responsibilities forever.|Face them now while you have the energy.
+G|Your goal has been patient with you. Be patient with it.|Stay with the work.
+D|Focus is the bridge between wanting and having.|Keep walking across it.
+D|You set a destination. Don't take the exit at the first sign.|Keep driving.
+I|Your dreams have a deadline: the end of your excuses.|Run out of excuses today.
+G|Even slow work moves you away from where you started.|Keep moving.
+D|Your long-term self deserves a vote in this decision.|Let them vote now.
+D|A lasting achievement is made of many unremarkable moments.|This is one of them.
+I|Do you want the result or the reel?|You can't fully have both right now.
+G|Let your effort be a kind gift to tomorrow.|Wrap it with a few more focused minutes.
+D|Your goal will not be impressed by your intentions alone.|Show it your actions.
+D|Picture the first thing you'll do once this goal is done.|Hold that picture and keep working.
+I|You are either moving toward your goal or away from it.|There's no neutral in this moment.
+G|You can trust yourself to finish this.|Give yourself the chance to prove it.
+D|Your future depends less on talent and more on time spent.|Spend this time wisely.
+D|What you postpone today often becomes heavier tomorrow.|Lift it while it's still light.
+I|There are no reruns of this day.|Make the one showing worth watching.
+G|You are allowed to grow at your own pace.|Just keep the pace above zero.
+D|The finish line rewards those who keep walking.|Take another step.
+D|Big achievements hide inside small routines.|This session is one of those routines.
+I|You didn't come this far to only come this far.|Keep pushing a little more.
+G|Remember: you're doing this for someone you love. You.|Stay for them.
+D|Ask what you want your week to look like on Friday.|Shape it now.
+D|Time spent on your goal is never wasted time.|Spend more of it.
+I|If you stop now, you'll have to start again later.|Starting again is always harder.
+G|The future you can feel lighter. Help them.|Finish this stretch.
+D|Your attention is your most valuable career asset.|Guard it like one.|P:professional,business
+D|Every revision session today means less panic next month.|Panic is optional when preparation is done.|P:student,exam
+G|Your project will feel real once you give it real hours.|Start with this one.|P:business,growth
+I|Your competition is not resting while you scroll.|Give them a reason to worry about you.|P:business,professional
+D|Better sleep starts with a better evening plan.|Finishing this session keeps your evening on track.|P:sleep
+G|Spending less time on screens gives you time back.|Keep this time for yourself.|P:screen_time
+D|Learning compounds faster than any feed.|Each concept today makes tomorrow's concept easier.|P:student,growth
+I|Your rank, grade or result will not be decided by luck alone.|It will be decided by hours like this.|P:exam
+G|The person you are becoming needs space to grow.|This session gives them that space.|P:growth
+D|You set a target. Targets need time to hit.|Aim again with this session.
+D|Your days are your life in small pieces.|Make this piece a good one.
+I|What will you trade for your goal?|Right now the price is just a few more minutes.
+G|It's okay if this is hard. Hard things are often worth it.|Stay with it.
+D|What would happen if you kept every session for a month?|Find out, starting now.
+D|The future rewards consistency more than brilliance.|Be consistent today.
+I|Don't let your goals become things you used to want.|Keep them alive with effort.
+G|Breathe. You're doing something worthwhile.|Keep doing it.
+D|The best gift you can give your future is a finished today.|Wrap it up properly.
+D|Your goal needs more than enthusiasm. It needs presence.|Be present a little longer.
+I|Days like this decide whether you reach your goal.|Make it a deciding day.
+G|You're not starting over. You're continuing.|That's much easier.
+D|What gets scheduled gets done.|This was scheduled. Get it done.
+D|Make your future easier by doing a hard thing now.|This is a small hard thing.
+I|You will either remember this as a turning point or forget it completely.|Make it memorable.
+G|Patience and persistence will take you far.|Use both now.
+D|Your goal is a promise you made to yourself.|Promises deserve to be kept.
+D|Today's effort is tomorrow's opportunity.|Create one.
+I|The urge will pass. Your goals remain.|Choose the thing that remains.
+G|One finished session is a small victory. Collect it.|You'll be glad you did.
+D|You're building a future, not killing time.|Act like it.
+D|Each good choice makes the next one easier.|Make this one good.
+I|What you do in this moment says who you're becoming.|Say something you're proud of.
+G|You deserve the future you're working toward.|Keep working toward it.
+D|There's a better version of today available.|It starts with staying.
+D|Your achievements will be built on the sessions you didn't quit.|Don't quit this one.
+I|Wanting it isn't enough. Doing it is.|Do it now.
+G|Every step forward counts, even the small ones.|Take one more.
+D|Make your goals louder than your distractions.|Give them your full voice now.
+D|Future you is depending on the decision you make in the next minute.|Make a dependable decision.
+I|Your life won't change until your daily choices do.|Change this one.
+G|Let this be one of those days you look back on fondly.|A little more effort now makes that memory possible.

@@ -1,0 +1,65 @@
+G|Try rating the urge from one to ten. Then rate it again in five minutes.|You'll probably see the number drop.|Q:How strong is the urge right now, from 1 to 10?
+D|Name five things you can see, four you can hear, three you can touch.|Grounding brings your attention back to the room and away from the feed.
+I|Tell the urge: "Maybe later." Then let later arrive on its own.|Most urges don't survive the delay.
+G|Stand up, stretch your arms and roll your shoulders.|Moving your body can interrupt the pull.
+D|Splash cold water on your face or hold something cold.|A quick physical reset can shrink an urge fast.
+I|Set a ten-minute timer. If you still want to scroll when it ends, decide then.|By then, the urge has often moved on.
+G|Notice where you feel the urge in your body: hands, chest, jaw.|Breathe into that spot and let it loosen.
+D|Pick a short phrase to repeat when the urge hits.|"This will pass" works well.
+I|Picture the urge as a wave. You're surfing it, not drowning in it.|Stay balanced until it rolls past.
+G|Drink a full glass of water slowly.|It gives your hands and mind a different job for a minute.
+D|Write the urge down: what set it off, how strong it is, what you'll do instead.|Writing slows the impulse.
+I|Count backwards from fifty. Slowly.|By the time you finish, the urge has usually weakened.
+G|Look out of the window and find something you haven't noticed before.|Curiosity about the real world is a gentle distraction.
+D|Change rooms. A new place can break the urge's hold.|Even the hallway works.
+I|Put the phone in a drawer and close it.|Out of sight makes the urge easier to outlast.
+G|Hum or sing a song you love.|It's hard to scroll and sing at the same time.
+D|Squeeze your hands into fists for five seconds, then release.|Tension and release helps settle restlessness.
+I|Ask yourself what you're really looking for in the feed.|Maybe it's rest, company or a break. Find the real thing.|Q:What are you really looking for right now?
+G|Take three slow breaths, longer on the way out.|A slower out-breath helps calm the body.
+D|Do something with your hands: tidy a drawer, sort papers, water a plant.|Busy hands help a busy mind settle.
+I|Text a friend instead of opening the feed.|Direct connection beats passive scrolling.
+G|Close your eyes and listen for the furthest sound you can hear.|Thirty seconds of listening can reset your focus.
+D|Walk to the end of the street and back.|By the time you return, the urge may be gone.
+I|Say out loud: "I'm choosing not to scroll right now."|Hearing yourself say it makes the choice firmer.
+G|Make a cup of tea and drink it without your phone.|Small rituals can carry you past the urge.
+D|Do ten squats or a short stretch routine.|A little exercise burns off restless energy.
+I|Imagine the urge as a passing train. Watch it leave the station.|You don't have to get on.
+G|Picture someone you care about. What would they suggest you do now?|Follow their advice.
+D|Put on calm music and give yourself five minutes away from screens.|Music without visuals rests your eyes.
+I|Remind yourself of the last time you resisted an urge successfully.|Do what you did then.
+G|Pay attention to your feet on the floor.|Grounding yourself in the present weakens the pull of the feed.
+D|Make a short list of three things you'll do instead of scrolling.|Then start the first one.
+I|The urge says "now". You can say "not yet".|"Not yet" is usually enough.
+G|Gently remind yourself why you set up this session.|Your reason still matters.
+D|Change your posture: sit up straight, feet flat, shoulders back.|Your body can help reset your mind.
+I|Give the urge a silly name. It becomes harder to take seriously.|Then let it go.
+G|Notice the urge without judging yourself for having it.|Having urges is normal. Acting on them is optional.
+D|Brush your teeth or wash your hands. Small routines break the loop.|The urge often fades during them.
+I|Read one page of a book you've been meaning to finish.|One page often leads to two.
+G|If the urge is strong, simply wait and watch it.|You don't have to do anything at all.
+D|Remember that urges are temporary, even intense ones.|This one will pass too.
+I|Write one sentence about how you'll feel if you stay.|Read it back when the urge returns.
+G|Lie on the floor for two minutes and let your body relax.|It's a surprisingly good reset.
+D|Put the phone face down and slide it out of reach.|Distance helps you outlast the urge.
+I|Remind yourself: you've already decided. No new decision is needed.|Let the earlier decision carry you.
+G|A short moment of stillness can feel very restoring.|Give yourself thirty seconds of it now.
+D|Switch to a task that needs your hands and your eyes.|Full attention leaves little room for urges.
+I|The urge wants an answer now. Answer it in ten minutes instead.|Time is your ally.
+G|Smile, even a little. It can lift your mood slightly.|Small things help.
+D|Take a different path: walk somewhere instead of sitting with the urge.|Movement changes your state.
+I|Remember: the urge is the habit talking, not your real wishes.|Listen to your real wishes.
+G|Gently say to yourself: "I can handle this feeling."|You can.
+D|Tidy the space around you for five minutes.|A calmer room helps make a calmer mind.
+I|Look at a photo of someone or something you love.|Remind yourself what really matters.
+G|Pause. Notice. Breathe. Choose.|Four small steps that change the outcome.
+D|Before reaching for your phone, take a full breath.|One breath is often enough to change your mind.
+I|Make the feed wait, not your goals.|Your goals have waited long enough.
+G|When the urge hits, focus on what's in front of you.|Your next small task is enough.
+D|Distract your mind with a simple puzzle or counting game.|Simple tasks can redirect attention quickly.
+I|Every time you outlast an urge, the next one feels a little weaker.|Outlast this one.
+G|Let the urge be there without letting it decide for you.|You're in charge.
+D|Ending the session won't make the urge go away. Waiting will.|Wait a little longer.|C:end_session
+I|Disabling the rule when the urge peaks gives it exactly what it wants.|Let the peak pass first.|C:disable_rule
+G|Raising your limit during a strong urge rarely feels good afterwards.|Wait until it settles, then decide.|C:loosen_rule
+D|The urge to remove this app will fade. The list keeps protecting you.|Let the urge fade instead.|C:remove_app

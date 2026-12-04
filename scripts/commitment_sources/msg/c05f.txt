@@ -1,0 +1,61 @@
+D|Habits run on a loop: a cue, a routine, a reward.|The feed supplies all three. Your rule interrupts the routine.
+G|The cue might be boredom, a buzz or a quiet moment.|Spotting your cue is the first step to choosing a new routine.
+I|The reward is a flicker of novelty. It fades in seconds.|Find a reward that lasts longer than a swipe.
+D|Defaults matter: autoplay on, notifications on, sound on.|You can change defaults. Each change makes the pull weaker.|P:screen_time
+G|Some apps make signing up easy and leaving hard.|Leaving for an hour is still allowed.
+D|"Are you sure you want to miss out?" is a guilt trip in a button.|You can be sure.
+I|Settings that limit an app are often buried deep in menus.|That tells you something about whose interests come first.
+D|Pop-ups asking you to turn notifications back on are persistent for a reason.|Say no as often as you need to.
+G|Pre-ticked boxes and bright "continue" buttons steer you gently.|Slow down and choose deliberately.
+D|An app that nags you to come back isn't looking out for you.|Look out for yourself.
+I|Free trials end quietly so you keep paying without noticing.|Noticing these patterns makes you harder to steer.
+D|Ending the session now hands your evening back to the recommendation engine.|It has plenty of ideas for your time. Yours are better.|C:end_session
+G|Before you end, remember the feed hasn't changed since you started.|It's just as good at holding you as it was.|C:end_session
+I|The app would love you to turn this rule off.|That alone is a reason to think twice.|C:disable_rule
+D|Disabling the rule removes your only friction against a frictionless feed.|Keep the friction.|C:disable_rule
+G|More time on this app means more chances for it to keep you.|Your current limit was set with that in mind.|C:loosen_rule
+D|Each extra minute you allow is a minute the feed will try to fill.|It's very good at filling them.|C:loosen_rule
+I|Removing an app from the session opens the door it was built to walk through.|Keep the door shut.|C:remove_app
+D|The app you want to remove is the one with the best hook.|That's exactly why it's on the list.|C:remove_app
+G|Teenagers and adults alike find these designs hard to resist.|Needing a rule says nothing bad about you.
+D|Young people are an important audience for many apps.|Your attention at this age is especially worth protecting.|P:student
+I|You're not the only one who finds the scroll hard to stop.|You're one of the few doing something about it.
+D|Each feature that keeps you scrolling was probably tested before release.|You can test something too: how you feel without it.
+G|Your reaction to the pull isn't a flaw. The pull is strong by design.|Be gentle with yourself and firm with the app.
+D|Endless scrolling removes the cues that tell you when to stop.|Make your own cue: this message.
+I|You can't out-willpower a system built by experts. You can out-plan it.|Your plan is working right now.
+D|Most features that hold you were designed to feel natural.|Natural isn't the same as healthy.
+G|Small frictions, like a passcode or a rule, give your thinking time to catch up.|This is that time.
+D|The longer you look, the more the app learns about how to hold you.|Look away and keep your habits private.
+I|The design is meant to make stopping feel like losing.|Stopping is winning your time back.
+D|Think of the feed as a river that never stops flowing.|You can step out whenever you like. Step out now.
+G|Your rule is a dam you built on purpose.|Let it hold back the flood for a while.
+D|The app's goal is to become a habit. Your goal is to choose your habits.|Choose.
+I|Every hook in the feed was placed for you to bite.|You don't have to bite.
+D|Notifications can make an ordinary update feel like an emergency.|Treat it like the ordinary update it is.
+G|Seeing the strings makes the puppet show less convincing.|You can see the strings now.
+D|The scroll is satisfying in the same way picking at something is.|It feels good in the moment and worse afterwards.
+I|You've already spent a lot of attention on things designed to take it.|Spend this bit on something designed to give back.
+D|Recommendation engines are trained on billions of choices.|Your one choice right now is still entirely yours.
+G|Tech companies employ experts in human behaviour.|You're an expert in your own behaviour. Use that knowledge.
+D|An app that never runs out of content will never tell you to stop.|You're the only stopping point.
+I|Your attention has been sold before you even opened the app.|You can still choose where it goes.
+D|Novelty is the feed's favourite trick. There's always something new.|New isn't always worth your time.
+G|Each mindful choice builds resistance to automatic habits.|One deliberate pause now makes the next one easier.
+D|Designers aim for "effortless" use. Effortless use is easy to overdo.|Add effort back by pausing here.
+I|If the feed was truly satisfying, you'd stop on your own.|The fact that you don't says a lot.
+D|App designers measure success in sessions per day.|Have fewer sessions and more life.
+G|You don't need every new feature an app offers.|Simpler use often means calmer days.
+D|Recommendations are a mirror of your weakest moments.|Don't let them define your evening.
+I|The design is patient. It waits for you to slip.|Be patient too, and don't slip.
+D|Autoplay assumes yes. You're allowed to say no.|The next video can play to an empty room.
+G|Turning off one notification can give you back minutes every day.|Try it after this session.|P:screen_time
+D|The scroll has no beginning, middle or end. Your day does.|Shape your day, not the scroll.
+I|You can't win against the feed on its own terms. So change the terms.|Your rule changed them.
+D|The feed gives you a little bit of everything and a lot of nothing.|Choose one thing and give it your full attention.
+G|You've noticed the pull, which is more than most people do.|Noticing is the beginning of choosing.
+D|Apps rely on you forgetting how much time you've spent.|Your rule remembers for you.
+I|The algorithm keeps learning. You can keep learning too.|Learn that you can stop.
+D|Content farms produce endless posts because attention pays.|Don't pay with yours.
+G|Being aware of design tricks is a form of digital self-care.|Look after yourself this way.
+D|The feed thrives on interruption. Your best work needs the opposite.|Give your work some uninterrupted time.|P:professional,student

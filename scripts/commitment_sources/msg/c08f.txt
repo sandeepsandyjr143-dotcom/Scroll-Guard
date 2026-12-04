@@ -1,0 +1,62 @@
+D|A phone under the table in a meeting is often more visible than you think.|Leave it in your bag and take proper notes.|P:professional
+G|On a conference call, the urge to scroll on mute is strong.|Keep a notepad open instead and jot down one useful point.|P:professional
+I|The daily stand-up is ten minutes. Your attention can last that long.|Listen for anything that affects your own tasks.|P:professional
+D|Lunch with colleagues is better with phones in pockets.|Those conversations build working relationships.|P:professional
+G|A client dinner is a chance to listen properly.|Keep the phone away and give them your full attention.|P:business,professional
+I|Paid training is time your employer is investing in you.|Make the most of it by staying present.|P:professional
+D|On-site jobs need your eyes on the work, not the screen.|Safety and quality both depend on attention.|P:professional
+G|Shift breaks are short. A walk or a snack refreshes more than a scroll.|Come back to your shift feeling better.|P:professional
+I|Never check your phone while driving for work. Nothing is worth that risk.|Pull over safely if something truly can't wait.|P:professional
+D|Healthcare breaks are precious. Rest your eyes and your mind.|Sit quietly or eat away from screens.|P:professional
+G|Marking a stack of papers goes faster without interruptions.|Set a timer and mark ten in one go.|P:professional
+I|Waiting for code to compile is a perfect moment to review the next step.|Plan your next change instead of opening the feed.|P:professional
+D|Render time or upload time? Use it to tidy your files or write notes.|Short tasks fit short waits.|P:professional
+G|Between calls, take a breath and jot a quick summary.|Your future self will thank you for the notes.|P:professional,business
+I|Airport waiting is a good time to read a work document properly.|Download it before you go.|P:professional
+D|Hotel evenings on business trips can disappear into the phone.|Plan tomorrow's meetings, then rest.|P:professional,sleep
+G|At a conference, the people in the room are more valuable than the feed.|Talk to one new person in the next break.|P:professional,business
+I|Notes taken during a presentation help you remember it later.|Write down three takeaways from the last session.|P:professional
+D|Warehouse and factory work need careful attention to stay safe.|Keep the phone in your locker during shifts.|P:professional
+G|Retail lulls are a good time to restock, tidy or learn about products.|Use them to make your shift go faster.|P:professional
+I|Phones at the reception desk distract from the people walking in.|Greet them with full attention.|P:professional
+D|On a long train journey for work, set one task to finish before arriving.|Arrive with something done.|P:professional
+G|In a workshop or lab, your phone can wait until you've cleaned up.|Finish properly and then check messages.|P:professional
+I|In a brainstorm, the best ideas come when everyone is present.|Put your phone away and contribute.|P:professional,business
+D|Working at a café? Choose a seat facing the wall and close the feed.|Fewer distractions, more output.|P:professional
+G|Commuting on public transport can be a good time to plan your day.|Write your top three priorities for today.|P:professional
+I|While waiting for a client to arrive, review your notes.|Arrive in the conversation prepared.|P:business
+D|During one-to-ones, give the other person your full attention.|It builds trust and gets better results.|P:professional
+G|Training new staff is easier when you're fully present.|Explain one thing clearly and patiently.|P:professional
+I|In a job interview waiting room, calm preparation beats scrolling.|Run through your key examples.|P:professional
+D|On a field visit, observe carefully and take notes.|Details you notice now will matter later.|P:professional
+G|Use waiting time in queues to think through a work problem.|Your best solutions sometimes come in quiet moments.|P:professional
+I|On a team away day, connect with colleagues rather than your phone.|Those conversations matter.|P:professional
+D|Night shifts are tiring. Avoid screens in breaks so you can rest your eyes.|Close your eyes for a few minutes instead.|P:professional,sleep
+G|When you're between projects, use the time to learn something new.|Pick a short course or article.|P:professional,growth
+I|While your report is printing, stretch instead of scrolling.|Your back will thank you.|P:professional
+D|During a working lunch, take five minutes to eat without screens.|You'll return more focused.|P:professional
+G|When working with your hands, keep your phone out of reach.|It's safer and more satisfying.|P:professional
+I|In customer-facing roles, customers notice when you're distracted.|Give them your full attention.|P:professional
+D|On a tight deadline, every interruption costs extra time.|Keep notifications off until it's done.|P:professional
+G|While waiting for feedback, start planning your next task.|Momentum keeps you motivated.|P:professional
+I|When the office is quiet, use it for your most important work.|Quiet moments are rare.|P:professional
+D|During long meetings, focus on contributing one useful point.|It keeps you engaged.|P:professional
+G|After a difficult call, take a moment to breathe before moving on.|Reset away from the screen.|P:professional
+I|While travelling for work, keep a list of tasks to do offline.|Use travel time well.|P:professional
+D|In a co-working space, it's easy to drift. Set a clear task for each hour.|Stick to the plan.|P:professional,business
+G|When your manager is away, keep your usual standards.|Your integrity shows in quiet moments.|P:professional
+I|When you're early for a meeting, use the time to prepare questions.|Make the meeting more useful.|P:professional
+D|At the end of a shift, write a quick handover note.|It helps the next person and clears your mind.|P:professional
+G|Working in a shared space? Headphones without a feed can help you focus.|Put on calm music and work.|P:professional
+I|In a busy job, protect a few minutes each day for planning.|Plan your next hour now.|P:professional
+D|At a trade fair, talk to people rather than checking your feed.|Opportunities walk past your stand.|P:business
+I|Meetings without phones often feel shorter and more decisive.|Suggest trying one at your next team meeting.|P:professional
+I|Phone-free meetings tend to finish faster and decide more.|Suggest one for your next team meeting.|P:professional
+D|In a lab, accuracy matters. Keep the phone away from the bench.|Focus on precise work.|P:professional
+G|When the workday feels long, focus on one task at a time.|Each finished task makes the day feel shorter.|P:professional
+I|After a meeting, write action points straight away.|Act on them before they're forgotten.|P:professional
+D|At a networking lunch, ask thoughtful questions and listen.|People remember good listeners.|P:professional,business
+G|While waiting for an approval, tidy your digital files.|Small jobs keep you moving.|P:professional
+I|On a working trip, set limits on evening screen time.|Rest well for tomorrow's work.|P:professional,sleep
+D|During team training, take part actively.|You'll learn more and help others too.|P:professional
+G|When your inbox is quiet, it's a perfect time for deep work.|Make the most of it.|P:professional

@@ -1,0 +1,62 @@
+D|Your best work happens in long, uninterrupted stretches.|Protect the next hour like a meeting you can't move.|P:professional
+G|A morning of deep work before email can carry the whole day.|Leave the inbox and the feed for later.|P:professional
+I|Your calendar is full of meetings. This gap is where the real work fits.|Don't spend it on a feed.|P:professional
+D|Checking messages every few minutes keeps you busy and stops you progressing.|Batch them at set times instead.|P:professional
+G|Workplace chat apps feel urgent. Most messages can wait an hour.|Set a status and focus.|P:professional
+I|The deadline is fixed. Your attention is the only thing you can still adjust.|Point it at the deliverable.|P:professional
+D|Promotions usually go to people who deliver important work reliably.|Deliver today's piece with care.|P:professional
+G|Learning a new skill at work pays off for years.|Give it twenty focused minutes now.|P:professional,growth
+I|Your portfolio grows one finished project at a time.|Finish the one in front of you.|P:professional
+D|Networking works best when you follow up.|Send that follow-up message now instead of scrolling.|P:professional,business
+G|Interview preparation shows. So does the lack of it.|Practise your answer to one tough question now.|P:professional
+I|Job hunting is draining. Scrolling makes it more draining.|Send one strong application instead.|P:professional
+D|Freelancers are paid for output, not for hours of looking busy.|Use this hour to produce something billable.|P:business,professional
+G|Your clients chose you because they trust your work.|Give their project your full attention.|P:business
+I|Your side project won't grow on the hours you give to the feed.|Give it this hour.|P:business,growth
+D|Start-ups live or die on focus.|Pick the one task that moves the business forward today.|P:business
+G|A sales call goes better when you've prepared properly.|Review your notes and goals for the call now.|P:business
+D|Reports are easier to write when you block out time and close every tab.|Write the summary section first.|P:professional
+I|A strong presentation is built in the quiet hours before it.|Rehearse your opening now.|P:professional
+D|Programmers lose a lot when they're pulled out of focus.|Guard your flow. Leave the phone face down.|P:professional
+G|Creative work needs space to wander. The feed fills that space.|Give your ideas room to grow.|P:professional
+I|Your manager notices finished work more than busy work.|Finish something today.|P:professional
+D|Team leads set the tone. Focused leaders build focused teams.|Model the focus you want to see.|P:professional
+G|Working from home blurs the line between work and scrolling.|Draw the line clearly for this session.|P:professional
+D|Your commute can be learning time, planning time or rest.|Choose one instead of the feed.|P:professional
+I|An open-plan office already has enough interruptions.|Don't add your phone to the list.|P:professional
+D|Write your top three tasks for the day before opening any app.|They'll keep you on track.|P:professional
+G|One meaningful task finished is better than ten started.|Choose the meaningful one.|P:professional
+I|Your career is built from the quality of your ordinary days.|Make this ordinary day count.|P:professional
+D|Turn off notifications during focused work blocks.|You can catch up afterwards.|P:professional
+G|You've worked hard to get where you are. Keep that momentum going.|Focus on the next deliverable.|P:professional
+I|Your reputation is built on what you deliver, not on how online you are.|Deliver today.|P:professional
+D|Clear, timely communication builds trust with colleagues.|Reply to the important email now.|P:professional
+G|Even a short break away from the screen can sharpen your focus.|Step outside for a few minutes, then return.|P:professional
+D|A tidy desk and closed tabs make it easier to concentrate.|Clear your workspace now.|P:professional
+I|Your business needs your best thinking, not your leftover attention.|Give it your best.|P:business
+D|Plan your week every Monday morning.|A clear plan stops the feed from filling gaps.|P:professional
+G|Celebrate finishing a hard task with a real break, not a long scroll.|You'll feel more refreshed.|P:professional
+D|Time-blocking helps you protect deep work.|Block your next hour for one important task.|P:professional
+I|Your long-term career goals need daily attention.|Spend ten minutes on them now.|P:professional,growth
+D|Ask yourself what the most valuable use of this hour is.|Then do that.|P:professional|Q:What's the most valuable use of this hour?
+G|Your skills are worth investing in. So is your time.|Invest wisely today.|P:professional,growth
+I|Every hour spent scrolling at work is an hour stolen from your evening.|Get your evening back.|P:professional
+D|Review your progress on key projects each Friday.|It helps you stay focused on what matters.|P:professional
+G|A focused morning often leads to a calmer afternoon.|Make this morning count.|P:professional
+D|Prepare for meetings so they're shorter and more useful.|Write your key points now.|P:professional
+I|Your work deserves your full attention for the next hour.|Give it that.|P:professional
+D|Keep a list of ideas for later instead of acting on every one immediately.|Stay focused on the current task.|P:professional,business
+G|You don't need to be online all day to be good at your job.|Focus is often more valuable.|P:professional
+I|Your best ideas arrive when you give your mind space.|Give it space now.|P:professional,business
+D|Learn to say no to distractions so you can say yes to important work.|Say no to the feed now.|P:professional
+G|Small improvements in focus can make a big difference to your career.|Improve today.|P:professional
+D|End your workday by planning tomorrow's first task.|Mornings go smoother when you know where to start.|P:professional
+I|Your next promotion won't come from scrolling.|It will come from work like this.|P:professional
+D|Respond to messages in batches rather than as they arrive.|Batching protects your focus.|P:professional
+G|You can be productive without being busy all the time.|Focus on what matters.|P:professional
+I|Working with focus makes your work better and your evenings freer.|Every distraction now borrows from tonight.|P:professional
+D|A short to-do list is easier to complete than a long one.|Pick three tasks for today.|P:professional
+G|Your career is a long game. Today's focus is one move in it.|Make a good move.|P:professional
+I|The colleagues you admire most are probably the ones who focus well.|Learn from them.|P:professional
+D|Take your lunch break away from your screen.|Come back with fresh eyes.|P:professional
+G|Your work matters. Give it the attention it deserves.|Even routine tasks go better when they get your whole mind.|P:professional

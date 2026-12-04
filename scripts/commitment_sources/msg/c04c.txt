@@ -1,0 +1,60 @@
+D|Imagine signing your name under the plan you made this morning.|Would you sign under "ended it early because I was bored"?
+G|Promises can be gentle. This one only asks for the rest of the session.|That's a small, kind thing to give yourself.
+I|You've been waiting for the day you finally stick with it. It can be today.|It only takes not stopping.
+D|Your phone will tempt you again tomorrow.|What you do now decides how strong you'll feel then.
+G|Think of the rule as a seatbelt rather than a cage.|You hardly notice it until the moment it matters.
+D|Integrity is when what you said and what you do match.|Make them match for this session.
+I|The real cost of breaking this promise is believing your next one less.|Keep your future promises believable.
+D|An athlete doesn't skip the last lap because it's tiring.|The last stretch is the training.
+G|You set this rule because you care about something.|That something deserves to be protected right now.
+D|Commitments feel heavy at the start and light at the end.|You're closer to the light part than you think.
+I|You are not your urges. You're the one who decides what to do with them.|Decide like the person in charge.
+D|A commitment device only works if you don't dismantle it in the moment.|Leave the device in place.
+G|There's a calm pride that comes from doing what you said you'd do.|It's waiting at the end of this session.
+D|Your future goals are a series of promises you haven't kept yet.|Practise keeping one now.
+I|You didn't tie yourself to the mast to untie the rope when the singing starts.|Keep the rope tied.
+D|Your earlier self did the planning. Your current self only has to follow.|That's the easier half of the job.
+G|Be the kind of person you'd be glad to rely on.|You rely on yourself more than anyone else.
+D|When the rule feels unfair, ask whether it's the rule or the urge talking.|Usually it's the urge.|C:loosen_rule,disable_rule
+I|You set this limit for days exactly like today.|If it can't hold now, it was never going to hold at all.|C:loosen_rule
+D|You'll have a much better sense of whether this rule is right next week.|Review it then, not now.|C:disable_rule,loosen_rule
+G|The session will end on its own soon enough.|Let it finish naturally instead of cutting it short.|C:end_session
+I|Each app you remove from the list is a door you open for later urges.|Keep the doors closed for now.|C:remove_app
+D|You're not being punished. You're being protected by a decision you made.|There's a big difference between the two.
+G|Even a wobbly commitment kept all the way through counts fully.|It doesn't need to feel graceful.
+D|Tell yourself the truth: you'll feel better for finishing.|You almost always do.
+I|You can't become dependable by being dependable only when it's convenient.|Be dependable now.
+D|Every kept promise lowers the noise in your head.|Fewer unfinished commitments means more calm.
+G|You're learning to keep promises without needing to feel perfect.|That's a lifelong, valuable skill.
+D|It's easier to keep a commitment than to rebuild one you broke.|Keep it now and save yourself the rebuild.
+I|Ask yourself who benefits if you quit now.|Mostly the app. Certainly not you.
+D|Write a promise, keep a promise, repeat. That's the whole system.|The system works if you work it.
+G|The person you were this morning would be glad you stayed.|Make them proud.
+D|Following your own rules is how you prove they were worth making.|Prove it now.
+I|When you bend the rule now, you bend it for every future version of you.|Keep it straight.
+D|Firm boundaries make freedom possible later.|Finish this, then enjoy the time without guilt.
+G|Being committed doesn't mean being rigid. It means being reliable.|Be reliable for this session.
+D|Look at your promise from the outside: is it reasonable?|If yes, keep it.
+I|If you keep giving in, the urge learns that pushing works.|Teach it that pushing doesn't work anymore.
+D|You'll rarely regret keeping a promise to yourself.|You'll often regret breaking one.
+G|Commitment is a muscle that gets stronger with gentle, regular use.|Use it gently now.
+D|Your plan is only as good as the moment it's tested.|This is the test.
+I|Wanting to quit is normal. Quitting every time is a choice.|Make a different choice.
+D|Your commitment doesn't need to be exciting to be worthwhile.|Boring commitments build interesting lives.
+G|You can hold this promise lightly and still hold it fully.|Calm commitment lasts longer than forced commitment.
+D|Self-discipline is a promise you keep without an audience.|Nobody is watching, which is exactly what makes keeping it meaningful.
+I|You know this pattern: commit, waver, quit, regret.|Today, skip the last two steps.
+D|Treat this session like a meeting you can't move.|You'd show up for an important meeting.
+G|There's something freeing about simply doing what you said.|No debate, no guilt, just done.
+D|The fewer decisions you reopen, the more energy you keep.|Leave this decision closed.
+I|Your promises are only as real as your willingness to keep them now.|Make them real.
+D|Small commitments kept daily become the backbone of a good life.|Strengthen your backbone today.
+G|You're allowed to be proud of something small.|Finishing this session counts.
+D|Your rules were written by the version of you who knew better.|Trust them.
+I|Breaking this commitment won't make you happier. Keeping it might.|Bet on the second.
+D|If you keep this promise, the next one will feel more natural.|Build momentum with it.
+G|Think of today as one link in a long chain of kept promises.|Make it a strong link.
+D|You'll never know how strong you are if you quit every time it's hard.|Find out now.
+I|Your commitment is being tested by an app designed to win.|Win anyway.
+D|There's no shortcut to self-trust. Only kept promises.|Each one you keep makes the next promise easier to believe.
+G|Your gentle persistence is enough.|It doesn't have to be dramatic to work.

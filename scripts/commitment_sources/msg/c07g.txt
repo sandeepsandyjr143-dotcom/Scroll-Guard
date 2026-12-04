@@ -1,0 +1,60 @@
+I|You picked up the phone to check the homework deadline and found a feed instead.|Check the deadline in your planner and put the phone back down.|P:student
+G|Halfway through a worksheet is the worst place to stop.|Finish the last few questions while your mind is warmed up.|P:student
+D|Ten minutes on one paragraph, because the phone keeps lighting up.|Flip it face down and read the paragraph once, properly.|P:student
+I|A quick video "for revision" has turned into the fourth unrelated one.|Go back to the original topic, or close the app.|P:student,exam
+G|Your study playlist doesn't need you to watch the screen.|Start it, lock the phone, and slide it away.|P:student
+D|Looking up one word in a dictionary app shouldn't take twenty minutes.|Use a paper dictionary or look it up later in a batch.|P:student
+I|Your calculator app sits next to every distraction on your phone.|Use a real calculator for maths homework.|P:student
+D|Taking a photo of the board is useful. Scrolling afterwards isn't.|Snap it and put the phone away straight after.|P:student
+G|Your online learning platform is open. Keep the other tabs closed.|One tab, one task.|P:student
+I|The class group chat has two hundred messages. You need one answer.|Search for it, then leave.|P:student
+D|Your revision app streak won't help if you then spend an hour on the feed.|Do the streak, then close the phone.|P:student,exam
+G|Taking notes on a laptop works, as long as social sites stay closed.|Try a site blocker for study sessions.|P:student
+I|You checked your grades portal three times in an hour. They haven't changed.|Your next assignment can change them.|P:student
+D|The "five-minute" break became a forty-minute one yesterday.|Set an alarm for the break this time.|P:student
+G|What's the one topic you'd most like to feel sure about by Friday?|Spend this session on it.|Q:Which topic do you want to feel sure about by Friday?|P:student,exam
+I|What will you be glad you did tonight when you wake up tomorrow?|Do that now.|Q:What will you be glad you did tonight?|P:student
+D|Which subject have you been avoiding the longest?|Give it fifteen minutes now. Avoidance only makes it heavier.|Q:Which subject have you been avoiding the longest?|P:student
+G|What would your best study day this week look like?|Make today a small version of it.|Q:What would your best study day look like?|P:student
+I|If your exam were tomorrow, which topic would worry you most?|That's where to start today.|Q:Which topic would worry you most if the exam were tomorrow?|P:exam
+D|How many minutes could you study right now without picking up your phone?|Set a timer and try to beat it.|Q:How long can you focus without your phone?|P:student
+G|What's one thing you understood today that you didn't yesterday?|Notice your progress. It's real.|Q:What did you understand today that you didn't yesterday?|P:student
+I|What grade are you aiming for, honestly?|Work like someone aiming for that grade.|Q:What grade are you honestly aiming for?|P:student,exam
+D|Which assignment is due soonest?|Open it now and work on it for twenty minutes.|Q:Which assignment is due soonest?|P:student
+G|Who could you ask for help with the topic you're stuck on?|Send them a message about it after this session.|Q:Who could help you with the topic you're stuck on?|P:student
+I|Is this phone check helping your grades or hurting them?|Let the honest answer decide what you do next.|Q:Is this phone check helping your grades?|P:student
+D|What's the next small step in your revision plan?|Take it now.|Q:What's your next small revision step?|P:exam
+G|How did you feel the last time you finished all your homework early?|Get that feeling again tonight.|Q:How did it feel to finish homework early?|P:student
+I|What would you tell a younger student who keeps scrolling instead of studying?|You probably already know the advice. Follow it tonight.|Q:What would you tell a younger student in your place?|P:student
+D|You switched from studying to scrolling without noticing.|Notice now, and switch back.|P:student
+G|Your notes are open. Your mind is warmed up. Don't break the flow.|Keep going for ten more minutes.|P:student
+I|Every time you check your phone mid-task, it takes a while to refocus.|Protect your flow by leaving it alone.|P:student
+D|Reading on a phone invites notifications. Reading on paper doesn't.|Print the article or use the book.|P:student
+G|You can listen to a podcast lecture without watching the screen.|Lock the phone and just listen.|P:student,growth
+I|Your study timer is on your phone. So is your favourite feed.|Use a kitchen timer or watch instead.|P:student
+D|Leaving the phone in your locker during the school day keeps lessons clearer.|Try it for one day and compare how much you remember.|P:student
+G|You've done half the work. Your phone can wait for the other half.|The second half is usually quicker once you're warmed up.|P:student
+I|Notifications during lessons pull your attention away from your teacher.|Silence them before class.|P:student
+D|Revising with your phone on airplane mode is a simple, powerful habit.|Switch it on now.|P:student,exam
+G|The video lesson is useful. The recommended videos beside it aren't.|Watch the lesson, then close the app.|P:student
+I|Your exam timetable is on your phone, right next to the feed that eats revision.|Write the timetable on paper.|P:exam
+D|Studying with a friend over video can drift into chatting.|Agree on a focus hour with cameras on and phones away.|P:student
+G|When you finish a page of notes, reward yourself with a stretch, not a scroll.|Stretching wakes up your brain.|P:student
+I|The homework app pinged. Then the feed pinged. Only one of them matters.|Answer the homework one.|P:student
+D|Your screen-time report shows how many hours went on social apps this week.|Imagine those hours spent revising.|P:student,screen_time
+G|You're in a good rhythm. Don't let a notification break it.|Stay in the rhythm.|P:student
+I|Every unnecessary phone check during study adds minutes to your evening.|Finish faster by leaving it alone.|P:student
+D|Writing an essay with your phone nearby slows you down.|Move it out of reach and see how much faster you write.|P:student
+G|You can check your messages after this chapter.|One chapter at a time.|P:student
+I|You opened the phone to set a timer. Did you set the timer?|Set it now and put the phone down.|P:student
+D|Searching for answers online can be useful, or a rabbit hole.|Find the answer and close the browser.|P:student
+G|Your study space is phone-free right now. That's a great start.|Keep it that way.|P:student
+I|Every notification you ignore during study is a small win for your grades.|Ignore the next one too.|P:student
+D|Your learning app's streak notification is useful. The feed beside it isn't.|Do your practice, then close the phone.|P:student,growth
+G|You can be a good friend and still reply later.|Your friends want you to do well too.|P:student
+I|Studying without your phone may feel strange at first. It gets easier.|Give it a try now.|P:student
+D|A short, phone-free study session is better than a long distracted one.|Start a short one now.|P:student
+G|You're building focus that will help you in exams and beyond.|Keep building it.|P:student,exam
+I|If you need your phone for study, use it for study only.|Close the other apps first.|P:student
+D|Set your phone to grayscale during revision.|Colourful apps lose some of their pull.|P:student,exam
+G|You've made it through ten minutes of focused study. Try for twenty.|Each extra minute builds your focus.|P:student

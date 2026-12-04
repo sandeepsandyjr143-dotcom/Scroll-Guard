@@ -7,20 +7,27 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.scrollguard.motivation.CommitmentCategory
+import com.scrollguard.motivation.CommitmentMessage
+import com.scrollguard.motivation.CommitmentMessageSelector
+import com.scrollguard.motivation.CommitmentTone
+import com.scrollguard.motivation.OnboardingPreferences
 import kotlin.random.Random
 
 class CommitmentChallengeTest {
 
-    private val library = CommitmentCategory.values().flatMap { c ->
-        (1..30).map { n ->
-            CommitmentMessage("${c.id}-$n", c, "H ${c.id} $n", "S ${c.id} $n", MessageTone.DIRECT,
-                emptySet(), emptySet(), null, 1)
-        }
-    }
-    private val selector = CommitmentMessageSelector(library)
+    private fun msg(id: String, c: CommitmentCategory, tone: CommitmentTone = CommitmentTone.DIRECT,
+                    profiles: Set<String> = setOf("general"), contexts: Set<String> = setOf("general")) =
+        CommitmentMessage(id, c.id, "H $id", "S $id", tone, profiles, contexts, null, 1)
+
+    private val library = CommitmentCategory.values().flatMap { c -> (1..30).map { n -> msg("${c.id}-$n", c) } }
+    private val byId = library.associateBy { it.id }
+    private val selector = CommitmentMessageSelector(java.util.Random(7))
     private val random = Random(7)
-    private val pick: MessagePicker = { ctx, ex, used -> selector.pick(random, ctx, emptySet(), ex, emptyList(), used) }
-    private val catalogue: (String) -> CommitmentCategory? = { id -> selector.byId(id)?.category }
+    private val pick: MessagePicker = { ctx, ex, used ->
+        selector.selectNext(library, ctx, OnboardingPreferences(), ex, used)?.let { PickedMessage(it.id, it.categoryId) }
+    }
+    private val catalogue: (String) -> String? = { id -> byId[id]?.categoryId }
 
     private fun start(op: CommitmentOperation = CommitmentOperation.EndFocusSession) =
         CommitmentChallenge.start("c1", op, random, bootCount = 3, pick = pick)
@@ -133,26 +140,46 @@ class CommitmentChallengeTest {
         assertNull(CommitmentOperation.decode("NOPE:x"))
     }
 
-    @Test fun selectorAvoidsRecentAndFavoursProfileButServesEveryoneWithoutProfile() {
-        val tagged = library + CommitmentMessage("exam-1", CommitmentCategory.STUDENT, "h", "s", MessageTone.GENTLE,
-            setOf(Profiles.EXAM), emptySet(), null, 1)
-        val sel = CommitmentMessageSelector(tagged)
-        val r = Random(11)
-        // No profile: the profile-only message is still reachable only when nothing else is left.
-        val noProfile = (1..500).mapNotNull { sel.pick(r, Contexts.END_SESSION, emptySet(), emptySet(), emptyList(), emptySet())?.id }
-        assertFalse(noProfile.contains("exam-1"))
-        assertTrue(noProfile.toSet().size > 100)
-        // Recent history is avoided while alternatives exist.
-        val recent = library.filter { it.category != CommitmentCategory.DISCIPLINE }.map { it.id }
+    @Test fun sharedSelectorFavoursProfileAvoidsRecentAndIsChildSafe() {
+        val exam = msg("exam-1", CommitmentCategory.STUDENT_EXAM, profiles = setOf("exam_aspirant"))
+        val lib = library + exam
+        val sel = CommitmentMessageSelector(java.util.Random(11))
+        val withProfile = (1..200).mapNotNull {
+            sel.selectNext(lib, Contexts.END_SESSION, OnboardingPreferences(profiles = setOf("exam_aspirant")))?.id
+        }
+        assertTrue(withProfile.all { it == "exam-1" })
+        val recent = library.filter { it.categoryId != CommitmentCategory.DISCIPLINE_GROWTH.id }.map { it.id }.toSet()
         repeat(50) {
-            val m = sel.pick(r, Contexts.END_SESSION, emptySet(), emptySet(), recent, emptySet())
+            val m = sel.selectNext(library, Contexts.END_SESSION, recentIds = recent)
             assertNotNull(m); assertFalse(m!!.id in recent)
         }
+        val intense = msg("x", CommitmentCategory.REALITY_CHECKS, tone = CommitmentTone.INTENSE)
+        val gentle = msg("y", CommitmentCategory.REALITY_CHECKS, tone = CommitmentTone.GENTLE)
+        repeat(50) { assertEquals("y", sel.selectNext(listOf(intense, gentle), Contexts.END_SESSION, childSafeOnly = true)?.id) }
     }
 
-    @Test fun selectorRespectsContexts() {
-        val only = CommitmentMessage("ctx", CommitmentCategory.REFLECTION, "h", "s", MessageTone.GENTLE, emptySet(), setOf(Contexts.REMOVE_APP), null, 1)
-        val sel = CommitmentMessageSelector(listOf(only, library.first()))
-        repeat(50) { assertNotEquals("ctx", sel.pick(Random(it), Contexts.END_SESSION, emptySet(), emptySet(), emptyList(), emptySet())?.id) }
+    @Test fun contextTagsMatchTheBundledLibraryVocabulary() {
+        val valid = setOf("end_focus_session", "disable_app_rule", "delete_app_rule", "reduce_commitment", "block_interruption", "general")
+        listOf(CommitmentOperation.EndFocusSession, CommitmentOperation.DisablePersonalRule("a"),
+            CommitmentOperation.LoosenPersonalRule("a"), CommitmentOperation.RemoveFromFocusSession("a"))
+            .forEach { assertTrue(it.context, it.context in valid) }
+    }
+
+    @Test fun accessiblePathNeedsAReadingPausePerStageAndNoArithmetic() {
+        var s = start()
+        var now = 1_000L
+        val d = CommitmentChallenge.ACK_DWELL_SECONDS * 1000L
+        var r = CommitmentChallenge.acknowledge(s, now, now)          // arms stage 1
+        assertTrue(r.second is SubmitResult.RetryLocked); s = r.first
+        r = CommitmentChallenge.acknowledge(s, now + d - 1, now)      // too early
+        assertTrue(r.second is SubmitResult.RetryLocked); assertEquals(0, r.first.index)
+        for (stage in 0 until 5) {
+            now += d
+            r = CommitmentChallenge.acknowledge(s, now, now); s = r.first
+        }
+        assertEquals(SubmitResult.Completed, r.second)
+        assertEquals(ChallengeStatus.COMPLETED, s.status)
+        assertFalse(s.executed)
+        assertEquals(SubmitResult.NotActive, CommitmentChallenge.acknowledge(s, now + d, now).second)
     }
 }

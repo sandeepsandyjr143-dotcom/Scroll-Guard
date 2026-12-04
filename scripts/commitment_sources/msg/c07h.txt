@@ -1,0 +1,62 @@
+G|Picture opening your results and seeing the grade you worked for.|Tonight's revision is part of how that moment happens.|P:exam
+D|A degree is about three thousand days of small choices.|This is one of them. Choose the book.|P:student
+I|Classmates' feeds show their weekends. Their grades will show their weeknights.|Make your weeknights count.|P:student
+G|You don't have to love every subject to do well in it.|Respect it enough to give it this hour.|P:student
+D|Study first, scroll later is a rule that rarely lets you down.|Apply it now.|P:student
+I|A tired brain learns less. A distracted brain learns almost nothing.|Remove the distraction and keep the session short.|P:student
+G|You're learning more than facts. You're learning how to focus.|Both will matter long after the exam.|P:student
+D|Your revision notes are the best version of the course you'll ever have.|Make them clear and complete tonight.|P:exam
+I|Every hour of study is an hour of options you're keeping open.|Keep yours open.|P:student
+G|Learning something difficult is one of the most satisfying feelings there is.|Give yourself the chance to feel it.|P:student
+D|If you can't explain it simply, you don't understand it yet.|Try explaining today's topic in two sentences.|P:student
+I|The feed will still be there in summer. This exam won't be.|Prioritise accordingly.|P:exam
+G|One good revision week can calm months of worry.|Start that week today.|P:exam
+D|Make a deal with yourself: one topic, then a five-minute break.|Keep the deal.|P:student
+I|Being prepared is the closest thing to a lucky exam day.|Make your own luck tonight.|P:exam
+G|You're doing something many people wish they'd done more of at your age.|Keep studying.|P:student
+D|Revision is easier when you start with what you already know.|Warm up with a familiar topic, then move to a harder one.|P:exam
+I|Your teachers have taught you the material. Now it's your turn to learn it.|Do your part tonight.|P:student
+G|Even small improvements in your grades open up new possibilities.|Aim for one small improvement this week.|P:student
+D|Learning sticks when you sleep well after studying.|Finish at a sensible time tonight.|P:student,sleep
+I|Ask yourself whether this scroll is worth a lower mark.|A few minutes of video rarely beats a few extra marks.|P:student,exam
+G|Keep a list of things you've learned this term.|It's longer than you think.|P:student
+D|Your homework is practice for your exams. Treat it seriously.|Do it the way you'd answer on the real paper.|P:student,exam
+I|The future you want is built on lessons you're learning now.|Learn this one well.|P:student
+G|Each subject you study gives you a new way to see the world.|Look through one of those windows now.|P:student
+D|Clear the clutter from your desk and your phone from your hand.|Then begin.|P:student
+I|Grades aren't everything, but the habits behind them matter a lot.|Practise good habits now.|P:student
+G|You've been working hard. Keep going a little longer.|The finish line for today is close.|P:student
+D|End each study session by planning the next one.|It makes starting tomorrow much easier.|P:student
+I|What you learn tonight can stay with you for life.|Make it something worth keeping.|P:student
+G|Focus is a skill. You're practising it right now.|Every minute counts.|P:student
+D|Avoid multitasking during study. One task at a time works better.|Close everything except this task.|P:student
+I|The feed is designed to be fun. Your future is designed by you.|Design it well.|P:student
+G|You're capable of much more than the feed suggests.|Prove it to yourself tonight.|P:student
+D|Pick a study method and stick with it for a full session.|Switching too often wastes time.|P:student
+I|One evening of focus can change how you feel about a subject.|Give it this evening.|P:student
+G|Notice how calm you feel when your work is done.|That calm is waiting for you.|P:student
+D|Study in short sessions with real breaks, not screen breaks.|Your brain will thank you.|P:student
+I|The best time to start revising was last week. The second-best time is now.|Last week is gone. This hour isn't.|P:exam
+G|You can enjoy your evening more once your work is finished.|Finish it first.|P:student
+D|Write your goal for this study session on a sticky note.|Look at it whenever you reach for your phone.|P:student
+I|Successful students make study a habit, not a last-minute event.|Make it a habit tonight.|P:student
+G|Your hard work today will make tomorrow's lessons easier.|Keep at it.|P:student
+D|If you get stuck, move on and come back later.|Don't let one question stop the whole session.|P:student,exam
+I|Your phone can't sit your exam. You can.|Prepare yourself, not your feed.|P:exam
+G|Studying is a gift you give your future self.|Wrap it up nicely tonight.|P:student
+D|Check off each completed task on your list.|It's motivating to see progress.|P:student
+I|Your education is yours. Take ownership of it tonight.|Open your books.|P:student
+G|You're learning to manage your time, which is a lifelong skill.|Plan this hour on paper, then follow the plan.|P:student
+D|Revise in the same way you'll be tested.|Practise answering questions, not just reading notes.|P:exam
+I|Distractions cost you time you can't get back before the exam.|Protect your time.|P:exam
+G|A calm, focused study session is something to be proud of.|Have one now.|P:student
+D|Your learning matters more than your likes.|Focus on what counts.|P:student
+I|Every focused session adds up to the result you want.|Results are just many sessions stacked together.|P:student,exam
+G|You've already done harder things than this homework.|Remember one of them, then start the first question.|P:student
+D|Make your phone boring during study by turning off everything non-essential.|Boring phones are easy to ignore.|P:student
+I|The best investment you can make tonight is in your own learning.|It pays out for the rest of your life.|P:student
+G|You're allowed to take your studies seriously and still have fun later.|Work first, fun after.|P:student
+D|Review your plan, then begin the first task without delay.|Starting is the hardest part.|P:student
+I|A focused student today is a confident graduate tomorrow.|Be focused now.|P:student
+G|Learning is a journey. You're making progress, step by step.|Take the next step.|P:student
+D|When this session ends, you'll be one step closer to your goal.|Keep going until then.|P:student,exam

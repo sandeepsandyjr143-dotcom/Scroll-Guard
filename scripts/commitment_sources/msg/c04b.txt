@@ -1,0 +1,58 @@
+D|Setting this limit in advance was smart. Respecting it now is smarter.|Advance decisions only work when the later you honours them.
+G|Your calmer self left you a note: "Stay with it."|They knew this moment would feel exactly like this.
+I|You built this guardrail because you know where the edge is.|Leaning over it now is precisely what it was built to stop.
+D|Think of self-trust like a bank balance.|Every kept session is a deposit. Every broken one is a withdrawal.
+G|If you slipped yesterday, today is a fresh page.|Keeping this one promise is how the new page begins.
+D|One slip is just a slip. Two in a row is the start of a habit.|Don't let today be the second slip.
+I|You keep saying you want discipline. This is what it looks like up close.|It looks like staying when you'd rather not.
+D|Your values aren't what you believe. They're what you do under pressure.|Act on yours now.
+G|You're allowed to change your rules, just not while the urge is shouting.|Wait until it's quiet and decide calmly.|C:loosen_rule,disable_rule
+D|Decide on your rule changes at a planned time, like Sunday evening.|Impulse edits rarely survive a calm review.|C:loosen_rule,disable_rule
+I|An urge is a terrible negotiator. It always asks for more next time.|Don't open the negotiation.
+D|Promises to yourself have no witness except you.|That's exactly why keeping them builds character.
+G|You don't have to promise forever. Just this session.|Short promises are easier to keep and still count.
+D|Your streak matters less than your next decision.|Make the next decision a kept one.
+I|You'll never be someone who keeps commitments by breaking this one.|The identity you want is earned here.
+D|Write the reason you started on a sticky note and keep it nearby.|When the reason is visible, the urge has less power.
+G|There's a version of you who's proud of how you handled this moment.|Become that version by staying.
+D|Clear rules make decisions easier.|You don't have to decide again whether to scroll. You already decided.
+I|Every exception teaches your brain that the rule has a back door.|Close the back door.
+D|Your commitments protect what you care about from what you crave.|Let them protect you now.
+G|Treat your rule like a kind friend who stops you when you're tired.|Friends like that are worth listening to.
+D|The urge says "just this once". It said that last time.|Once is how every pattern starts.
+I|If your rules move whenever you push them, they aren't rules.|Let this one stand firm.
+D|Consistency beats intensity.|A modest promise kept daily outperforms a heroic one kept occasionally.
+G|You're rebuilding trust with yourself one session at a time.|That's slow, important work.
+D|A commitment is a decision you only have to make once.|You made it. Now you just need to keep it.
+I|The best predictor of keeping future promises is keeping today's.|Make today a good predictor.
+D|Your plan isn't a prison. It's a path you chose.|Paths are easier to follow when you don't keep stepping off them.
+G|Being faithful to your own plans is a quiet form of self-love.|Show yourself some of that now.
+D|You chose this when you had the full picture.|The urge only sees the next five minutes.
+I|You can scroll, or you can keep your word. Not both, not right now.|Choose your word.
+D|Accountability starts with the person in the mirror.|Be accountable to them for this session.
+G|You're stronger every time you choose the plan over the impulse.|This is another chance to get stronger.
+D|Good intentions need a little structure to survive.|This session is that structure. Let it hold.
+I|There's no "small" broken promise to yourself. They all teach the same lesson.|Teach a different one.
+D|The rule you set is your own advice, written in advance.|Take your own advice.
+G|It's normal for commitments to feel heavier in the middle.|The middle is where they're actually kept.
+D|If a friend asked you to help them keep this commitment, you would.|Help yourself the same way.
+I|Your future self is reading the record of what you do now.|Give them a record worth reading.
+D|You don't have to feel committed to act committed.|Act now and let the feeling catch up.
+G|Celebrate quietly when you keep this one.|Small celebrations make the next commitment easier.
+D|Commitments are kept one ordinary minute at a time.|This is one of those minutes.
+I|You promised yourself you'd stop letting the phone decide.|Here's your chance to keep that promise.
+D|The more seriously you take your own rules, the less you'll need them.|Habits eventually take over.
+G|Every time you stay, you're proving something important to yourself.|Keep proving it.
+D|Your schedule represents a promise about your priorities.|Keep your priorities in order.
+I|Promises that bend under pressure aren't promises. They're hopes.|Make this a promise.
+D|It's not about willpower. It's about honouring a decision you already made.|The hard thinking was done earlier. All that remains is following through.
+G|You can trust your earlier judgement.|It was made with care.
+D|The commitment you made is the best guide you have right now.|Follow it.
+I|Don't hand your self-respect to a moment of boredom.|Boredom passes in minutes. The way you see yourself lasts much longer.
+D|Committed people still feel temptation. They just don't obey it.|Feel it, then stay.
+G|One honoured commitment can change how you see yourself.|Let this be one.
+D|Think of the rule as a promise between you and your future.|Both sides are counting on it.
+I|Every time you keep your word, the urge loses a little power over you.|Take some of its power away now.
+D|Your plans become real only when you follow them.|Make this one real.
+G|You've kept harder promises than this one.|You can keep this one too.
+D|A commitment kept is a confidence earned.|Earn some now.

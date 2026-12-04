@@ -1,0 +1,65 @@
+D|Your university application essay won't write itself between scrolls.|Draft one paragraph about why you want this course.|P:student
+G|Scholarship forms are tedious, but the reward can be enormous.|Fill in one section now while you have the time.|P:student
+I|The reading list is long. The first chapter isn't.|Start the first chapter and let the list shrink.|P:student
+D|Balancing a part-time job and study means every free hour counts.|Use this one for study and keep your evenings lighter.|P:student
+G|Student budgets are tight. So is student time.|Spend both on things that pay you back.|P:student
+D|Sports training and study both reward consistency.|Bring the same discipline from the pitch to your desk.|P:student
+I|Joining a club gives you real friends. Scrolling gives you a feed of strangers.|Spend your free time where the people are.|P:student
+D|A regular sleep schedule helps your memory more than an extra hour of scrolling.|Set a bedtime and keep it this week.|P:student,sleep
+G|Mornings before school go smoother with the phone left alone.|Pack your bag, eat breakfast, leave on time.|P:student
+D|The bus ride to school is twenty free minutes.|Use them to review flashcards instead of the feed.|P:student
+I|Lunch breaks spent scrolling leave you more tired for afternoon lessons.|Talk to a friend or step outside instead.|P:student
+G|Group chats can buzz all evening. You don't have to keep up.|Mute it until your homework is done.|P:student
+D|Comparing grades with friends rarely helps anyone.|Compare your work with your own last attempt instead.|P:student
+I|You've put this assignment off for days. Ten minutes will break the spell.|Open the document and write the title.|P:student
+G|Asking a teacher for help is a sign of strength.|Write down your question so you're ready to ask tomorrow.|P:student
+D|Office hours exist because lecturers want to help.|Use them, and use the time before them to prepare.|P:student
+I|Online classes with your phone nearby are two distractions at once.|Put the phone in another room for the lesson.|P:student
+D|Taking notes by hand helps you process what you hear.|Try it in your next lecture.|P:student
+G|Turning up to every lecture is a simple way to stay on top of your course.|Prepare for tomorrow's now.|P:student
+D|Internship applications open earlier than most students expect.|Check the deadlines for one company tonight.|P:student,professional
+I|Your future career starts with the effort you put in now.|Put in a little more tonight.|P:student
+D|Planning a gap year? Use this time to research options, not scroll.|A clear plan makes the year more valuable.|P:student
+G|Entrance exams reward steady practice over months.|Today's practice set is part of that.|P:exam
+D|Language exams need daily speaking and listening practice.|Say five sentences out loud in the language now.|P:exam,growth
+I|Your driving theory test is a set of facts you can learn.|Do one practice round now.|P:exam
+D|Your coursework portfolio grows with each finished piece.|Finish one piece this week.|P:student
+G|A tidy study space makes starting easier.|Clear your desk for two minutes and begin.|P:student
+D|Write your week's deadlines on one page and stick it on the wall.|Seeing them makes priorities obvious.|P:student
+I|Freshers often lose their first term to distractions.|Set good habits early and the whole year gets easier.|P:student
+D|Lecture recordings are useful, but only if you watch them.|Watch one now at normal speed with notes.|P:student
+G|Your housemates can help you focus if you ask.|Suggest a quiet study hour together.|P:student
+D|Revision guides summarise the course for you.|Work through one section with a pen in hand.|P:exam
+I|Student life is full of freedom. Freedom needs a little structure.|Give your evening some structure now.|P:student
+D|Extra-curricular activities look great, but only if you show up prepared.|Prepare for yours properly.|P:student
+G|You're allowed to say no to plans when you need to study.|Your friends will understand.|P:student,exam
+D|A study timetable only helps if you follow it.|Check what's on it for now and do that.|P:student,exam
+I|You're paying for your education with time as well as money.|Get your money's worth tonight.|P:student
+D|Reading academic papers is a skill that improves with practice.|Read one abstract carefully now.|P:student
+G|Small daily steps on a big project prevent the all-nighter.|Take today's step.|P:student
+D|Use your phone's calendar for deadlines, not its feed for distraction.|Open the calendar, then close the phone.|P:student
+I|Every assignment is practice for the work you'll do later in life.|Practise doing it well.|P:student
+D|Check your marking criteria before you start an assignment.|Aim directly at what's being assessed.|P:student
+G|You're building study skills that will help you for years.|Practise them now.|P:student
+D|Saving your work in two places takes seconds and saves heartache.|Do it now, then get back to writing.|P:student
+I|The student who starts early rarely needs an all-nighter.|Start early.|P:student
+D|Revising in the same place each day can help you settle into focus faster.|Find your spot and sit down.|P:student,exam
+G|Planning your week on Sunday makes school days calmer.|Plan this week's study now.|P:student
+D|A five-minute review before bed helps you remember what you learned today.|Do it instead of scrolling.|P:student,sleep
+I|Teachers notice effort. So do your results.|Show some effort tonight.|P:student
+D|If a topic confuses you, write down exactly what confuses you.|Clear questions get clear answers.|P:student
+G|You don't need to be the smartest in the class to do well.|You need to be consistent.|P:student
+D|Keep a running list of questions to ask in class.|Add to it as you revise.|P:student
+I|Your future self in the exam hall is depending on tonight's work.|Give them one more topic they can walk in feeling sure about.|P:exam
+D|Proofreading your essay catches mistakes that cost marks.|Read it aloud once before submitting.|P:student
+G|Learning a little every day feels slow but adds up quickly.|Add today's bit.|P:student
+D|Study groups work best with a clear agenda.|Suggest one for your next meeting.|P:student
+I|Every distraction now becomes a rushed deadline later.|Avoid the rush by working now.|P:student
+D|Ask a classmate to quiz you on a topic.|It's a fun and effective way to revise.|P:student,exam
+G|School can be tiring. A focused hour now buys you a relaxing evening.|Earn your evening.|P:student
+D|Write a to-do list for tomorrow's school day before bed.|Mornings will feel calmer.|P:student
+I|Each completed homework task is one less thing hanging over you.|Finish one now.|P:student
+D|Stay ahead in a subject and lessons become much easier.|Read ahead a little tonight.|P:student
+G|Celebrate finishing your assignment by doing something you enjoy offline.|You'll enjoy it more without guilt.|P:student
+D|The fastest way to improve your grades is to review your mistakes.|Look back at your last marked piece of work.|P:student
+I|Your education is one of the best investments you'll ever make.|Invest some time in it now.|P:student

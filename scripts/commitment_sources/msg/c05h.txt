@@ -1,0 +1,72 @@
+I|The feed doesn't know you're changing. It keeps offering the old you.|Don't accept the offer.
+D|The app shows you what kept you last time, hoping it works again.|You're allowed to be different this time.
+G|Every scroll you skip makes the feed a little less sure about you.|Keep it guessing.
+D|Endless content is cheap to make. Your attention is not.|Spend it on something that matters to you.
+I|The urge to check feels like curiosity. Often it's just habit.|Ask which one it is right now.|Q:Is this curiosity or habit?
+D|Algorithms reward content that makes you stay, not content that makes you think.|Choose thinking.
+G|You can be grateful for useful apps and still keep them in their place.|Their place isn't this session.
+D|A feed built to be endless needs an end supplied by you.|Supply it now.
+I|The more you know about the hooks, the less they catch you.|You know a lot now.
+D|The app's design team doesn't know your name, only your patterns.|Change the pattern.
+G|You don't have to be perfect at resisting. Just a little better than yesterday.|A little better is real progress.
+D|Feeds turn your spare minutes into their best hours.|Keep your spare minutes.
+I|You can enjoy one video. The design wants twenty.|Stop at one, or at none.
+D|An app that tells you what to watch next is making a choice on your behalf.|Take the choice back.
+G|You're allowed to be choosy about what fills your head.|Pick something worth keeping.
+D|Engagement metrics treat a stressed scroll and a happy one the same.|You don't have to.
+I|Every hook is a question: will you stay? You can answer no.|Answer no now.
+D|The app makes the next post feel essential. It rarely is.|Skip it and see.
+G|Notice the moment your thumb starts moving by itself.|That's the habit. Pause it.
+D|Feeds aren't built to finish. Your tasks are.|Finish one.
+I|If an app's design is working perfectly, you lose track of time.|Your rule keeps track for you.
+D|The feed has no idea what time it is for you.|Your body does. Listen to it.|P:sleep
+G|Choosing not to look is a quiet kind of freedom.|Enjoy it for a while.
+D|The app collects data on what holds your attention longest.|Give it less to collect.
+I|The design is clever, but it can't make you open the app. Only you can.|Keep it closed.
+D|Social feeds turn friends into content and attention into currency.|Meet your friends as friends.
+G|Your time online can be useful, fun and limited, all at once.|This limit is part of the balance.
+D|Recommendations change the moment you watch something new.|Choose your inputs carefully.
+I|The urge was manufactured. The decision is still yours.|Make it the way your calmer self would.
+D|Constant novelty can make ordinary tasks feel dull by comparison.|Ordinary tasks get easier when you step away from novelty.
+G|Your brain can learn to enjoy slower things again.|Give it the chance.
+D|Feeds are tuned for instant reactions. Good decisions take a moment.|Take the moment.
+I|You're worth more than the minutes the app can squeeze out of you.|Hold on to them for something you care about.
+D|Many apps work best for advertisers when you're slightly bored.|Being bored offline is better for you.
+G|Each closed app is a small reclaiming of your day.|Reclaim this bit.
+D|Feeds learn quickly. So do you.|Learn that stopping feels fine.
+I|If you're scrolling to avoid something, the feed is happy to help you avoid it.|Face it instead.
+D|Content is designed to be skimmed, not remembered.|Spend your time on things you'll remember.
+G|You don't need the latest post to have a good day.|Good days are built offline.
+D|A lot of feed content is recycled. You've probably seen it before.|The rerun can carry on without an audience.
+I|The app benefits from your indecision. Make a decision.|Close it and choose your next task.
+D|Infinite scroll is one of the simplest and most effective hooks.|Your rule is a simple, effective answer.
+G|Knowing why the feed pulls you can make resisting it feel less like a battle.|It's just a design. You can step past it.
+D|Feeds stretch time so twenty minutes feels like five.|Check the clock and trust it.
+I|The feed's offer is simple: give us your time. Your answer can be simpler: no.|No.
+D|Apps have learned to be most persuasive when you're most tired.|Rest instead of scrolling.|P:sleep
+G|Choosing a book over a feed is choosing depth over noise.|Depth is restful.
+D|The design works best when you don't think about it.|You're thinking about it now. Good.
+I|The feed would be thrilled to fill your evening. Fill it yourself.|With people, rest or something you enjoy making.
+D|Feeds make it easy to feel busy without doing anything.|Do one real thing instead.
+G|The recommendation engine is clever, but you know yourself better.|Trust your own judgement.
+D|Every app wants a bigger share of your day. You get the final say.|Say no to this one.
+I|The pull you feel is a product feature, not a personal need.|You don't need it.
+D|An app's notification is a request, not a requirement.|You can decline.
+G|You're building awareness that will help you for years.|Keep noticing the design.
+D|Scrolling while tired is the feed's easiest win.|Don't give it one tonight.|P:sleep
+I|The algorithm thinks it knows what you want. Show it it's wrong.|Do what you actually want.
+D|Feeds connect you with millions and can still leave you feeling alone.|Connect with one person directly.
+G|You can choose quiet over noise, even for a few minutes.|A few minutes of quiet can reset your mood.
+D|Algorithms keep pushing the same kinds of posts because they worked before.|You can stop them working.
+I|Each skipped scroll is a vote for your own priorities.|Vote now.
+D|The app wants to be your habit. Let your goals be your habit instead.|Practise the better habit.
+G|A calm mind is harder to hook.|Stay calm and stay off the feed.
+D|Endless feeds make it easy to forget what you came for.|Remember, then go do it.
+I|The design depends on your autopilot. Switch to manual.|Steer your next minute.
+D|Feeds turn small moments into long losses.|Keep the small moments small.
+G|You're learning to see the design for what it is.|That's a valuable skill for life.
+D|Apps compete for your attention all day long. Give some to yourself.|You deserve it more.
+I|The feed's endless supply doesn't mean endless value.|Value comes from what you do.
+D|The next video is always the most tempting one. That's by design.|There will always be a next one. Stop anyway.
+G|Turning the phone off for a while is a perfectly valid option.|Nothing urgent is likely to happen.
+D|Recommendation engines want to know you better. Keep a little mystery.|Not every minute needs to be recorded.

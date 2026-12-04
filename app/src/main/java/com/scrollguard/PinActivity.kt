@@ -177,7 +177,7 @@ class PinActivity : AppCompatActivity() {
         val msg = CommitmentRepository.message(this, s.currentMessageId)
         binding.tvChallengeHeadline.text = msg?.headline.orEmpty()
         binding.tvChallengeHeadline.visibility = if (msg == null) View.GONE else View.VISIBLE
-        binding.tvChallengeMessage.text = msg?.support.orEmpty()
+        binding.tvChallengeMessage.text = msg?.supportingMessage.orEmpty()
         binding.tvChallengeMessage.visibility = if (msg == null) View.GONE else View.VISIBLE
         renderInput()
         renderRetry()

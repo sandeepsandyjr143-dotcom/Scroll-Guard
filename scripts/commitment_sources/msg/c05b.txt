@@ -1,0 +1,60 @@
+D|"We miss you" messages are re-engagement tools, not sentiment.|The app doesn't miss you. It misses your minutes.
+G|Read receipts and typing dots create a pull to reply right away.|Most messages can wait until your session ends.
+I|Thumbnails are tested to find the one you can't help tapping.|Knowing that makes them easier to ignore.
+D|Clickbait headlines leave a gap that only clicking seems to fill.|The gap closes on its own if you walk away.
+G|Comment sections are where five minutes quietly becomes forty.|You don't need to read what strangers think right now.
+D|Lock-screen previews show just enough to make you unlock.|Turning them off is a small, effective change.|P:screen_time
+I|Vibrations are a tap on the shoulder from a company.|You can ignore a tap from a company.
+D|Follower counts turn friendship into a scoreboard.|Real connection doesn't come with numbers.
+G|Highlight reels show everyone's best ten seconds.|Comparing your whole day to that isn't fair to you.
+D|Filters and edits make ordinary life look dull by comparison.|Ordinary life is where your progress happens.
+I|Shopping feeds are designed to make wanting feel like needing.|Close the feed and the wanting fades.
+D|Live streams create pressure to stay so you don't miss the moment.|Recordings and summaries exist for a reason.
+G|Countdown timers on offers are built to rush your decisions.|Good decisions rarely need a countdown.
+D|Daily login rewards turn opening an app into a chore you feel you owe.|You owe it nothing.
+I|"People you may know" keeps you clicking through strangers' lives.|Spend that time with people you do know.
+D|Story rings glow to signal there's something unseen.|Unseen is fine. Most of it is gone tomorrow anyway.
+G|Loops restart before a video ends, so you watch it again without choosing to.|Notice when you've seen it twice.
+D|Captions and fast cuts keep your eyes busy even with the sound off.|Your eyes deserve a rest too.
+I|Quote posts and replies reward hot takes over thoughtful ones.|Your thoughtful work deserves the attention instead.
+D|Video length is tuned so stopping never feels worth it mid-clip.|Stop between clips, which is exactly now.
+G|Haptic buzzes are designed to feel small and harmless.|Twenty of them can steal an hour.
+D|Badges for "top fan" or "streak keeper" reward time, not value.|Value your time more than a badge.
+I|Notifications arrive just when your attention starts to drift back to work.|That's convenient for the app, not for you.
+D|"Swipe up" and "tap to see more" are invitations to keep going.|You can decline politely.
+G|Feeds can drift towards whatever holds you, even if it makes you uneasy.|If the feed makes you uneasy, that's reason enough to step away.
+D|Feeds often hide the time, so you lose track of it.|Look at the clock now. It may surprise you.
+I|Group chat pings are designed to feel like you'll fall behind.|Catching up later works just as well.
+D|Reaction buttons make it easy to engage without thinking.|Thinking is worth more than a quick reaction.
+G|"Seen by 3 friends" is social proof engineered to keep you watching.|Your friends won't quiz you on it.
+D|Limited-time content creates urgency that isn't real.|Very little online is truly time-critical.
+I|An unread count is a to-do list you didn't ask for.|You can leave it unread.
+D|Swipeable cards mean there's always one more to see.|Decide on a last one, then put the phone down.
+G|App icons are colourful on purpose. A plain home screen is calmer.|Small design changes can quieten the pull.|P:screen_time
+D|Auto-generated "memories" pull you back with nostalgia.|Your real memories are made away from the screen.
+I|The app has many ways to bring you back. You only need one way to stay away.|This rule is your one way.
+D|Recommendations get more extreme the longer you watch.|Step out before the spiral pulls you in.
+G|Polls and quizzes in stories are quick hooks for your attention.|Skipping them costs you nothing.
+D|"Your friend just posted" is designed to trigger curiosity.|Your friend will still be there later.
+I|Some feeds learn exactly when you're bored and serve you something new.|Boredom handled offline is often more interesting.
+D|Silent autoplay grabs attention without asking.|Turn it off in settings and the pull gets weaker.|P:screen_time
+G|Push notifications are often grouped to look more important than they are.|Look at them later, all at once.
+D|Hashtags and trends make every topic feel urgent.|Your priorities don't change because a hashtag did.
+I|Ads look more and more like normal posts.|Treat everything in the feed with a little caution.
+D|Feeds put the most engaging post first and save the next for when you slow down.|That's why stopping always feels a bit too early.
+G|Many apps make it hard to find the setting that limits them.|You've already found a limit that works: this one.
+D|"Only 2 left" and "15 people viewing" create pressure to act fast.|Pressure is a sign to slow down.
+I|Infinite feeds make every stop feel arbitrary. Make yours deliberate.|Stopping now is a deliberate choice.
+D|Recommendation engines don't know you're tired. They just keep serving.|You have to decide when you've had enough.|P:sleep
+G|Late-night feeds can feel more gripping when you're tired.|That's a good reason to put the phone away at night.|P:sleep
+D|Short-form video trains you to expect a new thing every few seconds.|Longer focus feels hard because of that training. It gets easier.
+I|Each tap is a small vote for the app's way of spending your time.|Vote for your way instead.
+D|Rewards for posting regularly turn you into unpaid content staff.|You can post less and live more.
+G|Your attention is the product many free apps sell to advertisers.|Keep some of the product for yourself today.
+D|Feeds often show you posts from yesterday as if they were new.|Fresh-looking content isn't always fresh.
+I|The scroll never says "you're done". You have to say it.|Say it now.
+D|Gamified progress bars reward finishing things that don't matter.|Finish something that does instead.
+G|The algorithm can't see your goals. Show them some respect yourself.|Put the phone down and work on one.
+D|Notifications about other people's activity are designed to pull you back.|Their activity doesn't need your attention right now.
+I|An app's design team works full time on your habits.|Give your own habits a bit of full-time attention too.
+D|The feed adapts to keep you engaged, whatever your mood.|You can adapt by leaving.

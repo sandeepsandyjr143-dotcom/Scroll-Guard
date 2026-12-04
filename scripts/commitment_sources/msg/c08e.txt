@@ -1,0 +1,62 @@
+G|Skills compound. An hour a week looks small now and huge in five years.|Spend this hour on the craft.|P:professional,growth
+D|Mastery comes from deliberate practice on the parts you're weakest at.|Pick one weakness and work on it for twenty minutes.|P:professional,growth
+I|Your side hustle needs consistent hours, not occasional bursts of enthusiasm.|Give it tonight's hour.|P:business,growth
+D|Career pivots are built on evenings of quiet preparation.|Research one role or course you're considering.|P:professional,growth
+G|New tools at work are easier to learn in short, focused sessions.|Spend fifteen minutes exploring one feature properly.|P:professional
+I|One good industry book can change how you think about your work.|Read a chapter instead of the feed.|P:professional,growth
+D|Public speaking improves with rehearsal, not with watching speeches online.|Practise your next talk out loud.|P:professional
+G|Clear writing is one of the most valuable skills at work.|Rewrite one important email to make it shorter and clearer.|P:professional
+I|Negotiation goes better with preparation: know your numbers and your limits.|Write them down before your next conversation.|P:professional,business
+D|Listening well at work builds trust faster than any post.|Give your full attention in your next conversation.|P:professional
+G|Networking events are more useful when you follow up afterwards.|Send a short note to someone you met recently.|P:professional
+I|A professional profile you update once a year beats one you scroll every day.|Update yours now, then close it.|P:professional
+D|Building a reputation online is about creating, not consuming.|Share something useful you've learned instead of scrolling.|P:professional,business
+G|Saving for the future is easier with a simple plan.|Check your savings or pension contributions now.|P:professional
+I|Work-life balance needs boundaries. The phone often breaks them.|Set a clear finish time and stick to it.|P:professional
+D|Parents with careers have limited time. Spend it on what matters.|Focus on work now, so you can be present with family later.|P:professional
+G|Your career is shaped by the skills you choose to build.|Build one today.|P:professional,growth
+I|The people who rise in their field often keep learning long after school.|Keep learning tonight.|P:professional,growth
+D|Online courses work best when you treat them like real classes.|Schedule this week's lesson and attend it.|P:professional,growth
+G|Your experience is valuable. Write down what you've learned this year.|It helps you see how far you've come.|P:professional
+I|Long-term success often comes down to what you do in your spare hours.|Spare hours are where careers quietly pull ahead.|P:professional,growth
+D|Find a mentor who's where you'd like to be in five years.|Reach out to one person this week.|P:professional
+G|A clear career goal makes daily choices easier.|Write yours down if you haven't already.|P:professional
+I|Your future job may need skills you can start learning today.|Choose one and begin.|P:professional,growth
+D|Learn the basics of finance even if you're not in finance.|It helps in every career.|P:professional,growth
+G|Your career story is still being written.|Write a good chapter today.|P:professional
+I|Experts become experts by spending focused time on their field.|Spend some now.|P:professional,growth
+D|Reflect on your work each month: what went well, what needs to change.|Make one improvement next month.|P:professional
+G|Growth isn't always visible, but it's always happening when you practise.|Trust the practice even before the results show.|P:professional,growth
+I|Your career deserves the same attention you give your feed.|Shift some of it now.|P:professional
+D|Volunteer for a project that stretches your skills.|Growth happens at the edge of comfort.|P:professional,growth
+G|Learning from mistakes is part of every career.|Reflect on one lesson and apply it.|P:professional
+I|Every expert you admire was once a beginner who kept practising.|What separated them was mostly the practice they didn't skip.|P:professional,growth
+D|Ask for feedback regularly, not just at review time.|It helps you improve faster.|P:professional
+G|You can grow in your career without burning out.|Balance effort with proper rest.|P:professional
+I|Your skills are your career's foundation. Strengthen them today.|Practise one skill now.|P:professional,growth
+D|Keep a list of achievements to use in interviews and reviews.|Add one today.|P:professional
+G|Curiosity about your field keeps work interesting.|Explore one new idea today.|P:professional,growth
+I|Career growth often comes from projects nobody asked you to do.|Start one small project.|P:professional,growth
+D|Read about trends in your industry once a week.|Schedule it so it doesn't become endless scrolling.|P:professional
+G|Your professional network is built one conversation at a time.|Message one former colleague just to catch up.|P:professional
+I|The best career investment is usually in your own skills.|Invest some time now.|P:professional,growth
+D|Set career goals for the next year and break them into monthly steps.|Work on this month's step now.|P:professional
+G|Every new skill opens a new door.|Open one today.|P:professional,growth
+I|Your career will reward the focus you give it now.|Give it focus.|P:professional
+D|Write a personal development plan and review it regularly.|Spend ten minutes on it now.|P:professional,growth
+G|Your growth doesn't have to be fast. It just has to continue.|Keep growing.|P:professional,growth
+I|Your future career self is shaped by today's choices.|Make good ones.|P:professional
+D|Practise skills that are hard to automate: judgement, creativity, communication.|Work on one today.|P:professional,growth
+G|You can build a career you're proud of, one focused day at a time.|Make today a focused day.|P:professional
+I|Big career goals are reached through small, unglamorous actions.|Pick the least exciting useful task and finish it.|P:professional
+D|Keep your CV and portfolio up to date, even when you're happy at work.|Update one section now.|P:professional
+G|Learning is part of your job, even if it's not in your job description.|Learn something today.|P:professional,growth
+I|Your professional growth depends on where you put your attention.|Put it on growth now.|P:professional,growth
+D|Explore a new area of your field to stay curious.|Read one article on it now.|P:professional,growth
+G|You're more capable than you think. Prove it with focused work.|An hour of real focus usually surprises people with what it produces.|P:professional
+I|A career is built over decades. Each focused hour is a brick.|Lay one now.|P:professional
+D|Make time for strategic thinking about your career.|Block out thirty minutes this week.|P:professional
+G|Your work can be meaningful when you give it your full attention.|Meaning often shows up in the details you'd otherwise rush.|P:professional
+I|Your career ambitions deserve your best hours.|Give them this one.|P:professional
+D|Practise presenting your ideas clearly and briefly.|Summarise your current project in three sentences.|P:professional
+G|Your career journey has ups and downs. Focus helps you through both.|Stay focused today.|P:professional

@@ -1,0 +1,60 @@
+D|The feed has no bottom on purpose.|Without a natural stopping point, you have to choose one yourself. Choose it now.
+G|Infinite scroll removes the moment where you'd normally stop and decide.|This screen gives you that moment back.
+I|Autoplay starts the next video before you've decided whether you want it.|You get to decide this time.
+D|Pull-to-refresh works a bit like a slot machine lever.|Sometimes there's something new, often there isn't. That uncertainty keeps you pulling.
+G|Unpredictable rewards are especially good at holding attention.|Knowing that can make the pull feel less personal.
+I|The app earns more the longer you stay. Your goals earn more if you leave.|Only one of those interests is yours.
+D|Many feeds are tuned to maximise time spent, not time well spent.|Those aren't the same thing, and only you can choose the second.
+G|The red notification badge is designed to feel urgent.|Very little behind it usually is.
+D|Recommendation systems learn what keeps you watching, not what's good for you.|Your own plan is the better guide.
+I|Every swipe teaches the feed how to hold you a little longer.|Stop giving it lessons.
+D|The "For You" page is really "for your attention".|You can decide whether to give it.
+G|Short videos are cut to keep you from reaching a natural pause.|This is a pause. Use it.
+D|Apps track which posts make you stop scrolling.|Then they show you more of them. That's the loop you're in.
+I|Struggling with the feed isn't a weakness. It was built to be hard to resist.|That's why your rule exists.
+D|Streaks and badges turn opening an app into an obligation.|You don't owe an app a daily visit.
+G|"Someone mentioned you" is a reliable way to pull you back in.|It'll still be there after your session.
+I|The feed is shaped by teams whose job is to keep you on it.|You're one person with one plan. Give your plan an advantage.
+D|Outrage and surprise tend to spread fast in feeds.|If you're feeling stirred up, it may be by design.
+G|What you see in the feed is a selection, not a picture of the world.|Remember that before letting it set your mood.
+D|"Trending" mostly means "keeping people engaged right now".|It doesn't mean it matters to you.
+I|Ads are placed where your attention is weakest.|Protect your attention and you protect your wallet too.
+D|The feed refreshes faster than you can lose interest.|That's not an accident.
+G|Notifications are often timed for when you're most likely to respond.|You don't have to respond on their schedule.
+D|Algorithms don't know your goals. They only know your clicks.|Your goals deserve better than being guessed from clicks.
+I|The app is very good at predicting your next swipe.|Surprise it by not swiping.
+D|Engagement numbers count your time, not your happiness.|Measure your day by something better.
+G|You're not the customer of most free apps. Your attention is what's being sold.|Keep some of it for yourself.
+D|The feed's goal is to make leaving feel like missing out.|You're not missing out on anything that will matter next week.
+I|Every "just one more" is what the design is hoping for.|Disappoint the design.
+D|Likes arrive at uneven intervals, which makes checking for them more compelling.|Checking less often is a small act of independence.
+G|Fear of missing out is something feeds lean on heavily.|What you'd really miss is your own time.
+D|Feeds mix things you love with things you don't, so you keep hunting.|The hunt for the next good one rarely ends on its own.
+I|You weren't bored before you opened the app. The app taught you that you were.|Sit with the quiet a little longer.
+D|Personalisation can quietly narrow what you see.|A book, a walk or a conversation widens it again.
+G|The feed is clever. You can be cleverer by not opening it.|That's the simplest strategy there is.
+D|Autoplay previews are built to grab your eye before you've decided anything.|Decide first, then look.
+I|An app's success is often measured in your minutes.|Spend fewer of them and keep the success for yourself.
+D|Endless content means there's never a natural point to feel "done".|Feeling done comes from finishing your own tasks.
+G|Many apps are tested to see which version keeps you longer.|You can run your own test: what keeps you calmer?
+D|The swipe gesture is effortless by design.|Effortless habits are the hardest to notice.
+I|You came to check one message. The design wants you to stay for an hour.|Leave after the one message.
+D|Notification sounds are chosen to grab your attention.|Silence them and your attention stays yours.
+G|Knowing how the feed works makes its pull a little easier to resist.|You're seeing the design now. That counts.
+D|Stories that disappear in a day create pressure to check often.|Most of them won't matter by tomorrow.
+I|The algorithm doesn't get tired. You do.|Rest isn't found in the feed.
+D|Ranking systems promote whatever holds attention, true or not.|Be choosy about what you let shape your thinking.
+G|Every time you close the app on purpose, you weaken its hold.|Close it now.
+D|"You might also like" is how ten minutes becomes sixty.|Stop at what you came for.
+I|The app knows when you usually open it. It's ready for you.|Be ready for it too.
+D|Feeds reward quick reactions rather than careful thought.|Give careful thought your time instead.
+G|The design isn't evil. It's just not designed for your goals.|Your goals need your own protection.
+D|Engagement-optimised content tends to be louder, faster and more extreme.|Your mind deserves quieter inputs too.
+I|Free apps aren't free. You pay with attention.|Decide whether this is worth the price.
+D|The more you scroll, the better the feed gets at keeping you.|The less you scroll, the less it learns.
+G|Seeing the hook makes it easier to stay off it.|You've seen it. Now stay off it.
+D|Comment counts and view counts are designed to signal "this is important".|Popular doesn't mean important to you.
+I|A system tuned by experts versus your willpower isn't a fair fight.|That's why you set up this rule to help.
+D|A notification is the app asking for your attention back.|You can say no.
+G|Your attention is valuable enough for companies to compete over it.|Value it at least as highly yourself.
+D|The scroll is smooth so you never hit a moment to stop and think.|Here's that moment.

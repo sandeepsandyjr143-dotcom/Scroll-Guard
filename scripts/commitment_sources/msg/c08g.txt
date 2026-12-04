@@ -1,0 +1,63 @@
+G|Feeling like an impostor at work is very common, even among experienced people.|Doing the work in front of you is the best answer to that feeling.|P:professional
+D|Professional feeds are full of announcements: promotions, launches, awards.|You're seeing everyone's best news at once. Your own progress is quieter.|P:professional
+I|Comparing your career to someone else's highlight post rarely helps.|Measure yourself against where you were a year ago.|P:professional
+D|Procrastinating at work often hides a task that feels unclear.|Write down the very first physical step and do it.|P:professional
+G|Perfectionism can stop good work from ever being finished.|Aim for done and solid, then improve it if there's time.|P:professional
+I|The hardest task on your list is usually the one that matters most.|Start with that one.|P:professional
+D|Burnout often builds slowly from long hours and no real rest.|Protect your evening tonight, starting with less screen time.|P:professional,sleep
+G|Ambition is healthy. Constant comparison isn't.|Focus on your own next step.|P:professional
+I|Your salary grows with your value. Your value grows with your skills.|Spend this hour building one.|P:professional,growth
+D|Feeling stuck in a job can make the feed feel like escape.|Use the time to plan your next move instead.|P:professional
+G|You don't need to be the loudest person online to be good at your job.|Quality work speaks quietly but clearly.|P:professional
+I|If you're bored at work, that may be a sign to ask for more challenge.|Prepare that conversation now.|P:professional
+D|Work anxiety often eases once you start the task you're dreading.|Open it and do five minutes.|P:professional
+G|You're allowed to be proud of steady, unglamorous progress.|Most careers are built on it.|P:professional
+I|Your career isn't a race against your old classmates.|Run your own race.|P:professional
+D|Money worries can make focus harder. A clear budget can help.|Spend ten minutes on your budget after this session.|P:professional,business
+G|A good day at work doesn't need to be perfect. It needs a few things finished.|Choose the task you could close out within the hour.|P:professional
+I|Fear of getting it wrong keeps many good ideas in drawers.|Take one idea out and work on it for twenty minutes.|P:professional,business
+D|What's the one task that would make today a success if it got done?|Do that one first.|Q:What one task would make today a success?|P:professional
+G|Who at work would benefit most from your focus right now?|Do their part first.|Q:Who needs your focused work most today?|P:professional
+I|Where do you want to be in your career in three years?|Spend this hour on something that gets you closer.|Q:Where do you want to be in three years?|P:professional,growth
+D|Which work task have you been putting off the longest?|Open it now and take the first step.|Q:Which work task have you put off longest?|P:professional
+G|What skill would make your work easier if you learned it?|Spend ten minutes learning about it.|Q:Which skill would make your work easier?|P:professional,growth
+I|What would your best manager advise you to do right now?|Follow that advice.|Q:What would your best manager advise now?|P:professional
+D|How many hours this week went to feeds instead of your goals?|Decide what you'd like that number to be.|Q:How many hours went to feeds this week?|P:professional,screen_time
+G|What's one thing you did well at work this week?|Notice it. Then build on it.|Q:What did you do well at work this week?|P:professional
+D|Ending your focus block early means the hard part waits until you're tired.|Push through it now while you're fresh.|C:end_session|P:professional
+I|Turning off this rule at work usually turns into a long afternoon of scrolling.|Keep it on until five.|C:disable_rule|P:professional
+G|You set this work limit for days with a full inbox and low energy.|This is that kind of day. Let it help.|C:loosen_rule|P:professional
+D|Taking this app off the list during work hours undoes your plan for the day.|Leave it on until you've logged off.|C:remove_app|P:professional
+I|Your colleagues don't see your screen time. Your results do.|Make the results good.|P:professional
+D|You don't have to answer every message the moment it arrives.|Fast replies are expected less often than you think.|P:professional
+G|Doing good work is one of the most reliable sources of satisfaction.|Give yourself some now.|P:professional
+I|You're paid for your attention as much as your time.|Give your employer the attention, then take your time back later.|P:professional
+D|Low-value tasks are easy to start. High-value tasks need courage.|Find the courage to start the high-value one.|P:professional
+G|If you're feeling unmotivated at work, start with a quick win.|Small wins build momentum for bigger ones.|P:professional
+I|The habit of focus will serve you in every job you ever have.|Strengthen it now.|P:professional
+D|Workplace stress can lead to more scrolling, which leads to more stress.|Break the cycle with a short walk or a real break.|P:professional
+G|You're not behind. Careers move at different speeds for everyone.|Focus on your own path.|P:professional
+I|Your best work is waiting on the other side of this distraction.|Step past it.|P:professional
+D|Leaders are often the people who get things done without being told.|Get one thing done now.|P:professional
+G|Feeling overwhelmed at work is a cue to prioritise, not to escape.|Pick the most important task and focus on it alone.|P:professional
+I|An idle afternoon at work can become a productive one with one decision.|Make that decision now.|P:professional
+D|If you dread Mondays, a focused Friday can make them easier.|Finish what you can before the weekend.|P:professional
+G|Your confidence at work grows each time you finish something hard.|Finish something hard today.|P:professional
+I|The feed shows other people's career wins. Focus on creating your own.|Work on yours now.|P:professional
+D|Meaningful work requires your best attention, not your leftover attention.|Leftovers are fine for the feed later, not for this.|P:professional
+G|It's okay to find work hard sometimes. It's how you grow.|The tasks that stretch you now become routine next year.|P:professional
+I|Every job has boring parts. Doing them well is part of being professional.|Do one boring task well now.|P:professional
+D|Your work reputation is built on consistency, not occasional brilliance.|Reliable beats impressive when people decide who to trust.|P:professional
+G|You have more control over your workday than it feels like.|Take control of the next hour.|P:professional
+I|Comparing salaries online won't change yours. Building skills might.|Build one now.|P:professional,growth
+D|Make a habit of finishing tasks before starting new ones.|Finish the current one first.|P:professional
+G|Your best career moments often come after periods of steady effort.|Keep putting in the effort.|P:professional
+I|If you're always busy but never finishing, focus is the missing piece.|Focus on finishing now.|P:professional
+D|Write a short list of what you want to achieve this week at work.|Look at it whenever you feel distracted.|P:professional
+G|You don't need to prove yourself online. Prove yourself in your work.|Do great work today.|P:professional
+I|Your work matters to the people who depend on it.|Do it well for them.|P:professional
+D|A short, focused effort now can prevent a long, stressful evening.|Put in the effort now.|P:professional
+G|Your future career self is cheering for you today.|Give them something to cheer about.|P:professional
+I|Doing your job well is a quiet form of self-respect.|Respect yourself today.|P:professional
+D|When work feels stuck, try a change of approach, not a change to the feed.|Rethink the problem from a new angle.|P:professional
+G|Every task you complete is a step forward in your career.|Most careers are built from thousands of these quiet steps.|P:professional

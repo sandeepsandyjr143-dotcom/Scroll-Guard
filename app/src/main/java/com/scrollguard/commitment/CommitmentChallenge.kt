@@ -2,6 +2,18 @@ package com.scrollguard.commitment
 
 import kotlin.random.Random
 
+/** Challenge context tags shared with the bundled library (assets/motivation/commitment_messages.jsonl). */
+object Contexts {
+    const val END_SESSION = "end_focus_session"
+    const val DISABLE_RULE = "disable_app_rule"
+    /** Loosening a limit and removing an app from a running session both weaken a commitment. */
+    const val LOOSEN_RULE = "reduce_commitment"
+    const val REMOVE_APP = "reduce_commitment"
+}
+
+/** A selected message as the engine needs it: identity and category (for per-challenge diversity). */
+data class PickedMessage(val id: String, val categoryId: String)
+
 /** The single operation a challenge authorizes; nothing else is ever executed on completion. */
 sealed class CommitmentOperation {
     abstract val context: String
@@ -70,7 +82,7 @@ sealed class SubmitResult {
 }
 
 /** Message picker: (context, ids to exclude, categories already used) -> message. */
-typealias MessagePicker = (context: String, exclude: Set<String>, usedCategories: Set<CommitmentCategory>) -> CommitmentMessage?
+typealias MessagePicker = (context: String, exclude: Set<String>, usedCategories: Set<String>) -> PickedMessage?
 
 object CommitmentChallenge {
 
@@ -79,10 +91,10 @@ object CommitmentChallenge {
     ): ChallengeState {
         val questions = ArithmeticQuestions.challengeSet(random)
         val shown = ArrayList<String>()
-        val used = HashSet<CommitmentCategory>()
+        val used = HashSet<String>()
         val messageIds = questions.map {
             val m = pick(operation.context, shown.toSet(), used)
-            if (m != null) { shown += m.id; used += m.category }
+            if (m != null) { shown += m.id; used += m.categoryId }
             m?.id.orEmpty()
         }
         return ChallengeState(id, operation, questions, messageIds, 0, 0, 0L, 0L, bootCount,
@@ -99,7 +111,7 @@ object CommitmentChallenge {
      */
     fun submit(
         s: ChallengeState, answer: Int?, nowElapsed: Long, nowWall: Long, random: Random,
-        catalogue: (String) -> CommitmentCategory?, pick: MessagePicker
+        catalogue: (String) -> String?, pick: MessagePicker
     ): Pair<ChallengeState, SubmitResult> {
         if (s.status != ChallengeStatus.IN_PROGRESS) return s to SubmitResult.NotActive
         val locked = retrySecondsRemaining(s, nowElapsed)
@@ -125,6 +137,29 @@ object CommitmentChallenge {
     }
 
     /** Continue Focusing: closes the challenge; nothing is executed. */
+    /** Reading pause per stage on the accessible (non-arithmetic) path. */
+    const val ACK_DWELL_SECONDS = 10
+
+    /**
+     * Accessible alternative to arithmetic (addendum: "an accessible alternative"). Each stage still
+     * shows its own message; instead of answering, the user acknowledges it after a short reading
+     * pause. The first call on a stage arms the pause; a call after it has elapsed completes the
+     * stage and arms the next one. Same single-shot authorization and persistence as [submit].
+     */
+    fun acknowledge(s: ChallengeState, nowElapsed: Long, nowWall: Long): Pair<ChallengeState, SubmitResult> {
+        if (s.status != ChallengeStatus.IN_PROGRESS) return s to SubmitResult.NotActive
+        val locked = retrySecondsRemaining(s, nowElapsed)
+        if (locked > 0) return s to SubmitResult.RetryLocked(locked)
+        val dwell = ACK_DWELL_SECONDS * 1000L
+        if (s.retryUntilElapsed == 0L) {
+            return s.copy(retryUntilElapsed = nowElapsed + dwell, retryUntilWall = nowWall + dwell) to
+                SubmitResult.RetryLocked(ACK_DWELL_SECONDS)
+        }
+        val next = s.index + 1
+        return if (next >= s.total) s.copy(index = s.total, status = ChallengeStatus.COMPLETED) to SubmitResult.Completed
+        else s.copy(index = next, retryUntilElapsed = nowElapsed + dwell, retryUntilWall = nowWall + dwell) to SubmitResult.Correct(next)
+    }
+
     fun cancel(s: ChallengeState) = if (s.status == ChallengeStatus.IN_PROGRESS) s.copy(status = ChallengeStatus.CANCELLED) else s
 
     /** The restriction ended on its own while the challenge was open: no verification needed. */

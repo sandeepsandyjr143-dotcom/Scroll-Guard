@@ -1,0 +1,61 @@
+D|Apps track how many people open them each day. You're one of those numbers.|You can be a smaller number today.
+G|Your attention is part of a large market. You're allowed to keep some back.|Holding it back is your choice to make.
+I|Retention is a key word in app design. It means keeping you.|Keep yourself instead.
+D|Doomscrolling rarely leaves you better informed. It mostly leaves you worn out.|A short, scheduled news check works better.
+G|Bad news stands out, so feeds can end up full of it.|The world has more good in it than the feed suggests.
+D|You can't fix every problem you read about tonight.|You can fix one small thing in your own life instead.
+I|The feed makes everyone else look further ahead. It's a curated illusion.|Measure yourself against yesterday's you.
+D|Comparison scrolling turns other people's highlights into your low points.|Close the feed and the comparison stops.
+G|Nobody posts the dull bits of their day. You're seeing the edited version.|Your unedited day is doing fine.
+D|Feeds tend to show you more of what you already agree with.|Real conversations offer views the feed won't.
+I|An echo chamber feels comfortable and keeps you scrolling.|Step outside it and think for yourself.
+D|Viral claims spread faster than corrections.|A pause before believing is always wise.
+G|Some content is built to provoke a strong reaction. You don't have to give one.|Calm is a choice you can make.
+D|Your clicks and pauses are recorded to shape what you see next.|Fewer clicks, less shaping.
+I|The more data the app has on you, the better it gets at keeping you.|Give it less to work with.
+D|Personalised feeds feel tailored, which makes them harder to leave.|Tailored doesn't mean good for you.
+G|You don't need to keep up with everything. Nobody can.|Let some of it pass you by.
+D|Feeds bring the noise of the whole world into a quiet room.|Keep the room quiet for a while.
+I|Endless updates create the feeling that something big is always happening.|Most days, the biggest thing is your own work.
+D|Recommendation engines learn your late-night habits too.|Don't feed them your sleep.|P:sleep
+G|The bright screen and the endless feed both keep your mind awake.|Your body is ready to rest. Let it.|P:sleep
+D|Your study time is exactly the kind of time feeds want to claim.|Keep it for study.|P:student,exam
+I|The feed doesn't care about your exam date. You have to.|Close it and revise.|P:exam
+D|Work hours spent on feeds become evening hours spent catching up.|Keep work in work hours.|P:professional
+G|Notifications during deep work cost more than the seconds they take.|Getting back into focus can take much longer.|P:professional,student
+D|If you run a business, your attention is your most important asset.|Don't give it away for free.|P:business
+I|You've spent time on content that someone was paid to make sticky.|Spend this time on something that pays you back.
+D|Feeds can make other people's opinions feel like your own.|Take time to work out what you actually think.
+G|It's fine to switch off from the news for a while.|The important things will reach you.
+D|Most of what's in the feed today will be forgotten by next week.|Your progress today won't be.
+I|Every story you scroll past was competing for you. You don't have to choose any.|Choose your own plan instead.
+D|Engagement design works the same way on almost everyone.|You're not unusual for feeling the pull. You're unusual for resisting it.
+G|You can be informed without being glued to updates.|Check once, then live your day.
+D|The feed's idea of "relevant" is what keeps you, not what helps you.|You decide what's relevant.
+I|Emotionally charged posts are often the most widely shared.|If you feel stirred up, step back before reacting.
+D|Scrolling news at night can make worries feel bigger.|Leave the news for the morning.|P:sleep
+G|Your mood is too important to hand over to an algorithm.|Choose inputs that leave you steadier.
+D|Likes and follower counts can quietly shape how you feel about yourself.|You're more than a number on a screen.
+I|The feed can make normal life feel like falling behind.|You're not behind. You're living.
+D|Hot takes get attention because they're fast, not because they're right.|Slow thinking is worth more.
+G|Choosing what to pay attention to is one of the most powerful choices you make.|Make a good one now.
+D|Platforms change their designs constantly to keep engagement up.|Your rules can stay steady even when they don't.
+I|You don't need the feed to tell you what's important today.|Your own list already says what matters.
+D|Personalised ads are built from what you've watched and searched.|Less scrolling means fewer nudges to spend.
+G|A quieter feed diet can leave you calmer.|Try it for this session and notice the difference.
+D|Every click is a signal. You can send fewer signals.|Sending none for a while is fine too.
+I|The algorithm has studied your habits. Study them back.|Notice when and why you reach for the phone.
+D|Feeds reward constant checking with small surprises.|Small surprises aren't worth big chunks of your day.
+G|Your attention is a garden. Feeds plant whatever grows fastest.|Plant something you'd like to see grow.
+D|Content creators are often paid by views. Your view is what they need.|You don't have to provide it now.
+I|The more outraged you feel, the longer you're likely to stay.|Notice the outrage and leave anyway.
+D|Your sense of what's normal can drift towards what you see most.|See more of real life today.
+G|You're allowed to unfollow, mute or simply look away.|Protecting your peace is reasonable.
+D|Feeds blur the line between connection and consumption.|Message a friend directly instead.
+I|An app's best day is your longest scroll. Your best day looks different.|Have your best day.
+D|Many feeds remember exactly where you stopped.|They want you back. You don't have to go.
+G|You don't have to have an opinion on everything trending today.|Silence is allowed.
+D|The more extreme the content, the more attention it tends to get.|Your mind deserves calmer company.
+I|Your phone collects your attention all day. Collect some back.|Take back this session.
+D|The feed's version of the world is louder and stranger than the real one.|Look out of the window for a moment.
+G|When everything feels urgent online, very little actually is.|Breathe and let it wait.

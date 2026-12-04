@@ -1,0 +1,65 @@
+D|You're about to end a session you chose to start.|Starting was the hard part. Finishing is just waiting a little longer.|C:end_session
+G|Before you end the session, check how many minutes are left.|It may be fewer than the urge makes it feel.|C:end_session
+I|Ending early feels like freedom for about a minute.|Then it usually feels like a promise you let slip.|C:end_session
+D|The session timer is a promise counting down for you.|Let it reach zero on its own.|C:end_session
+G|If something urgent really needs you, ending is fine.|If it's only the itch to scroll, let the session carry on.|C:end_session
+I|You'll start another session tomorrow. Make it one that follows a finished one.|Finished sessions make the next one easier.|C:end_session
+D|Stopping the session now resets the effort you've already put in.|Protect what you've invested.|C:end_session
+D|Turning this rule off would make it vanish exactly when it's needed.|Rules protect you most on days like this.|C:disable_rule
+G|You can switch this rule off later, after a calm look at your week.|Today, let it keep working.|C:disable_rule
+I|Disabling a rule mid-urge is like cancelling insurance during a storm.|Keep the cover in place.|C:disable_rule
+D|The rule you're about to turn off took thought to set up.|Give that thought more weight than this impulse.|C:disable_rule
+G|If the rule truly doesn't fit your life, it will still be true tomorrow.|Decide when you're calm.|C:disable_rule
+I|Switching rules off one by one is how good systems quietly disappear.|Keep this one standing.|C:disable_rule
+D|Raising your limit now rewards the urge for pushing.|Let it learn that pushing doesn't work.|C:loosen_rule
+G|If your limit is genuinely too tight, adjust it at your weekly review.|Changes made calmly tend to stick.|C:loosen_rule
+I|A limit that grows whenever you hit it isn't a limit at all.|Let this one hold.|C:loosen_rule
+D|Ask yourself whether you'd raise this limit if you weren't tempted right now.|If not, leave it as it is.|C:loosen_rule
+G|Your limit is a number your clear-headed self picked carefully.|Respect their arithmetic.|C:loosen_rule
+I|You picked this limit knowing days like today would come.|Today is the day it was picked for.|C:loosen_rule
+D|Taking one app off the list feels minor. It usually isn't.|That app is often the one you need protection from most.|C:remove_app
+G|You put this app on the list for a reason. That reason hasn't changed.|Keep it there until the session ends.|C:remove_app
+I|The app you want to remove is probably the one that pulled you in before.|Keep it out of reach.|C:remove_app
+D|Editing the list mid-session lets the urge make your decisions.|Make list changes when the session is over.|C:remove_app
+G|Your list is a promise written in apps.|Keep it complete for now.|C:remove_app
+D|Exams reward the steady student, not the one with the best intentions.|Be steady for this session.|P:student,exam
+G|Your revision doesn't need to be perfect. It needs to keep happening.|Keep it happening now.|P:student,exam
+I|You told yourself you'd revise a little each day. Today is a "each day".|Don't let it be the one you skip.|P:exam
+D|Your assignment deadline is a commitment you've already accepted.|Your focus now is how you meet it.|P:student
+D|Clients remember who delivers on time.|Deliver on your promise to yourself first.|P:business
+G|Running your own business means nobody else will hold you to the plan.|You're the one who holds it. Hold it now.|P:business
+I|You promised yourself the important project before the inbox.|Keep that order.|P:professional,business
+D|You committed to a focused morning at work. It's still morning.|Finish what you planned.|P:professional
+G|Your growth goals are promises to the person you're becoming.|Keep one of them now.|P:growth
+D|You promised yourself one new skill this year.|Practice sessions like this are how that promise is kept.|P:growth
+I|You set a screen-time goal and checked it every night for a week.|Don't stop the good streak today.|P:screen_time
+D|Your goal was under two hours a day. Today's total is already counting.|Keep it on track.|P:screen_time
+G|You promised your body a proper night's rest.|Screens off now keeps that promise.|P:sleep
+I|You keep saying you'll sleep earlier. Tonight is a chance to mean it.|Put the phone down and go to bed.|P:sleep
+D|Your morning alarm will go off whether or not you scrolled late.|Be kind to the person who has to wake up.|P:sleep
+D|Keeping promises is less about strength and more about not reopening them.|Keep this one closed.
+G|Every session you finish adds a little weight to your word.|Make your word weigh something.
+I|You've already decided. Everything else is noise.|Let the noise pass.
+D|Nobody keeps every promise. Those who keep most simply carry on after a miss.|You're in the carrying-on group.
+G|You're practising something many people never do: honouring their own plans.|That's quietly impressive.
+D|If you finish this session, you'll have proof you can do it again.|Collect the proof.
+I|Breaking a promise to yourself is easy because nobody complains.|Be the one who would complain.
+D|Your plans are worth as much as your follow-through.|A plan without follow-through is only a wish.
+G|A plan kept on an ordinary day is worth celebrating.|Celebrate after the session.
+D|The promise you made doesn't expire because you're bored.|It expires when the timer does.
+I|You have the power to make your promises mean something.|Today that power looks like staying put.
+D|Keeping commitments is a habit like any other: it grows with practice.|This session is a repetition.
+G|You can be proud of small acts of discipline.|This is one.
+D|You've already done the hard part by setting a plan. The easy part is staying.|Stay.
+I|Every urge you resist makes your commitments a little stronger.|Strengthen them.
+D|Make your future self's job easier by keeping today's promise.|They'll be grateful.
+G|Your commitment is a quiet anchor. Let it hold you steady.|Steady is enough.
+D|A finished session is a promise kept in full.|Keep this one in full.
+I|You're not giving something up. You're keeping something you chose.|What you chose is still worth having.
+D|The session ends soon. Your self-trust lasts much longer.|Choose the longer-lasting thing.
+G|Kept promises add up to a person you're proud to be.|Add one more.
+D|Promises kept in private are the strongest kind.|This one is private. Keep it.
+I|You'll remember choosing to stay longer than you'll remember the scroll.|Make a good memory.
+D|Each commitment you keep makes you harder to distract.|Be harder to distract.
+G|The steady, ordinary choice is often the right one.|Ordinary choices, repeated, change a life.
+D|Your word to yourself is the foundation for every other promise you make.|Build on solid ground.

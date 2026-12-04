@@ -1,0 +1,62 @@
+G|Starting at a new school is a lot to take in.|Getting your homework done each night gives you one thing that feels steady.|P:student
+D|Moving schools means catching up on a different syllabus.|List what's new to you and tackle one item per evening.|P:student
+I|Results day feels far away until it suddenly isn't.|What you do this week shows up on that piece of paper.|P:exam
+D|Retaking an exam is a second chance with an advantage: you know the format.|Use what you learned last time and focus on your weak areas.|P:exam
+G|Choosing your subjects is a big decision. Research beats scrolling.|Read the course outlines for your top two choices.|P:student
+I|A rejected application hurts. Many successful people collected several first.|Polish the next one while the lessons are fresh.|P:student
+D|Waiting on a university offer? Keep your grades strong while you wait.|Good grades keep every option open.|P:student,exam
+G|Homesickness at university is common and usually eases with routine.|Build your days around classes, meals and a call home.|P:student
+D|All-nighters feel heroic and usually produce your weakest work.|Stop at a sensible hour and finish fresh in the morning.|P:student,sleep
+I|Constant tiredness and dread can mean you need a proper rest, not more effort.|Talk to someone you trust and plan a real break.|P:student
+G|Helping out at home and studying at the same time is a lot.|Short, focused sessions make the most of the time you have.|P:student
+D|A long commute can be study time if the phone stays in your bag.|Bring printed notes or flashcards for the journey.|P:student
+I|Returning to study as an adult takes courage.|Every session builds back the habit of learning.|P:student,growth
+G|Studying online part-time means you're your own timetable.|Block out this hour and treat it like a class.|P:student,growth
+D|Learning in a second language takes extra effort and real determination.|Keep a list of new subject words and review it daily.|P:student
+I|Working and studying means every spare hour matters double.|Spend this one on your course.|P:student,professional
+G|Parents who study set a powerful example for their children.|Let them see you open your books tonight.|P:student,growth
+D|A scholarship comes with expectations. Meeting them protects it.|Stay on top of this week's work.|P:student
+I|First-generation students often carry extra hopes from their families.|You don't have to carry them perfectly. Just keep going.|P:student
+G|Feeling like you don't belong at university is more common than people admit.|Your effort here is proof you do.|P:student
+D|Living away from home means nobody reminds you to study.|Set your own reminders and honour them.|P:student
+I|Your first year sets habits for the rest of your degree.|Make focused study one of them.|P:student
+D|Final-year pressure can make everything feel urgent.|Choose the most important task and give it this hour.|P:student
+G|A tough term doesn't decide your whole degree.|Steady effort over the next few weeks can change a lot.|P:student
+D|Late enrolment means catching up quickly.|Read the first two weeks' materials in short daily bursts.|P:student
+I|With a disability or learning difference, you may need to find your own methods.|Use what works for you and ask for the support you're entitled to.|P:student
+G|Some days your brain feels full. Light review still counts.|Gentle progress beats none.|P:student
+D|Exam boards set dates months ahead. Count the weeks you have left.|Plan your revision around that number.|P:exam
+I|Being the first to finish revising a topic isn't the goal. Understanding it is.|Go slow and get it right.|P:student,exam
+G|If you've fallen behind after illness, ask teachers which topics matter most.|Catch up on those first.|P:student
+D|Studying abroad brings new freedoms and new distractions.|Keep a weekly study schedule to stay on track.|P:student
+I|Your thesis supervisor can only help with what you've actually written.|Write something to show them.|P:student
+D|Night classes after work require real commitment.|Make the most of them by reviewing notes the same evening.|P:student,professional
+G|Learning a trade or vocational skill is just as valuable as any degree.|Practise today's technique carefully.|P:student,growth
+D|Apprentices learn on the job and in the classroom.|Review today's on-the-job lessons in your notebook.|P:student,professional
+I|Postgraduate study demands independence. Your phone won't help with that.|Give your research the focus it needs.|P:student
+G|You're allowed to find school hard and still be good at it.|Hard work and ability grow together.|P:student
+D|Retaking a year can feel like a setback. It's also a fresh start.|Use it to build better habits from day one.|P:student
+I|Every learner faces moments of doubt. Keep learning through them.|Doubt fades as understanding grows.|P:student
+D|Summer before university is a good time to build study habits.|Read one introductory chapter this week.|P:student
+G|Exchange students often feel overwhelmed at first. It gets easier.|Focus on one class at a time.|P:student
+D|Mature students bring life experience to their studies.|Use it to connect new ideas to what you already know.|P:student,growth
+I|Distance learning needs self-discipline. This session builds it.|Nobody is watching, which is exactly what makes it count.|P:student
+D|Juggling exams and a part-time job requires careful planning.|Write your shifts and revision slots on the same calendar.|P:student,exam
+G|If your grades dipped, you can bring them back up.|Start with one subject and one good week.|P:student
+I|Studying while caring for others is hard. Be proud of every hour you manage.|This one counts.|P:student
+D|Sports scholarships come with study requirements too.|Give your coursework the same effort as training.|P:student
+G|Learning at your own pace is fine. Just keep moving.|Your pace is valid.|P:student
+D|If you've changed courses, give yourself time to adjust.|Focus on the basics of your new subject first.|P:student
+I|Coming back to study after years away? Your brain still knows how to learn.|Give it some practice.|P:student,growth
+D|Students with long commutes can listen to recorded lectures on the way.|Use earphones and your notes.|P:student
+G|Every student hits a wall at some point. Walls can be climbed.|Find one handhold now.|P:student
+D|If you're repeating a module, focus on what went wrong last time.|Fix that first.|P:student,exam
+I|You might be the first in your family to do this. That's worth being proud of.|Each focused hour adds to what you're building for them and for you.|P:student
+D|Night shifts and morning classes leave little time. Use it well.|A short, focused session is better than none.|P:student
+G|Your learning journey is your own. Don't compare it to others'.|Focus on your next step.|P:student
+D|Late assignments can sometimes be rescued with an honest email.|Send it now, then start working.|P:student
+I|Online learners often study alone. That's when phones are most tempting.|Keep yours out of reach.|P:student
+D|Taking a module you didn't choose? Find one part of it you find interesting.|Start there.|P:student
+G|Your study habits now will help you in every job you ever do.|Build them well.|P:student
+I|Every term brings a fresh chance to do better than the last.|Make this term your best.|P:student
+D|Study at the time of day when you're most alert.|Plan tomorrow's session for that time.|P:student

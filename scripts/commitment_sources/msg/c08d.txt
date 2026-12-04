@@ -1,0 +1,62 @@
+D|Your sales pipeline only moves when you move it.|Follow up with two leads before you open anything else.|P:business
+G|Pricing decisions deserve calm thought, not a rushed guess between scrolls.|Spend twenty minutes on the numbers properly.|P:business
+I|Cold outreach feels awkward; scrolling feels easy. Only one grows the business.|Send three messages now.|P:business
+D|Content marketing works when you create, not when you consume.|Draft one post or article now.|P:business
+G|Your website is often a customer's first impression.|Fix one thing on it today.|P:business
+I|Bookkeeping left for months becomes a mountain. Done weekly, it's a molehill.|Do this week's now.|P:business
+D|Running out of stock costs sales. A quick inventory check prevents it.|Check your stock levels before the weekend.|P:business
+G|Good supplier relationships are built through clear, timely communication.|Reply to that supplier email now.|P:business
+I|Shop owners know quiet hours are a chance to plan, not to scroll.|Use this lull to plan next week's displays or orders.|P:business
+D|Online sellers live by their listings. Better photos and descriptions sell more.|Improve one listing now.|P:business
+G|Consultants are paid for thinking. Thinking needs quiet.|Give your client's problem an uninterrupted hour.|P:business,professional
+I|Creators grow by creating. Watching other creators doesn't count.|Make something today.|P:business
+D|Agency owners juggle many clients. Focus on one at a time.|Pick the client with the nearest deadline.|P:business
+G|Solo founders wear every hat. Choose which one to wear for the next hour.|Then wear only that one.|P:business
+I|Co-founders rely on each other to deliver. Deliver your part.|Your partner is counting on you.|P:business
+D|Fundraising is a numbers game played with preparation.|Update your pitch deck now.|P:business
+G|Running a business can be exhausting. Rest is part of the plan.|Take a real break away from screens.|P:business
+I|Decision fatigue is real. The feed adds hundreds of tiny decisions.|Close it and save your energy for decisions that matter.|P:business
+D|Saying no to the wrong clients makes room for the right ones.|Review your client list honestly.|P:business
+G|Scope creep starts with small favours. Clear agreements prevent it.|Write down what's included in your current project.|P:business,professional
+I|A strong proposal wins work. A rushed one loses it.|Give your next proposal proper attention.|P:business
+D|Contracts protect you and your clients. Read them carefully.|Review that agreement before you sign.|P:business
+G|A newsletter keeps you in touch with customers who already like you.|Write this month's issue now.|P:business
+I|Customer emails answered quickly build loyalty.|Reply to the oldest one waiting in your inbox.|P:business
+D|Reviews matter. Thank happy customers and learn from unhappy ones.|Respond to your latest review now.|P:business
+G|Watching competitors' feeds can make you anxious and reactive.|Focus on serving your own customers well.|P:business
+I|Your business plan is only useful if you look at it.|Open it and check this month's goals.|P:business
+D|A clear weekly business review keeps you on track.|Spend fifteen minutes on it now.|P:business
+G|Small businesses grow through steady improvements.|Make one small improvement today.|P:business
+I|Every hour you spend on your business is an investment in your future.|Invest this hour wisely.|P:business
+D|Track your key numbers: sales, costs, profit.|Look at them now instead of scrolling.|P:business
+G|Your customers' problems are your opportunities.|Think about one problem you could solve better.|P:business
+I|Building a brand takes consistency. So does building focus.|Practise both today.|P:business
+D|Set up systems so routine tasks don't eat your best hours.|Automate or simplify one task this week.|P:business
+G|Your team looks to you for direction. Give them a clear plan.|Write tomorrow's priorities for the team.|P:business
+I|A business owner who scrolls all afternoon pays for it in lost opportunities.|Seize one opportunity now.|P:business
+D|Prepare for slow seasons by planning during busy ones.|Write down three ideas for next quarter.|P:business
+G|Celebrate your business milestones, however small.|Take a moment to note one now.|P:business
+I|Every successful business started with someone choosing focus over distraction.|Choose focus.|P:business
+D|Keep your business goals visible on your desk.|Look at them when you feel the pull of the feed.|P:business
+G|Your passion for your business deserves your best attention.|Give it that now.|P:business
+I|Growth comes from doing the important work consistently.|Do some important work now.|P:business
+D|Separate business planning time from email time.|Each deserves its own focused block.|P:business
+G|Your customers are why you're in business. Focus on serving them well.|Serve one well today.|P:business
+I|The business you want is built in the hours you choose to work on it.|Choose this hour.|P:business
+D|Write a list of tasks that only you can do.|Spend your best hours on those.|P:business
+G|Learning about your industry helps you make better decisions.|Read one useful report or article now.|P:business,growth
+I|Distraction is expensive for business owners. Time really is money.|An hour lost to the feed is an hour no client will ever pay for.|P:business
+D|Follow up on every promising conversation within a day.|Opportunities fade quickly.|P:business
+G|A clear head makes better business decisions.|Step away from the feed and think clearly.|P:business
+I|Your competitors are working right now. Are you?|Get to work.|P:business
+D|Set aside time each week for strategy, not just daily tasks.|Plan your next move now.|P:business
+G|You started your business to build something meaningful.|Spend this time building it.|P:business
+I|Each customer you serve well brings more customers.|Serve them well today.|P:business
+D|Simplify your offer so customers understand it quickly.|Rewrite your main product description now.|P:business
+G|Being your own boss means managing your own focus.|Manage it well today.|P:business
+I|Small daily actions build big businesses.|Take one small action now.|P:business
+D|Review your expenses regularly to stay profitable.|Check this month's spending now.|P:business
+G|Your business is a reflection of your daily habits.|Build habits that help it thrive.|P:business
+I|Scrolling won't solve your business challenges. Focused thinking will.|Think about one challenge now.|P:business
+D|Keep a log of customer questions to improve your offer.|Add today's questions to the log.|P:business
+G|Running a business is a long journey. Pace yourself and stay focused.|Focus on today's priorities.|P:business

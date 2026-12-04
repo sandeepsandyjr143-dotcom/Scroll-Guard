@@ -1,0 +1,60 @@
+G|A low mark on one test says where to focus next, not what you're worth.|Open the paper, find two mistakes, and understand them properly.|P:student,exam
+D|Failing a mock exam now is far cheaper than failing the real one.|Treat it as a map of the gaps you still have time to fill.|P:exam
+I|Group project going badly? Your part can still be excellent.|Control what's yours and let that steady you.|P:student
+G|Falling behind in class feels heavy. Catching up happens one topic at a time.|Pick the earliest topic you're unsure of and start there.|P:student
+D|A teacher's harsh feedback stings for a day and helps for a year.|Read it again tomorrow with calmer eyes.|P:student
+I|Missed a lecture or a deadline? The fix starts with one email.|Send it now and the weight lifts a little.|P:student
+G|Revision feels endless when you look at all of it.|Look at today's page only. That's manageable.|P:exam
+D|Being passed over at work hurts. It doesn't erase what you can do.|Write down what you'd like to be known for, then work towards it.|P:professional
+I|A difficult manager can drain you. The feed drains you a second time.|Rest properly, and plan one step that improves your situation.|P:professional
+G|If you've lost a job, your days can lose their shape.|A simple routine, even a small one, brings some of it back.|P:professional
+D|A mistake at work feels huge on the day and smaller every week after.|Own it, fix what you can, and let the rest settle.|P:professional
+I|A client walked away. Others are still out there.|Use this time to reach out to one new possibility.|P:business
+G|Slow sales months are part of most businesses.|Use the quiet to improve something you never have time for.|P:business
+D|Money worries make the feed feel like an escape. It doesn't change the numbers.|Ten minutes with your figures can calm more than an hour of scrolling.|P:business
+I|Every founder has a week where nothing works.|Pick one small thing you can fix today and fix it.|P:business
+G|Learning plateaus are normal, especially with languages and instruments.|Your skill is consolidating even when it feels stuck.|P:growth
+D|You picked up a new skill and it's harder than you expected.|That's usually a sign you're at the edge of real learning.|P:growth
+I|You've been trying to change for a while and it feels slow.|Slow change is still change, and it tends to last.|P:growth
+G|A sleepless night makes the next day feel grim.|Go easy today and give yourself an early, screen-free evening.|P:sleep
+D|After a few late nights, getting back on track takes a couple of days.|Start tonight and be patient with tomorrow.|P:sleep
+I|Lying awake and frustrated? The phone adds light and noise to the problem.|Keep the lights low and let your body slowly settle.|P:sleep
+G|Your screen time went up this week. That's a number, not a judgement.|Notice what changed and choose one small adjustment.|P:screen_time
+D|A high screen-time day is a reason to reset, not to give up.|Today's numbers can still look different by tonight.|P:screen_time
+I|You broke a session yesterday. Today's session is a clean slate.|What you do in the next few minutes matters more than yesterday.
+G|You ended a session early last time and felt bad afterwards.|This time, give yourself the better feeling.|C:end_session
+D|You've disabled rules before and regretted it.|You already know how this story tends to end.|C:disable_rule
+I|Every time you loosened a limit, it crept up again.|Breaking that pattern starts with leaving it alone today.|C:loosen_rule
+G|You've removed apps from the list before, and they crept back into your day.|Let the list protect you a little longer this time.|C:remove_app
+D|Coming back from a bad week is easier with one firm, kept promise.|This session can be that promise.
+I|You don't need to make up for lost time all at once.|Just stop losing more of it.
+G|It's okay to start small after a setback.|A ten-minute session counts as a fresh start.
+D|Momentum lost can be rebuilt faster than it was first built.|Your skills and habits are still there underneath.
+I|You know the difference between a bad day and a bad life.|This is a bad day. It will pass.
+G|Recovering from a slip is a skill you get better at.|You're getting better at it right now.
+D|The first day back after a break is always the hardest.|Make it through today and tomorrow will be easier.
+I|Your goals are still worth having even after a setback.|Especially after a setback.
+G|You don't have to fix everything today. Just don't make it harder.|Staying off the feed is a good place to start.
+D|A clear plan helps you bounce back faster.|Write one small step for after this session.
+I|You've lost a bit of ground. The feed won't help you regain it.|Focused time will.
+G|You can learn to treat setbacks as part of normal life.|They are, for everyone.
+D|After disappointment, routines help you feel steady.|Return to yours now.
+I|Bad weeks happen to everyone who's trying to grow.|Be one of the people who keeps trying anyway.
+G|You can come back from this. Most people do.|Start by being kind to yourself.
+D|One honest conversation with yourself can reset a whole week.|What do you want the rest of this week to look like?|Q:What do you want the rest of this week to look like?
+I|Fresh starts don't need special dates. Any moment works.|This moment works.
+G|You're allowed to have a slow comeback.|Slow comebacks are often the ones that last.
+D|Breaking a habit is not a single event. It's many small choices over time.|Nobody sees these choices, yet they decide where you end up.
+I|Missing a goal doesn't mean the goal was wrong.|Adjust your approach, not your ambition.
+G|If you need a pause, take a real one away from the screen.|Rest that helps you recover is worth the time.
+D|The urge to scroll after a setback is understandable.|Choose a recovery that leaves you feeling better, not worse.
+I|You've already shown you can stick with things. A setback doesn't erase that.|Remember your earlier successes.
+G|Setbacks can make you wiser about what works for you.|Use what you've learned.
+D|A fresh routine can help after a disruption.|Rebuild yours one small habit at a time.
+I|Even after a slip, you still have the same goals and the same abilities.|A slip changes your mood, not your capability.
+G|You're not alone in finding this hard.|Plenty of people are working on the same thing right now.
+D|Rebuilding a habit is often quicker the second time.|Your brain remembers the path.
+I|When you feel discouraged, look at what you've already achieved.|It's more than you think.
+G|Kindness after a setback makes the next attempt more likely to stick.|Be kind to yourself now.
+D|Getting back on track is a decision you can make in an instant.|No preparation needed, no special date required.
+I|Setbacks are temporary. Your commitment can be permanent.|Recommit now.

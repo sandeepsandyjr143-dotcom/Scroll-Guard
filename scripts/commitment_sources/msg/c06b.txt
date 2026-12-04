@@ -1,0 +1,65 @@
+G|After an argument, the feed can feel like a place to hide.|Give yourself a few quiet minutes instead. Hiding rarely settles anything.
+D|Bad news makes scrolling feel like a way to cope. It often adds more noise.|Step outside, breathe, or talk to someone you trust.
+I|Waiting for results is hard. Refreshing the feed won't make them arrive sooner.|Do something useful while you wait.|P:student,exam,professional
+G|Exam stress is real. Scrolling usually turns it into exam stress plus guilt.|A short revision burst eases both.|P:exam
+D|A looming deadline makes escape tempting. Escape makes the deadline loom larger.|Take one small bite out of the work now.|P:professional,student
+I|You're unwell or tired, and the feed seems like easy rest.|Real rest is lying down with your eyes closed.
+G|Monday feels heavy. Start with the smallest task on your list.|Momentum makes the rest of the day lighter.
+D|Rainy days invite long scrolls.|They also invite reading, cooking and catching up on things you've put off.
+I|Lying awake at night, the phone looks like a solution.|It usually makes sleep further away. Try slow breathing instead.|P:sleep
+G|After a breakup or a falling-out, the feed can keep wounds open.|Give yourself some distance from it for a while.
+D|A rejection letter stings. It's also a normal step on any worthwhile path.|Respond with your next application, not a scroll.|P:professional,student
+I|Plans fell through and the evening feels empty.|Fill it with something you'd choose, not something you'd regret.
+G|Feeling behind your friends is common. The feed makes it feel worse.|Your path doesn't need to match anyone else's.
+D|Homesick or lonely? The feed shows people together, which can sting.|Call someone from home instead.
+I|You put something off, felt guilty, and now want to scroll away the guilt.|Break the loop: do five minutes of the thing.
+G|Perfectionism can make starting feel impossible.|Start badly. You can fix it later.
+D|A harsh comment can echo all day.|Don't go looking for more of them in the feed.
+I|You're frustrated with yourself. That frustration shows you care.|Put the caring into action, not into a scroll.
+G|When everything feels like too much, do one thing.|Then decide whether to do another.
+D|Work went badly today. The feed won't change that, but rest might.|Close the phone and give yourself a proper break.|P:professional
+I|You didn't get the result you wanted. You still have the skills you built.|Build on them.|P:student,exam
+G|It's okay to feel disappointed. It's also okay to keep going.|You can do both.
+D|Feeling stuck often means you need a smaller next step.|Find the smallest one and take it.
+I|If you're scrolling to numb a feeling, the feeling is still waiting afterwards.|Face it gently now.
+G|After a long day, you deserve rest that actually restores you.|A bath, a walk or an early night will do more than a feed.
+D|Being criticised can make you want to disappear into the screen.|Take what's useful from it and leave the rest.
+I|The worst moment of your day doesn't have to define the rest of it.|Choose a better next hour.
+G|Stress shrinks your attention. Kindness to yourself widens it again.|Speak gently to yourself for a moment.
+D|An awkward moment replays in your head. The feed won't erase it.|Everyone has those moments. Let it go.
+I|You're tired of trying. That's when trying matters most.|Try a little longer.
+G|Even on low-energy days, you can keep small promises.|Small is enough today.
+D|Uncertainty is uncomfortable. Scrolling doesn't make it more certain.|Focus on what you can control right now.
+I|Your plans got derailed today. Your values didn't.|Act on your values now.
+G|If you're grieving or struggling, be extra gentle with yourself.|You don't need to be productive. Just don't let the feed take more from you.
+D|Boredom on a long journey is normal. You don't have to fill every minute.|Look out of the window and let your mind wander.
+I|A setback at work doesn't erase your talent.|Use this time to plan your next step.|P:professional,business
+G|Feeling anxious about tomorrow? Write down what's worrying you.|Seeing it on paper often makes it smaller.
+D|After a poor night's sleep, everything feels harder, including the feed.|Keep today simple and get to bed early.|P:sleep
+I|You've had a frustrating conversation. Don't let the feed make it worse.|Take a breath and give yourself some space.
+G|If your plans changed, your goals can still stay the same.|Adjust the route, keep the destination.
+D|Being let down by someone can make you want to withdraw.|Withdraw into rest or a hobby, not a feed.
+I|The feed often makes a bad mood worse, not better.|Try something different this time.
+G|A disappointing day can still end with something good.|Make the last hour count.
+D|Feeling unmotivated? Action often comes before motivation, not after.|Start, and motivation tends to follow.
+I|If things went wrong today, tomorrow is still unwritten.|Prepare for it now.
+G|After hard news, simple routines can be comforting.|Make a cup of tea and do one ordinary task.
+D|Comparison makes you feel small. Your own progress is the better measure.|Look at how far you've come.
+I|A tough moment is not a sign to quit. It's part of the path.|Keep walking.
+G|You can feel frustrated and still be kind to yourself.|Both are allowed.
+D|When a project falls apart, the feed can feel like a refuge.|Refuges are temporary. Your next move matters more.|P:business,professional
+I|Feeling defeated today? Small wins can change that.|Win this session.
+G|Even if nothing else went right today, keeping this session can.|One right thing is a good start.
+D|You can't fix everything tonight. You can rest well and start fresh tomorrow.|Choose rest over scrolling.|P:sleep
+I|You're not behind. You're on your own timeline.|Keep moving along it.
+G|Sometimes the bravest choice is to simply stay with a hard feeling.|You're braver than you think.
+D|When you feel rejected, the feed shows you everyone who seems accepted.|It's an incomplete picture. Step away from it.
+I|A stressful week doesn't need a stressful evening on top.|Protect tonight.
+G|Treat yourself like someone you're responsible for looking after.|What would you tell them to do right now?
+D|Your mood will change. Your choices will stay on the record.|Make one you'll be glad of.
+I|The urge is strongest when you're hurting. Recognise it for what it is.|Be gentle and stay.
+G|You're allowed to rest without earning it.|Just rest in a way that helps.
+D|If you've had a bad day, finishing this session gives you something good.|Take that small win.
+I|You've handled disappointment before. You'll handle this one too.|You know the way through, even if it's slow.
+G|After a hard day, put your phone down and do something kind for yourself.|You deserve kindness more than content.
+D|Getting through difficult moments without escaping builds real confidence.|Build some now.

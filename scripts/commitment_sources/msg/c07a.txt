@@ -1,0 +1,64 @@
+D|Rereading notes feels productive. Testing yourself actually is.|Close the notes and write down everything you remember about one topic.|P:student,exam
+G|Flashcards work best in short, frequent rounds.|Do one round now instead of one round of scrolling.|P:student,exam
+I|One timed past paper teaches more than an evening of highlighting.|Set a timer and try a few questions.|P:exam
+D|Spacing your revision over days beats cramming it into one night.|A short session today makes next week's revision lighter.|P:student,exam
+G|Explaining a topic aloud, as if to a friend, shows what you really know.|Try it with the last thing you studied.|P:student,exam
+D|Work in focused blocks: twenty-five minutes on, five minutes off.|Your break is five minutes, not fifty, and it's away from the feed.|P:student
+I|Your exam won't ask what was trending tonight.|It will ask about the chapter on your desk.|P:exam
+D|Maths improves by doing problems, not by watching someone else do them.|Pick three questions and work through them by hand.|P:student,exam
+G|An essay starts with a messy first paragraph.|Write the messy one now. You can tidy it later.|P:student
+D|Lab reports are easier while the experiment is fresh in your mind.|Write up the method tonight before the details fade.|P:student
+I|Vocabulary sticks with daily review, not weekly marathons.|Ten words now is worth more than fifty next Sunday.|P:student,growth
+G|Mind maps can turn a confusing topic into something you can see.|Sketch one for the topic you're stuck on.|P:student
+D|Coding is learned at the keyboard, not by scrolling through tips.|Open your editor and write a small program.|P:student,growth
+I|Dates and definitions slip away without regular practice.|Quiz yourself for five minutes and see what's stuck.|P:student,exam
+D|The library is quiet for a reason.|Make your corner of it quiet too: phone away, books out.|P:student
+G|Your dorm room has a hundred distractions. Start by removing one.|Put the phone in a drawer and see how much easier it gets.|P:student
+D|Homework done before dinner means an evening that's truly free.|Finish the worksheet first.|P:student
+I|Coursework deadlines arrive faster than they look on the calendar.|A paragraph a day keeps them from becoming a crisis.|P:student
+G|A dissertation is written one section at a time.|Today's section is enough to aim for.|P:student
+D|Group project? Your part done well makes the whole group stronger.|Finish your section before checking anything else.|P:student
+I|Exam nerves are normal. Preparation makes them smaller.|Every focused minute now is one less worry on the day.|P:exam
+D|Practice under exam conditions: no phone, a timer, a quiet room.|The more familiar it feels, the calmer you'll be on the day.|P:exam
+G|You don't need to understand it all today. Just one thing more than yesterday.|Pick that one thing.|P:student
+D|Highlighting everything is the same as highlighting nothing.|Write a one-line summary of each page instead.|P:student
+I|Your teacher can't revise for you. The feed definitely can't.|Only you can do this part.|P:student,exam
+D|Questions at the end of a chapter are there for a reason.|Answer them without looking back. Then check.|P:student
+G|Studying with a friend can help, as long as phones stay in bags.|Agree on a phone-free hour together.|P:student
+D|Reviewing your notes within a day of a lesson helps them stick.|Skim today's notes now while they're fresh.|P:student
+I|The student who revises a little each day usually beats the one who crams.|Be the steady one.|P:student,exam
+D|Mark your mistakes in a different colour and revisit them.|Your mistakes are your best revision guide.|P:student,exam
+G|It's fine to find a subject hard. Hard subjects need more short sessions.|Give it fifteen focused minutes now.|P:student
+D|Write a list of topics and tick them off as you revise.|Seeing ticks pile up is motivating.|P:exam
+I|You know which subject you're avoiding. Start with that one.|It'll feel lighter once you've begun.|P:student,exam
+D|Read the question carefully before you answer it.|Practise doing that now with a past paper.|P:exam
+G|Short breaks help your brain absorb what you've learned.|Make sure your break is restful, not another screen.|P:student
+D|Notes you make yourself stick better than notes you copy.|Rewrite today's lesson in your own words.|P:student
+I|Every lesson you skip studying becomes a lesson you'll have to cram.|Study it now.|P:student
+D|Use the first ten minutes of a session to plan what you'll cover.|A clear plan stops you drifting to the phone.|P:student
+G|Celebrate small wins: a finished worksheet, a memorised formula.|Small wins build exam confidence.|P:student,exam
+D|Timed practice builds speed as well as accuracy.|Try one question against the clock now.|P:exam
+I|Your grades are built in evenings like this one.|Make tonight count.|P:student
+D|Re-do problems you got wrong without looking at the answer.|That's where real learning happens.|P:student,exam
+G|Learning is uncomfortable sometimes. That's how you know it's working.|Stay with the discomfort a little longer.|P:student
+D|Summarise a whole topic on one side of paper.|If it doesn't fit, you've found what to focus on.|P:exam
+I|Being prepared feels much better than hoping for the best.|Pick the topic you'd least like to see on the paper and start there.|P:exam
+D|Diagrams help with biology, physics and geography.|Draw one from memory and check it.|P:student
+G|You can make a hard topic easier by breaking it into small questions.|Answer the first small question now.|P:student
+D|Reading ahead before a lesson makes the lesson easier to follow.|Skim tomorrow's chapter for ten minutes.|P:student
+I|Every revision session is a gift to your exam-day self.|Give them a generous one.|P:exam
+D|Ask yourself "why" after every fact you learn.|Understanding sticks longer than memorising.|P:student
+G|Your brain needs sleep to store what you've studied.|Stop in time for a proper night's rest.|P:student,exam,sleep
+D|Practise writing essay plans quickly.|A good plan makes the essay far easier to write.|P:student,exam
+I|Your phone can wait until your homework is done.|Your grades can't wait until your phone is done.|P:student
+D|Turn your notes into questions, then answer them later.|Self-testing is powerful revision.|P:student,exam
+G|Reward yourself after finishing a topic, not before.|Earned breaks feel better.|P:student
+D|Teaching a younger sibling or friend can help you learn too.|Explain something you've studied today.|P:student
+I|You're not too far behind to catch up. You just need to start.|Choose the oldest unfinished topic and give it twenty minutes.|P:student
+D|Mixing different topics in one session can improve your memory.|Alternate two subjects today.|P:student,exam
+G|Studying doesn't have to be perfect. It just has to happen.|A scrappy hour of revision beats a perfect plan you never start.|P:student
+D|Practice questions reveal the gaps in your knowledge.|Find one gap and fill it.|P:exam
+I|The exam room won't have a feed. Get used to focusing without one.|Each phone-free session makes the real exam feel more familiar.|P:exam
+D|Write key formulas on cards and carry them with you.|Glance at them instead of your phone.|P:student,exam
+G|You've learned harder things than this before.|You'll learn this too.|P:student
+D|Revisit older topics briefly so they don't fade.|A quick review keeps them fresh.|P:student,exam

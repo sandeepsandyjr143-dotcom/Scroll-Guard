@@ -1,0 +1,60 @@
+D|You told a friend you'd finish this today. Admitting you didn't will sting.|Make the conversation an easy one.
+G|Accountability can be gentle, like a friend asking "how did it go?"|Picture giving them a good answer.
+I|You were happy to announce your goal. Be just as willing to keep it.|Announcements are free. Follow-through is the real thing.
+D|Your study partner is counting on you being ready for tomorrow.|Your preparation affects more than just you.|P:student,exam
+G|Lying in bed with a feed is how many good nights quietly disappear.|You promised yourself proper sleep. Keep that promise tonight.|P:sleep
+D|On the bus, in a queue, in a waiting room: that's where rules get tested.|Tested and kept is how a rule becomes a habit.
+I|The kitchen counter, the sofa, the pillow: the phone follows you everywhere.|Your rule is the one thing that doesn't move.
+D|You charged your phone outside the bedroom so mornings would start better.|Don't undo that plan from under the covers.|P:sleep
+G|Your environment is helping you. The urge is the only thing working against it.|Let the environment win.
+D|Keeping a streak alive is easier than restarting one.|Protect what you've already built.
+I|You've kept this up for days. Is today really the day to drop it?|A streak survives on ordinary days like this.
+D|"I'm someone who finishes what I start." Say it, then act like it.|Identity statements only stick when actions back them up.
+G|You don't have to be perfect. You just need to be mostly consistent.|Mostly consistent includes this session.
+D|You picked a specific time for this. Specific beats vague every time.|Your plan was specific. Your follow-through can be too.
+I|You told your parents you'd be done by dinner. The feed won't get you there.|Keep your word to them too.|P:student
+D|Your manager won't see this choice. Your results will.|Let your results show the commitment.|P:professional
+G|A promise to rest properly is still a promise.|Screens before bed break it quietly.|P:sleep
+D|You set your phone to greyscale to make it less appealing.|That was a smart decision. Trust it.|P:screen_time
+I|You deleted the shortcut from your home screen. Don't go looking for it.|The extra effort was the point.|P:screen_time
+D|Your accountability buddy will ask tomorrow. What do you want to tell them?|Give yourself something good to report.
+G|If you've told someone your goal, they're quietly cheering for you.|Don't let them down quietly either.
+D|A deadline set by yourself deserves the respect of one set by anyone else.|Treat this one seriously.
+I|The client, the teacher, the friend: they trust that your word means something.|That trust starts with how you treat promises to yourself.
+D|You've arranged your desk, your notes and your time for this.|Don't waste all that setup on a scroll.|P:student,professional
+G|Phone face down, notifications off, session on. You've done the hard setup.|Now simply let it run.
+D|You put an elastic band around your phone as a reminder to pause.|This is the pause. Respect it.
+I|You know which apps catch you. You named them yourself.|Naming them was brave. Keeping them blocked is the next step.
+D|Some promises are kept in big moments. Most are kept in small ones like this.|Small ones count fully.
+G|It's okay to lean on your plan when your willpower feels thin.|That's exactly what plans are for.
+D|Every time you keep a promise to yourself, the next one costs less effort.|Lower the price of tomorrow's discipline.
+I|You promised yourself the evening would be screen-light.|The evening isn't over. Keep it light.|P:screen_time,sleep
+D|You promised to call home this week. Do it instead of opening the feed.|Phone calls with people you love never felt like wasted time.
+G|Promises can be small. "Just finish this page" is a perfectly good one.|Make it, then keep it.
+D|Your training plan says run today. Your feed says sit still.|Your training plan knows you better.
+I|You made a plan with your future in mind. The feed only has the present in mind.|Side with your future.
+D|Treat your word like currency. Spend it carefully, then honour it.|Don't let it lose value today.
+G|Consistency feels unremarkable in the moment and remarkable in hindsight.|Have something remarkable to look back on.
+D|You decided "no scrolling during meals". This meal deserves your attention.|Taste it, talk to someone or just sit.
+I|Saying "I'll start tomorrow" is how today gets thrown away.|Today was the plan. Keep it.
+D|Commitment contracts work because breaking them has a cost.|Your cost here is trust in yourself. Keep it intact.
+G|You wanted fewer regrets this month. Here's an easy one to avoid.|Stay with your plan.
+D|Your rule is simple: no feed during work hours. It's work hours.|Simplicity makes it easy to keep.|P:professional
+I|You've made this promise before and broken it. This time can be different.|The difference is what you do in the next few minutes.
+D|Your revision timetable is a promise made by you to you.|Keep the appointment.|P:student,exam
+G|Being accountable to yourself is a form of self-care.|You're looking after the person who made the plan.
+D|If a colleague broke their word this often, you'd stop relying on them.|Be someone you can rely on.|P:professional
+I|You built this streak with effort. One scroll could undo the momentum.|Protect your momentum.
+D|You agreed with yourself on a limit. Agreements have terms.|The terms say not yet.
+G|Every finished session is a small gift to tomorrow's version of you.|Wrap this one up properly.
+D|You moved the app off your home screen. Don't move your rule out of the way too.|Leave both where you put them.
+I|You promised your child, partner or friend more attention tonight.|They'll feel the difference.
+D|The plan you made is reasonable. The urge is not.|Side with the reasonable one.
+G|Kept promises build a calm sort of confidence.|You'll feel it when this session ends.
+D|Commit to finishing the session. Decide about anything else afterwards.|One decision at a time is easier.
+I|Ten minutes of discipline now can save an evening of catching up.|Spend the ten minutes.
+D|You booked this focus time. Treat it as booked.|Booked time isn't available for scrolling.
+G|Quietly keeping your word is a very good habit to have.|No one needs to notice for it to matter.
+D|You know how this goes if you open it. You've seen the ending before.|Choose a different ending.
+I|Your plan made space for rest later. It didn't make space for scrolling now.|Rest when the plan says rest.
+D|Pre-commitment means deciding before temptation arrives.|You did. Now temptation has arrived, right on schedule.

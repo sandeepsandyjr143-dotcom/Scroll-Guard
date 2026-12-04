@@ -1,0 +1,55 @@
+D|Your phone battery recharges overnight. Your lost hours don't.|Spend this hour on something you'd want to keep.
+I|The algorithm gets better at holding you every time you give in.|Make it a little worse at its job today.
+D|If the content were truly useful, you'd be taking notes.|Most of it isn't, and you know that.
+G|It's alright to feel unmotivated. Motivation often follows action.|Start with the smallest possible piece of the task.
+I|Five reels feel like nothing until you count the minutes.|Then they feel like part of your evening went missing.
+D|You'll never feel finished with the feed. You can feel finished with your work.|That second feeling is the one worth chasing.
+D|Late-night scrolling borrows energy from tomorrow morning.|Tomorrow morning would like it back.|P:sleep
+G|Your eyes have been on screens for hours today.|Give them something slower and kinder for a while.|P:screen_time,sleep
+I|Revision doesn't happen in your notifications.|Close them and open the chapter you've been avoiding.|P:student,exam
+D|Clients don't pay for time spent watching other founders.|They pay for what you actually ship.|P:business
+D|Your manager won't see the reels. They will see the missed detail.|Protect the quality of your work right now.|P:professional
+I|If you take this app off the list now, you'll be back in it within a minute.|Leave it on until the session ends.|C:remove_app
+D|Loosening the limit now is like moving the finish line closer mid-race.|Run the race you planned.|C:loosen_rule
+G|The rule felt reasonable when you set it.|It still is. The urge is just loud right now.|C:disable_rule,loosen_rule
+I|Ending early teaches your brain that sessions are optional.|Teach it something better today.|C:end_session
+D|Being busy on your phone feels like being productive. It isn't.|Look at what actually changed in the last ten minutes.
+D|The feed's best trick is making an hour feel like five minutes.|Don't let it pull that trick on you again.
+I|Watching motivational videos is not the same as being motivated.|Close them and do one useful thing.
+G|There's a calmer version of this evening available.|It begins with leaving the phone alone.
+D|Your attention is spread thin across a dozen apps.|Pull it back together and point it at one thing.
+I|You've been interrupted so often today that interruption feels normal.|It doesn't have to be.
+D|If you can't name what you're looking for, you won't find it.|And you'll keep scrolling while you search.
+G|Choosing not to scroll is a quiet act of self-care.|It rarely feels dramatic, but it adds up.
+I|Your future is not built in the comments section.|Step away from arguments you'll never win.
+D|The thing that feels urgent is usually just new.|New and important are rarely the same.
+D|Every refresh is a small bet that something better appeared.|It usually hasn't.
+I|You're scrolling to avoid a feeling. The feeling will wait for you.|Face it now while you're strong.
+G|Slow down. Not everything needs a reaction from you.|Some things can simply pass by.
+D|You don't have to keep up with everything to keep up with life.|Keeping up with your own goals is enough.
+I|Hours on the feed are hours your goals will never see.|Keep this hour away from it.
+D|A cluttered screen often means a cluttered mind.|Clear one, and the other tends to follow.
+G|Notice the relief you feel when you put the phone away.|That relief is worth more than another scroll.
+I|You know that sinking feeling after a lost evening.|Choose a different feeling tonight.
+D|Your work deserves an undivided you.|Divided attention gives divided results.
+D|If an app is deciding your mood, it's deciding too much.|Take that decision back.
+I|You're not taking control by checking. You're giving control away.|Every check hands the next few minutes to whoever posted last.
+G|Choose quiet over noise for the next few minutes.|Quiet is where focus grows.
+D|Your phone is optimised for engagement, not for your wellbeing.|You have to look after the second one yourself.
+D|The work in front of you is real. The feed is a performance.|Spend your time on the real thing.
+I|Every swipe is easier than the last. That's the danger.|Stop before it becomes effortless.
+G|You don't need to win against the urge forever. Just for now.|Now is the only moment that matters.
+D|The task feels big because you're looking at all of it.|Look at the next step only.
+I|What you're about to watch was made to be forgotten.|What you're working on was made to matter.
+D|You can scroll on the bus, in the queue, in the waiting room.|Not in your focus time.
+G|Let the phone rest, and let your mind rest with it.|Both will work better afterwards.
+I|You've had a dozen chances to stop today. This one can be the one you take.|Take it.
+D|A clear decision now saves you a guilty one later.|Decide to stay with your work.
+D|The urge isn't a sign that you need the phone.|It's a sign that the task is asking for effort.
+I|Be honest: nothing in that feed will improve your day.|The next twenty minutes of work quite possibly will.
+G|You don't need to prove anything to the feed.|You only need to show up for yourself.
+D|Each unchecked notification is a small victory for your focus.|Collect a few more.
+I|Every time you open that app during focus, you train yourself to quit.|Train the opposite instead.
+D|The fastest way to feel better about today is to do something useful with it.|Start right now.
+G|Be gentle with yourself, and firm with the urge.|Both can be true at once.
+D|Look at what you'd lose: momentum, focus, time.|Then look at what you'd gain. It's not much.

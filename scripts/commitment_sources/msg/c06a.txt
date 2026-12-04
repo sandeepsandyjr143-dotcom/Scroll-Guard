@@ -1,0 +1,65 @@
+G|Urges rise, peak and fade, usually within a few minutes.|Ride this one out like a wave. It's already on its way down.
+D|The urge feels permanent. It isn't.|Give it ten minutes and see how much smaller it gets.
+I|You've survived every urge you've ever had. This one is no different.|Your track record is perfect.
+G|Hard days are when resilience is built, not when it's tested.|You're building some right now.
+D|A bad morning doesn't have to become a bad day.|Keep this session and turn the day around.
+I|You slipped earlier. That's information, not a verdict.|Use what you learned and carry on.
+G|Be as kind to yourself as you'd be to a friend having a rough day.|Then gently get back to the plan.
+D|Discomfort is not danger. It's just discomfort.|You can sit with it for a few more minutes.
+I|Feeling restless means you're doing something new. Restless is fine.|It passes faster when you stop fighting it.
+G|If today feels heavy, you don't have to carry all of it at once.|Just carry this session.
+D|Progress is rarely a straight line. Dips are part of the shape.|Keep going through the dip.
+I|You've bounced back before. You know how.|Do it again now.
+G|Breathe in for four, hold for four, out for four.|The urge often softens by the third breath.
+D|Stress makes the feed look like relief. It usually isn't.|A short walk or a glass of water helps more.
+I|A tough grade, a rejection, a bad meeting: they all sting.|Scrolling won't heal the sting. Time and action will.
+G|You're allowed to have a hard day and still keep your promises.|Both can happen together.
+D|Resilience isn't never falling. It's getting up a little faster each time.|Get up now.
+I|One wobble doesn't undo a week of progress.|Unless you let it. Don't.
+G|Tiredness makes everything feel harder, including this.|Be gentle and keep it simple: just stay.
+D|The urge is loudest just before it starts to fade.|You may be at the loudest part right now.
+I|You don't need to feel strong to act strong.|Act now and the feeling may follow.
+G|It's okay if this feels difficult. Difficult isn't impossible.|You're doing it.
+D|Every setback carries a lesson. Find it, then move on.|The feed won't teach you anything about this one.
+I|You can be upset and still choose well.|Feelings don't have to make your decisions.
+G|Loneliness can make the feed feel like company.|A message to a real person often helps more.
+D|Your plan was made for days exactly like this one.|Lean on it.
+I|You're not starting from zero. You're starting from experience.|Use what you know.
+G|Give yourself credit for noticing the urge instead of obeying it.|That pause is the whole skill.
+D|Bad days end. Kept promises stay.|Tomorrow you'll remember the promise more than the mood.
+I|You don't have to feel ready to keep going. You just have to keep going.|Readiness often arrives later.
+G|A slow day of progress is still progress.|Slow is fine.
+D|A setback is an event, not an identity.|What happened earlier doesn't define the next hour.
+I|If you feel like giving up, shrink the goal instead.|Five more minutes is a perfectly good goal.
+G|You're tougher than this urge, even if it doesn't feel that way.|It will pass. You'll still be here.
+D|Feeling overwhelmed? Pick one tiny task and do only that.|Small steps rebuild momentum.
+I|You keep coming back to your goals. That's what resilience looks like.|Keep coming back.
+G|You can't control every feeling, but you can choose your next step.|Choose a kind, useful one.
+D|Setbacks are normal. Staying stuck is optional.|Move a little now.
+I|The person who gets back up is the one who eventually gets there.|Get back up.
+G|Rest is allowed. Scrolling isn't the only form of rest.|Try closing your eyes for a few minutes instead.
+D|A rough patch is a chapter, not the whole book.|Keep writing.
+I|You're learning to sit with discomfort. Few people bother to learn that.|You're ahead of most.
+G|Notice the urge, name it, let it pass.|"There's that urge again." Then carry on.
+D|It's normal to want comfort when things feel hard.|Choose comfort that actually helps: rest, water, a kind word.
+I|Imagine looking back on this day knowing you held steady.|You can make that true.
+G|If you feel low for a while, talking to someone you trust can really help.|You don't have to sort everything out alone.
+D|Mistakes are proof that you're trying.|People who never stumble usually never attempted much.
+I|You've been through harder things than a strong urge.|You'll get through this too.
+G|Recovery from a slip starts with one small, good choice.|This can be it.
+D|Some days you'll win easily. Some days you'll scrape through.|Scraping through still counts.
+I|A setback can be the setup for a comeback.|Start the comeback now.
+G|You're allowed to start again as many times as you need.|Each start is a fresh chance.
+D|Pressure can make you want to escape. The feed is an easy exit.|Stay and handle it a little at a time.
+I|The urge is a passing visitor. You don't have to offer it a seat.|Let it walk on by.
+G|Gentle persistence beats harsh self-criticism.|Keep going kindly.
+D|You can feel anxious and still work on what matters.|Start with something small.
+I|If you've had a bad week, this session is a fresh start in miniature.|Make it a good one.
+G|Small acts of self-control are worth celebrating, especially on hard days.|Celebrate this one when it's done.
+D|Strength isn't the absence of struggle. It's continuing despite it.|Continue.
+I|You've handled unpleasant feelings before without a screen.|You can do it again.
+G|Give yourself permission to find this hard.|Then give yourself credit for staying.
+D|Your ability to bounce back grows each time you use it.|This urge is one more chance to strengthen it.
+I|It's not about never slipping. It's about never staying down.|Stand up again.
+G|You're doing something difficult. That deserves respect.|Respect yourself for it.
+D|Waiting out an urge is a skill. You're practising it.|Practice makes it easier.

@@ -1,0 +1,232 @@
+D|You didn't install MinuteMine to find another way around your limits.|You installed it because you wanted something to change. This is that change.
+I|One more reel. One more excuse. Sound familiar?|The pattern only breaks when you break it.
+D|You made this rule before the distraction arrived. Remember why.|The calm version of you saw this moment coming.
+I|Be honest: is this a break or an escape?|Breaks restore you. Escapes just delay things.
+D|"Just five minutes" has never once been five minutes.|You know how this usually goes.
+I|The feed is not going to run out. Your day will.|There will always be another video. There won't always be today.
+D|You're not missing out on anything important.|You'd be missing out on the work you actually planned.
+I|Checking your phone is not a plan.|It's a habit pretending to be a choice.
+D|Notice the urge. Don't obey it.|Urges are information, not instructions.
+D|How did you feel the last time you scrolled for an hour?|Probably not refreshed. Remember that feeling now.
+I|You already know how this ends.|Tired eyes, lost time and the same unfinished task.
+D|Opening that app won't make the work disappear.|It will still be here, just with less time to do it.
+G|It's normal to want an escape. It's not always helpful.|Pause and choose what actually helps.
+I|That video is not urgent. Your plan is.|Urgency is being faked by an algorithm.
+D|You've tried "just checking" before.|Look at how many hours it has cost you.
+I|Boredom is not an emergency.|You can sit with it. It won't hurt you.
+D|The thing you want to check can wait. The thing you need to do can't.|Get the order right.
+G|You're feeling restless. That's okay.|Restlessness usually passes in a few minutes if you let it.
+I|Every time you give in, the next urge gets louder.|Every time you don't, it gets quieter.
+D|Your phone will be exactly as interesting in an hour.|Your opportunity to focus might not.
+D|Count how many times you've opened that app today.|Is that the number you want?
+I|You aren't relaxing. You're avoiding.|Relaxing feels better afterwards. Avoiding doesn't.
+D|The content you're craving was made to keep you watching.|That's its job. Your job is different.
+G|Notice what you're feeling right now.|Is it boredom, stress or tiredness? Each has a better fix than scrolling.
+I|Infinite scroll has no bottom. Don't go looking for it.|You'll only find more of the same.
+D|You set a limit because the last time didn't end well.|Trust that memory.
+I|This is the exact moment your plan was designed for.|Don't let it fail when it matters most.
+D|Your attention has been on loan all day.|Take some of it back now.
+G|Feeling tempted isn't losing. Giving in every time is a pattern.|You can choose a different pattern.
+I|If it were really important, it would not be in a feed.|Important things don't usually autoplay.
+D|You're not choosing to scroll. You're being pulled.|Choose instead.
+D|Notice how quickly "a quick look" becomes forty minutes.|You've seen it happen.
+I|You don't need another distraction. You need to finish.|Finishing feels better.
+D|Every time you check, you pay a refocusing cost.|It can take several minutes to get back into the task.
+G|Be curious about the urge instead of following it.|What is it really asking for?
+I|The algorithm doesn't care about your exam, job or sleep.|You have to.
+D|Scrolling to feel better rarely works.|Moving, resting or finishing usually does.
+D|You've seen this video before. Maybe not this one, but this kind.|Nothing new is waiting for you there.
+I|There is no amount of scrolling that will make you feel done.|Done comes from finishing.
+D|Is this how you meant to spend this hour?|If not, you can still change it.
+G|You're allowed to want a break. Take a real one.|Stand up, stretch, drink water. Then come back.
+I|Distraction is the most expensive free thing you own.|It's paid for with your time.
+D|The urge says "now". Your plan says "later".|Your plan has a better track record.
+D|You're trading focus for noise.|Is the noise worth it?
+I|The real cost of this app isn't money. It's your attention.|And you've already spent a lot of it today.
+G|It's fine to be tired. Rest. Don't scroll.|Scrolling is not the same as resting.
+D|Ask yourself: what am I avoiding right now?|Naming it usually makes it smaller.
+I|You're not bored. You're avoiding something harder.|Do the harder thing for a few minutes.
+D|Your plan was made by the version of you who saw the bigger picture.|Listen to them.
+D|Ending the session now means starting over later.|Starting over is harder than staying.|C:end_session
+I|Weakening this rule now is exactly what it was made to prevent.|Keep it as it is.|C:loosen_rule,disable_rule
+D|Taking this app off the list now defeats the point of the list.|It's there for moments like this.|C:remove_app
+G|Let the rule do its job a little longer.|You can review it when you're calm.|C:loosen_rule,disable_rule
+I|Turning the rule off in the middle of an urge is the urge talking.|Don't let it make the decision.|C:disable_rule
+D|You'll find a better time to review your rules than right now.|Right now is the hardest time to judge.|C:loosen_rule
+I|Stopping the session halfway is still stopping.|Finish the commitment you made.|C:end_session
+D|If you remove this app now, what will the next excuse be?|Hold the line.|C:remove_app
+G|Your rule exists to protect your time. Let it.|You set it with care. Trust that care.|C:disable_rule
+D|Don't negotiate with your distractions.|They always win the argument.
+I|You know the difference between a choice and a craving.|This is a craving.
+D|Doomscrolling won't fix your mood.|It usually makes it worse.
+G|Notice your breathing. Notice your hands.|A pause can be enough to change your mind.
+I|The world won't end if you don't check your phone.|But your focus might, if you do.
+D|You've already had plenty of screen time today.|Your eyes and your mind could use a break from it.
+D|This is the moment where habits are made or broken.|Choose which one.
+I|Your phone is a tool, not a reward.|Use it for something, not for everything.
+D|Every notification is someone else's priority.|You have your own priorities.
+G|It's okay to feel the pull. You don't have to follow it.|Let it pass like a wave.
+I|You won't remember what you scrolled today.|You will remember whether you finished.
+D|Mindless scrolling is still a choice, just an unconscious one.|Make a conscious one.
+D|You don't need permission to put the phone down.|But you can give it to yourself anyway.
+I|Your time is being harvested. Stop the harvest.|Take your attention back.
+D|Be honest about how long "a minute" will take.|You know your habits better than anyone.
+G|Remind yourself what you were trying to do.|Go back to that.
+I|You're not taking a break. You're breaking your focus.|Those aren't the same thing.
+D|The task will not get easier while you scroll.|It will only get later.
+D|The feed is designed to be endless. You aren't.|Your energy and time have limits.
+I|You keep saying tomorrow. Tomorrow keeps saying the same thing.|Do it today.
+G|This moment of discomfort will pass.|What you do during it is what counts.
+D|What are you hoping to find in there?|Whatever it is, it probably isn't there.
+I|That app is very good at its job: keeping you there.|Be better at yours.
+D|Ten minutes of focus beats an hour of half-attention.|Give your task the ten.
+D|You won't find motivation in a feed.|You'll find it in getting started.
+I|Every time you look away, your work waits.|And it doesn't get any smaller.
+G|There's no shame in feeling distracted.|Just choose to come back.
+D|Your future isn't affected by what you missed online.|It's affected by what you missed doing.
+D|Watching others achieve things is not achieving things.|Your turn is waiting.
+I|Nothing in that app is going to finish your work for you.|Only you can.
+D|You've been here before: open, scroll, regret.|This time, skip to the part where you don't open it.
+G|Give yourself a moment before you decide.|Most urges fade within a few minutes.
+I|You're not out of time. You're out of excuses.|Use the time you have.
+D|The more you check, the less you finish.|That's simple maths.
+D|Your mind isn't tired of the work. It's tired of switching.|Stop switching.
+I|What would you say to a friend doing this right now?|Say it to yourself.
+D|If you stopped every time it got hard, you'd never finish anything.|Keep going through the hard part.
+G|You're more capable than this urge suggests.|Give yourself a chance to prove it.
+I|That app will still be there. Will your focus?|Probably not, if you open it.
+D|The best way out of a craving is through a task.|Get absorbed in the work.
+D|Scrolling is the easy option. That's exactly why it's tempting.|Easy is not always good.
+I|You're spending your best hours on someone else's content.|Spend them on your own.
+G|You're in control here, even if it doesn't feel like it.|This choice proves it.
+D|Distraction feels urgent. It almost never is.|Wait and see. It will fade.
+D|Look at how much time today has already gone.|Make the rest of it count.
+I|You don't have a time problem. You have a focus problem.|And you can fix that right now.
+D|Each check feels small. The total isn't.|Add up your day honestly.
+G|Pause. Breathe. Decide on purpose.|Purpose is the opposite of autopilot.
+I|Your thumb is on autopilot. Take the controls back.|You're the pilot here.
+D|You can feel the urge and still say no.|That's what discipline looks like.
+D|The urge to check usually peaks and then drops.|Ride it out for a few minutes.
+I|You promised yourself this time would be different.|Make it different.
+D|Quick hits of novelty make focus feel harder.|Give your mind a rest from them.
+G|You've done harder things than resisting a feed.|You can do this too.
+I|Endless content, limited life. Do the maths.|Spend your life on purpose.
+D|Opening the app won't solve what you're feeling.|Naming the feeling might.
+D|Your work needs a clear head, not a full feed.|Clear your head by staying.
+I|Scrolling is the fastest way to lose an afternoon.|Don't lose this one.
+G|Small acts of restraint add up to real change.|Saying no once makes the next no a little easier.
+D|Check later. Focus now.|The order makes all the difference.
+D|You don't have to see everything. You have to do something.|Do something.
+I|Every reel you skip is time you get to keep.|Keep this time.
+D|The app's goal is your time. What's your goal?|Make sure yours wins.
+G|You deserve a mind that isn't constantly interrupted.|Protect it now.
+I|Don't confuse being entertained with being fulfilled.|They feel very different afterwards.
+D|One check leads to another. Break the chain at the first link.|Don't open it.
+D|You're not missing anything you won't be able to see later.|Your task can't wait as easily.
+I|You chose this rule. Respect your own decision.|Changing it now would be the easy way out.
+G|Let this be the moment you surprised yourself.|Stay focused instead.
+D|You're tired. The feed will make you more tired.|Real rest looks different.
+D|What will you have to show for the next thirty minutes?|Choose something real.
+I|If you keep doing what you've always done, you'll keep getting the same results.|Do something different now.
+D|Nobody ever looked back and wished they'd scrolled more.|Remember that.
+G|You can return to this urge later and see if it still matters.|Usually it won't.
+I|This is not a reward. It's a detour.|Get back on the main road.
+D|Your goals are quieter than your notifications.|Listen harder.
+D|A distracted mind is a busy mind with nothing to show.|Show something today.
+I|The algorithm learns from your weak moments.|Don't teach it this one.
+G|It's brave to choose the harder, better option.|Be brave right now.
+D|Scrolling doesn't recharge you. Finishing does.|Finish first.
+D|Be careful with the phrase "just a quick look".|It's the most expensive phrase on your phone.
+I|You're not unlucky with time. You're generous with distractions.|Be less generous.
+D|Your task doesn't care how you feel. It still needs doing.|Do it anyway.
+G|You are allowed to say no to yourself.|Kindly, firmly, right now.
+I|It isn't only the phone's fault. The next choice is still yours.|Blame doesn't finish tasks. Decisions do.
+D|You'll feel better after you finish, not after you scroll.|Trust your past experience.
+D|If you're bored, your brain is asking for a challenge.|Give it your real work.
+I|Scrolling now is borrowing time from later.|And later is already busy.
+G|Notice how often you reach for the phone without thinking.|Awareness is the first step.
+D|Every minute in the feed is a minute your plan doesn't get.|Keep your minutes.
+D|You're avoiding discomfort. But avoiding it doesn't make it go away.|Face it now.
+I|Your attention is the product being sold. Don't give it away for free.|Keep it for yourself.
+D|Ask: will this matter tomorrow?|If not, it can wait.
+G|Choose what you'll be glad you chose.|That's usually the harder thing.
+I|The longer you scroll, the harder it is to stop.|Stop before you start.
+D|Be honest: what will you actually gain from this?|A few laughs? Some outrage? Compare that to your goal.
+D|You don't need more information. You need more action.|Act now.
+I|This urge has visited you many times. It never brought anything good.|Send it away.
+G|Changing a habit starts with a single different choice.|Make that choice now.
+D|You've had enough noise for today.|Give yourself some quiet focus.
+D|Every check resets your concentration clock.|Let it run uninterrupted.
+I|Scroll now, stress later. You've seen this movie before.|Change the ending.
+D|You're not missing the news. You're missing your life.|Come back to it.
+G|You can do something kind for your future right now.|Stay focused.
+I|You keep looking for something in that app. It isn't there.|What you need is in your work.
+D|Your brain will adapt to less scrolling. Give it the chance.|It gets easier with practice.
+D|The same old content, the same old regret.|Try something new: finishing.
+I|What's really going on? Tired, stressed, bored?|Treat the cause, not the craving.
+G|You don't have to be perfect. Just don't give in this time.|One time matters.
+D|The best time to stop a habit is in the moment it shows up.|It's here now.
+D|This app made a promise to entertain you. It made no promise to help you.|Your plan did.
+I|Your phone is not the problem. The automatic reaching is.|Notice the reach and stop.
+D|Five minutes in the feed turns into thirty very easily.|Five minutes on your task can turn into thirty too.
+G|You're learning to sit with the urge. That's real growth.|Keep practising.
+I|Don't give your evening away one video at a time.|Keep it whole.
+D|The work you're avoiding is shorter than your scroll will be.|Just do it.
+D|Ask what the urge is protecting you from.|Usually it's just a little discomfort.
+I|There's a reason you set this up. That reason hasn't gone anywhere.|Respect it.
+G|You can feel this way and still keep your plan.|Feelings and actions can be separate.
+D|The more you resist, the stronger you become.|This is a training session.
+D|Your phone is designed to be irresistible. Resisting it is an achievement.|Achieve it now.
+I|You don't need another hit of novelty.|You need the quiet satisfaction of finishing what's in front of you.
+D|Distraction always promises more than it delivers.|Don't fall for the promise.
+G|Let today be the day the habit started to shift.|Shift it now.
+I|You're not on a break. You're in a loop.|Step out of the loop.
+D|Your future self reads your screen-time report.|Give them a better report.
+D|You can't fully focus with one eye on your feed.|Close the feed.
+I|There's always a reason to check. There's always a better reason not to.|Find it.
+G|Whatever you're feeling, it's temporary.|Your choices can be lasting.
+D|You don't owe the internet your attention.|You owe your goals some.
+D|Reality check: the work hasn't moved.|It's waiting for you, exactly where you left it.
+I|Your goals won't compete with a feed. You have to choose.|Choose your goals.
+D|Every check gives your brain a small reward. Don't train it to quit.|Train it to stay.
+G|Change happens in moments like this one.|Make this moment count.
+I|The algorithm only wins if you play.|Don't play right now.
+D|You have exactly as much time as everyone else.|The difference is where it goes.
+D|Hours disappear in that app. You know they do.|Keep this hour.
+I|It's easy to waste a day. It's hard to get one back.|Don't waste this one.
+G|You can choose your attention, even now.|Especially now.
+D|Distraction is a habit. So is focus.|Practise the one you want to keep.
+D|You've seen enough for today.|Let your mind rest from the feed.
+I|You won't scroll your way out of stress.|Act your way out of it.
+D|The urge to check is strongest when the task is hardest.|That's your cue to stay.
+G|Notice that you paused. That's a good sign.|Now choose to stay.
+I|What will the next hour cost you if you open that app?|Probably more than you think.
+D|Your focus is fragile right now. Protect it.|Don't hand it to the feed.
+D|It's not about willpower. It's about choosing again.|Choose again now.
+I|Some things are worth missing. Endless content is one of them.|Nothing in it will be remembered next week.
+D|The feed is loud. Your goals are worth listening to.|Turn down the feed.
+G|Treat this as an experiment: what happens if you stay?|Find out.
+I|You can keep repeating the same day, or change it.|Change it now.
+D|Most of what you'd see is forgettable.|Your work isn't.
+D|You set this time aside for a reason.|That reason still stands.
+I|Scrolling feels like doing something. It isn't.|Do something real.
+G|Let your curiosity go to your work instead.|There's plenty to discover there.
+D|Not now is not never.|You can check later, after you finish.
+D|Your attention is worth more than likes and views.|Spend it on yourself.
+I|You've lost time to this before. Don't lose more today.|The hours you protect now are hours you actually get to live.
+D|The habit is automatic. Your response doesn't have to be.|Respond differently now.
+G|You're doing better than you think. Keep it up.|One more stretch of focus.
+I|Endless entertainment is a trap with comfortable walls.|Walk out of the trap.
+D|Once you start, it's hard to stop. So don't start.|Keep the app closed.
+D|Your focus is your most valuable tool. Keep it sharp.|Distraction dulls it.
+I|What's the real price of this distraction?|Your time, your energy, your progress.
+G|You can do hard things. This is one of them.|Resisting an urge for ten minutes is a skill, and you're practising it.
+D|Ask yourself what you'll gain by staying.|Then stay.
+D|Your mind deserves better than a constant stream of noise.|Give it some peace.
+I|You're not in control when you're scrolling on autopilot.|Take control now.
+D|There is nothing in that feed you need right now.|There is something in your task you do.
+G|Every time you resist, you become stronger.|Get stronger now.
+I|The easiest choice is rarely the best one.|Choose the better one.
+D|Be the person who finishes, not the person who checks.|Finish.
+D|Reality: you'll feel better after you're done.|Get done.
+I|Don't let your attention be stolen by strangers' content.|Keep it for your own life.

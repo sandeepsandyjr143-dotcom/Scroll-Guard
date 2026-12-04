@@ -5,6 +5,10 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import com.scrollguard.TimerState
+import com.scrollguard.motivation.CommitmentMessage
+import com.scrollguard.motivation.CommitmentMessageSelector
+import com.scrollguard.motivation.MotivationRepository
+import com.scrollguard.motivation.OnboardingPreferencesStore
 import com.scrollguard.engine.android.EnforcementCoordinator
 import com.scrollguard.rules.AppRulesRepository
 import com.scrollguard.session.FocusSessionController
@@ -42,7 +46,7 @@ object CommitmentSettings {
 /**
  * Android side of the challenge: bundled library (loaded once, off the main thread), persisted
  * state (survives rotation, process death and reboot), local recent-message history, and
- * profile tags read from Codex's local onboarding store. Nothing leaves the device.
+ * personalization from Codex's onboarding store ("minutemine_onboarding": profile, goals). Nothing leaves the device.
  */
 object CommitmentRepository {
     private const val TAG = "Commitment"
@@ -50,44 +54,21 @@ object CommitmentRepository {
     private const val KEY_STATE = "challenge"
     private const val KEY_RECENT = "recentIds"
     private const val RECENT_LIMIT = 300
-    private const val ASSET_DIR = "commitment"
 
-    /** Codex onboarding contract: StringSet of [Profiles] tags in prefs "mm_onboarding". */
-    const val ONBOARDING_PREFS = "mm_onboarding"
-    const val ONBOARDING_PROFILE_TAGS = "profile_tags"
+    @Volatile private var byId: Map<String, CommitmentMessage> = emptyMap()
 
-    @Volatile private var selector: CommitmentMessageSelector? = null
-    @Volatile private var library: List<CommitmentMessage> = emptyList()
-
-    /** Loads every category file once. Call from a background thread (IO). */
+    /**
+     * The single bundled library (assets/motivation/commitment_messages.jsonl), loaded once through
+     * MotivationRepository. Call from a background thread (IO).
+     */
     fun library(context: Context): List<CommitmentMessage> {
-        selector?.let { return library }
-        synchronized(this) {
-            selector?.let { return library }
-            val am = context.applicationContext.assets
-            val all = ArrayList<CommitmentMessage>()
-            val files = runCatching { am.list(ASSET_DIR)?.filter { it.endsWith(".tsv") }?.sorted() }.getOrNull().orEmpty()
-            for (f in files) {
-                runCatching {
-                    am.open("$ASSET_DIR/$f").bufferedReader(Charsets.UTF_8).use { r ->
-                        val res = CommitmentMessageParser.parse(r.readText(), f)
-                        if (res.errors.isNotEmpty()) Log.w(TAG, "$f: ${res.errors.size} malformed lines skipped")
-                        all += res.messages
-                    }
-                }.onFailure { Log.w(TAG, "Cannot read $f", it) }
-            }
-            library = all
-            selector = CommitmentMessageSelector(all)
-            return all
-        }
+        val lib = MotivationRepository.commitmentLibrary(context.applicationContext)
+        if (byId.size != lib.size) byId = lib.associateBy { it.id }
+        return lib
     }
 
     fun message(context: Context, id: String?): CommitmentMessage? =
-        if (id.isNullOrEmpty()) null else { library(context); selector?.byId(id) }
-
-    fun profiles(context: Context): Set<String> =
-        context.applicationContext.getSharedPreferences(ONBOARDING_PREFS, Context.MODE_PRIVATE)
-            .getStringSet(ONBOARDING_PROFILE_TAGS, emptySet()).orEmpty().filter { it in Profiles.ALL }.toSet()
+        if (id.isNullOrEmpty()) null else { if (byId.isEmpty()) library(context); byId[id] }
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -97,12 +78,22 @@ object CommitmentRepository {
     private fun bootCount(context: Context): Int =
         runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT) }.getOrDefault(-1)
 
+    /**
+     * Selection is delegated to the shared [CommitmentMessageSelector]: context relevance, Codex
+     * onboarding profile/goal tags (OnboardingPreferencesStore), child-safe tone on paired child
+     * devices and cross-session recent-history avoidance. The engine owns per-challenge diversity.
+     */
     private fun picker(context: Context, random: Random): MessagePicker {
-        library(context)
-        val sel = selector!!
-        val profiles = profiles(context)
-        val recent = recent(context)
-        return { ctx, exclude, used -> sel.pick(random, ctx, profiles, exclude, recent, used) }
+        val app = context.applicationContext
+        val lib = library(app)
+        val onboarding = OnboardingPreferencesStore.load(app)
+        val recent = (recent(app) + MotivationRepository.recentCommitmentIds(app)).toSet()
+        val childSafe = com.scrollguard.protection.OwnerReleaseGate.isPairedChild(app)
+        val selector = CommitmentMessageSelector(java.util.Random(random.nextLong()))
+        return { ctx, exclude, used ->
+            selector.selectNext(lib, ctx, onboarding, exclude, used, recent, childSafe)
+                ?.let { PickedMessage(it.id, it.categoryId) }
+        }
     }
 
     /** Current challenge for [operation] (restored after recreation/process death/reboot) or a new one. */
@@ -136,7 +127,16 @@ object CommitmentRepository {
         synchronized(this@CommitmentRepository) {
             val random = Random(System.nanoTime())
             val r = CommitmentChallenge.submit(s, answer, SystemClock.elapsedRealtime(), System.currentTimeMillis(), random,
-                { id -> selector?.byId(id)?.category }, picker(context, random))
+                { id -> message(context, id)?.categoryId }, picker(context, random))
+            save(context, r.first)
+            r
+        }
+    }
+
+    /** Accessible path: see [CommitmentChallenge.acknowledge]. */
+    suspend fun acknowledge(context: Context, s: ChallengeState): Pair<ChallengeState, SubmitResult> = withContext(Dispatchers.IO) {
+        synchronized(this@CommitmentRepository) {
+            val r = CommitmentChallenge.acknowledge(s, SystemClock.elapsedRealtime(), System.currentTimeMillis())
             save(context, r.first)
             r
         }

@@ -1,0 +1,64 @@
+G|Your first job is where your working habits are formed.|Make focused work one of the first habits you build.|P:professional
+D|A new role comes with a learning curve. Scrolling flattens your progress up it.|Spend this hour learning how things work here.|P:professional
+I|Probation periods are short. First impressions last longer.|Show what you can do with this task.|P:professional
+D|Performance reviews look back over months of ordinary days.|Today is one of the days being reviewed.|P:professional
+G|Asking for a raise is easier with clear evidence of your results.|Note down one achievement from this week now.|P:professional
+I|Changing careers takes many quiet hours of preparation.|This could be one of them.|P:professional,growth
+D|A certification course moves forward one module at a time.|Complete today's module before you open anything else.|P:professional,growth
+G|Healthy boundaries protect your energy. So does staying off the feed after work.|Rest properly tonight.|P:professional
+I|Answering work messages late at night trains everyone to expect it.|Set a boundary and keep it.|P:professional
+D|Weekends are for recovery. Endless scrolling rarely recovers anything.|Spend some of today outdoors or with people.|P:professional
+G|Good leaders protect their team's focus as well as their own.|Start by protecting yours.|P:professional
+D|Mentoring someone sharpens your own thinking too.|Prepare for your next mentoring chat now.|P:professional
+I|Cash flow problems don't get better while you scroll.|Check your numbers and chase one unpaid invoice.|P:business
+D|Marketing works through consistent effort, not occasional bursts.|Draft this week's post or email now.|P:business
+G|Your product improves with every customer conversation.|Review recent feedback and pick one improvement.|P:business
+I|Hiring the right person takes careful thought.|Spend this time reviewing applications properly.|P:business
+D|Sending invoices on time keeps your business healthy.|Send any outstanding ones now.|P:business
+G|Tax deadlines are easier with a little preparation each month.|Sort this month's receipts now.|P:business
+I|An investor pitch is won in the preparation, not on the day.|Rehearse your key numbers now.|P:business
+D|Nurses, carers and teachers give a lot during the day.|Protect your rest time from the feed so you can keep giving.|P:professional
+G|Retail and hospitality shifts are tiring. Rest well between them.|Real rest beats a long scroll.|P:professional
+D|Tradespeople take pride in careful work. Bring that care to your paperwork too.|Finish today's quotes and invoices.|P:professional,business
+I|Writers write. Scrolling is reading other people's writing.|Write two hundred words now.|P:professional
+D|Designers need uninterrupted time to explore ideas.|Close the feed and open your sketchbook.|P:professional
+G|Engineers solve hard problems best with long stretches of focus.|Give this problem the next hour.|P:professional
+I|Analysts are valued for clear insight. Insight needs concentration.|Focus on the data in front of you.|P:professional
+D|Legal and financial work needs careful attention to detail.|Avoid interruptions while you review.|P:professional
+G|Accountants know the value of a quiet, focused hour during busy season.|Take one now.|P:professional
+I|Sales targets are met by calls made, not feeds scrolled.|Make your next call.|P:business,professional
+D|Customer support is demanding. Short breaks away from screens help.|Step away briefly, then return refreshed.|P:professional
+G|Building a career takes patience. Each focused day moves you forward.|Move forward today.|P:professional
+I|You've been meaning to update your CV. Now is a good time.|Spend twenty minutes on it.|P:professional
+D|Write a short weekly summary of your achievements.|It helps with reviews and keeps you motivated.|P:professional
+G|A mentor's advice is most useful when you act on it.|Act on one piece of advice today.|P:professional,growth
+I|Your industry is changing. Keep learning to stay ahead.|Read one useful article now.|P:professional,growth
+D|Professional growth comes from deliberate practice.|Practise one skill for twenty minutes.|P:professional,growth
+G|Your workplace relationships matter. Invest in them face to face.|Have a real conversation today.|P:professional
+I|Every project you finish adds to your professional story.|Finish this one well.|P:professional
+D|Respond to important emails before checking social media.|Important things first.|P:professional
+G|Leadership starts with leading yourself.|Lead yourself back to your work.|P:professional
+I|Your business needs you focused, not distracted.|Give it your attention now.|P:business
+D|Set specific hours for checking messages during busy periods.|Protect the rest for deep work.|P:professional
+G|Feeling stuck in your career? Small steps can create new opportunities.|Take one step today.|P:professional,growth
+I|Your best clients came from your best work.|Do your best work now.|P:business
+D|Prepare your weekly plan with your most important goals first.|Schedule them before anything else.|P:professional
+G|Even busy professionals can find time for learning.|Use this session to learn something new.|P:professional,growth
+I|Your career success depends on how you use your attention.|Use it wisely today.|P:professional
+D|Keep your workspace free of unnecessary distractions.|Put your phone in a drawer during focused work.|P:professional
+G|You're building expertise one focused hour at a time.|Add another hour today.|P:professional
+I|The work you're avoiding is probably the work that matters most.|Open it and do the first five minutes, nothing more.|P:professional
+D|Review your goals each month and adjust your plans.|Stay focused on what matters most.|P:professional
+G|Your effort today will show up in your results tomorrow.|Results lag behind effort, so keep going before they show.|P:professional
+I|Entrepreneurs who focus on the right tasks grow faster.|Focus on the right task now.|P:business
+D|Delegating tasks frees up time for important work.|Delegate one task today.|P:business,professional
+G|You can be ambitious and still protect your wellbeing.|Work hard, then rest properly.|P:professional
+I|Your career is too important to leave to chance.|Plan your next step today.|P:professional
+D|Learn from feedback, then apply it to your next project.|Review your latest feedback now.|P:professional
+G|You're making progress in your career, even on slow days.|Keep moving forward.|P:professional
+I|Focused professionals stand out in a distracted world.|Stand out today.|P:professional
+D|Finish your most important task before lunch.|The afternoon will feel lighter.|P:professional
+G|Your professional skills grow with practice and attention.|Pick the skill you use most and do it deliberately well today.|P:professional
+I|Running a business means making the most of every hour.|Ask which task would matter most if today were cut short.|P:business
+D|Prepare thoroughly for important conversations.|Write down your main points now.|P:professional
+G|Your career is a marathon, not a sprint. Pace yourself and stay focused.|Keep going steadily.|P:professional

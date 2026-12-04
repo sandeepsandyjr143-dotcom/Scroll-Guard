@@ -1,0 +1,77 @@
+D|You made a promise to yourself. This is the moment it was made for.|Promises are easy when nothing is tempting you. This is the real test.
+G|Keeping your word to yourself builds a quiet kind of confidence.|Every kept session teaches you that you can rely on you.
+I|If you wouldn't break a promise to a friend, why break one to yourself?|You deserve the same respect you give others.
+D|You set this session up when you were thinking clearly.|Let that clear-headed decision stand.
+D|A commitment that bends every time it's inconvenient isn't a commitment.|Hold it steady through this inconvenient moment.
+G|Self-trust is built in tiny moments exactly like this one.|Add another brick to it now.
+I|The plan was yours. The rule was yours. The choice is still yours.|Choose the version of you who made the plan.
+D|You don't need anyone's permission to keep your promise.|Just keep it.
+G|It's okay that this is hard. That's why you committed in advance.|Commitments exist for the moments when wanting isn't enough.
+D|Ulysses tied himself to the mast because he knew the song was coming.|You set this rule for the same reason. The song is playing now.
+I|Every broken promise to yourself makes the next one easier to break.|Every kept one makes the next one easier to keep.
+D|You can renegotiate your rules later, calmly, with fresh eyes.|Renegotiating in the middle of an urge is just surrendering.
+G|Each completed session is a vote for the person you're becoming.|Identity changes through repeated evidence, and this is evidence.
+D|Your past self trusted your present self with this commitment.|Be worth that trust.
+I|You didn't set a limit so you could cancel it the first time it mattered.|It matters now. Let it work.
+D|Words are cheap. Kept commitments are rare.|Be rare today.
+G|Remember how good it felt to make this decision?|Finishing it feels even better.
+D|Discipline is remembering what you want when it's hard to remember.|Remember why you started this session.
+I|The urge is temporary. Your reputation with yourself is not.|Protect your reputation.
+D|A promise to yourself is still a promise.|Treat it with the seriousness you'd give any other.
+G|Think of this as a small contract signed by you, for you.|Honour the terms for a little longer.
+D|You chose this rule freely. That's exactly why it's worth keeping.|Freely chosen limits are a form of freedom.
+I|If you break this now, you'll know you can be talked out of anything.|Prove to yourself that you can't.
+D|Consistency is the difference between a goal and a wish.|Be consistent for this session.
+G|Your commitments are a gift from your calm self to your tempted self.|Accept the gift.
+D|Trust is built by keeping small promises repeatedly.|This is one of those small promises.
+I|What's your word worth if you won't keep it to yourself?|Make it worth something today.
+D|Following through when it's easy proves nothing.|Following through now proves a lot.
+G|It's fine to feel resistance. Keep the commitment anyway.|Feelings can come along for the ride.
+D|The best commitments are made in advance and kept in the moment.|You made it in advance. Keep it now.
+I|Changing the rule mid-session teaches you that rules are optional.|Teach yourself that they're not.|C:loosen_rule,disable_rule
+D|You promised yourself this time without your phone.|That promise is still on the table.|C:end_session
+G|You picked these apps on purpose. Keep the list until the session ends.|Your earlier judgement was made calmly, and it was sound.|C:remove_app
+I|Disabling this rule now breaks it exactly when it was meant to hold.|A rule that only works on easy days isn't doing its job.|C:disable_rule
+D|Loosening a limit while you're tempted is like changing the rules mid-game.|Play by the rules you set.|C:loosen_rule
+G|If you still want to change this rule tomorrow, you can.|Give it one calm night before deciding.|C:loosen_rule,disable_rule
+D|Ending the session now turns a commitment into a suggestion.|Keep it a commitment.|C:end_session
+I|Removing this app from the session is a quiet way of breaking your word.|Keep your word.|C:remove_app
+D|Commitment is choosing the same thing again when it's no longer exciting.|Choose it again now.
+G|You're practising being someone you can count on.|Reliability is a skill, and skills grow with repetition.
+D|There's dignity in keeping a promise nobody else knows about.|This one is between you and you.
+I|You'll respect yourself more for staying than for leaving.|Earn your own respect.
+D|Your goals depend on promises you keep in boring moments.|This is a boring moment. Keep the promise.
+G|One kept promise can restart a whole streak of good days.|Let this be that promise.
+G|The plan doesn't need you to feel motivated today.|It only needs you to keep showing up, and motivation often follows.
+I|Every time you quit early, you vote for the habit of quitting.|Cast this vote for the habit of finishing instead.
+D|Self-respect isn't a feeling. It's a series of kept promises.|Add one to the series.
+G|You deserve to be someone you can trust.|Become that person in this session.
+D|Your commitment was clear an hour ago. Nothing important has changed.|Only the urge has arrived.
+I|You can be the person who sticks with it, or the person who almost did.|Pick the first.
+D|Doing what you said you'd do is a superpower.|Use yours right now.
+G|You're allowed to keep promises even when they're inconvenient.|That's when they count most.
+D|Small kept commitments become big life changes.|Keep this small one.
+I|The version of you who made this rule is counting on you.|Don't let them down.
+D|You decided. Now you deliver.|Delivery is the part that matters.
+G|Every kept commitment makes the next one feel lighter.|Lighten tomorrow by keeping today's.
+D|Reliability starts with being reliable to yourself.|Be reliable now.
+I|You can't build a life on promises you break.|Build it on the ones you keep.
+D|Your integrity is tested in private moments like this one.|Pass the test.
+G|You're showing yourself that your plans are real.|Keep showing it.
+D|Promises to yourself are the foundation of every achievement.|Strengthen the foundation.
+I|The easiest person to lie to is yourself. Don't.|Be honest about why you want to stop.
+D|Commitments are how your values become actions.|Let this one act.
+G|Gentle firmness: stay, without being hard on yourself.|You can be kind and committed at once.
+D|You didn't set this up to give in at the first sign of boredom.|Boredom isn't a good enough reason.
+I|Keep the promise now, or explain to yourself later why you didn't.|Keeping it is easier.
+D|Your plan is a promise in disguise.|Honour it.
+G|The more promises you keep, the more you believe in yourself.|Believe a little more today.
+D|Holding firm now makes future temptations easier to resist.|You're training for later.
+I|A commitment you only keep when it's easy is just a preference.|Make this one a real commitment.
+D|Respect the boundaries you set for yourself.|They were set with care.
+G|You're building a track record of keeping your word.|Add another entry.
+D|There's strength in finishing what you said you'd finish.|Use that strength now.
+I|Your future depends on whether your promises mean anything.|Make them mean something.
+D|Committed people don't feel more motivated. They just keep going.|Keep going.
+G|Think of the pride you'll feel at the end of this session.|It's waiting for you.
+D|Your rules work only if you follow them when it matters.|It matters now.

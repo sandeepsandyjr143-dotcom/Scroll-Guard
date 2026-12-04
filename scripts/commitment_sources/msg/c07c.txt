@@ -1,0 +1,65 @@
+D|A month before the exam is the perfect time to find your weakest topic.|Spend this session on it while there's still room to improve.|P:exam
+G|One week to go. You don't need to learn everything, just tighten what you know.|Go over your summary sheets calmly.|P:exam
+I|The night before an exam, the feed will keep you up and wind you up.|Light review, an early night, and trust the work you've done.|P:exam,sleep
+D|Exam mornings are for breakfast, a quick look at notes and a calm walk in.|Scrolling adds nerves you don't need.|P:exam
+G|Between two exams, rest and a quick review beat a long scroll.|Reset your mind for the next paper.|P:exam
+I|After an exam, it's tempting to scroll through everyone's reactions.|Let it go. Your next paper deserves your attention.|P:exam
+D|Chemistry equations stick when you write them out again and again.|Balance three equations now from memory.|P:student,exam
+G|History essays need evidence. Learn five key facts for one topic really well.|Specific evidence earns marks.|P:student,exam
+D|Literature exams reward short, well-chosen quotes.|Learn three quotes for one theme tonight.|P:student,exam
+I|Physics derivations make sense when you do them, not when you read them.|Derive one now with the book closed.|P:student,exam
+D|Economics diagrams need labels, arrows and a clear explanation.|Draw one from memory and explain it in two sentences.|P:student,exam
+G|Statistics questions get easier once you know which test to use.|Practise picking the right one on three examples.|P:student,exam
+D|Programming exams test whether you can write code without help.|Write a short function on paper without looking anything up.|P:student,exam
+I|Your art portfolio grows one piece at a time.|Spend this session on a single piece.|P:student
+D|Music exams need daily practice on the hardest bars.|Play the tricky section slowly five times.|P:student,exam
+G|Medical and law entrance tests reward steady, structured practice.|Do one timed set now.|P:exam
+D|Accounting problems need practice until the steps feel automatic.|Work through one full example now.|P:student,exam
+I|In the exam, time per mark matters. Practise pacing now.|Give yourself one minute per mark on a practice question.|P:exam
+D|Use the reading time in an exam to plan, not panic.|Practise planning answers in two minutes each.|P:exam
+G|Showing your working can earn marks even if the final answer is wrong.|Practise writing every step clearly.|P:exam
+D|Know the command words: describe, explain, evaluate, compare.|Each asks for a different kind of answer.|P:exam
+I|The mark scheme tells you exactly what examiners want.|Read one now and compare it with your answer.|P:exam
+D|Know the exam format: how many sections, how long, which question types.|Surprises on the day cost time.|P:exam
+G|Practise writing quickly and clearly under time pressure.|Speed comes with practice.|P:exam
+D|For multiple-choice tests, eliminate wrong answers first.|Practise that on ten questions now.|P:exam
+I|The questions you skip in practice are the ones that will scare you on the day.|Face one of them now.|P:exam
+D|Learn your formulas well enough to write them out without thinking.|Test yourself on them now.|P:exam
+G|Revising with a friend can help, as long as you test each other.|Quiz each other for ten minutes.|P:student,exam
+D|Plan which topics to revise on which days.|A clear plan prevents last-minute panic.|P:exam
+I|Exam stress is easier to handle when you know you've prepared.|Prepare a little more now.|P:exam
+D|Mock exams are rehearsals. Take them seriously and learn from them.|Review your mock paper tonight.|P:exam
+G|Revising in short bursts keeps your mind fresh.|Twenty-five minutes of focus is a good start.|P:exam
+D|Make a list of the topics you're least confident in.|Work through them one by one.|P:exam
+I|Every practice question you do is one less surprise in the exam.|Do another one.|P:exam
+D|Read model answers to see what top marks look like.|Then try writing one yourself.|P:exam
+G|Remember to eat, drink and rest during exam season.|Your brain needs looking after too.|P:exam
+D|Practise answering questions in the order you'll tackle them in the exam.|Decide your strategy now.|P:exam
+I|Last-minute cramming adds stress. Steady revision builds confidence.|Choose confidence.|P:exam
+D|Make sure you know the exam date, time and location.|Check now, then get back to revising.|P:exam
+G|Revision feels endless, but every session moves you forward.|This one counts too.|P:exam
+D|Use colour to organise your notes by topic.|It makes finding information faster later.|P:student
+I|Every exam season ends. The effort you put in shapes how it ends.|Put the effort in now.|P:exam
+D|Learn key terms with clear definitions.|Write down five now and check them.|P:student,exam
+G|Your memory gets better with practice, just like a muscle.|Exercise it now.|P:exam
+D|Read the whole exam paper before you start writing.|Practise doing that with a past paper tonight.|P:exam
+I|The marks you earn in the exam are earned in sessions like this one.|Every question practised now is one you'll recognise later.|P:exam
+D|Set yourself small targets for each revision session.|Hitting them builds momentum.|P:exam
+G|It's fine to feel nervous. Nervous means you care.|Turn that care into preparation.|P:exam
+D|Practise long-answer questions with a strict time limit.|It trains you to write clearly and quickly.|P:exam
+I|You'll walk out of that exam glad you revised tonight.|Picture that relief, then open the next topic.|P:exam
+D|Make sure you understand, not just memorise.|Ask yourself how you'd explain it to a friend.|P:student,exam
+G|Revising the same topic in different ways helps it stick.|Try a diagram, a summary and a quiz.|P:exam
+D|Practise checking your answers in the last five minutes.|It often catches simple mistakes.|P:exam
+I|Exam day comes whether you're ready or not. Be ready.|Readiness is built from evenings exactly like this one.|P:exam
+D|Use past papers to spot topics that come up often.|Focus on those first.|P:exam
+G|Even an hour of focused revision can make a real difference.|Use this hour.|P:exam
+D|Practise writing introductions and conclusions for essays.|They frame your whole answer.|P:exam
+I|The pressure you feel now will turn into pride on results day.|Keep working.|P:exam
+D|Revise with your phone in another room for one full hour.|You'll be surprised how much you get done.|P:exam
+G|Remember why you're studying. Your future self is grateful.|Keep going for them.|P:student,exam
+D|Learning to manage exam stress is a skill for life.|Practise staying calm and focused now.|P:exam
+I|You've worked hard this term. Don't let the last week slip.|Finish strong.|P:exam
+D|Write your answers clearly so examiners can follow your thinking.|Practise neat, logical answers now.|P:exam
+G|Every page of notes you review is a step towards a better grade.|Review one more page.|P:exam
+D|Practise mental maths to save time in exams.|Do a few quick calculations now.|P:exam

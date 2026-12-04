@@ -1,0 +1,60 @@
+D|Video apps queue the next episode with a countdown so you don't have to choose.|Choosing to stop is the one decision they leave to you.
+G|Photo feeds are endless galleries of other people's best moments.|Your own moments are happening off-screen.
+I|Forums and threads can turn one question into an hour of rabbit holes.|Write the question down and come back with a time limit.
+D|Mobile games often use timers that refill only if you come back.|The game will wait. Your goals might not.
+G|Shopping apps send "your cart misses you" reminders for a reason.|Your bank balance won't miss the purchase.
+D|News apps push breaking alerts that rarely need you right away.|Read a summary once a day instead.
+I|Short-video apps serve dozens of clips in the time it takes to read one page.|Read the page.|P:student
+D|Chat apps keep group conversations alive with constant small pings.|Mute the group and catch up when you're free.
+G|Streaming services often hide the "stop" option behind the next episode.|Reaching for it is a small act of independence.
+I|Tutorials and Q-and-A sites can feel productive while the real task waits.|Watching how isn't the same as doing.
+D|Some feeds reward posting at certain times, pulling you back to check results.|Post if you want, then let it go.
+G|Every app on your phone is competing for the same hour.|You decide who gets it, and the answer can be "none of them".
+D|Ask yourself what you came to the app for.|If you can't remember, it's time to leave.|Q:What did you open the phone to do?
+I|The feed would like you to forget your plan for the evening.|What was the plan?|Q:What did you plan to do with this evening?
+G|Think about the last thing you scrolled past.|Can you remember it? Most of it doesn't stick.|Q:Can you recall the last five posts you saw?
+D|What would you do with this hour if the app didn't exist?|That's probably what you actually want to do.|Q:What would you do now if the app were gone?
+I|Imagine the app's makers watching your screen-time report.|They'd be pleased. Would you?|Q:Are you pleased with today's screen time?
+G|How do you usually feel after a long scroll?|Let that answer guide what you do next.|Q:How did you feel after your last long scroll?
+D|Your phone is a tool. Tools are put down when the job is done.|Is there a job right now? If not, put it down.
+I|You can use technology on purpose, or let it use you by default.|Choose on purpose.
+D|Every design trick works less well on someone who knows about it.|You know about it now.
+G|You're not fighting yourself. You're managing a very persuasive product.|That's a fair, reasonable thing to need help with.
+D|Design that keeps you hooked is common. Resisting it is a skill.|You're building the skill right now.
+I|The urge feels like yours, but the app worked hard to plant it.|You don't have to tend it.
+D|Being bored is not a problem the feed needs to solve.|Let boredom lead you somewhere new.
+G|Feeds offer easy entertainment. Your plan offers lasting satisfaction.|Satisfaction lasts longer.
+D|Apps are updated to find new ways to keep your attention.|Your rule is your update.
+I|The app doesn't love you. It loves your screen time.|Give your love and time to people who love you back.
+D|Feeds are made to feel more fun than they are.|Remember how the last long scroll actually felt.
+G|You're in charge of your phone, even when it doesn't feel like it.|This screen is proof you're taking charge.
+D|"Recommended for you" is a sales pitch for your next hour.|You can turn down the pitch.
+I|Your boredom is valuable to someone. Spend it on yourself instead.|Let it lead to something better.
+D|The app's design isn't about your wellbeing. Your choices can be.|Choose for your wellbeing.
+G|Gaming and scrolling can be fun in their place. Their place isn't now.|Save it for your planned free time.
+D|Most apps make it easy to start and hard to stop.|Your rule makes stopping easier.
+I|Your feed is a mirror of your past clicks, not your future goals.|Look towards your goals.
+D|You are the one who decides what your attention is worth.|Value it highly.
+G|There's no shame in needing a tool to manage your phone.|Using one is a smart choice.
+D|The app is strongest when you're tired, bored or anxious.|Recognise those moments and be gentle with yourself.
+I|A product designed by thousands shouldn't run your evening.|You should.
+D|Short-form content is built to be eaten like snacks.|Snacks all day don't make a meal. Feed your mind something real.
+G|When you put the phone down, the feed simply carries on without you.|And you carry on without it.
+D|Apps track your time in them, and so can you.|Look at your numbers and decide what you'd like them to be.|P:screen_time
+I|The design wants you to think one more minute costs nothing.|Add up the minutes and see what they really cost.
+D|Video recommendations often get longer as you settle in.|Stop before they settle you in.
+G|The phone can wait while you do something for yourself.|Nothing in the feed is going anywhere.
+D|Games designed around daily chores can quietly fill your evenings.|Your evenings deserve better than chores for an app.
+I|An app that makes leaving difficult doesn't deserve your loyalty.|Leave when you choose to.
+D|Feeds are designed to feel like rest. They often aren't.|Real rest leaves you refreshed.
+G|You can step back from the feed without stepping back from your friends.|Call, message or meet them directly.
+D|Apps give rewards for every action because rewards keep you acting.|You don't need the reward.
+I|Every scroll is someone else's design deciding your next minute.|Decide it yourself.
+D|Feeds encourage passive watching. Your goals need active doing.|Switch to doing.
+G|Use the phone for what helps, and put it away for what doesn't.|Right now, put it away.
+D|The design makes the app feel essential. It's usually optional.|Treat it as optional today.
+I|You're one decision away from taking back your evening.|The decision is small. The evening is not.
+D|Content is ordered to keep you curious about what's next.|Satisfy your curiosity elsewhere.
+G|Each time you close the app, you're choosing a calmer mind.|Calm is easier to keep than to find again.
+D|Feeds turn short breaks into long ones.|Take your break away from the screen.
+I|The algorithm isn't your friend, but it isn't your boss either.|You're the boss here.

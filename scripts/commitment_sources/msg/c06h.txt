@@ -1,0 +1,60 @@
+G|It's the end of a long week and your reserves are low.|Low reserves call for rest, not a feed that keeps draining them.
+D|End-of-term tiredness makes every distraction look tempting.|You're nearly through. Hold on for the last stretch.|P:student
+I|The last hour of a working day is where focus often collapses.|Finish one more small thing, then log off properly.|P:professional
+G|Late in the day your willpower is thinner. That's normal.|Lean on your rules more than your willpower now.
+D|Three hard days in a row can make the fourth feel impossible.|It isn't. Take it one hour at a time.
+I|You've carried a lot this week. Don't add a heavy evening of scrolling on top.|Put something light and restful there instead.
+G|The finish line feels far away when you're tired.|Look only at the next marker.
+D|Sunday evening dread is common. The feed rarely helps.|Plan Monday's first task and let the dread shrink.
+I|Holidays end, routines restart, and the first days back are bumpy.|Bumpy is fine. Keep moving.
+G|Coming back after illness takes patience.|Ease in gently and keep the phone from filling the gaps.
+D|When your routine breaks, rebuild the smallest piece first.|One fixed habit can anchor the rest.
+I|Travel, guests or a busy schedule can knock you off track.|One kept session is enough to find your footing again.
+G|You don't have to be at your best to do your part.|Doing your part on a tired day counts double.
+D|The middle of a project is where most people quietly give up.|Your project deserves someone who keeps going.|P:professional,business,student
+I|You're tired, and that's exactly when your habits have to do the heavy lifting.|Let this session lift some of the weight.
+G|Rough patches end, often more quietly than they started.|Hold on until yours does.
+D|Exhaustion makes the feed easy and everything else hard.|Rest properly and tomorrow will feel more possible.
+I|Being knocked down isn't the story. Getting up is.|Write the getting-up part now.
+G|A long recovery is still a recovery.|Every day back on track counts.
+D|Big goals have rough weeks built in.|Expect them, and keep going through them.
+I|You're closer to the end of this hard stretch than to its beginning.|The worst of it may already be behind you.
+G|When you're running on empty, protect what little energy you have.|The feed takes more than it gives.
+D|It's in the hard weeks that good habits prove their worth.|Let yours prove it now.
+I|Sticking with it when it's dull or hard is what makes the result yours.|Stick with it.
+G|A slower pace still covers ground.|Slow is fine for today.
+D|When everything feels urgent, pause and choose the one thing that matters.|Do that thing first.
+I|You've faced harder weeks than this and come through.|This one is no different.
+G|Tired doesn't mean defeated.|Rest, then return.
+D|Your future self will remember how you handled this hard week.|Give them a good memory.
+I|Getting through today is enough of a goal for now.|Get through it with your plan intact.
+G|You don't need to be inspired. You just need to keep showing up.|Showing up is already happening.
+D|Consistency during hard times is what builds lasting change.|Be consistent now.
+I|A tough season tests your habits. Passing the test strengthens them.|Pass this one.
+G|You're allowed to slow down without stopping.|Slow and steady still gets there.
+D|Long days need short, kind breaks, not long scrolls.|Take a short, kind break.
+I|Your persistence today is building tomorrow's ease.|Persist now.
+G|Each hard day you get through adds to your confidence.|Add today.
+D|Stay focused on the reasons you started, especially when you're tired.|Your reasons haven't changed.
+I|Hard weeks end. The habits you protect during them last.|Protect yours.
+G|Even small acts of persistence matter when you're worn out.|This one matters.
+D|You can rebuild energy with rest, food and fresh air, not with feeds.|Choose one of those now.
+I|You're writing a story of persistence. Keep adding chapters.|Add today's chapter.
+G|One finished session can make a hard day feel a little better.|It gives the day at least one thing that went to plan.
+D|Holding steady through a difficult week is a real achievement.|Notice it.
+I|The hard part is temporary. The strength you build is not.|You keep the strength long after you've forgotten the urge.
+G|Gentle steps forward are still steps forward.|Nobody is grading the size of your steps today.
+D|Sometimes resilience simply means not making things harder for yourself.|Skip the scroll and make things easier.
+I|You've got through every hard day so far.|Today will be no exception.
+G|You're stronger than this tired moment suggests.|Trust that strength.
+D|Hard moments are where your commitment becomes real.|Make it real now.
+I|Resilience is quiet. It looks like staying.|No speech, no fanfare, just not leaving.
+G|You can rest and still keep your promises.|Rest well, away from the feed.
+D|Endurance grows by doing a little more than you thought you could.|Do a little more now.
+I|Every time you hold on, you get better at holding on.|Hold on now.
+G|You've made it this far today. That's worth something.|Keep going a little further.
+D|Pushing through gently is better than giving up harshly.|Push through gently.
+I|The best comebacks start in moments exactly like this one.|Start yours.
+G|There's a calm strength in simply not giving up.|It doesn't shout, but it carries you a long way.
+D|Your resilience is built in exactly these quiet, difficult minutes.|Use them well.
+I|You'll look back on this week and be glad you held on.|Future you is already grateful for these minutes.

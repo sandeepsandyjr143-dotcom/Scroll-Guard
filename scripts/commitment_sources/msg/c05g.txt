@@ -1,0 +1,65 @@
+D|Bedtime modes that turn the screen grey make late scrolling less appealing.|Colour is part of the hook. Removing it helps.|P:sleep,screen_time
+G|A phone-free zone, like the bedroom or the dinner table, weakens the pull.|Pick one zone and keep it clear.
+I|The feed counts on your phone being within reach. Put it out of reach.|Distance is one of the simplest defences.
+D|Keeping only essential apps on your home screen cuts the cues to check.|Fewer cues, fewer urges.|P:screen_time
+G|An old-fashioned alarm clock keeps the phone out of your bedroom.|Mornings start better without a feed.|P:sleep
+D|Setting specific times for social apps turns compulsion into choice.|Scheduled scrolling is far easier to stop.
+I|If the app had a "you've seen enough" button, would you press it?|This screen is that button.
+D|Charging your phone in another room is a small change with a big effect.|Try it tonight.|P:sleep
+G|Focus modes that silence apps give your attention a protected space.|You've already built one with this session.
+D|Unfollowing accounts that leave you drained makes the feed less sticky.|A smaller, kinder feed has less pull.
+I|Your feed is shaped by what you've watched. Watch less and it loses its grip.|Today's restraint changes tomorrow's feed.
+D|Turning off autoplay in settings removes one of the strongest pulls.|Do it once and benefit every day.|P:screen_time
+G|Reading on paper is free of notifications and recommendations.|A book only moves on when you turn the page.
+D|Putting the phone face down hides the lights designed to catch your eye.|Face down is a small, real defence.
+I|The app wants to be the default way you fill a spare minute.|Choose a new default: a stretch, a sip of water, a deep breath.
+D|Wearing a watch means you don't need the phone to check the time.|Each unneeded unlock is a chance for the feed to grab you.
+G|A phone-free walk shows you how quiet your mind can be.|You might enjoy the quiet more than you expect.
+D|Writing a list of offline activities gives the urge somewhere else to go.|Keep the list near your desk.
+I|Give your hands something else to do: doodle, knit, fiddle with a pen.|Hands busy, phone down.
+D|Telling friends you're taking a break reduces the pressure to reply.|Most people understand completely.
+G|Using a simple phone for a day can feel surprisingly freeing.|Even an afternoon can reset how you think about the feed.
+D|Leaving your phone at home for a short errand is a good experiment.|Notice how little you miss.
+I|The design wants you to feel lost without the phone. You won't be.|Try a few minutes and see.
+D|Using a separate device for work keeps feeds out of focus time.|Separation makes focus easier.|P:professional,student
+G|Studying with the phone in another room makes concentrating easier.|Out of sight helps keep it out of mind.|P:student,exam
+D|An app-free hour before sleep gives your mind time to slow down.|Start that hour now.|P:sleep
+I|The feed is always ready. You can be ready with an alternative.|What's yours?|Q:What could you do instead of scrolling right now?
+D|A short walk resets attention better than another scroll.|Your legs are a reliable alternative.
+G|Calling a friend gives you real connection instead of passive watching.|It's the social part without the feed.
+D|Music without a screen lets your eyes rest.|Put on an album and close your eyes.
+I|A tidy desk, a timer and a closed app are a strong combination.|You already have two of the three.
+D|Turn off badge counts and the app stops nagging you visually.|Fewer red dots, calmer mind.|P:screen_time
+G|You can enjoy the internet on your terms.|This session is you setting those terms.
+D|Using the phone standing up makes long scrolling less comfortable.|Small discomfort can be a useful signal to stop.
+I|Delete one app for a week and see what happens.|You may find you don't miss it at all.|P:screen_time
+D|Feeds are hardest to resist in bed. Make the bed a phone-free place.|Sleep and rest deserve that space.|P:sleep
+G|Taking up a hobby gives your hands and mind something better than a feed.|Pick one and give it ten minutes.
+D|Planning tomorrow before bed leaves less room for late scrolling.|Your mind settles when it knows what's next.|P:sleep
+I|A screen-free morning routine changes how the whole day feels.|Try it tomorrow.
+D|App timers give you a gentle nudge before the feed takes too much.|You're already using a stronger version of that.
+G|Having a book by your bed makes it easier to skip the phone.|Make reading the easier choice.|P:sleep
+D|Scheduling your social media for after work keeps your focus intact.|Social media can wait until the work is done.|P:professional
+I|You don't need to quit the internet. Just stop letting it decide for you.|Decide now.
+D|Removing social apps from your phone and using them on a laptop adds friction.|Friction protects your time.|P:screen_time
+G|A daily screen-time check can be motivating without being harsh.|Look at it kindly and adjust.|P:screen_time
+D|Journalling for five minutes is a calming alternative to scrolling.|Write instead of swipe.
+I|You've seen what the phone does with your free time. Try something else.|Experiment with an evening offline.
+D|Exercise gives your brain a natural lift that lasts longer than a scroll.|Move for ten minutes.
+G|Spending time in nature reminds you there's more than the feed.|Even a park bench works.
+D|Keeping the phone in a bag during meetings makes you more present.|Presence is noticed.|P:professional
+I|The algorithm can't follow you outside. Go there.|Fresh air beats a fresh feed.
+D|Swap your morning scroll for a glass of water and a plan for the day.|A clearer start leads to a clearer day.
+G|Cooking, cleaning or gardening can be calming alternatives to the feed.|Real tasks bring real satisfaction.
+D|A session like this one is a strong tool against design tricks.|Keep using it.
+I|Imagine a week where the feed only gets the time you planned to give it.|That week starts with today.
+D|Leaving notifications off on weekends gives you real rest.|Weekends are for you, not your apps.
+G|Small changes to your phone settings can bring big peace of mind.|Change one setting today.|P:screen_time
+D|Setting a "last scroll" time each evening protects your sleep.|Keep to it tonight.|P:sleep
+I|The best defence against an endless feed is a full life offline.|Fill yours a little more today.
+D|A notepad nearby catches thoughts that would otherwise send you to the phone.|Write it down and stay on task.
+G|You've built a strong defence against the scroll. Keep it up.|Each session makes the next easier.
+D|Take a moment to sit without your phone and notice what you hear.|There's a whole world outside the feed.
+I|You're designing your own environment now. The apps aren't the only designers.|Design for focus.
+D|Set your phone to Do Not Disturb when you sit down to work.|Interruptions cost more than they seem.|P:professional,student
+G|An offline evening once a week can become something you look forward to.|Plan one this week.

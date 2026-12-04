@@ -1,0 +1,63 @@
+D|The email you've been drafting in your head for days takes ten minutes to write.|Write it now and free up the space it's taking.|P:professional
+G|A clean handover at the end of a project earns quiet respect.|Write the summary while the details are fresh.|P:professional
+I|The project nobody else wants might be the one that gets you noticed.|Give it real effort today.|P:professional
+D|Expense claims, timesheets and forms pile up when ignored.|Clear them in one short, focused burst.|P:professional
+G|A thank-you note to a helpful colleague costs two minutes.|It builds goodwill that lasts for years.|P:professional
+I|Your next client is probably someone who saw your good work.|Make today's work worth showing.|P:business
+D|Quotes sent quickly win more jobs than perfect quotes sent late.|Send the one you've been sitting on.|P:business
+G|Pausing to check the brief again can save hours of rework.|Reread it now before you continue.|P:professional
+I|The meeting notes you write today become the decisions people remember.|Write them clearly.|P:professional
+D|A five-minute plan at the start of the day prevents an hour of drifting.|Make your plan now.|P:professional
+G|Learning a colleague's name and role makes every interaction smoother.|Small professional habits add up.|P:professional
+I|Your work has a ripple effect on your team.|Make the ripple a good one today.|P:professional
+D|Keep a running document of ideas for your business.|Add one now instead of scrolling.|P:business
+G|Your expertise took years to build. Protect the hours that keep it sharp.|Spend one on sharpening it.|P:professional,growth
+I|Every hour of focused work is a quiet vote for the career you want.|Cast your vote now.|P:professional
+D|Check your calendar for tomorrow and prepare one thing now.|Tomorrow you'll walk in ready.|P:professional
+G|A good working day leaves you tired in a satisfying way.|Aim for that kind of tired today.|P:professional
+I|You could spend the next hour reading about successful people, or becoming one.|Choose becoming.|P:professional
+D|Your customers notice when your replies are thoughtful.|Write a thoughtful reply to one customer now.|P:business
+G|Steady progress at work is more sustainable than bursts of overtime.|Keep a steady pace today.|P:professional
+I|The skills you practise today become the expertise people pay for later.|Nobody pays for the hours you scrolled through.|P:professional,growth
+D|Spend the first minutes after a break on your top task, not your phone.|Re-entry sets the pace.|P:professional
+G|You're building something valuable in your career, piece by piece.|Add a piece today.|P:professional
+I|Focus is the rarest professional skill. You're developing it now.|Keep developing it.|P:professional
+D|Finish the day by clearing your desk and closing your tabs.|A clean start tomorrow is a gift to yourself.|P:professional
+G|Being dependable at work makes life easier for everyone, including you.|Be dependable today.|P:professional
+I|Your employer hired you for your thinking. Give them some today.|Think deeply about one problem.|P:professional
+D|Plan your hardest meetings for when your energy is highest.|Protect that time from distractions.|P:professional
+G|Small acts of excellence at work get noticed over time.|Do one now.|P:professional
+I|Your business will grow as fast as your focus allows.|Allow it more focus today.|P:business
+D|Unread notifications aren't tasks. Your task list is.|Work from the list.|P:professional
+G|Work you're proud of is a reward in itself.|Create some today.|P:professional
+I|The best professionals manage their attention as carefully as their time.|Manage yours now.|P:professional
+D|Write your work goals where you'll see them every morning.|They'll guide your day.|P:professional
+G|Your career is a long story of small, focused chapters.|Write today's.|P:professional
+I|Imagine your next review: what would you like to be able to say?|Do something now that makes it true.|P:professional
+D|If you work flexible hours, set firm start and end times.|Structure protects focus.|P:professional
+G|Each return to focus after a distraction strengthens the skill of focusing.|Come back to the task now and notice how quickly you settle.|P:professional
+I|Your colleagues are counting on your part of the project.|Don't keep them waiting.|P:professional
+D|If you feel scattered, close every app except the one you need.|A single open window makes the next step obvious.|P:professional
+G|Your workday doesn't have to be perfect to be productive.|Three solid hours beat eight scattered ones.|P:professional
+I|Your time at work is limited. Spend it on work that outlasts the week.|Ask which task will still matter in a month, then start it.|P:professional
+D|Treat your focus like a budget. Spend it on high-value work.|Low-value tasks can have the leftovers at the end of the day.|P:professional
+G|You've handled tough workdays before. This one is no different.|Get through the next task and let the day follow.|P:professional
+I|The habits you build at work shape your career for years.|Today's focus becomes next year's default.|P:professional
+D|A ten-minute tidy of your files can save hours later.|Name, sort and archive what you finished this week.|P:professional
+G|Ending the workday with a sense of progress feels great.|Pick a finish line for today that you can actually reach.|P:professional
+I|Distractions are the silent thieves of professional time.|They never take much at once, which is why they take so much.|P:professional
+D|Set a timer for focused work and stick to it.|When it rings, you'll have something finished to show for it.|P:professional
+G|Your work is worth doing well. Give it your best effort.|Care shows in the small details people rarely mention.|P:professional
+I|The best time to impress at work is when no one asks you to.|Quietly exceeding the brief gets remembered.|P:professional
+D|Plan breaks between tasks so you don't drift in the middle of them.|Stopping at a natural edge makes restarting easier.|P:professional
+G|Your job is one part of your life. Doing it well frees up the rest.|Finish today's work so the evening can be fully yours.|P:professional
+I|Successful people often guard their focus fiercely.|They decline more interruptions than they accept.|P:professional
+D|Keep your goals in mind when choosing what to do next.|The urgent task and the important one are rarely the same.|P:professional
+G|You're capable of excellent work today.|Give one task your full care and see what it becomes.|P:professional
+I|Small distractions at work add up to hours each week.|Win back even one of those hours this week.|P:professional
+D|Make one improvement to your workflow today.|A saved template or a shortcut pays off every week after.|P:professional
+G|Your work can be a source of pride and growth.|Choose one task to do better than last time.|P:professional
+I|In a distracted workplace, sustained focus is what makes people stand out.|Let this hour be visible in what you produce.|P:professional
+D|Write a short note on what you achieved before logging off.|Over a month, those notes become proof of your progress.|P:professional
+G|You're one focused session away from a more satisfying workday.|The session can start the moment you put the phone down.|P:professional
+I|Your work matters, and so does the attention you bring to it.|Bring all of it for the next thirty minutes.|P:professional

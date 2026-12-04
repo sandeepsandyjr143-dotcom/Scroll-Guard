@@ -1,0 +1,61 @@
+D|The first swipe is a choice. The next fifty are mostly momentum.|Stopping before the first one is the easiest stop of all.
+G|Unlocking your phone without a reason is a reflex the design has trained.|Noticing the reflex is the first step in unlearning it.
+I|You reached for the phone before you'd decided to. That's the habit loop.|Pause here and let the decision catch up.
+D|Waiting, boredom and mild stress are the moments feeds feed on.|Have a different response ready for those moments.
+G|Feeling a buzz that never happened shows how trained the checking habit is.|A few phone-free hours help reset it.
+D|Using search instead of the feed lets you find what you need and leave.|Go in with a purpose, come out when it's done.
+I|The feed is a buffet that never closes. You decide when the meal is over.|It's over for now.
+D|Logging out adds a little friction. Friction is your friend here.|Every extra step gives your plan a chance to speak.|P:screen_time
+G|A "watch later" list turns impulse into intention.|Save it, then decide later whether it's really worth your time.
+D|Using a site in a browser is often less sticky than the app.|Small switches can reduce the pull.|P:screen_time
+I|Your rule is friction you added on purpose. The urge wants it gone.|Friction is doing its job right now.|C:disable_rule,loosen_rule
+D|Removing an app from your session gives the feed a clear path back.|Keep the friction where you put it.|C:remove_app
+G|Ending the session hands control back to an engine built to hold you.|Keep control a little longer.|C:end_session
+D|Raising your limit gives the recommendation engine more time to work on you.|It's already very good at its job.|C:loosen_rule
+I|Batching notifications means the app gets your attention on your schedule.|You set the times, not the app.
+D|Notifications switched off mean fewer invitations to drift.|Only keep the ones from people who truly need you.|P:screen_time
+G|When you see the hook clearly, it loses some of its grip.|You're seeing it clearly now.
+D|Many people check their phone dozens of times a day without meaning to.|Each check you skip is a small win.
+I|You weren't looking for anything. The feed found you anyway.|That's the design. Your rule is the answer.
+D|Your thumb knows where the app is before your mind decides.|Moving the icon breaks that automatic path.|P:screen_time
+G|Curiosity is lovely. The feed just hijacks it.|Point your curiosity at a book, a walk or a question.
+D|Every app wants to be the first thing you open in the morning.|Choose what goes first yourself.
+I|The feed is built to be the easiest thing to do. Your goals aren't.|Do the harder, better thing.
+D|Quick dips into the feed can scatter attention for longer than they last.|Protect the next half hour by skipping the dip.
+G|Being aware of the design doesn't make you immune. Rules help.|That's why you have one.
+D|The feed uses your own interests as bait.|Feed those interests directly instead: read, make, learn.
+I|You've seen this pattern a thousand times. Open, swipe, lose time, regret.|Break the pattern by not opening.
+D|The urge to check often comes from the same few triggers each day.|Learn yours, and the urge gets easier to spot.
+G|Replace the scroll with a small ritual: water, stretch, breathe.|Rituals give the habit somewhere else to go.
+D|The app knows which minute you're most likely to give in.|Know it too, and be ready.
+I|You're up against software that improves every week.|Your rules can improve too. Let this one work today.
+D|Tapping "not interested" doesn't stop the feed. Closing it does.|Close it.
+G|An empty moment doesn't need filling.|Let it stay empty for a little while.
+D|Short-form feeds are designed for "just one more".|There's never a "just one" in an infinite list.
+I|A recommendation guesses what will keep you, not what's good for you.|Don't let a guess run your evening.
+D|The design assumes you'll never put the phone down on your own.|Prove the assumption wrong.
+G|Every phone-free minute teaches your brain that quiet is safe.|Give it some practice now.
+D|Leaving the phone in another room weakens the trigger.|Out of sight really does help.
+I|The algorithm learns from your weakest moments. Don't give it this one.|Close the door on it.
+D|Content is ranked by how strongly it grabs, not how well it informs.|Be selective about what you let grab you.
+G|You can enjoy the internet and still keep it in its place.|Its place is outside your focus time.
+D|"Sponsored" posts sit where your attention lingers longest.|Lingering less means fewer of them.
+I|Each refresh is a tiny lottery ticket for your attention.|You don't need to play.
+D|Most feeds don't let you see how long you've been scrolling.|Your rule keeps count for you.
+G|Notice how you feel after scrolling, not just during.|That after-feeling is useful information.
+D|Feeds turn small curiosities into long detours.|Write the question down and look it up later.
+I|You don't owe the algorithm your attention. It owes you nothing either.|Spend your attention where it's valued.
+D|Instant replies are encouraged because they keep you in the app.|Slow replies are perfectly polite.
+G|Feeds are loud. Your own thoughts are quieter but worth hearing.|Listen to them for a few minutes.
+D|The app's job is to keep you. Your job is to live your day.|Do your job.
+I|The design depends on you not noticing the time pass.|You've noticed. That's your advantage.
+D|Recommendations are made in milliseconds. Your choices deserve longer.|Take a moment before you choose.
+G|Each time you resist, the habit loop weakens a little.|Weaken it now.
+D|The feed borrows your attention and rarely gives it back intact.|Keep it intact.
+I|The app counts on you being too tired to resist late at night.|Resist by going to bed.|P:sleep
+D|Phone checks often happen in under a minute but break focus for longer.|Skip this one and keep your focus whole.|P:student,professional
+G|Your feed is curated by code. Your life can be curated by you.|Choose what goes into it.
+D|The algorithm only knows what keeps you scrolling.|You know what makes you happy. Trust that more.
+I|Each mindless scroll trains the habit. Each deliberate stop trains the opposite.|Train the opposite.
+D|An endless feed makes finishing anything else seem harder.|Finish one small task to remind yourself you can.
+G|You're learning to use the phone instead of being used by it.|That's a skill worth practising.

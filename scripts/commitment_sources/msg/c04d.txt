@@ -1,0 +1,60 @@
+D|"If I feel the pull, I'll take three breaths first." You planned for now.|Run the plan exactly as written, then see whether the pull is still there.
+G|An if-then plan is a promise with the hard part already solved.|If the urge comes, then you stay. That's all this moment asks.
+I|You planned for this exact feeling. That's what makes it beatable.|Unplanned urges win. Planned ones usually lose.
+D|People who decide where and when they'll act follow through far more often.|You already decided when. This is when.
+G|You put the phone on the far side of the room for a reason.|Let the distance keep doing its job.
+D|Leaving your gym bag by the door is a promise to your morning self.|This session is the same kind of promise, packed and ready.
+I|You set the alarm across the room so you'd have to get up.|You set this rule so you'd have to stay. Both work only if you don't undo them.
+D|Your plan said "until the timer ends". It didn't say "until I get bored".|Read your own plan back to yourself.
+G|Writing a plan down makes it more real. Following it makes it yours.|Make this one yours.
+D|You chose the apps on this list while you could see the whole day.|Right now you can only see the next scroll.
+I|If you handed this promise to a coach, would they let you quit here?|Coach yourself the same way.
+D|A promise with a time limit is easy to keep: it ends.|This one ends soon. Let it end on schedule.
+G|Picture the timer at zero and you, still on track.|That picture is a few minutes away.
+D|Many people quit at the halfway point, once the novelty has gone.|If you're near the middle, this is the exact spot to hold.
+I|The urge will promise that one quick look won't count.|Every look counts toward the habit you're building, whichever habit it is.
+D|You told yourself "no feeds before lunch". Lunch hasn't happened yet.|Keep the line where you drew it.
+G|You don't need a new plan. The old one is still good.|Trust the version made with a clear head.
+D|You said you'd study until the chapter was done. The chapter isn't done.|Finish the chapter, then decide anything else.|P:student,exam
+I|You promised your team this would be ready.|Your focus now is how that promise gets kept.|P:professional
+D|Your plan for this hour fits on one line. The feed doesn't appear on it.|Stick to the line.
+G|Small, specific promises are the easiest kind to keep.|"Until this session ends" is small and specific.
+D|This isn't the phone against nothing. It's the phone against your plan.|Your plan is the better offer.
+I|Every renegotiation with yourself costs energy you wanted for your work.|Skip the negotiation and get straight to the work.
+D|You signed up for this session. Nobody signed you up.|That ownership is a strength. Use it.
+G|Think of the person who will open this phone when the session ends.|Hand them a finished session instead of a broken one.
+D|If the rule is wrong, it'll still be wrong after the session.|You lose nothing by waiting to fix it.|C:loosen_rule,disable_rule
+I|Pulling apps out of the session one at a time is still ending it.|Leave the list as you made it.|C:remove_app
+D|Ending now means you'll restart later from scratch.|Finishing now means you won't have to.|C:end_session
+G|Your rule doesn't need to be perfect to be worth keeping today.|Refine it at a calm moment later this week.|C:loosen_rule
+D|Turning a rule off is easy. Turning it back on tomorrow is harder.|Leave it on and spare yourself that.|C:disable_rule
+I|Your plan assumed you'd feel exactly like this at some point.|It was built to carry you through this feeling.
+D|You don't need to win the whole week. You need to keep this one session.|One is manageable.
+G|Each time you follow through, it gets a little more automatic.|Today's effort is tomorrow's habit.
+D|Your bag is packed, your notes are out, your session is running.|Everything is set except the decision to stay, and you've already made it.
+I|A promise that only lasts until the first itch was never really made.|Make this one last.
+D|There's a gap between what you intend and what you do.|This moment is where you close it.
+G|Remember the relief of crossing something off your list?|Staying here is how you get that again.
+D|You wrote down three priorities for today. Scrolling wasn't one of them.|Return to the three.
+I|You can't be both the person who sets limits and the person who ignores them.|Choose which one you're practising.
+D|You blocked these apps at your clearest moment, not your weakest.|Respect the clearer judgement.
+G|It's fine to want the phone. It's also fine not to pick it up.|Wanting and doing can stay separate.
+D|Professionals keep commitments they don't feel like keeping.|That's part of what makes them professionals.|P:professional,business
+I|Your exam won't accept "I meant to study" as an answer.|Turn the intention into revision now.|P:exam
+D|You booked this time with yourself the way you'd book a meeting.|Don't cancel on yourself at the last minute.
+G|Notice the urge, name it, and let your plan answer it.|"Not now, I have a session running."
+D|Commitments are easiest to keep in the first and last minutes.|The middle needs you most. Stay for it.
+I|Nobody will audit this promise except you.|Be an honest auditor.
+D|Your future self can't step in and stop you. Only you can, right now.|Step in on their behalf.
+G|One kept promise today makes tomorrow's promises easier to believe.|You're investing in your own credibility.
+D|The plan has a start, a middle and an end. You're past the start.|Don't give up the progress you've already made.
+I|Ask what the version of you who set this rule would say right now.|You already know the answer.
+D|Your calendar says focus. The urge says otherwise.|The calendar was right first.
+G|You're allowed to find this hard and keep going anyway.|Difficulty and progress often arrive together.
+D|Promising yourself something, then keeping it quietly, is a skill few practise.|You're practising it now.
+I|If you let this one slide, the next slide gets easier.|Keep your footing.
+D|Your rule says "not until six". It's not six.|The clock will get there without your help.
+G|You built a plan that protects your evening.|Let it protect you now.
+D|Decisions made in advance remove the need for willpower in the moment.|Lean on the decision, not on willpower.
+I|The urge is betting that you'll fold. Prove it wrong.|Stay where you are.
+D|There's no prize for ending early. There is one for finishing.|Collect it.

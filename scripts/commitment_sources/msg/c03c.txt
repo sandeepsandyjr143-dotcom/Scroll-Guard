@@ -1,0 +1,109 @@
+G|Twenty minutes is enough to call someone you love.|It's also how long a casual scroll lasts. Only one of them will be remembered.
+D|Twenty minutes of practice on an instrument adds up to real music by spring.|Twenty minutes of reels adds up to nothing you can play.
+D|The book on your shelf is still waiting at page one.|The time to read it is hiding in moments exactly like this.
+I|You said you'd start exercising when you found the time.|The time is here. It just looked like a phone break.
+G|A short walk would clear your head better than a feed.|Your legs and your mind would both thank you.
+D|That side project you keep mentioning needs about this much time.|Give it this session and see how far it moves.|P:business,growth
+D|Cooking a proper dinner takes about as long as an evening scroll.|One of them feeds you. The other leaves you hungry and late.
+I|Sleep is the first thing the feed steals.|An extra hour of rest tonight is worth more than anything you'd see.|P:sleep
+G|You could learn ten new words in a language in the time a reel takes.|Small daily lessons become conversations within months.
+D|Tidying one corner of your room takes fifteen minutes.|It changes how the whole space feels. The feed changes nothing.
+D|Writing one page a day becomes a full notebook by the end of the year.|Start the page instead of the scroll.
+I|Every hour on the feed is an hour you didn't practise a skill you claim to want.|Practise it now.
+G|A cup of tea and five quiet minutes can reset an entire afternoon.|Try that instead of the phone.
+D|Solving three practice questions now saves an hour of panic later.|Do the three.|P:student,exam
+D|One client email sent now could be worth more than a week of browsing.|Send it.|P:business,professional
+I|You could be finishing the thing you'll be praised for tomorrow.|Instead you're reaching for the thing nobody will ask about.
+G|Ten minutes of stretching beats any video about stretching.|Stand up now and let your back feel the difference.
+D|Planning tomorrow takes five minutes and saves you an hour of wandering.|Plan it now.
+D|Three handwritten tasks will guide your evening better than notifications.|Write them down, then follow the list instead of the pings.
+I|Each evening you lose to the feed is an evening your friendships don't get.|Reach out to someone real.
+G|Your plants, your pet, your family would happily take some of this time.|They're better company than a feed.
+D|A finished assignment feels better than a hundred likes.|Go and earn that feeling.|P:student
+D|You can review today's notes in the time it takes to check three apps.|Reviewing is the one that helps you remember.|P:student,exam
+I|The people building what you dream of are spending this hour building it.|You could be too.|P:business
+G|Rest that's chosen on purpose is rest that actually works.|Close your eyes for five minutes instead of opening the app.
+D|Updating your CV takes one focused hour.|That hour might change where you work next year.|P:professional
+D|Five minutes of breathing does more for stress than fifty of scrolling.|Try the five.
+I|The feed will take whatever you give it and give nothing back.|Give this time to something that gives back.
+G|There's a slow, pleasant evening waiting behind this focused hour.|Earn it, then enjoy it.
+D|What's one thing you could finish before you'd normally reach for the phone?|Finish that thing.
+D|A twenty-minute nap beats a twenty-minute scroll for energy.|Choose the one your body actually needs.
+I|Your skills stay where they are while you scroll.|Practise and they grow, even in short sessions.
+G|An hour with a good book can feel like a holiday.|An hour with the feed rarely does.
+D|Learning to code, draw or write starts with a single focused session.|This could be that session.|P:growth
+D|Replying properly to one message beats skimming fifty.|Give one person your real attention.
+I|You keep saying you don't have time to cook, read or train.|You do. It's been flowing into the feed.
+G|Half an hour of gardening, painting or tinkering can calm you deeply.|The feed will still be there afterwards, if you even want it.
+D|Every minute in the feed is a minute your notes stay unread.|Read them now while you're here.|P:exam
+D|One focused meeting prep beats three distracted ones.|Prepare properly now.|P:professional
+I|Your best idea this week might come in the boredom you're about to scroll away.|Let yourself be bored for a bit.
+G|Lying down without a screen is real rest.|Give your mind ten quiet minutes.|P:sleep
+D|A short evening routine can improve your sleep more than any app.|Start it now.|P:sleep
+D|Plan your own weekend instead of scrolling through other people's.|It takes about the same time and you get a better weekend.
+I|Your goals are measured in hours invested, not hours watched.|Invest this one.
+G|Writing three things you're grateful for takes two minutes.|It often lifts a mood better than a feed.
+D|Fifteen minutes of revision is better than none.|Fifteen minutes of scrolling is worse than none.|P:student,exam
+D|Pitching one new idea takes an afternoon of focus.|That afternoon is happening right now.|P:business
+I|The hours you give away are the hours your dreams were waiting for.|Give them back to your dreams.
+G|Your body would enjoy a glass of water and a stretch more than a scroll.|Treat it kindly.
+D|Thirty quiet minutes can clear a task you've avoided all week.|Pick that task and give it the next thirty.
+D|One good conversation is worth more than a thousand posts.|Have one today.
+I|You could be learning. You could be resting. You're about to be doing neither.|Choose one of the first two.
+G|Imagine this hour spent on something that makes you smile later.|That's a better use than most screens.
+D|The online course you signed up for has a lesson waiting.|It's roughly the length of this break.|P:growth
+D|Your workspace could be tidier, your inbox smaller, your plan clearer.|Ten minutes on any of those beats the feed.
+I|Hours on the phone today mean hours of catch-up tomorrow.|Catch up today instead.
+G|A long shower, a slow meal, an early night: all better than a late scroll.|Pick one.|P:sleep
+D|Calling a parent or grandparent takes twenty minutes and means a lot to them.|The feed won't notice you're gone.
+D|Practising a presentation once out loud beats reading tips about presentations.|Practise now.|P:professional
+I|You won't find your purpose in someone else's feed.|You find it by spending time on what matters to you.
+G|Some of your favourite memories involved no screens at all.|Make another one.
+D|Learning one formula properly is worth more than skimming ten.|Go deep for this session.|P:exam
+D|Sketch your business idea instead of watching someone else's success story.|A rough page of your own is worth more than their highlight reel.|P:business
+I|The time is there. The excuse is the only thing missing.|You've run out of it.
+G|Your hobby misses you.|It would love some of the time the feed has been taking.
+D|One practice question answered properly beats a video of exam tips.|Answer it, check it, and you'll remember it.|P:exam,student
+D|Preparing tomorrow's clothes, lunch and plan takes ten minutes.|Your morning self will be grateful.
+I|Imagine if the time you've spent scrolling this month went into one skill.|You'd be noticeably better at it by now.
+G|Daydreaming without a screen is a creative act.|Give your mind room to wander.
+D|An hour invested in sleep improves everything you do tomorrow.|Protect your bedtime tonight.|P:sleep
+D|Your future employer cares about your portfolio, not your screen time.|Add to the portfolio now.|P:professional,student
+I|Each hour on the feed is an hour your competitors are training.|Train now.|P:business
+G|A quiet hour of reading is a gift to your mind.|Unwrap it.
+D|Outlining your essay takes twenty minutes and saves you two hours later.|Outline it.|P:student
+D|Spending time with friends in person beats watching them online.|Message them to meet up.
+I|You can't learn anything deeply in thirty-second slices.|Give your learning a real block.
+G|Some things only happen when you put the phone down.|Conversations, ideas, rest. Let them happen.
+D|Learning to cook one new dish takes about the same time as a scroll session.|One of them feeds you.
+D|Five more practice problems would make tomorrow's test easier.|Do five.|P:exam
+I|Hours are the raw material of every achievement you'll ever have.|Don't burn them on noise.
+G|Your mind does its best thinking when it's not being entertained.|Let it think.
+D|Every hour you protect from distraction can go to something you love.|Pick what you love.
+D|A clear desk and a clear mind can be yours in fifteen minutes.|Start clearing.
+I|Your brain is not a storage bin for endless content.|Fill it with things you choose.
+G|Make time for something that feeds your soul today.|The feed won't.
+D|You could finish that report draft in the time you'd spend scrolling.|Finish it.|P:professional
+D|Studying for half an hour each evening adds up to a strong exam result.|This is one of those half-hours.|P:exam,student
+I|You can't get fit, smart or skilled by watching people who are.|Do the thing yourself.
+G|A quiet evening can be more restful than any app.|Try one tonight.|P:sleep,screen_time
+D|Your next opportunity might come from what you learn tonight.|Opportunities favour people who did the reading.
+D|Spend this time on a task you've been putting off.|It's lighter than you remember.
+I|The feed fills your time but empties your day.|Fill it with something meaningful.
+G|Spend a few minutes noticing what's around you.|There's more to see than on the screen.
+D|You could finish a chapter, a set or a sketch in this time.|Choose one.
+D|An hour with your family tonight matters more than an hour online.|Be present with them.
+I|Time spent scrolling is time spent not living your own life.|Live yours.
+G|There's joy in finishing something small.|Find it now.
+D|Working on your goal for twenty minutes beats thinking about it for two hours.|Work on it.
+D|This session could be the one where your project starts to take shape.|Shape it.|P:business,growth
+I|There's no tomorrow version of this hour.|It's now or never.
+G|Every moment off the screen is a chance for something real.|Take this one.
+D|Write down three things you want to do with this hour.|Do the first one.
+D|The skill you want to learn starts with the time you choose to invest.|Invest now.|P:growth
+I|Scrolling doesn't build anything. Effort does.|Build something.
+G|Rest well tonight by switching off earlier.|Your body will appreciate it.|P:sleep
+D|Every focused session gets you closer to your exam goal.|Today's session is one more paper you won't fear.|P:exam
+D|Your best work is waiting for your best attention.|It won't appear while half of you is somewhere else.
+I|An hour scrolled is an hour your goals will never recover.|Recover it by working.
+G|There's more to life than what's on your screen.|Go and find some of it.

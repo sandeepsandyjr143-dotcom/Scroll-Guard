@@ -1,0 +1,61 @@
+D|Geography case studies need names, places and numbers.|Learn the key details for one case study now.|P:student,exam
+G|Biology processes make sense as a sequence of steps.|Write out one process, step by step, from memory.|P:student,exam
+I|Grammar rules in a new language stick when you use them in your own sentences.|Write five sentences using today's rule.|P:student,growth
+D|Philosophy and ethics answers need clear arguments on both sides.|Plan one argument for and one against on today's topic.|P:student,exam
+G|Psychology answers are stronger with a named example and its findings.|Pick one example and summarise it in three lines.|P:student,exam
+D|Computer science theory needs precise definitions.|Write definitions for five key terms and check them.|P:student,exam
+I|Design projects are judged on the process as much as the final product.|Document today's design decisions properly.|P:student
+D|Drama lines stick through repetition out loud.|Run through your scene three times now.|P:student
+G|Debating practice sharpens your thinking and your speaking.|Prepare three points for tomorrow's motion.|P:student
+D|Reading comprehension improves with careful, active reading.|Underline the main point of each paragraph as you go.|P:student
+I|Presentations go better when you've practised them aloud at least twice.|Rehearse yours now instead of scrolling.|P:student
+D|An oral exam rewards students who've practised speaking about their topic.|Talk through your key ideas for five minutes.|P:exam
+G|Research for a dissertation is easier with a clear question.|Refine your question in one sentence.|P:student
+D|Keeping track of your references as you go saves hours at the end.|Add today's sources to your list now.|P:student
+I|Writing in your own words is both honest and better for learning.|Paraphrase a key paragraph you read today.|P:student
+D|Organise your notes into folders by topic.|Ten minutes of sorting saves an hour of searching later.|P:student
+G|A good study planner shows you what's next at a glance.|Fill in tomorrow's plan before you finish tonight.|P:student
+D|Neat handwriting can save marks when examiners struggle to read.|Practise writing one answer clearly and steadily.|P:exam
+I|Spelling key terms correctly matters in many subjects.|Test yourself on ten tricky spellings.|P:student
+D|Timelines help with history, literature and science.|Draw a quick timeline of the topic you're learning.|P:student,exam
+G|Story-based memory tricks can make lists easier to remember.|Make a silly story for a list you need to learn.|P:student,exam
+D|Acronyms help remember steps and sequences.|Create one for today's topic.|P:student,exam
+I|Your science practical write-up is easier with clear headings.|Set up the headings now and fill one in.|P:student
+D|Teachers often hint at what's important. Write those hints down.|Review them before your next test.|P:student,exam
+G|Learning feels better when you see your progress.|Keep a chart of topics you've mastered.|P:student
+D|Annotate your set texts as you read.|Notes in the margin make revision faster later.|P:student
+I|A clear essay structure makes your argument easier to follow.|Practise writing three paragraph topic sentences.|P:student
+D|Use a glossary for each subject with key words and meanings.|Add five new words today.|P:student
+G|Your brain remembers pictures well. Use diagrams and sketches.|Draw one for today's topic.|P:student
+D|Practise sketching graphs from memory for maths and science.|Label the axes and key features.|P:student,exam
+I|Self-explanation is one of the best ways to understand a solution.|Explain each step of an example to yourself.|P:student
+D|Study the examiner's report for common mistakes.|Avoid them in your own answers.|P:exam
+G|Changing study location now and then can refresh your focus.|Try a different quiet spot today.|P:student
+D|Write a brief summary at the end of each study session.|It helps you remember what you covered.|P:student
+I|Practising essay questions under time pressure builds confidence.|Try one now.|P:exam
+D|Use the Feynman method: explain it simply, find the gaps, review, simplify.|Try it with one concept tonight.|P:student
+G|Learning a musical piece takes slow, careful practice first.|Play it slowly before speeding up.|P:student
+D|Revise vocabulary by using it in conversation or writing.|Use three new words today.|P:student,growth
+I|Your project report will be clearer if you plan it first.|Write the outline now.|P:student
+D|Memorise key quotations by writing them out several times.|Write three quotes from memory now.|P:student,exam
+G|Learning feels lighter when you break it into small chunks.|Break today's topic into three parts.|P:student
+D|Practise past questions on topics you find hardest.|That's where the biggest improvements happen.|P:exam
+I|Each topic you finish today makes your exam season calmer.|Pick the one you could wrap up in under an hour.|P:exam
+D|Create a one-page cheat sheet for each topic, even if you can't take it in.|Making it is revision in itself.|P:exam
+G|Practise problem-solving with a pencil and paper, not just reading.|Hands-on practice sticks better.|P:student
+D|Review your feedback and set one target for your next assignment.|Write it on a sticky note.|P:student
+I|A clear, focused hour of study is worth more than three distracted ones.|Make this hour clear and focused.|P:student
+D|Use colour-coded flashcards for different subjects.|It makes mixed revision easier to organise.|P:student,exam
+G|Being curious about your subject makes learning more enjoyable.|Ask yourself one interesting question about it now.|P:student
+D|Check the syllabus to make sure you've covered everything.|Tick off what you've done.|P:exam
+I|Every concept you understand properly saves you hours of memorising.|Understand one now.|P:student
+D|Group similar topics together to see connections.|Connections make learning easier.|P:student
+G|Studying in daylight can feel more energising.|Sit near a window for this session.|P:student
+D|Revise key facts just before sleep and again in the morning.|It helps them stick.|P:student,exam
+I|Top students aren't always the cleverest. Often they're the most consistent.|Be consistent tonight.|P:student
+D|Use a whiteboard to practise equations and diagrams.|It's quick, clean and satisfying.|P:student
+G|Learning to focus is part of your education too.|No timetable lists it, yet every subject depends on it.|P:student
+D|Compare your answers with the mark scheme honestly.|Honest marking helps you improve.|P:exam
+I|Every bit of effort you put in now pays off later.|Keep putting it in.|P:student
+D|Make a list of everything you need to learn before the exam.|Break it into weekly chunks.|P:exam
+G|Studying with background music works for some people. Silence works for others.|Find what helps you focus best.|P:student

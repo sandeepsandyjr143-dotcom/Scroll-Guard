@@ -1,0 +1,61 @@
+D|A phone on the desk during homework pulls your eyes even when it's silent.|Move it to another room and see how much faster you finish.|P:student
+G|Scrolling late on a school night makes the morning feel twice as hard.|Put the phone on charge outside your room tonight.|P:student,sleep
+I|School drama online will still be there tomorrow. Your homework is due first.|Let the group chat argue without you for an hour.|P:student
+D|Peer pressure to stay online is real. So is the pressure of a missed deadline.|Choose which pressure you'd rather face.|P:student
+G|Comparing yourself with filtered photos from classmates is never a fair fight.|You're doing better than the feed makes you feel.|P:student
+I|Your parents hope you'll do well. More importantly, so do you.|Give your own hopes this hour.|P:student
+D|Procrastination often starts with "I'll just check one thing first".|Skip the one thing and start the first question.|P:student
+G|You don't need to feel motivated to open your books.|Motivation often shows up five minutes after you start.|P:student
+I|Curiosity is a superpower. The feed wastes it on trivia.|Point it at the topic you're studying instead.|P:student
+D|That career you dream about starts with the subjects in front of you.|Treat this homework as step one.|P:student
+G|Learning can be enjoyable when you give it your full attention.|Try fifteen distraction-free minutes and notice how it feels.|P:student
+D|Ending your study session now leaves the hardest part for later.|Later always feels busier than now.|C:end_session|P:student,exam
+I|Turning this rule off during revision week is how revision weeks disappear.|Keep it on until the exams are done.|C:disable_rule|P:exam
+G|You can loosen limits after the exams. Right now they're protecting your grades.|Leave them as they are.|C:loosen_rule|P:exam
+D|Removing that app during study time invites it back into every break.|Keep the list complete until you've finished.|C:remove_app|P:student
+I|Your classmates are revising right now too. The focused ones will feel it.|Be one of them.|P:exam
+D|A phone in your pocket during class is a distraction waiting to happen.|Leave it in your bag on silent.|P:student
+G|Study breaks are better spent moving, eating or chatting face to face.|Your brain resets faster without a screen.|P:student
+I|Imagine putting even half your weekly phone time into one subject.|The difference would be huge.|P:student
+D|Concentration often comes more easily with the phone out of the room.|Try it for this session and judge for yourself.|P:student
+G|You're allowed to enjoy your phone after you've done your work.|Work first, then enjoy it guilt-free.|P:student
+D|Night-time notifications can wake you and disrupt your sleep before school.|Switch on Do Not Disturb tonight.|P:student,sleep
+I|Your attention is precious during your school years.|Spend it on learning things you'll keep.|P:student
+D|Short videos make long lessons feel harder to sit through.|Rebuild your focus by studying without breaks for a little longer each day.|P:student
+G|You don't need to reply to every message straight away.|Your friends will still be there after you finish studying.|P:student
+I|The feed won't help you pass, but it could help you fail.|Keep it closed until you're done.|P:student,exam
+D|Learning something new is uncomfortable for a little while, then satisfying.|Push through the uncomfortable part now.|P:student
+G|When studying feels boring, try a different method rather than a different app.|Flashcards, diagrams or practice questions can change the feel.|P:student
+D|Set a timer for focused study, then reward yourself with a short break.|Repeat until the work is done.|P:student
+I|Your schoolwork is your job right now. Do it well.|Professional habits start here.|P:student
+D|Write down why your studies matter to you and keep it near your desk.|Read it when you feel the pull of your phone.|P:student
+G|Tests can feel scary. Preparation is the best way to feel less scared.|Prepare a little more tonight.|P:student,exam
+I|You can't learn while half your mind is on notifications.|Give your full mind to this subject now.|P:student
+D|Use your phone only for school tasks during study time.|If it isn't for school, it can wait.|P:student
+G|If you're feeling overwhelmed by work, talk to a teacher or a parent.|They can help you make a plan.|P:student
+D|Group chats about homework can turn into hours of chatting.|Ask your question, get the answer, and leave.|P:student
+I|Each day you study a little, your future gets a little brighter.|Make today count.|P:student
+D|Studying in bed makes it easier to drift into scrolling or sleep.|Sit at a desk or table instead.|P:student
+G|Learning is easier when you're rested, fed and calm.|Look after yourself while you study.|P:student
+I|The people you admire for their grades used the hours you're about to give away.|Keep those hours.|P:student
+D|Make your study space a phone-free zone.|Your brain will learn to focus there.|P:student
+G|You're not alone in finding studying hard. Everyone finds it hard sometimes.|The difference is mostly who sits back down afterwards.|P:student
+D|Online research is useful, but it's easy to drift.|Write down what you're looking for before you start.|P:student
+I|Your school years shape your options later. Use them well.|Start with this session.|P:student
+D|Set goals for each week of term: a project, a topic, a skill.|Check today's goal and work towards it.|P:student
+G|It's okay to ask for help. Teachers and tutors want you to succeed.|Write down one question for your next lesson.|P:student
+I|Scrolling past midnight on a school night steals tomorrow's focus.|Put the phone down and sleep.|P:student,sleep
+D|Use apps that help you learn, not apps that distract you.|Close the distracting ones now.|P:student
+G|Learning a little each day builds confidence for exams.|Add a little today.|P:student,exam
+D|Plan a reward for finishing your homework.|It gives you something to look forward to.|P:student
+I|The grades you want are within reach if you put in the time.|Put in the time now.|P:student
+D|Keep your school bag organised and ready the night before.|Fewer morning panics, more time to focus.|P:student
+G|Every topic you master makes the next one easier.|Master this one.|P:student
+D|Notice how your mood changes after long scrolling sessions.|Studying often leaves you feeling better.|P:student
+I|Your education opens doors. The feed doesn't.|Choose the doors.|P:student
+D|Before studying, write down three things you want to achieve.|Tick them off as you go.|P:student
+G|Your school friends are probably facing the same challenges.|Support each other offline.|P:student
+D|Make the most of school holidays by mixing rest and study.|A little study each day keeps you sharp.|P:student
+I|You'll never regret the hours you spent learning.|You may regret the hours you scrolled.|P:student
+D|Use quiet moments at school to review notes, not check your phone.|Little moments add up.|P:student
+G|Studying is an investment in yourself. Invest wisely.|Spend this time on it.|P:student
