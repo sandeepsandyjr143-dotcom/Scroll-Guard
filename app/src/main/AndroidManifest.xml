@@ -27,15 +27,9 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- firebase-analytics-ktx (pulled in directly, and transitively by Crashlytics) merges in
-         both of these permissions automatically regardless of the
-         google_analytics_adid_collection_enabled=false meta-data below — that flag only stops
-         the SDK from reading/attaching the advertising ID at runtime, it does not remove the
-         permission declaration itself. ScrollGuard has no advertising use case (this app handles
-         child usage data, where an undeclared/unused ad-ID capability is a real Play Store
-         Data Safety and child-safety-policy liability, not just unnecessary), so both are
-         explicitly stripped from the merged manifest — the documented way to opt out per
-         Firebase's own guidance for apps using Analytics/Crashlytics without ads. -->
+    <!-- No Analytics or Crashlytics SDK is a dependency (BoM: auth + firestore only, DEC04 §8).
+         AD_ID permissions are still stripped defensively so no future transitive dependency can
+         merge them in: this app has no advertising use case and handles child data. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -66,12 +60,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ScrollGuard">
 
-        <!-- Firebase Analytics is pulled in transitively by Crashlytics (a dependency of the
-             crash-reporting SDK), but no product justification for actually collecting general
-             usage-analytics events was ever identified for this app — least of all one that
-             handles child data. Disabling collection entirely (not just the ad-ID) is the
-             minimum-necessary-access choice; Crashlytics's own crash/session data is unaffected,
-             since it doesn't depend on Analytics collection being active. -->
+        <!-- Defensive: no Analytics SDK is present today; these keep collection off if one is
+             ever added transitively. -->
         <!-- DEC04 §8: no Firebase auto-initialization at process start. Remote Family code paths
              initialize it lazily through parental/FirebaseGate. -->
         <provider

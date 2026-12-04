@@ -204,7 +204,7 @@ class SyncEngine(private val context: Context) {
             }
 
             val today = ParentalControlState.todayProvider()
-            // Bounded daily history (≤ 30 finished days) for the parent's Yesterday / 7 / 30-day
+            // Bounded daily history (UsageHistory.RETENTION_DAYS = 7 finished days) for the parent's Yesterday / 7-day
             // views — aggregated totals only, pushed on the existing status cadence (no extra writes).
             val todaySeconds = restrictions.filter { it.consumedEpochDay == today }
                 .associate { it.packageName to it.consumedSeconds }
