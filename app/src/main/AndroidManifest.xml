@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- User-granted special access; one-time Tasks still work approximately when denied. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -98,6 +100,9 @@
             android:label="@string/app_name"
             android:theme="@style/Theme.ScrollGuard" />
 
+        <activity android:name=".onboarding.PersonalizationActivity" android:exported="false" />
+        <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
+
         <activity
             android:name=".AppPickerActivity"
             android:exported="false"
@@ -187,6 +192,17 @@
                      an in-place update during an active session left TimerService dead with no
                      automatic recovery (see docs/audits/reports/UI_AUDIT_PROGRESS.md Part 2, finding #1). -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".tasks.TaskReminderReceiver" android:exported="false" />
+        <receiver android:name=".tasks.TaskRecoveryReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 

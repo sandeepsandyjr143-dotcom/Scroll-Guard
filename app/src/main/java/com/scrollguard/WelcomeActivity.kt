@@ -11,6 +11,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.transition.Fade
 import androidx.transition.TransitionManager
 import com.scrollguard.databinding.ActivityWelcomeBinding
+import com.scrollguard.onboarding.Experience
+import com.scrollguard.onboarding.OnboardingRepository
+import com.scrollguard.onboarding.PersonalizationActivity
 
 class WelcomeActivity : AppCompatActivity() {
 
@@ -23,8 +26,7 @@ class WelcomeActivity : AppCompatActivity() {
                 .getBoolean(KEY_SEEN_WELCOME, false)
 
         fun markSeen(context: Context) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putBoolean(KEY_SEEN_WELCOME, true).apply()
+            OnboardingRepository(context).markComplete()
         }
     }
 
@@ -58,14 +60,14 @@ class WelcomeActivity : AppCompatActivity() {
         binding.btnPrivacyContinue.setOnClickListener { showStep(2) }
 
         binding.cardExpPersonal.setOnClickListener {
-            markSeen(this)
-            startActivity(Intent(this, SetupGuideActivity::class.java))
+            OnboardingRepository(this).selectExperience(Experience.PERSONAL)
+            startActivity(Intent(this, PersonalizationActivity::class.java))
             finish()
         }
 
         binding.cardExpFamily.setOnClickListener {
-            markSeen(this)
-            startActivity(Intent(this, NearbyFamilyActivity::class.java))
+            OnboardingRepository(this).selectExperience(Experience.FAMILY)
+            startActivity(Intent(this, PersonalizationActivity::class.java))
             finish()
         }
 

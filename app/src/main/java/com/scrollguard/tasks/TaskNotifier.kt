@@ -1,0 +1,57 @@
+package com.scrollguard.tasks
+
+import android.Manifest
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.scrollguard.R
+
+/** Attention mode uses a high-importance heads-up channel when Android permits it. */
+class TaskNotifier(private val context: Context) {
+    fun post(task: TaskEntity): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            return false
+        val scheduler = TaskAlarmScheduler(context)
+        scheduler.ensureChannels()
+        val attention = task.modeValue() == ReminderMode.ATTENTION
+        val channel = if (attention) "personal_tasks_attention" else "personal_tasks_gentle"
+        val open = PendingIntent.getActivity(context, 0, Intent(context, TasksActivity::class.java).apply {
+            action = "com.scrollguard.tasks.OPEN"
+            data = Uri.parse("minutemine://task/${task.id}/open")
+            putExtra(EXTRA_OPEN_TASK_ID, task.id)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_minutemine_notif)
+            .setContentTitle(if (attention) "It's time for your task" else "Task reminder")
+            .setContentText(task.title)
+            .setStyle(NotificationCompat.BigTextStyle().bigText("${task.title}\nYou planned this earlier. Give it your attention now."))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setPriority(if (attention) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .addAction(0, "I'll do it now", action(task, TaskReminderReceiver.ACTION_ACK))
+            .addAction(0, "Snooze 5 min", action(task, TaskReminderReceiver.ACTION_SNOOZE_5))
+            .build()
+        return try {
+            NotificationManagerCompat.from(context).notify(task.id.toInt(), notification)
+            true
+        } catch (_: SecurityException) { false }
+    }
+
+    private fun action(task: TaskEntity, action: String): PendingIntent = PendingIntent.getBroadcast(context, 0,
+        Intent(context, TaskReminderReceiver::class.java).apply {
+            this.action = action
+            data = Uri.parse("minutemine://task/${task.id}/$action/${task.scheduleRevision}")
+            putExtra(TaskReminderReceiver.EXTRA_TASK_ID, task.id)
+            putExtra(TaskReminderReceiver.EXTRA_REVISION, task.scheduleRevision)
+        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    companion object { const val EXTRA_OPEN_TASK_ID = "com.scrollguard.tasks.OPEN_TASK_ID" }
+}

@@ -9,6 +9,10 @@
         android:icon="@drawable/ic_nav_apps"
         android:title="@string/nav_apps" />
     <item
+        android:id="@+id/nav_tasks"
+        android:icon="@drawable/ic_check_circle"
+        android:title="Tasks" />
+    <item
         android:id="@+id/nav_insights"
         android:icon="@drawable/ic_nav_insights"
         android:title="@string/nav_insights" />
