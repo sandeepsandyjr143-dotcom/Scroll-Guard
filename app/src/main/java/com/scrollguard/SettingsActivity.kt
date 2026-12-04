@@ -1,14 +1,24 @@
 package com.scrollguard
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.databinding.ActivitySettingsBinding
+import com.scrollguard.nearby.BluetoothTransport
+import com.scrollguard.nearby.FamilyLinkStore
+import com.scrollguard.nearby.LanTransport
+import com.scrollguard.nearby.TransportKind
+import com.scrollguard.protection.UninstallProtection
 import com.scrollguard.rules.AppRulesRepository
 import com.scrollguard.rules.EnforcementLevel
 import com.scrollguard.ui.theme.ThemeManager
@@ -24,6 +34,29 @@ class SettingsActivity : AppCompatActivity() {
         getSharedPreferences("minutemine_motivation_prefs", MODE_PRIVATE)
     }
 
+    private val bluetoothPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            FamilyLinkStore.setManualTransport(this, TransportKind.BLUETOOTH)
+        } else {
+            Toast.makeText(this, R.string.bluetooth_permission_rationale, Toast.LENGTH_LONG).show()
+        }
+        updateConnectionMethodLabel()
+    }
+
+    private val releaseVerifyLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val released = UninstallProtection.releaseDeviceOwner(this)
+            if (released) {
+                Toast.makeText(this, R.string.device_owner_released, Toast.LENGTH_SHORT).show()
+            }
+            updateUninstallProtectionUI()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
@@ -37,6 +70,7 @@ class SettingsActivity : AppCompatActivity() {
 
         setupAppearance()
         setupMotivation()
+        setupFamilyConnection()
         setupHealthAndPrivacy()
     }
 
@@ -51,6 +85,8 @@ class SettingsActivity : AppCompatActivity() {
             EnforcementLevel.INITIALIZING -> getString(R.string.core_protection_initializing)
             EnforcementLevel.RECOVERY_REQUIRED -> getString(R.string.core_protection_recovery)
         }
+        updateUninstallProtectionUI()
+        updateConnectionMethodLabel()
     }
 
     private fun setupAppearance() {
@@ -111,6 +147,104 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
+        }
+    }
+
+    private fun setupFamilyConnection() {
+        updateConnectionMethodLabel()
+        binding.rowConnectionMethod.setOnClickListener {
+            val lanOk = LanTransport.isAvailable(this)
+            val btOk = BluetoothTransport.isAvailable(this)
+            val options = arrayOf(
+                getString(R.string.connection_automatic),
+                "${getString(R.string.connection_wifi_hotspot)} (${if (lanOk) "Available" else "Off"})",
+                "${getString(R.string.connection_bluetooth)} (${if (btOk) "Available" else "Permission / Off"})"
+            )
+            val currentIdx = when (FamilyLinkStore.manualTransport(this)) {
+                null -> 0
+                TransportKind.LAN -> 1
+                TransportKind.BLUETOOTH -> 2
+                else -> 0
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.settings_connection_method)
+                .setSingleChoiceItems(options, currentIdx) { dialog, which ->
+                    dialog.dismiss()
+                    when (which) {
+                        0 -> {
+                            FamilyLinkStore.setManualTransport(this, null)
+                            updateConnectionMethodLabel()
+                        }
+                        1 -> {
+                            FamilyLinkStore.setManualTransport(this, TransportKind.LAN)
+                            updateConnectionMethodLabel()
+                        }
+                        2 -> selectBluetoothTransport()
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun selectBluetoothTransport() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.connection_bluetooth)
+                .setMessage(R.string.bluetooth_permission_rationale)
+                .setPositiveButton(R.string.setup_step_allow) { _, _ ->
+                    bluetoothPermLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        } else {
+            FamilyLinkStore.setManualTransport(this, TransportKind.BLUETOOTH)
+            updateConnectionMethodLabel()
+        }
+    }
+
+    private fun updateConnectionMethodLabel() {
+        val label = when (FamilyLinkStore.manualTransport(this)) {
+            null -> getString(R.string.connection_automatic)
+            TransportKind.LAN -> getString(R.string.connection_wifi_hotspot)
+            TransportKind.BLUETOOTH -> getString(R.string.connection_bluetooth)
+            else -> getString(R.string.connection_automatic)
+        }
+        val lan = if (LanTransport.isAvailable(this)) "Wi-Fi ready" else "Wi-Fi off"
+        val bt = if (BluetoothTransport.isAvailable(this)) "Bluetooth ready" else "Bluetooth off"
+        binding.tvConnectionMethodSummary.text = "$label • $lan, $bt"
+    }
+
+    private fun updateUninstallProtectionUI() {
+        val st = UninstallProtection.state(this)
+        binding.tvUninstallProtectionSummary.text = when (st.level) {
+            UninstallProtection.Level.NONE -> getString(R.string.protection_level_none)
+            UninstallProtection.Level.ADMIN_FRICTION -> getString(R.string.protection_level_admin)
+            UninstallProtection.Level.DEVICE_OWNER_BLOCKED -> getString(R.string.protection_level_device_owner)
+        }
+        binding.rowUninstallProtection.setOnClickListener {
+            when (st.level) {
+                UninstallProtection.Level.NONE -> {
+                    startActivity(Intent(this, SetupGuideActivity::class.java))
+                }
+                UninstallProtection.Level.ADMIN_FRICTION -> {
+                    Toast.makeText(this, R.string.protection_level_admin, Toast.LENGTH_LONG).show()
+                }
+                UninstallProtection.Level.DEVICE_OWNER_BLOCKED -> {
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.settings_uninstall_protection)
+                        .setMessage(R.string.protection_level_device_owner)
+                        .setPositiveButton(R.string.release_device_owner) { _, _ ->
+                            releaseVerifyLauncher.launch(
+                                Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_VERIFY_ONLY, true)
+                            )
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            }
         }
     }
 

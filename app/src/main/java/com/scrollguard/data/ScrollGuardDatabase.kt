@@ -12,6 +12,8 @@ import com.scrollguard.data.parental.ParentalDao
 import com.scrollguard.data.rules.AppRuleEntity
 import com.scrollguard.data.rules.AppUsageStateEntity
 import com.scrollguard.data.rules.RuleDao
+import com.scrollguard.tasks.TaskDao
+import com.scrollguard.tasks.TaskEntity
 
 /**
  * Migration strategy: schema export was OFF prior to this version, so there is no committed
@@ -34,19 +36,48 @@ import com.scrollguard.data.rules.RuleDao
         AppGroup::class,
         BlockEvent::class,
         AppRuleEntity::class,
-        AppUsageStateEntity::class
+        AppUsageStateEntity::class,
+        TaskEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class ScrollGuardDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
     abstract fun parentalDao(): ParentalDao
     abstract fun ruleDao(): RuleDao
+    abstract fun taskDao(): TaskDao
 
     companion object {
         @Volatile
         private var INSTANCE: ScrollGuardDatabase? = null
+
+        /** v5 -> v6: local personal tasks. All previous tables are untouched. */
+        internal val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `personal_tasks` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `notes` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        `scheduledAt` INTEGER NOT NULL,
+                        `originalScheduledAt` INTEGER NOT NULL,
+                        `nextReminderAt` INTEGER,
+                        `status` TEXT NOT NULL,
+                        `reminderMode` TEXT NOT NULL,
+                        `snoozeCount` INTEGER NOT NULL,
+                        `repeatRule` TEXT,
+                        `acknowledgedAt` INTEGER,
+                        `completedAt` INTEGER,
+                        `lastDeliveredAt` INTEGER,
+                        `scheduleRevision` INTEGER NOT NULL
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_personal_tasks_nextReminderAt` ON `personal_tasks` (`nextReminderAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_personal_tasks_status` ON `personal_tasks` (`status`)")
+            }
+        }
 
         /**
          * v2 → v3: Creates the two new parental-control tables.
@@ -178,7 +209,7 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
                     // parental_config/parental_app_restrictions too if a future migration is
                     // ever forgotten, instead of crashing loudly and surfacing the bug.
                     .fallbackToDestructiveMigrationFrom(1)
-                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                 INSTANCE = instance
                 instance

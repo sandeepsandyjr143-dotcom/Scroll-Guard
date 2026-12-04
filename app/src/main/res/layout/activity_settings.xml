@@ -178,6 +178,76 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/rowUninstallProtection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="12dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_uninstall_protection"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvUninstallProtectionSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View style="@style/MinuteMine.Divider" />
+
+            <!-- Family Connection Section -->
+            <TextView
+                style="@style/MinuteMine.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="@string/settings_section_family" />
+
+            <LinearLayout
+                android:id="@+id/rowConnectionMethod"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="12dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_connection_method"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvConnectionMethodSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
             <View style="@style/MinuteMine.Divider" />
 
             <!-- Privacy & Data Section -->
