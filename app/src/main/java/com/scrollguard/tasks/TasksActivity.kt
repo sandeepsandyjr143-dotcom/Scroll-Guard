@@ -51,24 +51,17 @@ class TasksActivity : AppCompatActivity() {
 
         adapter = TaskAdapter(
             onCardClick = { task ->
-                if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS)) {
+                if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.DELIVERY_FAILED)) {
                     startActivity(TaskReminderActivity.createIntent(this, task.id))
                 } else {
                     showActionsDialog(task)
                 }
             },
             onPrimaryAction = { task ->
-                if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE)) {
+                if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.DELIVERY_FAILED)) {
                     startActivity(TaskReminderActivity.createIntent(this, task.id))
                 } else {
-                    lifecycleScope.launch {
-                        repository.complete(task.id)
-                        Toast.makeText(
-                            this@TasksActivity,
-                            "I trust you got it done. One more thing accomplished.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                    lifecycleScope.launch { completeAndReport(task.id) }
                 }
             },
             onMoreClick = { task, anchor -> showOverflowMenu(task, anchor) }
@@ -127,7 +120,7 @@ class TasksActivity : AppCompatActivity() {
 
     private fun renderTasks() {
         val upcomingCount = currentTasks.count { it.statusValue() in setOf(TaskStatus.SCHEDULED, TaskStatus.SNOOZED) }
-        val inProgressCount = currentTasks.count { it.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS) }
+        val inProgressCount = currentTasks.count { it.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.DELIVERY_FAILED) }
         val completedCount = currentTasks.count { it.statusValue() == TaskStatus.COMPLETED }
 
         binding.tvCountUpcoming.text = upcomingCount.toString()
@@ -277,7 +270,7 @@ class TasksActivity : AppCompatActivity() {
         val status = task.statusValue()
         if (status !in setOf(TaskStatus.COMPLETED, TaskStatus.CANCELLED)) {
             popup.menu.add(0, 1, 0, "Edit reminder")
-            if (status in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED)) {
+            if (status in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED, TaskStatus.DELIVERY_FAILED)) {
                 popup.menu.add(0, 2, 1, "Remind me later")
             }
             popup.menu.add(0, 3, 2, "Cancel reminder")
@@ -298,11 +291,8 @@ class TasksActivity : AppCompatActivity() {
     private fun showActionsDialog(task: TaskEntity) {
         val actions = mutableListOf<Pair<String, suspend () -> Unit>>()
         if (task.statusValue() !in setOf(TaskStatus.COMPLETED, TaskStatus.CANCELLED)) {
-            actions += "I've completed my task" to {
-                repository.complete(task.id)
-                Toast.makeText(this, "I trust you got it done. One more thing accomplished.", Toast.LENGTH_LONG).show()
-            }
-            if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED)) {
+            actions += "I've completed my task" to { completeAndReport(task.id) }
+            if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED, TaskStatus.DELIVERY_FAILED)) {
                 actions += "Remind me later" to { showSnoozeDialog(task) }
             }
             actions += "Edit reminder" to { showForm(task) }
@@ -320,18 +310,21 @@ class TasksActivity : AppCompatActivity() {
     }
 
     private fun showSnoozeDialog(task: TaskEntity) {
-        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "1 hour")
-        val minutes = intArrayOf(5, 15, 30, 60)
-        AlertDialog.Builder(this)
-            .setTitle("Remind me later")
-            .setItems(options) { _, which ->
-                lifecycleScope.launch {
-                    val result = repository.snooze(task.id, minutes[which])
-                    if (result is TaskSaveResult.Rejected) showSaveFailure(result)
-                    else Toast.makeText(this@TasksActivity, "We'll remind you in ${options[which]}.", Toast.LENGTH_SHORT).show()
-                }
+        SnoozePicker.show(this) { minutes ->
+            lifecycleScope.launch {
+                val result = repository.snooze(task.id, minutes)
+                if (result is TaskSaveResult.Rejected) showSaveFailure(result)
+                else Toast.makeText(this@TasksActivity, "We'll remind you in ${SnoozePicker.label(minutes)}.", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+    }
+
+    /** Success copy only after the completion is actually persisted. */
+    private suspend fun completeAndReport(id: Long) {
+        val done = repository.complete(id)
+        Toast.makeText(this,
+            if (done != null) "I trust you got it done. One more thing accomplished."
+            else "Could not mark this task complete. Please try again.",
+            Toast.LENGTH_SHORT).show()
     }
 }

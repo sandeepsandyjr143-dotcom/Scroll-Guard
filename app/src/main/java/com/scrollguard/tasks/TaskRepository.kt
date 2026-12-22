@@ -144,6 +144,25 @@ class TaskRepository(context: Context) {
         }
     }
 
+    /**
+     * Alarm fired: record DUE, post, and if Android refused the notification record
+     * DELIVERY_FAILED (never a silent "due"). Returns the persisted final state, or null for a
+     * stale callback.
+     */
+    suspend fun deliver(id: Long, revision: Long, now: Long = System.currentTimeMillis()): TaskEntity? {
+        val due = recordDelivery(id, revision, now) ?: return null
+        if (TaskNotifier(appContext).post(due)) return due
+        return recordDeliveryFailure(id, revision) ?: due
+    }
+
+    suspend fun recordDeliveryFailure(id: Long, revision: Long): TaskEntity? = operationMutex.withLock {
+        database.withTransaction {
+            val task = dao.get(id) ?: return@withTransaction null
+            if (task.scheduleRevision != revision || task.statusValue() != TaskStatus.DUE) return@withTransaction null
+            TaskLifecycle.deliveryFailed(task).also { dao.update(it) }
+        }
+    }
+
     /** Rejects stale alarm callbacks after edits, snoozes, cancellation, and deletion. */
     suspend fun recordDelivery(id: Long, revision: Long, now: Long = System.currentTimeMillis()): TaskEntity? = operationMutex.withLock {
         val due = database.withTransaction {
@@ -168,7 +187,12 @@ class TaskRepository(context: Context) {
             if ((task.nextReminderAt ?: Long.MAX_VALUE) <= now) {
                 val due = recordDueDuringRecovery(task, now)
                 val posted = if (due != null) {
-                    TaskNotifier(appContext).post(due)
+                    TaskNotifier(appContext).post(due).also { ok ->
+                        if (!ok) database.withTransaction {
+                            dao.get(due.id)?.takeIf { it.scheduleRevision == due.scheduleRevision && it.statusValue() == TaskStatus.DUE }
+                                ?.let { dao.update(TaskLifecycle.deliveryFailed(it)) }
+                        }
+                    }
                 } else false
                 SchedulingResult(if (posted) SchedulingCapability.APPROXIMATE else SchedulingCapability.NOTIFICATIONS_DISABLED,
                     task.nextReminderAt ?: now, if (posted) "Delivered after recovery" else "Notification unavailable after recovery")

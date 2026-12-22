@@ -18,7 +18,9 @@ class TaskNotifier(private val context: Context) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             return false
         val scheduler = TaskAlarmScheduler(context)
-        scheduler.ensureChannels()
+        // Same checks as scheduling (app notifications and this mode's channel): notify() on a
+        // blocked channel is a silent no-op, which must count as a failed delivery.
+        if (scheduler.capability(task.modeValue()) == SchedulingCapability.NOTIFICATIONS_DISABLED) return false
         val attention = task.modeValue() == ReminderMode.ATTENTION
         val channel = if (attention) "personal_tasks_attention" else "personal_tasks_gentle"
         val targetIntent = if (attention) {

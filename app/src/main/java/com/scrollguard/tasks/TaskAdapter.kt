@@ -49,13 +49,14 @@ class TaskAdapter(
             TaskStatus.IN_PROGRESS -> Triple("In progress", R.color.mm_orange_container, R.color.mm_on_orange_container)
             TaskStatus.COMPLETED -> Triple("Completed", R.color.sg_surface_subtle, R.color.sg_success)
             TaskStatus.CANCELLED -> Triple("Cancelled", R.color.sg_surface_subtle, R.color.sg_text_secondary)
+            TaskStatus.DELIVERY_FAILED -> Triple("Reminder not shown", R.color.mm_orange, R.color.sg_white)
         }
         b.tvTaskStatusBadge.text = label
         b.tvTaskStatusBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, bgColorRes))
         b.tvTaskStatusBadge.setTextColor(ContextCompat.getColor(ctx, textColorRes))
 
         when (status) {
-            TaskStatus.DUE, TaskStatus.OVERDUE -> {
+            TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.DELIVERY_FAILED -> {
                 b.layoutTaskQuickActions.visibility = View.VISIBLE
                 b.btnTaskPrimaryAction.text = "Start now"
             }

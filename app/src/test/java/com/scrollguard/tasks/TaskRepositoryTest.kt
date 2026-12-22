@@ -46,4 +46,42 @@ class TaskRepositoryTest {
         assertEquals(TaskStatus.COMPLETED, repository.complete(task.id, dueAt + 300_003)?.statusValue())
         assertTrue(repository.delete(task.id))
     }
+
+    /** DEC22 §7: an alarm whose notification Android refuses is recorded, never a silent "due". */
+    @Test fun refusedNotificationIsRecordedAsDeliveryFailure() = runBlocking {
+        val app: Application = ApplicationProvider.getApplicationContext()
+        val shadowApp = Shadows.shadowOf(app)
+        shadowApp.grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val repository = TaskRepository(app)
+        val now = System.currentTimeMillis()
+        val dueAt = now + 60 * 60_000L
+        val task = (repository.create(TaskInput("Call bank", null, dueAt, ReminderMode.ATTENTION), now) as TaskSaveResult.Saved).task
+
+        // User turns notifications off after scheduling.
+        Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(false)
+        val result = repository.deliver(task.id, task.scheduleRevision, dueAt)
+        assertEquals(TaskStatus.DELIVERY_FAILED, result?.statusValue())
+        assertEquals(TaskStatus.DELIVERY_FAILED, repository.get(task.id)?.statusValue())
+        // Stale/duplicate alarm for the same revision is ignored.
+        assertNull(repository.deliver(task.id, task.scheduleRevision, dueAt + 1))
+        // Still recoverable: acknowledge moves it to IN_PROGRESS, not completed.
+        val ack = repository.acknowledge(task.id, dueAt + 2)
+        assertEquals(TaskStatus.IN_PROGRESS, ack?.statusValue())
+        assertNull(ack?.completedAt)
+        Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(true)
+        assertTrue(repository.delete(task.id))
+    }
+
+    @Test fun postedNotificationStaysDue() = runBlocking {
+        val app: Application = ApplicationProvider.getApplicationContext()
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val repository = TaskRepository(app)
+        val now = System.currentTimeMillis()
+        val dueAt = now + 60 * 60_000L
+        val task = (repository.create(TaskInput("Stretch", null, dueAt, ReminderMode.GENTLE), now) as TaskSaveResult.Saved).task
+        assertEquals(TaskStatus.DUE, repository.deliver(task.id, task.scheduleRevision, dueAt)?.statusValue())
+        val nm = Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+        assertNotNull(nm.getNotification(task.id.toInt()))
+        assertTrue(repository.delete(task.id))
+    }
 }

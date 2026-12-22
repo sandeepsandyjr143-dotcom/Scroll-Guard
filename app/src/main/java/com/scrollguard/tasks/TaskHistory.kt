@@ -13,7 +13,7 @@ object TaskHistory {
                 TaskFilter.TODAY -> Instant.ofEpochMilli(task.scheduledAt).atZone(zone).toLocalDate() == today
                 TaskFilter.UPCOMING -> task.statusValue() == TaskStatus.SCHEDULED && (task.nextReminderAt ?: 0) > now
                 TaskFilter.IN_PROGRESS -> task.statusValue() == TaskStatus.IN_PROGRESS
-                TaskFilter.OVERDUE -> task.statusValue() == TaskStatus.OVERDUE
+                TaskFilter.OVERDUE -> task.statusValue() == TaskStatus.OVERDUE || task.statusValue() == TaskStatus.DELIVERY_FAILED
                 TaskFilter.SNOOZED -> task.statusValue() == TaskStatus.SNOOZED
                 TaskFilter.COMPLETED -> task.statusValue() == TaskStatus.COMPLETED
                 TaskFilter.ALL -> true

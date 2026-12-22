@@ -4,7 +4,12 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-enum class TaskStatus { SCHEDULED, DUE, SNOOZED, IN_PROGRESS, COMPLETED, OVERDUE, CANCELLED }
+/**
+ * DELIVERY_FAILED: the alarm fired but Android refused the notification (permission revoked,
+ * app or channel notifications turned off). Shown explicitly instead of pretending it was due.
+ * Appended last: status is stored by name, so no schema change.
+ */
+enum class TaskStatus { SCHEDULED, DUE, SNOOZED, IN_PROGRESS, COMPLETED, OVERDUE, CANCELLED, DELIVERY_FAILED }
 enum class ReminderMode { GENTLE, ATTENTION }
 
 @Entity(tableName = "personal_tasks", indices = [Index(value = ["nextReminderAt"]), Index(value = ["status"])])

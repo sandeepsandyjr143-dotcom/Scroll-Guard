@@ -27,7 +27,7 @@ class TaskReminderReceiver : BroadcastReceiver() {
             try {
                 val repository = TaskRepository(context)
                 when (intent.action) {
-                    ACTION_DELIVER -> repository.recordDelivery(id, revision)?.let { TaskNotifier(context).post(it) }
+                    ACTION_DELIVER -> repository.deliver(id, revision)
                     ACTION_OVERDUE -> repository.markOverdue(id, revision)?.let { TaskNotifier(context).post(it) }
                     ACTION_ACK -> {
                         val task = repository.get(id)

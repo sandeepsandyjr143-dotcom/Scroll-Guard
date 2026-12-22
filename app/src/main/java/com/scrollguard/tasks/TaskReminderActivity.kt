@@ -76,45 +76,54 @@ class TaskReminderActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Swipe / accessible acknowledge: dismisses the reminder and moves the task to IN_PROGRESS,
+     * never to completed or snoozed. The stage changes only after the write is persisted; a
+     * task that is already in progress just re-renders.
+     */
     private fun acknowledgeTask() {
         lifecycleScope.launch {
             val updated = repository.acknowledge(taskId)
-            NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
             if (updated != null) {
+                NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
                 renderTask(updated)
-            } else {
-                showStage(inProgress = true)
+                return@launch
+            }
+            val current = repository.get(taskId)
+            if (current?.statusValue() == TaskStatus.IN_PROGRESS) renderTask(current)
+            else {
+                binding.swipeAcknowledge.resetSlider()
+                Toast.makeText(this@TaskReminderActivity, "Could not update this task. Please try again.", Toast.LENGTH_LONG).show()
+                current?.let(::renderTask) ?: finish()
             }
         }
     }
 
     private fun completeTask() {
         lifecycleScope.launch {
-            repository.complete(taskId)
-            NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
-            showStage(completed = true)
+            val done = repository.complete(taskId)
+            if (done != null) {
+                NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
+                showStage(completed = true)
+            } else {
+                Toast.makeText(this@TaskReminderActivity, "Could not mark this task complete. Please try again.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
     private fun showSnoozePicker() {
-        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "1 hour")
-        val minutes = intArrayOf(5, 15, 30, 60)
-        AlertDialog.Builder(this)
-            .setTitle("Remind me later")
-            .setItems(options) { _, which ->
-                lifecycleScope.launch {
-                    val res = repository.snooze(taskId, minutes[which])
+        SnoozePicker.show(this) { minutes ->
+            lifecycleScope.launch {
+                val res = repository.snooze(taskId, minutes)
+                if (res is TaskSaveResult.Rejected) {
+                    Toast.makeText(this@TaskReminderActivity, res.reason, Toast.LENGTH_LONG).show()
+                } else {
                     NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
-                    if (res is TaskSaveResult.Rejected) {
-                        Toast.makeText(this@TaskReminderActivity, res.reason, Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this@TaskReminderActivity, "We'll remind you in ${options[which]}.", Toast.LENGTH_SHORT).show()
-                        finish()
-                    }
+                    Toast.makeText(this@TaskReminderActivity, "We'll remind you in ${SnoozePicker.label(minutes)}.", Toast.LENGTH_SHORT).show()
+                    finish()
                 }
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
     }
 
     private fun showStage(due: Boolean = false, inProgress: Boolean = false, completed: Boolean = false) {
