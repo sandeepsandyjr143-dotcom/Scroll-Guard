@@ -458,6 +458,18 @@ class BlockActivity : AppCompatActivity() {
 
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
+                    // DEC22 item 9 (duplicate extra-time approvals): the on-open check may have
+                    // failed (offline/flaky). Re-check right before creating; if a request for this
+                    // app is already pending, follow it instead of creating a second one the parent
+                    // could approve again. If the check itself fails, create nothing.
+                    val pending = requestsRef.whereEqualTo("type", "TIME")
+                        .whereEqualTo("packageName", pkg)
+                        .whereEqualTo("status", "PENDING")
+                        .get().await().documents.firstOrNull()
+                    if (pending != null) {
+                        withContext(Dispatchers.Main) { attachTimeRequestListener(pending.reference) }
+                        return@launch
+                    }
                     val reqRef = requestsRef.document()
                     reqRef.set(mapOf(
                         "id" to reqRef.id,
