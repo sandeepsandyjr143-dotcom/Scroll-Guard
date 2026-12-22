@@ -32,6 +32,9 @@ class AppSelectionContractTest {
     fun selectionReplacementAndMigration() = runBlocking {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val dao = ScrollGuardDatabase.getDatabase(ctx).ruleDao()
+        // Room is a process singleton shared with other Robolectric classes in this JVM fork
+        // (e.g. PolicyApplierAtomicityTest leaves a PARENT cycle on Chrome): start from no rules.
+        RuleSource.values().forEach { dao.deleteAllForSource(it.name) }
         // A parent rule on YouTube must survive everything a child-side picker does.
         dao.upsertRule(RuleMapper.toEntity(yt, "YouTube",
             SourcedRule(RuleSource.PARENT, AppRule.DailyAllowance(30 * 60_000L)), 0L))
@@ -52,7 +55,8 @@ class AppSelectionContractTest {
         assertEquals(listOf(SourcedRule(RuleSource.PERSONAL, instaRule)), instaRows)
 
         // 3. Changing type replaces, never accumulates.
-        AppRulesRepository.setPersonalRule(ctx, chrome, "Chrome", AppRule.DailyAllowance(45 * 60_000L))
+        assertEquals(RuleWriteResult.Saved,
+            AppRulesRepository.setPersonalRule(ctx, chrome, "Chrome", AppRule.DailyAllowance(45 * 60_000L)))
         val chromeTypes = dao.getRulesFor(chrome).mapNotNull(RuleMapper::toSourced).map { it.rule.type }
         assertEquals(listOf(RuleType.DAILY_ALLOWANCE), chromeTypes)
 

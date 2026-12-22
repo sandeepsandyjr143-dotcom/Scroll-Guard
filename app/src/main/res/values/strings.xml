@@ -540,6 +540,8 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="device_owner_released">Managed device protection released</string>
     <string name="settings_personalization_title">Personalization &amp; goals</string>
     <string name="settings_personalization_body">Update or clear your local routine and focus goals</string>
+    <string name="settings_family_title">Family &amp; parental control</string>
+    <string name="settings_family_body">Pair, manage or unpair a parent or child device</string>
     <string name="picker_continue_none">Select apps to continue</string>
     <plurals name="picker_continue_count">
         <item quantity="one">Continue with %d app</item>
