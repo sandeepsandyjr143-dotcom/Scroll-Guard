@@ -63,6 +63,12 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         /** Accounting/enforcement tick. */
         private const val TICK_INTERVAL_MS = 1_000L
+        /**
+         * Battery (DEC22 item 8): heartbeat while nothing in front can change state — an app with
+         * no personal/parent rule, no session, no cover. Usage of untracked apps is never credited,
+         * so nothing is lost; any window change re-arms the 1 s tick in the same pass.
+         */
+        private const val IDLE_TICK_INTERVAL_MS = 15_000L
         private const val HEALTH_REFRESH_TICKS = 5
 
         /**
@@ -146,9 +152,30 @@ class BlockerAccessibilityService : AccessibilityService() {
         override fun run() {
             onTick()
             if (!::powerManager.isInitialized || powerManager.isInteractive) {
-                tickHandler.postDelayed(this, TICK_INTERVAL_MS)
+                slowTicking = !needsFastTick(TimerState.currentForegroundPackage)
+                tickHandler.postDelayed(this, if (slowTicking) IDLE_TICK_INTERVAL_MS else TICK_INTERVAL_MS)
             }
         }
+    }
+
+    /** The scheduled tick is the slow heartbeat. */
+    private var slowTicking = false
+
+    /** Pure decision lives in [com.scrollguard.engine.TickPolicy]; this gathers live state. */
+    private fun needsFastTick(foreground: String?): Boolean = com.scrollguard.engine.TickPolicy.needsFastTick(
+        foreground = foreground,
+        ownPackage = packageName,
+        coversShowing = overlays.isNotEmpty() || handoffPending.isNotEmpty(),
+        focusSessionRunning = TimerState.isRunning(),
+        tracked = { p -> p in EnforcementCoordinator.engine.packagesWithRules() || ParentalControlState.isParentallyRestricted(p) }
+    )
+
+    /** An event brought something that needs 1 s accounting in front: re-arm now, not in 15 s. */
+    private fun rearmFastTickIfNeeded(foreground: String?) {
+        if (!slowTicking || !needsFastTick(foreground)) return
+        slowTicking = false
+        tickHandler.removeCallbacks(tickRunnable)
+        tickHandler.postDelayed(tickRunnable, TICK_INTERVAL_MS)
     }
 
     private lateinit var powerManager: PowerManager
@@ -395,6 +422,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         // Focus Timer self-heal its phase from real elapsed time before deciding.
         EnforcementCoordinator.onObservation(activePkg, interactive, keyguardLocked)
         TimerState.tick(applicationContext)
+        if (usable) rearmFastTickIfNeeded(activePkg)
 
         if (!usable) {
             tickHandler.removeCallbacks(recheckRunnable)
@@ -426,6 +454,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             applyCovers(emptyList())
             val activeDecision = activePkg?.let { EnforcementCoordinator.decide(it) }
             if (activeDecision is PolicyDecision.Blocked) triggerBlock(activeDecision)
+            rearmFastTickIfNeeded(activePkg)
             return
         }
         val detectedAt = SystemClock.uptimeMillis()
@@ -445,6 +474,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val changed = logPlanIfChanged(plan)
         applyCovers(plan.covers)
         plan.fullScreen?.let { triggerBlock(it) }
+        rearmFastTickIfNeeded(activePkg)
         // Any change of plan (cover added/moved/removed, block requested): keep re-evaluating for
         // 0.5 s so covers track windows that are still animating. Burst passes do not re-arm it
         // unless they themselves observe a further change.
