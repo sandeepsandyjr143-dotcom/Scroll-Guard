@@ -48,7 +48,8 @@ enum class ChallengeStatus { IN_PROGRESS, COMPLETED, CANCELLED, EXPIRED }
 /**
  * Authoritative, persistable challenge state. Times: [retryUntilElapsed] is monotonic
  * (elapsedRealtime of [bootCount]); [retryUntilWall] only re-derives a bounded deadline after a
- * reboot. Five questions (2 add, 2 sub, 1 mul), one per stage, each with its own message.
+ * reboot. Five multiple-choice questions (1 add, 1 sub, 1 mul, 2 general knowledge), one per
+ * stage, each with its own message.
  */
 data class ChallengeState(
     val id: String,
@@ -105,9 +106,10 @@ object CommitmentChallenge {
         if (s.retryUntilElapsed <= nowElapsed) 0 else ((s.retryUntilElapsed - nowElapsed + 999) / 1000).toInt()
 
     /**
-     * Checks [answer] for the current stage. Correct → next stage (completed stages stay done).
-     * Incorrect → failure counted, a fresh question of the same operation (distribution stays
-     * 2/2/1) and a fresh message for the retry, plus the progressive retry delay.
+     * Checks the chosen option index [answer] for the current stage. Correct → next stage
+     * (completed stages stay done). Incorrect → failure counted, a fresh question of the same
+     * operation (distribution stays 1/1/1 + 2 GK, no GK prompt repeated within the challenge) and
+     * a fresh message for the retry, plus the progressive retry delay.
      */
     fun submit(
         s: ChallengeState, answer: Int?, nowElapsed: Long, nowWall: Long, random: Random,
@@ -117,7 +119,7 @@ object CommitmentChallenge {
         val locked = retrySecondsRemaining(s, nowElapsed)
         if (locked > 0) return s to SubmitResult.RetryLocked(locked)
         val q = s.current ?: return s to SubmitResult.NotActive
-        if (answer != null && answer == q.answer) {
+        if (q.isCorrect(answer)) {
             val next = s.index + 1
             return if (next >= s.total) s.copy(index = s.total, status = ChallengeStatus.COMPLETED) to SubmitResult.Completed
             else s.copy(index = next) to SubmitResult.Correct(next)
@@ -126,7 +128,8 @@ object CommitmentChallenge {
         val delay = RetryPolicy.delaySeconds(failures)
         val used = s.messageIds.mapNotNull(catalogue).toSet()
         val fresh = pick(s.operation.context, s.shownIds.toSet(), used)
-        val questions = s.questions.toMutableList().also { it[s.index] = ArithmeticQuestions.generate(q.operation, random) }
+        val seenPrompts = s.questions.map { it.expression }.toSet()
+        val questions = s.questions.toMutableList().also { it[s.index] = ArithmeticQuestions.generate(q.operation, random, seenPrompts) }
         val messages = s.messageIds.toMutableList().also { if (fresh != null) it[s.index] = fresh.id }
         return s.copy(
             questions = questions, messageIds = messages, failures = failures,
@@ -183,10 +186,14 @@ object CommitmentChallenge {
     // ── Codec (line based; no JSON dependency so it is testable on the plain JVM) ──────────
     private const val F = '\u001F'
     private const val L = '\u001E'
+    private const val Q = '\u001D'
+    private const val C = '\u001C'
 
     fun encode(s: ChallengeState): String = listOf(
-        "v1", s.id, s.operation.encode(),
-        s.questions.joinToString(L.toString()) { "${it.format.name}|${it.expression}|${it.answer}" },
+        "v2", s.id, s.operation.encode(),
+        s.questions.joinToString(L.toString()) {
+            listOf(it.format.name, it.expression, it.answer, it.choices.joinToString(C.toString())).joinToString(Q.toString())
+        },
         s.messageIds.joinToString(L.toString()), s.index.toString(), s.failures.toString(),
         s.retryUntilElapsed.toString(), s.retryUntilWall.toString(), s.bootCount.toString(),
         s.status.name, s.executed.toString(), s.shownIds.joinToString(L.toString())
@@ -194,9 +201,12 @@ object CommitmentChallenge {
 
     fun decode(raw: String?): ChallengeState? = try {
         val f = raw!!.split(F)
-        require(f[0] == "v1" && f.size == 13)
+        // v1 (keypad arithmetic) states are not resumable as multiple choice: start afresh.
+        require(f[0] == "v2" && f.size == 13)
         val questions = f[3].split(L).map { q ->
-            val p = q.split('|'); Question(QuestionFormat.valueOf(p[0]), p[1], p[2].toInt())
+            val p = q.split(Q); require(p.size == 4)
+            Question(QuestionFormat.valueOf(p[0]), p[1], p[2], p[3].split(C))
+                .also { require(it.choices.size == ArithmeticQuestions.CHOICES && it.correctIndex >= 0) }
         }
         ChallengeState(
             id = f[1], operation = CommitmentOperation.decode(f[2])!!, questions = questions,

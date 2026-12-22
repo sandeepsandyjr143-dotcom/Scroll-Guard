@@ -46,7 +46,7 @@ class CommitmentChallengeTest {
         var s = start()
         for (i in 0 until 5) {
             assertEquals(i, s.index)
-            val (n, r) = submit(s, s.current!!.answer)
+            val (n, r) = submit(s, s.current!!.correctIndex)
             s = n
             if (i < 4) assertEquals(SubmitResult.Correct(i + 1), r) else assertEquals(SubmitResult.Completed, r)
         }
@@ -56,18 +56,19 @@ class CommitmentChallengeTest {
 
     @Test fun incorrectKeepsProgress_freshQuestionSameOperation_freshMessage() {
         var s = start()
-        s = submit(s, s.current!!.answer).first // stage 1 done
+        s = submit(s, s.current!!.correctIndex).first // stage 1 done
         val before = s.current!!
         val beforeMsg = s.currentMessageId
-        val (n, r) = submit(s, before.answer + 1)
+        val (n, r) = submit(s, (before.correctIndex + 1) % before.choices.size)
         assertEquals(SubmitResult.Incorrect(1, 0), r)
         assertEquals(1, n.index)
         assertEquals(before.operation, n.current!!.operation)
         assertNotEquals(beforeMsg, n.currentMessageId)
         assertEquals("message never repeats within a challenge", n.shownIds.size, n.shownIds.toSet().size)
-        // distribution stays 2/2/1 after replacement
-        assertEquals(mapOf(Operation.ADDITION to 2, Operation.SUBTRACTION to 2, Operation.MULTIPLICATION to 1),
-            n.questions.groupingBy { it.operation }.eachCount())
+        // distribution stays 1 add / 1 sub / 1 mul / 2 GK after replacement, no GK prompt repeated
+        assertEquals(mapOf(Operation.ADDITION to 1, Operation.SUBTRACTION to 1, Operation.MULTIPLICATION to 1,
+            Operation.GENERAL_KNOWLEDGE to 2), n.questions.groupingBy { it.operation }.eachCount())
+        assertEquals(5, n.questions.map { it.expression }.toSet().size)
     }
 
     @Test fun progressiveRetryLockAppliesFromThirdFailureAndBlocksOnlySubmissions() {
@@ -79,7 +80,7 @@ class CommitmentChallengeTest {
             val inc = r as SubmitResult.Incorrect
             s = n; delays += inc.retryDelaySeconds
             if (inc.retryDelaySeconds > 0) {
-                val (same, locked) = submit(s, s.current!!.answer, now + 500)
+                val (same, locked) = submit(s, s.current!!.correctIndex, now + 500)
                 assertTrue(locked is SubmitResult.RetryLocked)
                 assertEquals(s, same)
                 now += inc.retryDelaySeconds * 1000L
@@ -92,7 +93,7 @@ class CommitmentChallengeTest {
     @Test fun claimHandsOutOperationExactlyOnce() {
         var s = start(CommitmentOperation.RemoveFromFocusSession("com.android.chrome"))
         assertNull(CommitmentChallenge.claim(s).second) // not completed
-        repeat(5) { s = submit(s, s.current!!.answer).first }
+        repeat(5) { s = submit(s, s.current!!.correctIndex).first }
         val (c1, op1) = CommitmentChallenge.claim(s)
         assertEquals(CommitmentOperation.RemoveFromFocusSession("com.android.chrome"), op1)
         val (_, op2) = CommitmentChallenge.claim(c1)
@@ -102,7 +103,7 @@ class CommitmentChallengeTest {
     @Test fun continueFocusingCancels_andCancelledChallengeAcceptsNothing() {
         val s = CommitmentChallenge.cancel(start())
         assertEquals(ChallengeStatus.CANCELLED, s.status)
-        assertEquals(SubmitResult.NotActive, submit(s, s.current!!.answer).second)
+        assertEquals(SubmitResult.NotActive, submit(s, s.current!!.correctIndex).second)
         assertNull(CommitmentChallenge.claim(s).second)
     }
 
@@ -114,7 +115,7 @@ class CommitmentChallengeTest {
 
     @Test fun codecRoundTripPreservesEverything() {
         var s = start(CommitmentOperation.LoosenPersonalRule("com.instagram.android"))
-        s = submit(s, s.current!!.answer).first
+        s = submit(s, s.current!!.correctIndex).first
         s = submit(s, -5).first
         val back = CommitmentChallenge.decode(CommitmentChallenge.encode(s))
         assertEquals(s, back)

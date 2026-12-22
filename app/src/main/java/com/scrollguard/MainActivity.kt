@@ -339,6 +339,19 @@ class MainActivity : AppCompatActivity() {
         binding.btnManageAppsPreview.setOnClickListener {
             binding.bottomNav.selectedItemId = R.id.nav_apps
         }
+        binding.cardHomeFamily.setOnClickListener {
+            TransitionUtil.startWithFade(this, FamilyNavigation.entryIntent(this))
+        }
+        binding.cardHomeTasks.setOnClickListener {
+            TransitionUtil.startWithFade(this, Intent(this, com.scrollguard.tasks.TasksActivity::class.java))
+        }
+        binding.btnHomeUsageAccess.setOnClickListener {
+            runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                .onFailure { startActivity(Intent(this, SetupGuideActivity::class.java)) }
+        }
+        binding.btnNoRulesChooseApps.setOnClickListener {
+            TransitionUtil.startWithFade(this, Intent(this, AppPickerActivity::class.java))
+        }
 
         binding.btnConfigureFocus.setOnClickListener {
             androidx.transition.TransitionManager.beginDelayedTransition(
@@ -506,6 +519,7 @@ class MainActivity : AppCompatActivity() {
         TimerState.accessibilityHealthy = AccessibilityUtils.isProtectionActive(this)
 
         updateUI()
+        renderHomeSummary()
 
         // On a cold process start where Accessibility is already genuinely enabled, this
         // Activity's own onResume can briefly race ahead of BlockerAccessibilityService's
@@ -564,6 +578,10 @@ class MainActivity : AppCompatActivity() {
 
         val remaining = TimerState.getRemainingSeconds()
         val phase = TimerState.phase
+        // Per-app limits are the product; the legacy global session card only appears while a
+        // session started on an older version is still running, so it can end normally.
+        binding.cardFocusSession.visibility = if (phase == TimerState.Phase.IDLE) View.GONE else View.VISIBLE
+        if (phase == TimerState.Phase.IDLE) binding.layoutFocusConfig.visibility = View.GONE
 
         binding.tvPhase.text = when (phase) {
             TimerState.Phase.IDLE    -> getString(R.string.focus_session_idle_title)
@@ -681,7 +699,6 @@ class MainActivity : AppCompatActivity() {
         binding.rvHomeManagedPreview.adapter = homePreviewAdapter
         binding.rvHomeManagedPreview.isNestedScrollingEnabled = false
 
-        binding.btnAddPerAppRule.setOnClickListener { pickAppForNewRule() }
 
         val shownAt = System.currentTimeMillis()
         lifecycleScope.launch {
@@ -696,6 +713,8 @@ class MainActivity : AppCompatActivity() {
                         val current = AppRulesRepository.appStatuses.value
                         binding.pbAppStatusesLoading.visibility = View.GONE
                         binding.tvNoAppRules.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
+                        binding.btnNoRulesChooseApps.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
+                        renderRuleCount(current.size)
                         binding.rvAppStatuses.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
                         binding.tvManagedAppsSummary.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
                         binding.tvManagedAppsSummary.text = getString(R.string.no_managed_apps_hint)
@@ -779,22 +798,60 @@ class MainActivity : AppCompatActivity() {
                 else -> R.string.protection_inactive
             }
         )
-        binding.tvHealthStatusSubtitle.text = (listOf(headline) + problems).joinToString("\n")
+        val hasRules = AppRulesRepository.appStatuses.value.isNotEmpty()
+        val lead = when {
+            h.status?.headline == com.scrollguard.engine.ProtectionHeadline.SERVICE_UNAVAILABLE ->
+                getString(R.string.home_protection_interrupted)
+            hasRules && h.accessibilityState != "ACTIVE" -> getString(R.string.home_limits_saved_inactive)
+            else -> headline
+        }
+        binding.tvHealthStatusSubtitle.text = (listOf(lead) + problems).joinToString("\n")
         binding.tvHealthStatusSubtitle.visibility = View.VISIBLE
     }
 
-    /** Privacy summary now lives in SettingsActivity. */
+    private fun renderRuleCount(count: Int) {
+        if (count == 0) {
+            binding.tvHomeRuleCount.text = "0"
+            binding.tvHomeRuleCountLabel.text = getString(R.string.home_rules_none)
+        } else {
+            binding.tvHomeRuleCount.text = count.toString()
+            binding.tvHomeRuleCountLabel.text = resources.getQuantityString(R.plurals.home_rules_count_label, count)
+        }
+    }
 
-    private fun pickAppForNewRule() {
-        com.scrollguard.ui.rules.RuleAppPickerSheet(
-            context = this,
-            scope = lifecycleScope,
-            hasRule = { pkg -> AppRulesRepository.statusFor(pkg) != null },
-            onPicked = { pkg, label ->
-                val existing = AppRulesRepository.statusFor(pkg)
-                openPersonalRuleDialog(pkg, label, existing?.let(::personalRuleOf))
+    /** Home cards from real local state only: screen time, tasks and Family pairing. */
+    private fun renderHomeSummary() {
+        binding.tvHomeFamilySubtitle.text = FamilyNavigation.statusLine(this)
+        lifecycleScope.launch {
+            val screenMs = withContext(Dispatchers.IO) { com.scrollguard.ui.home.HomeSummary.screenTimeTodayMs(applicationContext) }
+            if (screenMs == null) {
+                binding.tvHomeScreenTime.text = getString(R.string.home_screen_time_unavailable)
+                binding.tvHomeScreenTimeLabel.text = getString(R.string.home_screen_time_no_access)
+                binding.btnHomeUsageAccess.visibility = View.VISIBLE
+            } else {
+                binding.tvHomeScreenTime.text = formatDuration(screenMs)
+                binding.tvHomeScreenTimeLabel.text = getString(R.string.home_screen_time_label)
+                binding.btnHomeUsageAccess.visibility = View.GONE
             }
-        ).show()
+            val (next, open) = withContext(Dispatchers.IO) {
+                runCatching { com.scrollguard.ui.home.HomeSummary.upcomingTasks(applicationContext) }.getOrElse { null to 0 }
+            }
+            binding.tvHomeTasksSubtitle.text = if (next == null) {
+                getString(R.string.home_tasks_none)
+            } else {
+                val at = next.nextReminderAt ?: next.scheduledAt
+                getString(R.string.home_tasks_next, next.title,
+                    com.scrollguard.tasks.TaskTimeFormatter.formatDateTime(at)) +
+                    "\n" + resources.getQuantityString(R.plurals.home_tasks_open_count, open, open)
+            }
+        }
+    }
+
+    private fun formatDuration(ms: Long): String {
+        val totalMin = ms / 60_000L
+        val h = totalMin / 60
+        val m = totalMin % 60
+        return if (h > 0) "${h}h ${m}m" else "${m}m"
     }
 
     private fun onStatusRowClicked(status: AppRuleStatus) {

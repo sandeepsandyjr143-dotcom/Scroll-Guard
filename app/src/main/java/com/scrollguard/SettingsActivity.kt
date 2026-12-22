@@ -158,16 +158,8 @@ class SettingsActivity : AppCompatActivity() {
                     .putExtra(com.scrollguard.onboarding.PersonalizationActivity.EXTRA_EDIT, true)
             )
         }
-        // The 4-tab nav dropped the Family tab; this row keeps parental control and unpairing
-        // reachable after onboarding, using the same routing the tab used.
-        binding.rowFamily.setOnClickListener {
-            val useNearby = com.scrollguard.nearby.NearbyParentStore.all(this).isNotEmpty() ||
-                com.scrollguard.nearby.NearbyChild.isPaired(this) ||
-                FamilyLinkStore.mode(this) != com.scrollguard.nearby.FamilyLinkMode.REMOTE ||
-                !ParentalControlState.isPaired
-            val target = if (useNearby) NearbyFamilyActivity::class.java else ParentalControlActivity::class.java
-            startActivity(Intent(this, target))
-        }
+        // Family is reachable from Home and here (the 4-tab nav has no Family tab).
+        binding.rowFamily.setOnClickListener { startActivity(FamilyNavigation.entryIntent(this)) }
     }
 
     private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(

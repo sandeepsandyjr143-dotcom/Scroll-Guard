@@ -3,8 +3,6 @@ package com.scrollguard
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -20,8 +18,6 @@ import com.scrollguard.commitment.CommitmentChallenge
 import com.scrollguard.commitment.CommitmentOperation
 import com.scrollguard.commitment.CommitmentRepository
 import com.scrollguard.commitment.CommitmentSettings
-import com.scrollguard.commitment.GeneralKnowledgeQuestion
-import com.scrollguard.commitment.GeneralKnowledgeQuestions
 import com.scrollguard.commitment.SubmitResult
 import com.scrollguard.databinding.ActivityPinBinding
 import com.scrollguard.motivation.CommitmentCategory
@@ -31,17 +27,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Host for the voluntary five-stage commitment challenge.
- * Arithmetic mode presents 3 arithmetic questions (1 add, 1 sub, 1 mul) + 2 general-knowledge
- * multiple-choice questions, each paired with a distinct offline psychological message, followed
- * by a respectful final trust confirmation ("We trust you.").
+ * Host for the voluntary five-stage commitment challenge. The engine ([CommitmentChallenge])
+ * owns the questions: 3 arithmetic (1 add, 1 sub, 1 mul) + 2 general knowledge, all multiple
+ * choice with an explicit Submit, persisted with the challenge so rotation and process death
+ * resume the same stage. Each stage shows its own offline message; completion leads to the final
+ * trust confirmation. Never parental authentication: parent rules are not reachable from here.
  */
 class PinActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_OPERATION = "extra_commitment_operation"
         const val EXTRA_EXPIRED = "extra_commitment_expired"
-        private const val ANSWER_CHECK_DELAY_MS = 350L
+        private const val STATE_SELECTED = "selected_choice"
 
         fun intentFor(context: Context, op: CommitmentOperation): Intent =
             Intent(context, PinActivity::class.java).putExtra(EXTRA_OPERATION, op.encode())
@@ -50,14 +47,11 @@ class PinActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPinBinding
     private lateinit var operation: CommitmentOperation
     private var state: ChallengeState? = null
-    private var entered = ""
     private var submitting = false
     private var accessible = false
-    private var gkStageMap: Map<Int, GeneralKnowledgeQuestion> = emptyMap()
-    private val checkHandler = Handler(Looper.getMainLooper())
-    private var pendingCheck: Runnable? = null
-    private lateinit var digitButtons: List<android.widget.Button>
-    private lateinit var gkButtons: List<android.widget.Button>
+    /** Choice index selected for the current stage; -1 when none (Submit disabled). */
+    private var selected = -1
+    private lateinit var choiceButtons: List<com.google.android.material.button.MaterialButton>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,34 +67,27 @@ class PinActivity : AppCompatActivity() {
             if (op is CommitmentOperation.EndFocusSession || op is CommitmentOperation.RemoveFromFocusSession)
                 R.string.core_challenge_header else R.string.commitment_verify_rule_title
         )
-        binding.btnCancel.contentDescription = getString(R.string.core_continue_focusing)
+        selected = savedInstanceState?.getInt(STATE_SELECTED, -1) ?: -1
 
-        digitButtons = listOf(binding.btn0, binding.btn1, binding.btn2, binding.btn3, binding.btn4,
-            binding.btn5, binding.btn6, binding.btn7, binding.btn8, binding.btn9)
-        digitButtons.forEachIndexed { digit, btn ->
-            btn.setOnClickListener { v ->
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                onDigit(digit)
+        choiceButtons = listOf(binding.btnChoice0, binding.btnChoice1, binding.btnChoice2, binding.btnChoice3)
+        binding.groupChoices.addOnButtonCheckedListener { group, checkedId, isChecked ->
+            val idx = choiceButtons.indexOfFirst { it.id == checkedId }
+            if (isChecked) {
+                group.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                selected = idx
+            } else if (selected == idx) {
+                selected = -1
             }
+            renderSubmitEnabled()
         }
-        gkButtons = listOf(binding.btnGkOption0, binding.btnGkOption1, binding.btnGkOption2, binding.btnGkOption3)
-        gkButtons.forEachIndexed { idx, btn ->
-            btn.setOnClickListener { v ->
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                onGkChoice(idx)
-            }
-        }
-
-        binding.btnDel.setOnClickListener { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            pendingCheck?.let { checkHandler.removeCallbacks(it) }; pendingCheck = null
-            if (entered.isNotEmpty()) { entered = entered.dropLast(1); renderInput() }
+        binding.btnSubmitChoice.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            if (selected >= 0) submit(selected)
         }
         binding.btnAccessibleNext.setOnClickListener { v ->
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             acknowledge()
         }
-        binding.btnCancel.setOnClickListener { continueFocusing() }
         binding.btnContinueFocusing.setOnClickListener { continueFocusing() }
         binding.btnKeepMyLimit.setOnClickListener { continueFocusing() }
         binding.btnConfirmChange.setOnClickListener {
@@ -118,7 +105,6 @@ class PinActivity : AppCompatActivity() {
             }
             val loaded = CommitmentRepository.startOrResume(applicationContext, operation)
             state = loaded
-            initGkStages(loaded)
             if (accessible && loaded.retryUntilElapsed == 0L && loaded.status == ChallengeStatus.IN_PROGRESS) acknowledge()
             render()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -133,45 +119,9 @@ class PinActivity : AppCompatActivity() {
         }
     }
 
-    override fun onDestroy() {
-        pendingCheck?.let { checkHandler.removeCallbacks(it) }
-        super.onDestroy()
-    }
-
-    private fun initGkStages(s: ChallengeState) {
-        if (accessible) return
-        // Pick 2 distinct stages (1 duplicate add/sub slot each, or deterministic shuffled slots) for GK MCQs
-        // so the 5 stages present 1 add + 1 sub + 1 mul + 2 GK MCQs.
-        val ops = s.questions.map { it.operation }
-        val dupAddIdx = ops.indexOfLast { it == com.scrollguard.commitment.Operation.ADDITION }.coerceAtLeast(0)
-        val dupSubIdx = ops.indexOfLast { it == com.scrollguard.commitment.Operation.SUBTRACTION }.coerceAtLeast(1)
-        val two = GeneralKnowledgeQuestions.pickTwo(s.id)
-        gkStageMap = mapOf(dupAddIdx to two[0], dupSubIdx to two[1])
-    }
-
-    private fun onDigit(digit: Int) {
-        val s = state ?: return
-        if (accessible || submitting || gkStageMap.containsKey(s.index)) return
-        if (CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime()) > 0) return
-        val len = s.current?.answer?.toString()?.length ?: return
-        if (entered.length >= len) return
-        entered += ('0' + digit)
-        renderInput()
-        if (entered.length == len) {
-            pendingCheck?.let { checkHandler.removeCallbacks(it) }
-            val run = Runnable { submit(entered.toIntOrNull()) }
-            pendingCheck = run
-            checkHandler.postDelayed(run, ANSWER_CHECK_DELAY_MS)
-        }
-    }
-
-    private fun onGkChoice(choiceIdx: Int) {
-        val s = state ?: return
-        val gk = gkStageMap[s.index] ?: return
-        if (submitting || CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime()) > 0) return
-        val expected = s.current?.answer ?: return
-        val mappedAnswer = if (choiceIdx == gk.correctIndex) expected else expected + 1
-        submit(mappedAnswer)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_SELECTED, selected)
     }
 
     private fun acknowledge() {
@@ -185,17 +135,24 @@ class PinActivity : AppCompatActivity() {
         }
     }
 
-    private fun submit(answer: Int?) {
+    private fun submit(choiceIndex: Int) {
         val s = state ?: return
         if (submitting) return
+        if (CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime()) > 0) { renderLockAndTimer(); return }
         submitting = true
+        renderSubmitEnabled()
         lifecycleScope.launch {
-            val (next, result) = CommitmentRepository.submit(applicationContext, s, answer)
+            val (next, result) = CommitmentRepository.submit(applicationContext, s, choiceIndex)
             state = next
-            entered = ""
             submitting = false
+            if (result !is SubmitResult.RetryLocked) clearSelection()
             handleResult(result)
         }
+    }
+
+    private fun clearSelection() {
+        selected = -1
+        binding.groupChoices.clearChecked()
     }
 
     private fun handleResult(result: SubmitResult) {
@@ -206,11 +163,6 @@ class PinActivity : AppCompatActivity() {
                 render()
             }
             is SubmitResult.Incorrect -> {
-                val s = state
-                if (s != null && gkStageMap.containsKey(s.index)) {
-                    val refreshed = GeneralKnowledgeQuestions.pickSingle("${s.id}-${s.failures}")
-                    gkStageMap = gkStageMap + (s.index to refreshed)
-                }
                 Toast.makeText(this, R.string.pin_failure, Toast.LENGTH_SHORT).show()
                 render()
             }
@@ -225,7 +177,6 @@ class PinActivity : AppCompatActivity() {
     }
 
     private fun continueFocusing() {
-        pendingCheck?.let { checkHandler.removeCallbacks(it) }
         val s = state
         if (s != null) {
             lifecycleScope.launch { CommitmentRepository.cancel(applicationContext, s) }
@@ -235,7 +186,6 @@ class PinActivity : AppCompatActivity() {
     }
 
     private fun finishExpired() {
-        pendingCheck?.let { checkHandler.removeCallbacks(it) }
         Toast.makeText(this, R.string.core_challenge_expired, Toast.LENGTH_SHORT).show()
         setResult(RESULT_CANCELED, Intent().putExtra(EXTRA_EXPIRED, true))
         TransitionUtil.finishWithFade(this)
@@ -262,38 +212,34 @@ class PinActivity : AppCompatActivity() {
             binding.tvReflectionQuestion.visibility = if (msg.reflectionQuestion.isNullOrBlank()) View.GONE else View.VISIBLE
         }
 
-        val gk = if (!accessible) gkStageMap[s.index] else null
-        if (accessible) {
+        val q = s.current
+        if (accessible || q == null) {
             binding.tvTask.visibility = View.GONE
-            binding.tvDots.visibility = View.GONE
-            binding.gridKeypad.visibility = View.GONE
-            binding.layoutGkOptions.visibility = View.GONE
+            binding.groupChoices.visibility = View.GONE
+            binding.btnSubmitChoice.visibility = View.GONE
             binding.btnAccessibleNext.visibility = View.VISIBLE
-        } else if (gk != null) {
-            binding.tvTask.visibility = View.VISIBLE
-            binding.tvTask.text = gk.prompt
-            binding.tvDots.visibility = View.GONE
-            binding.gridKeypad.visibility = View.GONE
-            binding.btnAccessibleNext.visibility = View.GONE
-            binding.layoutGkOptions.visibility = View.VISIBLE
-            gkButtons.forEachIndexed { idx, btn ->
-                btn.text = gk.options.getOrElse(idx) { "" }
-            }
         } else {
             binding.tvTask.visibility = View.VISIBLE
-            binding.tvTask.text = s.current?.expression.orEmpty()
-            binding.tvDots.visibility = View.VISIBLE
-            binding.gridKeypad.visibility = View.VISIBLE
-            binding.layoutGkOptions.visibility = View.GONE
+            binding.tvTask.text = q.expression
+            binding.groupChoices.visibility = View.VISIBLE
+            binding.btnSubmitChoice.visibility = View.VISIBLE
             binding.btnAccessibleNext.visibility = View.GONE
-            renderInput()
+            choiceButtons.forEachIndexed { idx, btn ->
+                val label = q.choices.getOrNull(idx)
+                btn.visibility = if (label == null) View.GONE else View.VISIBLE
+                btn.text = label.orEmpty()
+                btn.contentDescription = label?.let { getString(R.string.commitment_choice_cd, idx + 1, q.choices.size, it) }
+            }
+            if (selected >= 0 && selected < q.choices.size) binding.groupChoices.check(choiceButtons[selected].id)
+            else clearSelection()
         }
         renderLockAndTimer()
     }
 
-    private fun renderInput() {
-        val len = state?.current?.answer?.toString()?.length ?: 2
-        binding.tvDots.text = entered.padEnd(len, '○').chunked(1).joinToString(" ")
+    private fun renderSubmitEnabled() {
+        val s = state
+        val locked = s != null && CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime()) > 0
+        binding.btnSubmitChoice.isEnabled = selected >= 0 && !submitting && !locked
     }
 
     private fun renderLockAndTimer() {
@@ -315,9 +261,8 @@ class PinActivity : AppCompatActivity() {
         if (locked) {
             binding.tvCooldown.text = getString(R.string.commitment_retry_cooldown_format, lockSec)
         }
-        digitButtons.forEach { it.isEnabled = !locked }
-        binding.btnDel.isEnabled = !locked
-        gkButtons.forEach { it.isEnabled = !locked }
+        choiceButtons.forEach { it.isEnabled = !locked }
         binding.btnAccessibleNext.isEnabled = !locked
+        renderSubmitEnabled()
     }
 }

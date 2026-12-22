@@ -137,15 +137,6 @@
                 tools:text="18 + 27 = ?" />
 
             <TextView
-                android:id="@+id/tvDots"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:textColor="@color/sg_text_primary"
-                android:textSize="28sp"
-                tools:text="○  ○" />
-
-            <TextView
                 android:id="@+id/tvCooldown"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -157,117 +148,64 @@
                 tools:text="Pause for 10s before your next attempt"
                 tools:visibility="visible" />
 
-            <!-- Arithmetic Keypad -->
-            <GridLayout
-                android:id="@+id/gridKeypad"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:columnCount="3"
-                android:rowCount="4">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn1"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_1" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn2"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_2" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn3"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_3" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn4"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_4" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn5"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_5" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn6"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_6" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn7"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_7" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn8"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_8" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn9"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_9" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCancel"
-                    style="@style/PinButton"
-                    android:contentDescription="@string/cd_pin_cancel"
-                    android:text="@string/pin_cancel_symbol" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn0"
-                    style="@style/PinButton"
-                    android:text="@string/pin_digit_0" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDel"
-                    style="@style/PinButton"
-                    android:contentDescription="@string/cd_pin_delete"
-                    android:text="@string/pin_delete_symbol" />
-            </GridLayout>
-
-            <!-- General Knowledge Multiple-Choice Options -->
-            <LinearLayout
-                android:id="@+id/layoutGkOptions"
+            <!-- Five multiple-choice stages (3 arithmetic + 2 general knowledge), explicit Submit -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/groupChoices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="gone">
+                app:selectionRequired="false"
+                app:singleSelection="true">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGkOption0"
+                    android:id="@+id/btnChoice0"
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="52dp"
                     android:layout_marginBottom="8dp"
-                    tools:text="Mars" />
-
+                    android:textAllCaps="false"
+                    android:textSize="17sp"
+                    tools:text="Choice 1" />
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGkOption1"
+                    android:id="@+id/btnChoice1"
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="52dp"
                     android:layout_marginBottom="8dp"
-                    tools:text="Venus" />
-
+                    android:textAllCaps="false"
+                    android:textSize="17sp"
+                    tools:text="Choice 2" />
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGkOption2"
+                    android:id="@+id/btnChoice2"
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="52dp"
                     android:layout_marginBottom="8dp"
-                    tools:text="Saturn" />
-
+                    android:textAllCaps="false"
+                    android:textSize="17sp"
+                    tools:text="Choice 3" />
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGkOption3"
+                    android:id="@+id/btnChoice3"
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    tools:text="Jupiter" />
-            </LinearLayout>
+                    android:minHeight="52dp"
+                    android:textAllCaps="false"
+                    android:textSize="17sp"
+                    tools:text="Choice 4" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmitChoice"
+                style="@style/ScrollGuard.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:enabled="false"
+                android:text="@string/commitment_submit" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAccessibleNext"
@@ -309,7 +247,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="We trust you."
+                android:text="@string/commitment_final_goals"
+                android:textColor="@color/mm_orange_dark"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:accessibilityHeading="true"
+                android:text="@string/commitment_final_trust_title"
                 android:textColor="@color/sg_text_primary"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -319,7 +268,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:gravity="center"
-                android:text="Your focus belongs to you, not your phone."
+                android:text="@string/commitment_final_trust_body"
                 android:textColor="@color/sg_text_secondary"
                 android:textSize="16sp" />
 
@@ -329,7 +278,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="Keep my limit" />
+                android:text="@string/commitment_keep_my_limit" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmChange"
@@ -337,7 +286,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Confirm change" />
+                android:text="@string/commitment_confirm_change" />
         </LinearLayout>
 
     </LinearLayout>

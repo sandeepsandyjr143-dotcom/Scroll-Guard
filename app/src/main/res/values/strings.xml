@@ -76,11 +76,18 @@
     <string name="admin_access">Confirm to End Session</string>
     <string name="pin_solve_format">Solve to end your session: %1$d + %2$d</string>
     <string name="pin_success">Focus Session Ended. ✅</string>
-    <string name="pin_failure">Incorrect. Try again. ❌</string>
+    <string name="pin_failure">Not quite. Take a breath and try again.</string>
     <string name="pin_cooldown_format">Too many wrong answers — try again in %1$ds</string>
     <string name="commitment_step_format">Step %1$d of %2$d</string>
     <string name="commitment_remaining_focus_format">Focus remaining: %1$s</string>
     <string name="commitment_continue_focusing">Continue Focusing</string>
+    <string name="commitment_submit">Submit answer</string>
+    <string name="commitment_final_goals">Your goals deserve your attention.</string>
+    <string name="commitment_final_trust_title">We trust you.</string>
+    <string name="commitment_final_trust_body">Your focus belongs to you, not your phone.</string>
+    <string name="commitment_keep_my_limit">Keep my limit</string>
+    <string name="commitment_confirm_change">Confirm change</string>
+    <string name="commitment_choice_cd">Answer %1$d of %2$d: %3$s</string>
     <string name="commitment_accessible_next">I\'ve Reflected — Continue (%1$d/%2$d)</string>
     <string name="commitment_expired_naturally">Your restriction has already ended.</string>
     <string name="commitment_verify_rule_title">Confirm Rule Change</string>
@@ -423,7 +430,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="ui_privacy_policy_url" translatable="false">https://scrollguard-aba84.web.app/privacy-policy.html</string>
     <string name="ui_per_app_rules_header">Per-app rules</string>
     <string name="ui_add_app">Add app</string>
-    <string name="ui_no_app_rules">No per-app rules yet. Tap Add app to set a cycle or daily limit.</string>
+    <string name="ui_no_app_rules">Choose apps to set your first limit.</string>
     <string name="ui_close">Close</string>
     <string name="ui_version_format">MinuteMine %1$s</string>
     <string name="ui_rule_saved">Rule saved</string>
@@ -466,7 +473,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="focus_session_idle_title">Focus session</string>
     <string name="focus_session_idle_subtitle">Configured: %1$dm free, %2$dm pause</string>
     <string name="managed_apps_preview_header">MANAGED APPS</string>
-    <string name="no_managed_apps_hint">No apps restricted yet. Tap Apps to add your first rule.</string>
+    <string name="no_managed_apps_hint">Choose apps to set your first limit.</string>
     <string name="view_all_apps">Manage</string>
     <string name="configure_focus">Configure</string>
 
@@ -568,4 +575,32 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     </plurals>
     <string name="nearby_remote_fallback_unavailable">Internet fallback for nearby families is not available yet. Use Remote Family for syncing over the internet.</string>
     <string name="nearby_unreachable_no_remote">Child phone not reached. Nothing was sent over the internet. Changes will sync when you are on the same Wi-Fi or within Bluetooth range.</string>
+    <string name="home_today_header">Today</string>
+    <string name="home_screen_time_label">Screen time (Android usage data)</string>
+    <string name="home_screen_time_unavailable">—</string>
+    <string name="home_screen_time_no_access">Usage Access is off, so screen time can\'t be shown.</string>
+    <string name="home_usage_access_turn_on">Turn on Usage Access</string>
+    <string name="home_rules_none">No app limits yet</string>
+    <string name="home_tasks_title">Upcoming tasks</string>
+    <string name="home_tasks_none">No upcoming tasks. Plan one now.</string>
+    <string name="home_tasks_next">Next: %1$s · %2$s</string>
+    <string name="home_family_title">Family</string>
+    <string name="home_family_not_set_up">Not set up. Pair a parent or child device.</string>
+    <string name="home_family_child_nearby">A parent manages limits here (Nearby, no cloud).</string>
+    <string name="home_family_child_remote">A parent manages limits here (Remote).</string>
+    <string name="home_family_parent_remote">Managing a child device (Remote).</string>
+    <string name="home_limits_saved_inactive">Your limits are saved. Blocking isn\'t active yet.</string>
+    <string name="home_protection_interrupted">Protection interrupted. Check settings.</string>
+    <plurals name="home_rules_count_label">
+        <item quantity="one">app limit</item>
+        <item quantity="other">app limits</item>
+    </plurals>
+    <plurals name="home_family_parent_nearby">
+        <item quantity="one">Managing %1$d child device (Nearby).</item>
+        <item quantity="other">Managing %1$d child devices (Nearby).</item>
+    </plurals>
+    <plurals name="home_tasks_open_count">
+        <item quantity="one">%1$d open task</item>
+        <item quantity="other">%1$d open tasks</item>
+    </plurals>
 </resources>
