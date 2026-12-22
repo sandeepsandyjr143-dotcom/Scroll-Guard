@@ -4,69 +4,99 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/sg_background"
+    android:background="#15191D"
     android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="24dp"
-        android:paddingVertical="36dp">
+        android:paddingVertical="28dp">
 
-        <!-- Genuine Restricted App Icon -->
+        <!-- Official MinuteMine Brand Mark -->
         <ImageView
-            android:id="@+id/ivBlockedAppIcon"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:contentDescription="@string/cd_blocked_app_icon"
-            android:src="@drawable/ic_launcher"
-            app:layout_constraintBottom_toTopOf="@id/tvBlockedAppTitle"
+            android:id="@+id/ivBrandLogo"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_minutemine_mark"
+            app:layout_constraintBottom_toTopOf="@id/tvBlockedHeadline"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_chainStyle="packed" />
 
-        <!-- Short Title: "[App] paused" -->
         <TextView
-            android:id="@+id/tvBlockedAppTitle"
+            android:id="@+id/tvBlockedHeadline"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
-            android:textColor="@color/sg_text_primary"
-            android:textSize="22sp"
+            android:text="Time for a break"
+            android:textColor="#F7F6F2"
+            android:textSize="26sp"
             android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@id/rowBlockedApp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivBrandLogo" />
+
+        <!-- Genuine Restricted App Icon + Name -->
+        <LinearLayout
+            android:id="@+id/rowBlockedApp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constraintBottom_toTopOf="@id/tvMessage"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/ivBlockedAppIcon"
-            tools:text="Instagram paused" />
+            app:layout_constraintTop_toBottomOf="@id/tvBlockedHeadline">
+
+            <ImageView
+                android:id="@+id/ivBlockedAppIcon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/cd_blocked_app_icon"
+                android:src="@drawable/ic_launcher" />
+
+            <TextView
+                android:id="@+id/tvBlockedAppTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:textColor="#F7F6F2"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                tools:text="Chrome is paused" />
+        </LinearLayout>
 
         <!-- Restriction Reason -->
         <TextView
             android:id="@+id/tvMessage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_pill_badge"
-            android:backgroundTint="@color/mm_orange_container"
+            android:backgroundTint="#22272B"
             android:paddingHorizontal="14dp"
             android:paddingVertical="6dp"
             android:text="@string/focus_mode_active"
-            android:textColor="@color/mm_on_orange_container"
+            android:textColor="#F78220"
             android:textSize="13sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/frameTimer"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvBlockedAppTitle" />
+            app:layout_constraintTop_toBottomOf="@id/rowBlockedApp" />
 
         <!-- Remaining Time + Restrained Progress Ring -->
         <FrameLayout
             android:id="@+id/frameTimer"
-            android:layout_width="212dp"
-            android:layout_height="212dp"
-            android:layout_marginTop="28dp"
+            android:layout_width="196dp"
+            android:layout_height="196dp"
+            android:layout_marginTop="22dp"
             app:layout_constraintBottom_toTopOf="@id/tvSubMessage"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -88,9 +118,10 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="@color/sg_text_primary"
-                android:textSize="34sp"
-                tools:text="04:59" />
+                android:textColor="#F78220"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                tools:text="03:42" />
         </FrameLayout>
 
         <!-- Authoritative Sub-message / Reset Info -->
@@ -98,11 +129,11 @@
             android:id="@+id/tvSubMessage"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="@string/short_form_addictive"
-            android:textColor="@color/sg_text_secondary"
+            android:textColor="#BFC4C7"
             android:textSize="14sp"
             app:layout_constraintBottom_toTopOf="@id/tvMotivationQuote"
             app:layout_constraintEnd_toEndOf="parent"
@@ -114,11 +145,11 @@
             android:id="@+id/tvMotivationQuote"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="@string/stay_strong"
-            android:textColor="@color/sg_text_primary"
+            android:textColor="#F7F6F2"
             android:textSize="17sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/btnGoHome"
@@ -132,7 +163,7 @@
             style="@style/ScrollGuard.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="24dp"
             android:text="@string/go_home"
             app:layout_constraintBottom_toTopOf="@id/btnEmergencyPass"
             app:layout_constraintEnd_toEndOf="parent"
@@ -148,7 +179,7 @@
             android:layout_marginTop="8dp"
             android:text="@string/emergency_pass_btn"
             android:textAllCaps="false"
-            android:textColor="@color/sg_text_secondary"
+            android:textColor="#BFC4C7"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -162,10 +193,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/ask_extra_time_btn"
+            android:textColor="#F7F6F2"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnGoHome" />
+            app:layout_constraintTop_toBottomOf="@id/btnGoHome"
+            app:strokeColor="#454B50" />
 
         <!-- Status text for emergency / time requests -->
         <TextView
@@ -174,7 +207,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:textColor="@color/mm_orange_dark"
+            android:textColor="#F78220"
             android:textSize="14sp"
             android:textStyle="bold"
             android:visibility="gone"

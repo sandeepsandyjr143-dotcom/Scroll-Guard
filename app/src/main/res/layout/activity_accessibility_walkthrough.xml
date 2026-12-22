@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootWalkthrough"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sg_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="@color/sg_text_primary"
+        app:title="Accessibility Guide"
+        app:titleTextColor="@color/sg_text_primary" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="16dp">
+
+            <!-- Detected Device Header + Manual Correction -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/ScrollGuard.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvDetectedDevice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/sg_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            tools:text="Xiaomi / Redmi / POCO (HyperOS / MIUI)" />
+
+                        <TextView
+                            android:id="@+id/tvDetectedModel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/sg_text_secondary"
+                            android:textSize="12sp"
+                            tools:text="POCO F5 • Android 15" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChangeDevice"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Change"
+                        android:textAllCaps="false"
+                        android:textColor="@color/mm_orange_dark" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Step Progress -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvWalkthroughStep"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/mm_orange_dark"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Step 1 of 4" />
+
+                <TextView
+                    android:id="@+id/tvPermissionLiveStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="Not enabled yet" />
+            </LinearLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressWalkthrough"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:indicatorColor="@color/mm_orange"
+                app:trackCornerRadius="4dp" />
+
+            <!-- Step Title & Instruction -->
+            <TextView
+                android:id="@+id/tvStepTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:textColor="@color/sg_text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                tools:text="Open Downloaded apps" />
+
+            <TextView
+                android:id="@+id/tvStepInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="15sp"
+                tools:text="In Accessibility settings, scroll down and tap Downloaded apps." />
+
+            <!-- Real Device Screenshot Frame + Orange Highlight Box -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardScreenshotFrame"
+                style="@style/ScrollGuard.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp">
+
+                <FrameLayout
+                    android:id="@+id/frameScreenshot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/sg_surface_subtle">
+
+                    <ImageView
+                        android:id="@+id/ivStepScreenshot"
+                        android:layout_width="match_parent"
+                        android:layout_height="340dp"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="Settings walkthrough screenshot"
+                        android:scaleType="fitCenter" />
+
+                    <View
+                        android:id="@+id/viewHighlightBox"
+                        android:layout_width="100dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_walkthrough_highlight"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="MinuteMine uses Accessibility only to detect which app is open and apply the limits you choose. If you're a child, ask a parent or trusted adult for help."
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="12sp" />
+
+            <!-- Step Controls: Previous / Next / My Screen Looks Different -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPrevStep"
+                    style="@style/ScrollGuard.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Previous" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNextStep"
+                    style="@style/ScrollGuard.Button.Subtle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Next" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScreenDifferent"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="My screen looks different"
+                android:textAllCaps="false"
+                android:textColor="@color/sg_text_secondary" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Bottom Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenAccessibilitySettings"
+            style="@style/ScrollGuard.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Open Accessibility settings" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSkipWalkthrough"
+                style="@style/ScrollGuard.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="Skip for now" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCheckPermission"
+                style="@style/ScrollGuard.Button.Subtle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="Check permission" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

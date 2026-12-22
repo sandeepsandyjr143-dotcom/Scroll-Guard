@@ -205,7 +205,7 @@ class SetupGuideActivity : AppCompatActivity() {
                 R.string.setup_step_accessibility_why_stopped
         }
         showInfoDialog(R.string.setup_step_accessibility_title, bodyRes) {
-            openAccessibilitySettings()
+            startActivity(Intent(this, com.scrollguard.onboarding.AccessibilityWalkthroughActivity::class.java))
         }
     }
 

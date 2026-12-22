@@ -226,7 +226,29 @@ class PersonalizationActivity : AppCompatActivity() {
         binding.layoutPersonalizedResponse.visibility = View.VISIBLE
         binding.tvResponseHeadline.text = headline
         binding.tvResponseBody.text = body
-        binding.btnOnboardingContinue.text = "Get started"
+
+        val dailyHours = when (state.screenTimeRange) {
+            ScreenTimeRange.UNDER_2_HOURS -> 1.5
+            ScreenTimeRange.HOURS_2_TO_4 -> 3.0
+            ScreenTimeRange.HOURS_4_TO_6 -> 5.0
+            ScreenTimeRange.OVER_6_HOURS -> 6.5
+            else -> null
+        }
+        if (dailyHours != null) {
+            val daysPerYear = dailyHours * 365.0 / 24.0
+            binding.tvAnnualDays.text = String.format(java.util.Locale.getDefault(), "%.1f days / year", daysPerYear)
+            binding.tvAnnualNote.text =
+                "Estimated time spent based on your choice — not all time wasted. Imagine what you could do with some of that time back."
+        } else {
+            binding.tvAnnualDays.text = "15.2+ days / year"
+            binding.tvAnnualNote.text =
+                "Even 1 hour a day adds up to 15.2 full days a year. Let's make more time for what matters to you."
+        }
+        binding.btnOnboardingContinue.text = if (state.experience == Experience.PERSONAL && !intent.getBooleanExtra(EXTRA_EDIT, false)) {
+            "Choose apps"
+        } else {
+            "Get started"
+        }
     }
 
     private fun finishOnboardingFlow() {
@@ -234,12 +256,14 @@ class PersonalizationActivity : AppCompatActivity() {
             repository.continueFrom(OnboardingStep.EXPERIENCE)
         }
         if (!intent.getBooleanExtra(EXTRA_EDIT, false)) {
-            val destination = if (repository.read().experience == Experience.FAMILY) {
-                NearbyFamilyActivity::class.java
+            if (repository.read().experience == Experience.FAMILY) {
+                startActivity(Intent(this, NearbyFamilyActivity::class.java))
             } else {
-                SetupGuideActivity::class.java
+                startActivity(
+                    Intent(this, com.scrollguard.AppPickerActivity::class.java)
+                        .putExtra(com.scrollguard.AppPickerActivity.EXTRA_FROM_ONBOARDING, true)
+                )
             }
-            startActivity(Intent(this, destination))
         }
         finish()
     }
