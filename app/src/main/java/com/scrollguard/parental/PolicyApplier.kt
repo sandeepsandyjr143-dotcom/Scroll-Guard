@@ -9,6 +9,9 @@ import com.scrollguard.data.rules.AppRuleEntity
 import com.scrollguard.data.rules.RuleMapper
 import com.scrollguard.engine.RuleSource
 import com.scrollguard.engine.SourcedRule
+import androidx.room.withTransaction
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Transport-neutral parent policy. Every transport — Firestore (Remote Family) and the nearby
@@ -30,6 +33,9 @@ data class PolicySnapshot(
 
 object PolicyApplier {
     private const val TAG = "PolicyApplier"
+
+    /** Every transport (Firestore, LAN, Bluetooth) applies through here, one at a time. */
+    private val applyMutex = Mutex()
 
     sealed class Outcome {
         object Applied : Outcome()
@@ -54,49 +60,66 @@ object PolicyApplier {
      * Applies [snapshot] to Room + in-memory parental state. [force] re-applies an equal version
      * (Firestore pulls do this so bonus/day fields written without a version bump still land).
      */
-    suspend fun apply(context: Context, snapshot: PolicySnapshot, force: Boolean = false): Outcome {
+    suspend fun apply(context: Context, snapshot: PolicySnapshot, force: Boolean = false): Outcome = applyMutex.withLock {
+        applyLocked(context, snapshot, force)
+    }
+
+    /**
+     * DEC22 §8A: the version gate, config/version write, restriction merge (usage counters are
+     * preserved by applyPulledConfig) and parent-rule replacement commit in ONE Room transaction,
+     * serialized by [applyMutex]. A failure rolls back everything, so the stored configVersion
+     * can never claim a policy whose rules did not land, and two transports delivering at once
+     * cannot both pass the gate. Applied is returned only after commit (durable acknowledgement);
+     * retrying the same snapshot is then a Duplicate.
+     */
+    private suspend fun applyLocked(context: Context, snapshot: PolicySnapshot, force: Boolean): Outcome {
         val db = ScrollGuardDatabase.getDatabase(context)
         val dao = db.parentalDao()
-        val config = dao.getConfig() ?: return Outcome.NotPaired
-        gate(snapshot, config.familyId, config.configVersion, force)?.let { return it }
 
         val today = ParentalControlState.todayProvider()
         val nowWall = System.currentTimeMillis()
-        val parentRules = mutableListOf<AppRuleEntity>()
-        val restrictions = snapshot.apps.map { (packageName, d) ->
-            val enabled = d["enabled"] as? Boolean ?: true
-            val label = d["label"] as? String ?: packageName
-            if (enabled) {
-                parseParentRuleList(d).forEach { rule ->
-                    parentRules += RuleMapper.toEntity(packageName, label, SourcedRule(RuleSource.PARENT, rule), nowWall)
+        val committed = db.withTransaction {
+            val config = dao.getConfig() ?: return@withTransaction Outcome.NotPaired
+            gate(snapshot, config.familyId, config.configVersion, force)?.let { return@withTransaction it }
+            val parentRules = mutableListOf<AppRuleEntity>()
+            val restrictions = snapshot.apps.map { (packageName, d) ->
+                val enabled = d["enabled"] as? Boolean ?: true
+                val label = d["label"] as? String ?: packageName
+                if (enabled) {
+                    parseParentRuleList(d).forEach { rule ->
+                        parentRules += RuleMapper.toEntity(packageName, label, SourcedRule(RuleSource.PARENT, rule), nowWall)
+                    }
                 }
+                ParentalAppRestriction(
+                    packageName = packageName,
+                    appName = label,
+                    enabled = enabled,
+                    allowanceSeconds = (d["allowanceSeconds"] as? Number)?.toInt() ?: 3600,
+                    consumedSeconds = 0L, // placeholders: applyPulledConfig merges atomically against Room
+                    consumedEpochDay = today,
+                    bonusSeconds = (d["bonusSeconds"] as? Number)?.toInt()?.coerceIn(0, 24 * 3600) ?: 0,
+                    bonusEpochDay = (d["bonusEpochDay"] as? Number)?.toLong() ?: 0L,
+                    dailyLimitEnabled = d["dailyLimitEnabled"] as? Boolean ?: true
+                )
             }
-            ParentalAppRestriction(
-                packageName = packageName,
-                appName = label,
-                enabled = enabled,
-                allowanceSeconds = (d["allowanceSeconds"] as? Number)?.toInt() ?: 3600,
-                consumedSeconds = 0L, // placeholders: applyPulledConfig merges atomically against Room
-                consumedEpochDay = today,
-                bonusSeconds = (d["bonusSeconds"] as? Number)?.toInt()?.coerceIn(0, 24 * 3600) ?: 0,
-                bonusEpochDay = (d["bonusEpochDay"] as? Number)?.toLong() ?: 0L,
-                dailyLimitEnabled = d["dailyLimitEnabled"] as? Boolean ?: true
-            )
-        }
 
-        val updated = config.copy(
-            isPaired = snapshot.parentBound,
-            parentUid = snapshot.parentUid ?: config.parentUid,
-            globalEnabled = snapshot.globalEnabled,
-            configVersion = snapshot.configVersion,
-            lastSyncedAt = nowWall
-        )
-        dao.upsertConfig(updated)
-        dao.applyPulledConfig(restrictions, today)
-        db.ruleDao().replaceParentRules(if (snapshot.parentBound) parentRules else emptyList())
+            val updated = config.copy(
+                isPaired = snapshot.parentBound,
+                parentUid = snapshot.parentUid ?: config.parentUid,
+                globalEnabled = snapshot.globalEnabled,
+                configVersion = snapshot.configVersion,
+                lastSyncedAt = nowWall
+            )
+            dao.upsertConfig(updated)
+            dao.applyPulledConfig(restrictions, today)
+            db.ruleDao().replaceParentRules(if (snapshot.parentBound) parentRules else emptyList())
+            updated
+        }
+        if (committed is Outcome) return committed
+        val updated = committed as com.scrollguard.data.parental.ParentalConfig
         ParentalControlState.lastSuccessfulSyncWallMs = nowWall
         ParentalControlState.refreshFromSync(updated, dao.getAllRestrictions())
-        Log.i(TAG, "Policy applied: v${snapshot.configVersion}, apps=${restrictions.size}, enabled=${snapshot.globalEnabled}")
+        Log.i(TAG, "Policy applied: v${snapshot.configVersion}, apps=${snapshot.apps.size}, enabled=${snapshot.globalEnabled}")
         return Outcome.Applied
     }
 }

@@ -458,19 +458,17 @@ class SyncEngine(private val context: Context) {
 
             // merge: a plain set() replaced the whole doc, so every +/- tap on the parent's
             // allowance stepper silently wiped that app's cycle, schedule, blockNow and bonus.
-            appRef.set(mapOf(
-                "enabled" to enabled,
-                "label" to label,
-                "allowanceSeconds" to allowanceSeconds
-            ), SetOptions.merge()).await()
-
-            // Bump config version.
             val configRef = firestore.collection("families").document(familyId)
                 .collection("config").document("current")
-            configRef.update(mapOf(
-                "configVersion" to FieldValue.increment(1),
-                "updatedAt" to FieldValue.serverTimestamp()
-            )).await()
+            // DEC22 §8B: the app doc and the version bump commit together or not at all.
+            firestore.batch()
+                .set(appRef, mapOf(
+                    "enabled" to enabled,
+                    "label" to label,
+                    "allowanceSeconds" to allowanceSeconds
+                ), SetOptions.merge())
+                .update(configRef, versionBump())
+                .commit().await()
 
             Log.i(TAG, "App restriction written: $packageName, enabled=$enabled, " +
                     "allowance=$allowanceSeconds")
@@ -486,18 +484,12 @@ class SyncEngine(private val context: Context) {
      */
     suspend fun removeAppRestriction(familyId: String, packageName: String): Result<Unit> {
         return try {
-            firestore.collection("families").document(familyId)
-                .collection("config").document("current")
-                .collection("apps").document(packageName)
-                .delete().await()
-
-            // Bump config version.
             val configRef = firestore.collection("families").document(familyId)
                 .collection("config").document("current")
-            configRef.update(mapOf(
-                "configVersion" to FieldValue.increment(1),
-                "updatedAt" to FieldValue.serverTimestamp()
-            )).await()
+            firestore.batch()
+                .delete(configRef.collection("apps").document(packageName))
+                .update(configRef, versionBump())
+                .commit().await()
 
             Log.i(TAG, "App restriction removed: $packageName")
             Result.success(Unit)
@@ -510,10 +502,60 @@ class SyncEngine(private val context: Context) {
     // ── Parent-side: full per-app policy (v5) ───────────────────────────
 
     /** Superset of [writeAppRestriction]: daily cap, usage cycle, schedule and immediate block. */
-    suspend fun writeAppPolicy(familyId: String, policy: ParentAppPolicy): Result<Unit> {
+    suspend fun writeAppPolicy(familyId: String, policy: ParentAppPolicy): Result<Unit> =
+        writeAppPolicies(familyId, listOf(policy))
+
+    /**
+     * DEC22 §8B/§8D: any number of app policies plus ONE configVersion bump in a single
+     * WriteBatch, so a multi-app save from the parent picker is all-or-nothing and the child
+     * never sees a version whose apps are half written. Firestore caps a batch at 500 writes.
+     */
+    suspend fun writeAppPolicies(familyId: String, policies: List<ParentAppPolicy>): Result<Unit> {
+        if (policies.isEmpty()) return Result.success(Unit)
+        if (policies.size > 499) return Result.failure(IllegalArgumentException("Too many apps in one save"))
         return try {
             val configRef = firestore.collection("families").document(familyId)
                 .collection("config").document("current")
+            val batch = firestore.batch()
+            policies.forEach { policy -> batch.set(configRef.collection("apps").document(policy.packageName), policyData(policy), SetOptions.merge()) }
+            batch.update(configRef, versionBump())
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to write app policies", e)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Parent picker Save (DEC22 §8D): newly selected apps (not yet in config/current/apps, so no
+     * configured limit can be overwritten) get the default policy, deselected apps are removed,
+     * unaffected apps are not written; all of it plus one version bump in one batch.
+     */
+    suspend fun applyParentSelection(familyId: String, added: Map<String, String>, removed: Set<String>): Result<Unit> {
+        if (added.isEmpty() && removed.isEmpty()) return Result.success(Unit)
+        if (added.size + removed.size > 499) return Result.failure(IllegalArgumentException("Too many apps in one save"))
+        return try {
+            val configRef = firestore.collection("families").document(familyId)
+                .collection("config").document("current")
+            val batch = firestore.batch()
+            added.forEach { (pkg, label) ->
+                batch.set(configRef.collection("apps").document(pkg),
+                    mapOf("enabled" to true, "label" to label, "allowanceSeconds" to 3600), SetOptions.merge())
+            }
+            removed.forEach { pkg -> batch.delete(configRef.collection("apps").document(pkg)) }
+            batch.update(configRef, versionBump())
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to apply parent selection", e)
+            Result.failure(e)
+        }
+    }
+
+    private fun versionBump() = mapOf("configVersion" to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp())
+
+    private fun policyData(policy: ParentAppPolicy): Map<String, Any?> {
             val data = hashMapOf<String, Any?>(
                 "enabled" to policy.enabled,
                 "label" to policy.label,
@@ -526,14 +568,8 @@ class SyncEngine(private val context: Context) {
                     mapOf("days" to w.days.map { it.value }.sorted(), "startMinute" to w.startMinute, "endMinute" to w.endMinute)
                 }
             )
-            // merge, so a same-day bonus already on this doc is preserved
-            configRef.collection("apps").document(policy.packageName).set(data, SetOptions.merge()).await()
-            configRef.update(mapOf("configVersion" to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp())).await()
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to write app policy", e)
-            Result.failure(e)
-        }
+            // written with merge, so a same-day bonus already on the doc is preserved
+            return data
     }
 
     /**

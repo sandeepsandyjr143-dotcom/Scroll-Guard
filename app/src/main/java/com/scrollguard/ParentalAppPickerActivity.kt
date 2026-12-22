@@ -92,7 +92,7 @@ class ParentalAppPickerActivity : AppCompatActivity() {
      * newly selected apps get the default allowance, deselected ones are removed, untouched
      * rules are never rewritten (previously every checkbox tap wrote immediately, so rapid taps
      * raced, and an offline load showed everything unchecked). Returns to the dashboard only
-     * after every write succeeded.
+     * after the single batched write succeeded.
      */
     private fun saveSelection() {
         val fid = familyId ?: return
@@ -107,11 +107,9 @@ class ParentalAppPickerActivity : AppCompatActivity() {
         binding.progressBar.visibility = View.VISIBLE
         val labels = items.associate { it.packageName to it.label }
         lifecycleScope.launch(Dispatchers.IO) {
-            var ok = true
-            added.forEach { pkg ->
-                ok = syncEngine.writeAppRestriction(fid, pkg, labels[pkg] ?: pkg, true, 3600).isSuccess && ok
-            }
-            removed.forEach { pkg -> ok = syncEngine.removeAppRestriction(fid, pkg).isSuccess && ok }
+            // One atomic batch: a failure leaves the family policy exactly as it was, and the
+            // draft stays on screen so Save can simply be retried.
+            val ok = syncEngine.applyParentSelection(fid, added.associateWith { labels[it] ?: it }, removed).isSuccess
             withContext(Dispatchers.Main) {
                 saving = false
                 binding.progressBar.visibility = View.GONE

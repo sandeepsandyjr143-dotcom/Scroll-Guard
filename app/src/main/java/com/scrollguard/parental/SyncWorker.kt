@@ -29,6 +29,8 @@ class SyncWorker(
     companion object {
         private const val TAG = "SyncWorker"
         private const val WORK_NAME = "parental_sync"
+        /** Bounded retries per period; the next periodic run starts over. */
+        internal const val MAX_RETRIES = 4
 
         /**
          * Schedules the periodic sync worker. Safe to call multiple times —
@@ -43,6 +45,7 @@ class SyncWorker(
                 15, TimeUnit.MINUTES
             )
                 .setConstraints(constraints)
+                .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
                 .build()
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -58,6 +61,7 @@ class SyncWorker(
          */
         fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+            SyncHealth.clear(context) // a new pairing never inherits the old family's health
             Log.i(TAG, "Periodic sync cancelled")
         }
     }
@@ -98,14 +102,19 @@ class SyncWorker(
                 // Child: pull config (down) + push status (up).
                 // A failed pull must not be reported as success (it used to be swallowed, so a
                 // broken session or rules denial looked identical to "nothing changed").
-                val pulled = syncEngine.pullConfig()
-                syncEngine.pushStatus()
-
-                // Catalog via the central InstalledAppRepository; skipped if unchanged.
-                syncEngine.pushCatalogIfChanged()
-                if (pulled.isFailure) {
-                    Log.w(TAG, "Config pull failed; retrying with backoff", pulled.exceptionOrNull())
-                    return Result.retry()
+                // DEC22 §8C: every operation's result counts and is recorded, so the UI can
+                // show real sync health instead of "synced" after a failed upload.
+                val results = linkedMapOf(
+                    SyncHealth.Op.PULL_CONFIG to syncEngine.pullConfig(),
+                    SyncHealth.Op.PUSH_STATUS to syncEngine.pushStatus(),
+                    // Catalog via the central InstalledAppRepository; skipped if unchanged.
+                    SyncHealth.Op.PUSH_CATALOG to syncEngine.pushCatalogIfChanged()
+                )
+                SyncHealth.record(applicationContext, results.mapValues { it.value.isSuccess })
+                val failed = results.filterValues { it.isFailure }
+                if (failed.isNotEmpty()) {
+                    failed.forEach { (op, r) -> Log.w(TAG, "$op failed", r.exceptionOrNull()) }
+                    return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
                 }
             }
             // Parent role doesn't need periodic sync — it reads on-demand.
@@ -114,7 +123,7 @@ class SyncWorker(
             Result.success()
         } catch (e: Exception) {
             Log.e(TAG, "Sync failed", e)
-            Result.retry()
+            if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         }
     }
 }
