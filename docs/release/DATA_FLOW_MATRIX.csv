@@ -1,0 +1,14 @@
+data_item,mode,source_code,stored_on_device,leaves_device,destination,retention,deletion_path,play_category
+App rules and timers,Personal,rules/AppRulesRepository.kt,Room,No,-,until app data cleared,Clear data / uninstall,not collected
+Usage of chosen apps,Personal,engine/android/EnforcementCoordinator.kt,Room,No,-,until cleared,Clear data / uninstall,not collected
+Tasks and reminders,Personal,tasks/TaskRepository.kt,Room,No,-,until deleted,Delete task / clear data,not collected
+Commitment question answers,Personal,commitment/CommitmentRepository.kt,No (prompt ids only),No,-,-,-,not collected
+Foreground app package + window bounds,All,BlockerAccessibilityService.kt,In memory,No,-,-,-,not collected
+Parent email / Google name,Remote,parental/ParentalAuthManager.kt,Firebase Auth,Yes,Firebase Auth,until account deletion,Delete My Account,Personal info
+Firebase UIDs,Remote,parental/PairingManager.kt,Firestore,Yes,Firestore,until unpair/deletion,Unpair / Delete My Account,User IDs
+Parent rules,Remote+Nearby,parental/SyncEngine.kt; nearby/NearbyFamily.kt,Room + Firestore,Yes,Firestore / paired device,until unpair,Unpair,App activity (functionality)
+Child installed launchable apps + icons,Remote+Nearby,parental/SyncEngine.kt pushCatalogIfChanged,Room,Yes,Firestore / parent device,until unpair,Unpair,Installed apps
+Child restricted-app minutes (today + 7 days),Remote+Nearby,parental/SyncEngine.kt pushStatus,Room,Yes,Firestore / parent device,7 days rolling,Unpair,App interactions
+Protection state + applied policy version,Remote+Nearby,parental/SyncEngine.kt pushStatus,Room,Yes,Firestore / parent device,overwritten each push,Unpair,App interactions
+Extra-time requests,Remote+Nearby,BlockActivity.kt,Firestore,Yes,Firestore / parent device,until answered,Answered / unpair,Other actions
+Child device name (parent-entered),Remote,ParentalControlActivity.kt,Firestore,Yes,Firestore,until unpair,Rename / unpair,Personal info (other)

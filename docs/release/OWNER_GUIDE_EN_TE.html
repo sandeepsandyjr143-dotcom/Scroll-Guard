@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinuteMine — Google Play submission guide (English / తెలుగు)</title>
+<style>body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif;max-width:820px;margin:0 auto;padding:24px 18px 64px;line-height:1.7;color:#1F2226;background:#F7F6F2}h1{color:#C95B00}h2{border-bottom:2px solid #e6e3da;padding-bottom:4px;margin-top:1.8em}.te{background:#FFF0E2;border-left:4px solid #F78220;padding:10px 14px;margin:8px 0 18px}ol li{margin:6px 0}</style></head>
+<body>
+<h1>MinuteMine — how to publish on Google Play</h1>
+<p>This guide is in simple English, with Telugu below each step. Detailed answers are in <code>docs/release/20_PLAY_CONSOLE_STEP_BY_STEP.md</code>.</p>
+
+<h2>Step 1 — Decide which app to publish</h2>
+<p>Publish the <b>Personal</b> version first. It has no Family features, no internet access and no accounts. This is the safest version for Google's review. Family can come later as a separate app.</p>
+<div class="te">ముందుగా <b>Personal</b> వెర్షన్‌ను ప్రచురించండి. ఇందులో Family ఫీచర్లు, ఇంటర్నెట్ యాక్సెస్, ఖాతాలు లేవు. Google సమీక్షకు ఇది అత్యంత సురక్షితమైనది. Family తర్వాత వేరే యాప్‌గా రావచ్చు.</div>
+
+<h2>Step 2 — Put the website online</h2>
+<ol><li>Upload the <code>website</code> folder to a free host you control (for example GitHub Pages).</li><li>Open the privacy page on your phone using mobile data. It must open without logging in.</li><li>Check the contact email is yours.</li></ol>
+<div class="te"><code>website</code> ఫోల్డర్‌ను మీ నియంత్రణలోని ఉచిత హోస్ట్‌లో (ఉదా: GitHub Pages) అప్‌లోడ్ చేయండి. మొబైల్ డేటాతో ప్రైవసీ పేజీ లాగిన్ లేకుండా తెరుచుకుంటుందో చూడండి. కాంటాక్ట్ ఇమెయిల్ మీదేనని నిర్ధారించుకోండి.</div>
+
+<h2>Step 3 — Make your signing key</h2>
+<p>Create the upload key once (command in file 18). Keep the file and passwords safe. Never put them on GitHub.</p>
+<div class="te">అప్‌లోడ్ కీని ఒక్కసారి తయారు చేయండి (ఫైల్ 18 లో కమాండ్ ఉంది). ఫైల్, పాస్‌వర్డ్‌లను సురక్షితంగా ఉంచండి. GitHub లో ఎప్పుడూ పెట్టవద్దు.</div>
+
+<h2>Step 4 — Create the app in Play Console</h2>
+<ol><li>Create app: name MinuteMine, free app.</li><li>Fill the store listing with the text in file 21 and the images in <code>release-assets</code>.</li><li>Fill App content: privacy URL, no ads, content rating, target audience 18+, Data safety "no data collected" (Personal), Accessibility declaration and video, foreground service declaration.</li></ol>
+<div class="te">Play Console లో యాప్ సృష్టించండి: పేరు MinuteMine, ఉచితం. ఫైల్ 21 లోని టెక్స్ట్, <code>release-assets</code> లోని చిత్రాలతో స్టోర్ లిస్టింగ్ నింపండి. App content లో ప్రైవసీ URL, ప్రకటనలు లేవు, కంటెంట్ రేటింగ్, వయసు 18+, Data safety, Accessibility డిక్లరేషన్ మరియు వీడియో నింపండి.</div>
+
+<h2>Step 5 — Test with real people</h2>
+<p>Upload the signed AAB to Internal testing, then Closed testing. If Google asks, keep at least 12 real testers for 14 days. Never invent testers or reviews.</p>
+<div class="te">సైన్ చేసిన AAB ను Internal testing కి, తర్వాత Closed testing కి అప్‌లోడ్ చేయండి. Google అడిగితే కనీసం 12 మంది నిజమైన టెస్టర్లను 14 రోజులు ఉంచండి. నకిలీ టెస్టర్లు లేదా రివ్యూలు ఎప్పుడూ వద్దు.</div>
+
+<h2>Step 6 — Apply for production</h2>
+<p>Answer Google's questions with what really happened in testing. Start with a small rollout (10%) and watch for crashes.</p>
+<div class="te">టెస్టింగ్‌లో నిజంగా జరిగిన దాని ఆధారంగా Google ప్రశ్నలకు సమాధానం ఇవ్వండి. చిన్న రోల్‌అవుట్ (10%) తో ప్రారంభించి క్రాష్‌లను గమనించండి.</div>
+
+<p><b>Google approval is never guaranteed.</b> The full list of things only you can do is in <code>29_OWNER_ACTIONS_REQUIRED.md</code>.</p>
+<div class="te"><b>Google ఆమోదం ఎప్పుడూ హామీ కాదు.</b> మీరు మాత్రమే చేయగల పనుల జాబితా <code>29_OWNER_ACTIONS_REQUIRED.md</code> లో ఉంది.</div>
+</body></html>
