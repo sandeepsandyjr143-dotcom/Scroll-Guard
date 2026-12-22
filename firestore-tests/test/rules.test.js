@@ -828,7 +828,7 @@ describe("[DEC22] deletion marker stops child writes during unpair", () => {
     // Every child write path is now denied ...
     await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/status/current`), status));
     await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/catalog/current`), { apps: [] }));
-    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/icons/com.example`), { png: new Uint8Array([1]), fp: "x", v: 1 }));
+    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/icons/com.example`), { png: require("firebase/firestore").Bytes.fromUint8Array(new Uint8Array([1])), fp: "x", v: 1 }));
     await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/requests/r1`), {
       type: "TIME", packageName: "com.example", appName: "Example", minutes: 5, status: "PENDING", createdAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(childDb, `families/${FAMILY_ID}`), { childDeviceName: "New name" }));
