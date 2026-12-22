@@ -713,6 +713,8 @@ class MainActivity : AppCompatActivity() {
                         binding.pbAppStatusesLoading.visibility = View.GONE
                         binding.tvNoAppRules.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
                         binding.btnNoRulesChooseApps.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
+                        // One Choose apps action at a time: the large empty-state button, or the header one.
+                        binding.btnApps.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
                         renderRuleCount(current.size)
                         binding.rvAppStatuses.visibility = if (current.isEmpty()) View.GONE else View.VISIBLE
                         binding.tvManagedAppsSummary.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
