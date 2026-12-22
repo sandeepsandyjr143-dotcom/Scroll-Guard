@@ -24,7 +24,12 @@ class SwipeAcknowledgeView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
+    /** Fired once per deliberate full swipe (or a screen-reader activation); never on a tap. */
     var onAcknowledged: (() -> Unit)? = null
+
+    /** Track label; the reminder sets "Swipe when task is completed". */
+    var label: String = "Swipe to confirm"
+        set(value) { field = value; contentDescription = "$value. Double-tap to confirm."; invalidate() }
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.mm_orange_container)
@@ -68,8 +73,25 @@ class SwipeAcknowledgeView @JvmOverloads constructor(
     private val insetPx = dp(6f)
 
     init {
-        contentDescription = "Swipe to acknowledge"
+        contentDescription = "$label. Double-tap to confirm."
         isClickable = true
+    }
+
+    /**
+     * Screen readers cannot drag a slider: their double-tap (performClick with touch exploration
+     * on) is the accessible equivalent. A plain finger tap never completes anything.
+     */
+    override fun performClick(): Boolean {
+        val handled = super.performClick()
+        val am = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        if (am?.isTouchExplorationEnabled == true && isEnabled && !triggered) {
+            triggered = true
+            thumbOffsetPx = maxTravel()
+            invalidate()
+            onAcknowledged?.invoke()
+            return true
+        }
+        return handled
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -101,7 +123,7 @@ class SwipeAcknowledgeView @JvmOverloads constructor(
         val progress = (thumbOffsetPx / maxTravel()).coerceIn(0f, 1f)
         labelPaint.alpha = ((1f - progress * 1.4f).coerceIn(0f, 1f) * 255).toInt()
         val labelY = cy - (labelPaint.descent() + labelPaint.ascent()) / 2f
-        canvas.drawText("Swipe to acknowledge →", width / 2f + thumbR * 0.4f, labelY, labelPaint)
+        canvas.drawText("$label →", width / 2f + thumbR * 0.4f, labelY, labelPaint)
 
         canvas.drawCircle(cx, cy, thumbR, thumbPaint)
         val arrowY = cy - (arrowPaint.descent() + arrowPaint.ascent()) / 2f

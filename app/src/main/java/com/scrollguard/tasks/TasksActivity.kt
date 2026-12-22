@@ -241,6 +241,19 @@ class TasksActivity : AppCompatActivity() {
                                     .setPositiveButton("Open settings") { _, _ -> startActivity(settings) }
                                     .show()
                             }
+                        } else if (mode == ReminderMode.ATTENTION) {
+                            // Android 14+: full-screen reminders are special access. Say so honestly;
+                            // the heads-up notification still works if the user declines.
+                            TaskAttention.fullScreenSettings(this@TasksActivity)?.let { settings ->
+                                AlertDialog.Builder(this@TasksActivity)
+                                    .setTitle(R.string.task_fullscreen_title)
+                                    .setMessage(R.string.task_fullscreen_body)
+                                    .setNegativeButton(R.string.task_fullscreen_keep, null)
+                                    .setPositiveButton(R.string.task_fullscreen_allow) { _, _ ->
+                                        runCatching { startActivity(settings) }
+                                    }
+                                    .show()
+                            }
                         }
                     }
                     is TaskSaveResult.Rejected -> showSaveFailure(result)

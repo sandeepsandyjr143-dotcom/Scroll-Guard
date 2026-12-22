@@ -25,7 +25,7 @@ class TaskNotifier(private val context: Context) {
         val channel = if (attention) "personal_tasks_attention" else "personal_tasks_gentle"
         val targetIntent = if (attention) {
             TaskReminderActivity.createIntent(context, task.id).apply {
-                action = "com.scrollguard.tasks.ATTENTION"
+                action = ACTION_ATTENTION
                 data = Uri.parse("minutemine://task/${task.id}/attention")
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
@@ -40,7 +40,7 @@ class TaskNotifier(private val context: Context) {
         val open = PendingIntent.getActivity(
             context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, channel)
+        val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_minutemine_notif)
             .setContentTitle(if (attention) "It's time for your task" else "Task reminder")
             .setContentText(task.title)
@@ -49,9 +49,17 @@ class TaskNotifier(private val context: Context) {
             .setAutoCancel(true)
             .setPriority(if (attention) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .addAction(0, "I'll do it now", action(task, TaskReminderReceiver.ACTION_ACK))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .addAction(0, "Start now", action(task, TaskReminderReceiver.ACTION_ACK))
             .addAction(0, "Snooze 5 min", action(task, TaskReminderReceiver.ACTION_SNOOZE_5))
-            .build()
+            .addAction(0, "Completed", action(task, TaskReminderReceiver.ACTION_COMPLETE))
+        // Attention: a full-screen intent where Android allows it (over the lock screen / screen
+        // off; a heads-up while the phone is in use). Without that access the heads-up above is
+        // the fallback — never a background launch.
+        if (attention && TaskAttention.canUseFullScreenIntent(context)) {
+            builder.setFullScreenIntent(open, true)
+        }
+        val notification = builder.build()
         return try {
             NotificationManagerCompat.from(context).notify(task.id.toInt(), notification)
             true
@@ -66,5 +74,8 @@ class TaskNotifier(private val context: Context) {
             putExtra(TaskReminderReceiver.EXTRA_REVISION, task.scheduleRevision)
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    companion object { const val EXTRA_OPEN_TASK_ID = "com.scrollguard.tasks.OPEN_TASK_ID" }
+    companion object {
+        const val EXTRA_OPEN_TASK_ID = "com.scrollguard.tasks.OPEN_TASK_ID"
+        const val ACTION_ATTENTION = "com.scrollguard.tasks.ATTENTION"
+    }
 }

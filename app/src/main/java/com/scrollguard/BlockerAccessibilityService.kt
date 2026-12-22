@@ -158,6 +158,9 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_OFF) TimerState.currentForegroundPackage = null
+            // Unlocked: surface any pending attention task reminder again (notification re-post;
+            // Android decides heads-up vs full screen). No activity is started from here.
+            if (intent.action == Intent.ACTION_USER_PRESENT) com.scrollguard.tasks.TaskAttention.onUserPresent(context)
             checkAndBlockCurrentApp()
             tickHandler.removeCallbacks(tickRunnable)
             if (intent.action == Intent.ACTION_SCREEN_OFF) {

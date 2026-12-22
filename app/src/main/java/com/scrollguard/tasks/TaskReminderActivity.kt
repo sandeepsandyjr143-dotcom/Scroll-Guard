@@ -2,7 +2,10 @@ package com.scrollguard.tasks
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
+import com.scrollguard.R
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -25,6 +28,13 @@ class TaskReminderActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Reached through the notification's full-screen intent when the phone is locked or the
+        // screen is off: show over the lock screen and wake the display (Android's alarm pattern).
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        else {
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        }
         binding = ActivityTaskReminderBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyEdgeToEdge(binding.root)
@@ -36,7 +46,10 @@ class TaskReminderActivity : AppCompatActivity() {
             return
         }
 
-        binding.swipeAcknowledge.onAcknowledged = { acknowledgeTask() }
+        // DEC22 owner decision: the swipe control means "Task completed" (never snooze, never
+        // "start"). Start now stays a separate button; Remind me later is the only snooze.
+        binding.swipeAcknowledge.label = getString(R.string.task_swipe_completed)
+        binding.swipeAcknowledge.onAcknowledged = { completeFromSwipe() }
         binding.btnAccessibleAcknowledge.setOnClickListener { acknowledgeTask() }
         binding.btnRemindLater.setOnClickListener { showSnoozePicker() }
         binding.btnCompleteTask.setOnClickListener { completeTask() }
@@ -45,6 +58,14 @@ class TaskReminderActivity : AppCompatActivity() {
         binding.btnBackToTasksDone.setOnClickListener { openTasksAndFinish() }
 
         loadTask()
+    }
+
+    /** singleTop: a second reminder while this one is open replaces it (never stacks). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val id = intent.getLongExtra(EXTRA_TASK_ID, -1L)
+        if (id > 0L) { taskId = id; completing = false; binding.swipeAcknowledge.resetSlider(); loadTask() }
     }
 
     private fun loadTask() {
@@ -95,6 +116,35 @@ class TaskReminderActivity : AppCompatActivity() {
                 binding.swipeAcknowledge.resetSlider()
                 Toast.makeText(this@TaskReminderActivity, "Could not update this task. Please try again.", Toast.LENGTH_LONG).show()
                 current?.let(::renderTask) ?: finish()
+            }
+        }
+    }
+
+    /** Opened from the notification / full-screen intent (its own task) rather than from Tasks. */
+    private val fromNotification: Boolean
+        get() = intent.action == TaskNotifier.ACTION_ATTENTION
+
+    /**
+     * Swipe to complete: persist COMPLETED (revision bump + alarm cancel: no duplicate reminder),
+     * dismiss immediately and return to whatever the user was doing. Nothing is inspected in other
+     * apps; completion is the user's word.
+     */
+    private var completing = false
+    private fun completeFromSwipe() {
+        if (completing) return
+        completing = true
+        lifecycleScope.launch {
+            val done = repository.complete(taskId)
+            val current = done ?: repository.get(taskId)
+            if (current?.statusValue() == TaskStatus.COMPLETED) {
+                NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
+                Toast.makeText(this@TaskReminderActivity, R.string.task_completed_toast, Toast.LENGTH_SHORT).show()
+                // Our own task (notification launch): removing it returns to the previous app.
+                if (fromNotification) finishAndRemoveTask() else finish()
+            } else {
+                completing = false
+                binding.swipeAcknowledge.resetSlider()
+                Toast.makeText(this@TaskReminderActivity, "Could not mark this task complete. Please try again.", Toast.LENGTH_LONG).show()
             }
         }
     }

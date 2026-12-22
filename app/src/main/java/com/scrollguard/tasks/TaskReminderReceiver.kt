@@ -14,6 +14,8 @@ class TaskReminderReceiver : BroadcastReceiver() {
         const val ACTION_ACK = "com.scrollguard.tasks.ACK"
         const val ACTION_SNOOZE_5 = "com.scrollguard.tasks.SNOOZE_5"
         const val ACTION_OVERDUE = "com.scrollguard.tasks.OVERDUE"
+        /** "Completed" on the notification: completes (never snoozes); stale revisions ignored. */
+        const val ACTION_COMPLETE = "com.scrollguard.tasks.COMPLETE"
         const val EXTRA_TASK_ID = "task_id"
         const val EXTRA_REVISION = "revision"
     }
@@ -35,6 +37,10 @@ class TaskReminderReceiver : BroadcastReceiver() {
                             repository.acknowledge(id)
                             androidx.core.app.NotificationManagerCompat.from(context).cancel(id.toInt())
                         }
+                    }
+                    ACTION_COMPLETE -> {
+                        val task = repository.get(id)
+                        if (task?.scheduleRevision == revision) repository.complete(id)
                     }
                     ACTION_SNOOZE_5 -> {
                         val task = repository.get(id)

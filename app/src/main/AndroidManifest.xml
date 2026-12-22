@@ -12,6 +12,9 @@
          accessibility service, neither of which needs "Display over other apps". -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Attention task reminders (owner P0): full-screen intent over the lock screen. On Android 14+
+         it is special access the user may deny; the heads-up notification is the fallback. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Special/protected permission: cannot be granted via the manifest. The user grants it
          explicitly through Settings.ACTION_USAGE_ACCESS_SETTINGS (see AppPickerActivity). This
          is the documented pattern for apps that need optional usage-access data. -->
@@ -103,7 +106,10 @@
         <activity android:name=".onboarding.AccessibilityIntroActivity" android:exported="false" android:label="@string/intro_why_title" />
         <activity android:name=".onboarding.AccessibilityWalkthroughActivity" android:exported="false" android:label="@string/intro_why_title" />
         <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
-        <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention" />
+        <!-- Own task so that finishing it (Swipe to complete) returns to the app the user was in. -->
+        <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention"
+            android:taskAffinity="com.scrollguard.reminder" android:excludeFromRecents="true"
+            android:launchMode="singleTop" />
 
         <activity
             android:name=".AppPickerActivity"
