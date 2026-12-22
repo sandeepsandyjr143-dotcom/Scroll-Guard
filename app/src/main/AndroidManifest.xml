@@ -74,6 +74,13 @@
             android:authorities="${applicationId}.firebaseinitprovider"
             tools:node="remove" />
 
+        <!-- Google Play monitoring-app policy (answer/12955211): Family Mode lets a parent see a
+             paired child's restricted-app usage, so this combined build declares child
+             monitoring in every version code. A future personal-only build (no Family) must not
+             carry it. See docs/release/03_ARCHITECTURE.md (distribution decision). -->
+        <meta-data
+            android:name="isMonitoringTool"
+            android:value="child_monitoring" />
         <meta-data
             android:name="firebase_analytics_collection_enabled"
             android:value="false" />

@@ -651,11 +651,11 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="intro_device_option_cd">%1$s, not selected</string>
     <string name="intro_device_selected_cd">%1$s, selected</string>
     <string name="intro_why_title">Why Accessibility?</string>
-    <string name="intro_why_body">Detect which app is open and apply the limits you choose.</string>
-    <string name="intro_why_personal"><b>Personal Mode:</b> usage stays on this phone.</string>
-    <string name="intro_why_family"><b>Family Mode:</b> restricted-app summaries may be shared with your authorized parent.</string>
-    <string name="intro_why_not_collected">MinuteMine does not read your messages, passwords or what you type. Android will show its own warning next; read it and decide for yourself. If you are a child, ask a parent or trusted adult to help.</string>
-    <string name="intro_open_accessibility">Open Accessibility settings</string>
+    <string name="intro_why_body">MinuteMine uses the Accessibility service to see which app is open and where its windows are, so it can show a block screen when a limit you chose is reached. It reads only the app\'s name and window position.</string>
+    <string name="intro_why_personal"><b>Personal Mode:</b> your rules and time used in chosen apps are stored only on this phone.</string>
+    <string name="intro_why_family"><b>Family Mode:</b> time used in parent-restricted apps, and whether protection is on, is shared with your paired parent.</string>
+    <string name="intro_why_not_collected">MinuteMine does not read screen text, messages, passwords or what you type, and takes no screenshots. You can turn it off any time in Settings &gt; Accessibility &gt; MinuteMine Blocker. If you choose Not now, limits are saved but not enforced. Android will show its own warning next; read it and decide for yourself. If you are a child, ask a parent or trusted adult to help.</string>
+    <string name="intro_open_accessibility">Agree and open settings</string>
     <string name="intro_not_now">Not now</string>
     <string name="intro_declined">You can turn it on later in Settings. Your limits stay saved.</string>
     <string name="intro_steps_body">Open these items in order on your %1$s. Tap a step to see a guide.</string>
@@ -701,4 +701,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="parent_app_no_cap">No daily limit (other rules may apply)</string>
     <string name="parent_app_remaining_format">%1$dm remaining (%2$dm today)</string>
     <string name="child_policy_pending">Latest change not yet applied on the child\'s phone</string>
+    <string name="family_notice_channel">Family management notice</string>
+    <string name="family_notice_title">This phone is managed by MinuteMine Family</string>
+    <string name="family_notice_text">Your parent or guardian can set limits for chosen apps and see how long those apps were used. MinuteMine does not read messages, passwords or screen content.</string>
 </resources>

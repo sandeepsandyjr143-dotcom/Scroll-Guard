@@ -187,7 +187,10 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (intent.action == Intent.ACTION_SCREEN_OFF) TimerState.currentForegroundPackage = null
             // Unlocked: surface any pending attention task reminder again (notification re-post;
             // Android decides heads-up vs full screen). No activity is started from here.
-            if (intent.action == Intent.ACTION_USER_PRESENT) com.scrollguard.tasks.TaskAttention.onUserPresent(context)
+            if (intent.action == Intent.ACTION_USER_PRESENT) {
+                com.scrollguard.tasks.TaskAttention.onUserPresent(context)
+                com.scrollguard.parental.ChildMonitoringNotice.sync(context)
+            }
             checkAndBlockCurrentApp()
             tickHandler.removeCallbacks(tickRunnable)
             if (intent.action == Intent.ACTION_SCREEN_OFF) {
@@ -239,6 +242,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 // warning and tell the parent protection is back, now.
                 AccessibilityHealthAlert.cancel(applicationContext)
                 com.scrollguard.parental.ChildStatusReporter.request(applicationContext, urgent = true)
+                com.scrollguard.parental.ChildMonitoringNotice.sync(applicationContext)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to hydrate parental state from Room", e)
             }
