@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace https://minutemine.example with the owner's verified HTTPS domain before hosting (see docs/release/29_OWNER_ACTIONS_REQUIRED.md). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://minutemine.example/</loc></url>
+  <url><loc>https://minutemine.example/privacy/</loc></url>
+  <url><loc>https://minutemine.example/terms/</loc></url>
+  <url><loc>https://minutemine.example/delete-account/</loc></url>
+  <url><loc>https://minutemine.example/support/</loc></url>
+  <url><loc>https://minutemine.example/parental-controls/</loc></url>
+</urlset>

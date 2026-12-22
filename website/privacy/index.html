@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinuteMine Privacy Policy</title>
+<meta name="description" content="How the MinuteMine app handles information in Personal, Nearby Family and Remote Family modes.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header><div class="in"><div class="brand"><img src="../assets/minutemine-mark.png" alt="">MinuteMine</div>
+<nav aria-label="Main"><a href="../">Home</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="../delete-account/">Delete account</a><a href="../parental-controls/">Family features</a><a href="../support/">Support</a></nav></div></header>
+<main id="main">
+<h1>MinuteMine Privacy Policy</h1>
+<p class="updated">Effective date: [set on publication — see owner actions] &middot; Draft prepared December 22, 2026 for owner and legal review</p>
+<p>This policy describes what the MinuteMine Android app does with information, based on how the app is actually built. MinuteMine is published on Google Play under the developer name shown on its store listing.</p>
+<div class="callout"><strong>In short:</strong> Personal use stays on your phone. Information leaves the phone only if you use Family mode, and then only what the family features need.</div>
+
+<h2>1. Modes of use</h2>
+<table><tr><th>Mode</th><th>What happens</th><th>Account</th></tr>
+<tr><td>Personal</td><td>App limits, focus sessions, insights, tasks and reminders. Everything is stored on your phone only.</td><td>None</td></tr>
+<tr><td>Nearby Family</td><td>A parent phone and a child phone pair in person and exchange rules and usage directly over local Wi-Fi, a hotspot or Bluetooth. No MinuteMine server is used.</td><td>None</td></tr>
+<tr><td>Remote Family</td><td>Rules and usage are synchronised through Google Firebase so the parent can manage limits from anywhere.</td><td>Parent: email/password or Google sign-in. Child: anonymous device sign-in.</td></tr>
+<tr><td>Hybrid</td><td>Nearby when possible; Firebase only if the parent authorised remote fallback.</td><td>As Remote, when used</td></tr></table>
+
+<h2>2. Information on your phone (all modes)</h2>
+<ul><li>The apps you choose to limit, your rules and timers, usage of those apps, block history, tasks, reminders and app settings.</li>
+<li>Commitment verification (optional): questions are generated and checked on the phone. Answers are not stored or sent.</li></ul>
+<p>We cannot see this information. It is removed when you clear the app's data or uninstall it. Device backup is disabled for MinuteMine.</p>
+
+<h2>3. Accessibility service</h2>
+<p>MinuteMine uses Android's Accessibility API to know which app is in front and where its windows are, so it can show a block screen over a restricted app (including in split screen and Recent apps). It reads only the app's package name and window position. It does not read on-screen text, messages, passwords or what you type, does not take screenshots, and does not act for you. Decisions are made on the phone. You can turn the service off at any time in Android Settings &gt; Accessibility; app limits then stop working until you turn it back on.</p>
+
+<h2>4. Other permissions</h2>
+<table><tr><th>Permission</th><th>Why</th></tr>
+<tr><td>Usage access</td><td>Keeps limits accurate after a restart and shows your own app usage. Stays on the phone (except Family, below).</td></tr>
+<tr><td>Notifications, exact alarms, full-screen reminders</td><td>Task reminders and limit notices at the time you set. Full-screen reminders only if you allow them.</td></tr>
+<tr><td>Camera</td><td>Only to scan the pairing QR code. Images are processed on the phone and never saved or sent. You can type the code instead.</td></tr>
+<tr><td>Wi-Fi, Bluetooth, local network</td><td>Nearby Family pairing and sync between your own devices.</td></tr>
+<tr><td>Device admin (optional)</td><td>Asks for confirmation before MinuteMine can be removed. Uses no device-admin policies. Can be turned off in the app or in Android Settings.</td></tr></table>
+
+<h2>5. Family mode: what is shared</h2>
+<h3>Parent device</h3>
+<ul><li>Account: email address, or Google account email and name if you use Google sign-in (Remote only).</li>
+<li>The rules you set and extra time you approve; a device name you choose for the child's phone (please avoid a full name).</li></ul>
+<h3>Child device (shared only with the paired parent)</h3>
+<ul><li>A list of launchable apps installed on the phone (names, package names and small icons), so the parent can choose apps to limit.</li>
+<li>Time used in parent-restricted apps only: today and up to the previous 7 days. Usage of other apps is not shared.</li>
+<li>Whether protection is working (for example, if the accessibility service was stopped), which rule version is applied, and when the phone last synced.</li>
+<li>Requests for extra time, until answered.</li></ul>
+<p>A child phone shows a permanent notification saying it is managed by MinuteMine Family and what the parent can see.</p>
+<p>In Nearby mode this information goes directly between the paired phones over an encrypted, authenticated local connection. In Remote mode it is stored in Google Cloud Firestore.</p>
+
+<h2>6. What we do not collect</h2>
+<p>No location, contacts, SMS, call logs, microphone, photos or files; no browsing history or in-app content; no advertising ID; no IMEI, MAC address or SIM serial. MinuteMine contains no analytics, advertising or crash-reporting SDKs.</p>
+
+<h2>7. Service providers and sharing</h2>
+<p>We do not sell or share information with advertisers or data brokers. Remote Family mode uses Google Firebase Authentication and Cloud Firestore as our service provider. Firebase processes technical data such as IP address and app instance information to provide the service. Data is encrypted in transit (TLS) and Google encrypts stored data at rest. Family data is <strong>not</strong> end-to-end encrypted in Remote mode.</p>
+
+<h2>8. Retention and deletion</h2>
+<ul><li>Usage history older than 7 days is removed from the shared family record when the child phone next syncs; backend cleanup of stale records may take longer.</li>
+<li>Unpairing removes the family relationship, rules, usage and requests for that pairing.</li>
+<li>Deleting a parent account removes the account and its family data. Delete it in the app (Family &gt; Delete My Account) or see <a href="../delete-account/">Delete account</a>.</li>
+<li>Personal data on your phone: clear the app's data or uninstall MinuteMine.</li></ul>
+
+<h2>9. Children</h2>
+<p>Family mode is intended to be set up by a parent or legal guardian for their own child's phone. It must not be used to monitor another adult. The child's phone does not create a personal account or provide contact details, and it always shows that it is managed. Parents can ask questions or request deletion using the contact below.</p>
+
+<h2>10. Your choices</h2>
+<p>You can turn off any permission in Android Settings, unpair Family mode, delete your account, or stop using the app at any time. Turning off accessibility or usage access stops the related features.</p>
+
+<h2>11. Contact</h2>
+<p>Email: <a href="mailto:scrollguardd@gmail.com">scrollguardd@gmail.com</a></p>
+
+<h2>12. Changes</h2>
+<p>We will update the effective date when this policy changes and, for material changes, tell users in the app.</p>
+</main>
+<footer><div class="in">MinuteMine &middot; Contact: <a href="mailto:scrollguardd@gmail.com">scrollguardd@gmail.com</a> &middot; No ads, no analytics, no tracking cookies on this site or in the app.</div></footer>
+</body>
+</html>
