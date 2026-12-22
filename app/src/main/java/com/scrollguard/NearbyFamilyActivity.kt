@@ -99,6 +99,12 @@ class NearbyFamilyActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        // DEC22 §8F/§10: a nearby-paired family has no linked Firestore family, so the parent
+        // has no internet route to that child. Offering the fallback would promise a sync that
+        // never happens; it stays off until a reviewed Hybrid link exists.
+        binding.cbRemoteFallback.isChecked = false
+        binding.cbRemoteFallback.isEnabled = false
+        binding.cbRemoteFallback.setText(R.string.nearby_remote_fallback_unavailable)
         // A. Mode Choice
         binding.cardModeNearby.setOnClickListener {
             selectedMode = FamilyLinkMode.NEARBY_ONLY
@@ -396,7 +402,7 @@ class NearbyFamilyActivity : AppCompatActivity() {
                         else -> "Synced"
                     }
                     is NearbyParentClient.SyncResult.Unreachable ->
-                        "Child phone not nearby. Changes will sync when you're on the same Wi-Fi or within Bluetooth range."
+                        getString(R.string.nearby_unreachable_no_remote)
                     NearbyParentClient.SyncResult.NotPaired ->
                         "Pairing missing — pair again"
                 }

@@ -136,10 +136,18 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     private val tickHandler = Handler(Looper.getMainLooper())
     private var tickCount = 0
+    /**
+     * DEC22 §12: the 1 s fallback tick runs only while the screen is interactive. With the screen
+     * off nothing can be seen or used, accounting is closed by the SCREEN_OFF pass, and cooldowns,
+     * day resets and the Focus Timer are deadline-based, so the first tick after SCREEN_ON
+     * catches up exactly. Restarted by [screenReceiver].
+     */
     private val tickRunnable = object : Runnable {
         override fun run() {
             onTick()
-            tickHandler.postDelayed(this, TICK_INTERVAL_MS)
+            if (!::powerManager.isInitialized || powerManager.isInteractive) {
+                tickHandler.postDelayed(this, TICK_INTERVAL_MS)
+            }
         }
     }
 
@@ -151,6 +159,13 @@ class BlockerAccessibilityService : AccessibilityService() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_OFF) TimerState.currentForegroundPackage = null
             checkAndBlockCurrentApp()
+            tickHandler.removeCallbacks(tickRunnable)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                // Credit/flush the closed span now rather than on a tick that will not come.
+                EnforcementCoordinator.tick()
+            } else {
+                tickHandler.post(tickRunnable)
+            }
         }
     }
 

@@ -65,10 +65,16 @@ object AppIconLoader {
             return runCatching { d.toBitmap(96, 96) }.getOrNull()
         }
         if (familyId.isNullOrBlank() || !safeName(familyId) || !safeName(pkg)) return null
-        if (!com.scrollguard.parental.FirebaseGate.remoteAllowed(ctx)) return null
         val file = File(File(File(ctx.cacheDir, DIR), familyId), "$pkg.png")
         val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < DISK_TTL_MS
         if (fresh) IconCodec.decode(runCatching { file.readBytes() }.getOrNull())?.let { return it }
+        // DEC22 §8E: the disk cache is filled by both transports (Firestore fetch below and the
+        // nearby exchange, NearbyParentStore). It used to be read only when Firebase was allowed,
+        // so nearby-only parents never saw the genuine thumbnails they had already received.
+        // Only the network fetch is gated; offline, a stale genuine icon beats a monogram.
+        if (!com.scrollguard.parental.FirebaseGate.remoteAllowed(ctx)) {
+            return IconCodec.decode(runCatching { file.readBytes() }.getOrNull())
+        }
         val bytes = try {
             com.scrollguard.parental.FirebaseGate.firestore().collection("families").document(familyId)
                 .collection("icons").document(pkg).get().await()

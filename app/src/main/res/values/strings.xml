@@ -564,4 +564,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
     </plurals>
+    <string name="nearby_remote_fallback_unavailable">Internet fallback for nearby families is not available yet. Use Remote Family for syncing over the internet.</string>
+    <string name="nearby_unreachable_no_remote">Child phone not reached. Nothing was sent over the internet. Changes will sync when you are on the same Wi-Fi or within Bluetooth range.</string>
 </resources>
