@@ -63,6 +63,42 @@ class AppCycleEngineTest {
         assertEquals(1, engine.cycleProgress(yt).single().cycleIndex)
     }
 
+    /** DEC22 item 6, the owner's example: 10 min use -> 5 min blocked -> 10 min -> repeat. */
+    @Test
+    fun ownerScenario_tenOnFiveOff_repeats_savesUnusedAllowance_neverNegative() {
+        cycle(yt, 10, 5)
+        repeat(3) { round ->
+            use(yt, 3 * MIN); clock.advance(20 * MIN); engine.tick()   // leave mid-allowance
+            assertEquals("unused allowance kept (round $round)", 7 * MIN, remaining(yt))
+            use(yt, 7 * MIN)
+            assertTrue(blocked(yt))
+            assertEquals(0L, remaining(yt))
+            use(yt, 30_000L)                                            // foreground during cooldown
+            assertEquals("never negative", 0L, remaining(yt))
+            clock.advance(5 * MIN - 30_000L)
+            assertFalse(blocked(yt))
+            assertEquals(10 * MIN, remaining(yt))
+        }
+        assertEquals(3, engine.cycleProgress(yt).single().cycleIndex)
+    }
+
+    /** Re-saving the same rule, or a verified increase, must not reset the running timer. */
+    @Test
+    fun ruleResaveOrIncreaseNeverResetsUsedTime() {
+        cycle(yt, 10, 5)
+        use(yt, 4 * MIN)
+        cycle(yt, 10, 5)
+        assertEquals(6 * MIN, remaining(yt))
+        cycle(yt, 15, 5)
+        assertEquals(11 * MIN, remaining(yt))
+        use(yt, 11 * MIN)
+        assertTrue(blocked(yt))
+        cycle(yt, 15, 5) // re-save mid-cooldown: still blocked, cooldown not restarted or lifted
+        assertTrue(blocked(yt))
+        clock.advance(5 * MIN)
+        assertFalse(blocked(yt))
+    }
+
     @Test
     fun independentCountersPerPackage() {
         cycle(yt, 10, 2)
