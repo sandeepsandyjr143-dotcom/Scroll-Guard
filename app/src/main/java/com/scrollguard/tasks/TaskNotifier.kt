@@ -23,20 +23,9 @@ class TaskNotifier(private val context: Context) {
         if (scheduler.capability(task.modeValue()) == SchedulingCapability.NOTIFICATIONS_DISABLED) return false
         val attention = task.modeValue() == ReminderMode.ATTENTION
         val channel = if (attention) "personal_tasks_attention" else "personal_tasks_gentle"
-        val targetIntent = if (attention) {
-            TaskReminderActivity.createIntent(context, task.id).apply {
-                action = ACTION_ATTENTION
-                data = Uri.parse("minutemine://task/${task.id}/attention")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-        } else {
-            Intent(context, TasksActivity::class.java).apply {
-                action = "com.scrollguard.tasks.OPEN"
-                data = Uri.parse("minutemine://task/${task.id}/open")
-                putExtra(EXTRA_OPEN_TASK_ID, task.id)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-        }
+        // Owner DEC22 Fix 1: a tap always opens the dedicated reminder screen, never the Tasks
+        // dashboard (gentle reminders too; only attention ones interrupt automatically).
+        val targetIntent = reminderIntent(context, task.id)
         val open = PendingIntent.getActivity(
             context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -77,5 +66,13 @@ class TaskNotifier(private val context: Context) {
     companion object {
         const val EXTRA_OPEN_TASK_ID = "com.scrollguard.tasks.OPEN_TASK_ID"
         const val ACTION_ATTENTION = "com.scrollguard.tasks.ATTENTION"
+
+        /** Tap target for every reminder: the dedicated reminder screen, never the Tasks dashboard. */
+        fun reminderIntent(context: Context, taskId: Long): Intent =
+            TaskReminderActivity.createIntent(context, taskId).apply {
+                action = ACTION_ATTENTION
+                data = Uri.parse("minutemine://task/$taskId/attention")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
     }
 }
