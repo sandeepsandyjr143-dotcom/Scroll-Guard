@@ -105,7 +105,7 @@ class SyncWorker(
                 // DEC22 §8C: every operation's result counts and is recorded, so the UI can
                 // show real sync health instead of "synced" after a failed upload.
                 val results = linkedMapOf(
-                    SyncHealth.Op.PULL_CONFIG to syncEngine.pullConfig(),
+                    SyncHealth.Op.PULL_CONFIG to syncEngine.pullConfig(skipIfUnchanged = true),
                     SyncHealth.Op.PUSH_STATUS to syncEngine.pushStatus(),
                     // Catalog via the central InstalledAppRepository; skipped if unchanged.
                     SyncHealth.Op.PUSH_CATALOG to syncEngine.pushCatalogIfChanged()

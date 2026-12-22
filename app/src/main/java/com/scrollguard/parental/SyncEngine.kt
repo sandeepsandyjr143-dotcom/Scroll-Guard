@@ -62,7 +62,13 @@ class SyncEngine(private val context: Context) {
      *
      * Called by: SyncWorker (periodic), FCM receiver (push), app open.
      */
-    suspend fun pullConfig(): Result<Unit> {
+    /**
+     * @param skipIfUnchanged periodic safety-net pulls (SyncWorker) read only the family and
+     *   config docs and stop when configVersion and the parent binding are unchanged: every parent
+     *   write bumps configVersion (writeAppPolicies, writeAppRestriction, selection, global
+     *   switch, time-request approval). Saves ~10 document reads per run (see 26 cost model).
+     */
+    suspend fun pullConfig(skipIfUnchanged: Boolean = false): Result<Unit> {
         val config = parentalDao.getConfig() ?: return Result.failure(
             Exception("Not paired — no config to pull")
         )
@@ -81,6 +87,11 @@ class SyncEngine(private val context: Context) {
             val configDoc = familyRef.collection("config").document("current").get().await()
             val globalEnabled = configDoc.getBoolean("enabled") ?: false
             val configVersion = configDoc.getLong("configVersion") ?: 0L
+            if (skipIfUnchanged && configDoc.exists() && configVersion == config.configVersion &&
+                (parentUid != null) == config.isPaired && configDoc.getBoolean("enabled") == config.globalEnabled) {
+                Log.i(TAG, "Config unchanged (v$configVersion) — apps not re-read")
+                return Result.success(Unit)
+            }
 
             // Read per-app restrictions.
             val appsSnapshot = familyRef.collection("config").document("current")

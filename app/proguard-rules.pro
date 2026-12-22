@@ -26,3 +26,11 @@
 # WorkManager persists worker class names; keep the other scheduled workers stable across updates.
 -keep class com.scrollguard.AccessibilityHealthWorker { *; }
 -keep class com.scrollguard.nearby.NearbySyncWorker { *; }
+
+# Release hardening (DEC22 release audit): strip verbose/debug/info logging, which can include
+# package names and family identifiers. Warnings and errors are kept for diagnosing failures.
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}
