@@ -20,6 +20,9 @@ class MinuteMineApplication : Application() {
         // No Firebase initialization here: FirebaseInitProvider is removed and Firebase starts lazily
         // only on a Remote Family path (DEC04 §8).
         com.scrollguard.parental.FirebaseGate.install(this)
+        // One cheap deferred health check per process start (DEC22 P0 §4); the worker exits
+        // immediately when nothing is configured to enforce.
+        runCatching { AccessibilityHealthWorker.probeSoon(this) }
         ThemeManager.applySavedTheme(this)
         // Alarm delivery or AccessibilityService may start this process in the background.
         // Reopening Room and re-registering every reminder there wastes work. Reconcile once

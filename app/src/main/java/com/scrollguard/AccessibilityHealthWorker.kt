@@ -43,6 +43,20 @@ class AccessibilityHealthWorker(
         fun shouldWatch(sessionRunning: Boolean, paired: Boolean, personalRulesExist: Boolean): Boolean =
             sessionRunning || paired || personalRulesExist
 
+        /**
+         * DEC22 P0 §4: HyperOS "Clear all" kills the process and Android then keeps the service
+         * in its crashed set without rebinding (adb: OneKeyClean/SwipeUpClean, Bound services {}),
+         * which an app cannot undo. When the process is next started for any reason, check once
+         * after the service has had time to bind, so the user and parent learn within a minute.
+         */
+        fun probeSoon(context: Context) {
+            val request = androidx.work.OneTimeWorkRequestBuilder<AccessibilityHealthWorker>()
+                .setInitialDelay(STARTUP_PROBE_DELAY_S, TimeUnit.SECONDS).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "$WORK_NAME.startup", androidx.work.ExistingWorkPolicy.KEEP, request)
+        }
+        private const val STARTUP_PROBE_DELAY_S = 30L
+
         /** Safe to call from any entry point (app open/background, boot, session start) —
          *  KEEP means an already-scheduled job is left alone. */
         fun schedule(context: Context) {
@@ -87,7 +101,10 @@ class AccessibilityHealthWorker(
         }
 
         val healthy = AccessibilityUtils.isProtectionActive(applicationContext)
+        val changed = TimerState.accessibilityHealthy != healthy
         TimerState.accessibilityHealthy = healthy
+        // Degraded (or restored) protection reaches the parent now, not on the next sync run.
+        if (changed || !healthy) com.scrollguard.parental.ChildStatusReporter.request(applicationContext, urgent = true, allowInit = true)
         if (!healthy) {
             Log.w(TAG, "Accessibility service unhealthy while protection should be active — alerting")
             AccessibilityHealthAlert.post(applicationContext)

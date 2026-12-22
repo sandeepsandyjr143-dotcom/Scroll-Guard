@@ -235,6 +235,10 @@ class BlockerAccessibilityService : AccessibilityService() {
                 val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
                 ParentalControlState.hydrateFromRoom(applicationContext, dao)
                 Log.i(TAG, "Parental state hydrated from Room on service connect")
+                // Reconnected (e.g. user re-enabled it after HyperOS stopped it): clear the
+                // warning and tell the parent protection is back, now.
+                AccessibilityHealthAlert.cancel(applicationContext)
+                com.scrollguard.parental.ChildStatusReporter.request(applicationContext, urgent = true)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to hydrate parental state from Room", e)
             }

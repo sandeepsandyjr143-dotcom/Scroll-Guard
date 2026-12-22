@@ -51,6 +51,16 @@ object AccessibilityUtils {
      * Guide's "why" dialog picking its wording) care specifically about this signal.
      */
     fun isBlockerServiceEnabled(context: Context): Boolean {
+        // The user's grant lives in Settings.Secure. AccessibilityManager's list reflects services
+        // the system has BOUND, so after a HyperOS kill (service left in the crashed set) it
+        // reported "not enabled" and the app told the user to grant a permission they had
+        // already granted, instead of "granted but stopped" (DEC22 P0 §4).
+        val expected = android.content.ComponentName(context, BlockerAccessibilityService::class.java)
+        val secure = runCatching {
+            android.provider.Settings.Secure.getString(context.contentResolver,
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+        }.getOrNull().orEmpty()
+        if (secure.split(':').any { android.content.ComponentName.unflattenFromString(it) == expected }) return true
         val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
             ?: return false
         val enabledServices = am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_GENERIC)
