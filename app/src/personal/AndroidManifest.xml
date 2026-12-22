@@ -25,6 +25,5 @@
         <!-- Sign-in entry points of Firebase Auth / Google Sign-In: unused without Family. -->
         <activity android:name="com.google.firebase.auth.internal.GenericIdpActivity" tools:node="remove" />
         <activity android:name="com.google.firebase.auth.internal.RecaptchaActivity" tools:node="remove" />
-        <service android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" tools:node="remove" />
     </application>
 </manifest>
