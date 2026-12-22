@@ -80,6 +80,9 @@ class WelcomeActivity : AppCompatActivity() {
             finish()
         }
 
+        // Personal distribution: Family is not part of this build.
+        if (!resources.getBoolean(R.bool.family_available)) binding.cardExpFamily.visibility = View.GONE
+
         showStep(0)
     }
 

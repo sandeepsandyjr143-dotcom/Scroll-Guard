@@ -386,6 +386,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.switchStrict.setOnCheckedChangeListener(strictModeListener)
+        // Personal distribution: no Device Admin and no Family (compiled out, docs/release/03).
+        if (!resources.getBoolean(R.bool.uninstall_protection_available)) {
+            (binding.switchStrict.parent as? View)?.visibility = View.GONE
+        }
+        if (!resources.getBoolean(R.bool.family_available)) binding.cardHomeFamily.visibility = View.GONE
 
         binding.btnStart.setOnClickListener {
             if (TimerState.monitoredApps.isEmpty()) {

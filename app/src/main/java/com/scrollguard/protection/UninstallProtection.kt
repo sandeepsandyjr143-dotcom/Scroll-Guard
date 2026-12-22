@@ -73,7 +73,8 @@ object UninstallProtection {
         // The parent removed this device from the family: the expectation ends with the pairing.
         if (!family && prefs(app).getBoolean(KEY_EXPECTED, false)) prefs(app).edit().putBoolean(KEY_EXPECTED, false).apply()
         return resolve(Inputs(
-            featureSupported = app.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_DEVICE_ADMIN),
+            featureSupported = app.resources.getBoolean(com.scrollguard.R.bool.uninstall_protection_available) &&
+                app.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_DEVICE_ADMIN),
             familyManaged = family,
             adminActive = st.deviceAdminActive,
             deviceOwnerBlocked = st.level == Level.DEVICE_OWNER_BLOCKED,

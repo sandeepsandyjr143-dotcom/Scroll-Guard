@@ -160,6 +160,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         // Family is reachable from Home and here (the 4-tab nav has no Family tab).
         binding.rowFamily.setOnClickListener { startActivity(FamilyNavigation.entryIntent(this)) }
+        if (!resources.getBoolean(R.bool.family_available)) binding.rowFamily.visibility = android.view.View.GONE
     }
 
     private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(
