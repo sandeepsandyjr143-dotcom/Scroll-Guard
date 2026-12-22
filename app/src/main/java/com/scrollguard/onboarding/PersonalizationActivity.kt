@@ -240,9 +240,9 @@ class PersonalizationActivity : AppCompatActivity() {
             binding.tvAnnualNote.text =
                 "Estimated time spent based on your choice — not all time wasted. Imagine what you could do with some of that time back."
         } else {
-            binding.tvAnnualDays.text = "15.2+ days / year"
-            binding.tvAnnualNote.text =
-                "Even 1 hour a day adds up to 15.2 full days a year. Let's make more time for what matters to you."
+            // "Not sure" / skipped: no invented personal estimate, only a labelled example.
+            binding.tvAnnualDays.text = getString(R.string.onboarding_annual_not_estimated)
+            binding.tvAnnualNote.text = getString(R.string.onboarding_annual_example_note)
         }
         binding.btnOnboardingContinue.text = if (state.experience == Experience.PERSONAL && !intent.getBooleanExtra(EXTRA_EDIT, false)) {
             "Choose apps"

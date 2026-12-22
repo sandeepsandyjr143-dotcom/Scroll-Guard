@@ -100,7 +100,8 @@
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity android:name=".onboarding.PersonalizationActivity" android:exported="false" />
-        <activity android:name=".onboarding.AccessibilityWalkthroughActivity" android:exported="false" android:label="Accessibility Guide" />
+        <activity android:name=".onboarding.AccessibilityIntroActivity" android:exported="false" android:label="@string/intro_why_title" />
+        <activity android:name=".onboarding.AccessibilityWalkthroughActivity" android:exported="false" android:label="@string/intro_why_title" />
         <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
         <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention" />
 

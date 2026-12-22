@@ -22,20 +22,24 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <!-- Locked Setup & trust reference: official mark, "Make time yours.", local-first line -->
             <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:adjustViewBounds="true"
                 android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_minutemine_mark" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="28dp"
+                android:accessibilityHeading="true"
                 android:gravity="center"
-                android:text="@string/mm_tagline"
+                android:text="@string/welcome_make_time_yours"
                 android:textColor="@color/sg_text_primary"
-                android:textSize="26sp"
+                android:textSize="34sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -44,9 +48,9 @@
                 android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:lineSpacingExtra="4dp"
-                android:text="@string/mm_welcome_take_control_of_your_screen_time_build_b"
+                android:text="@string/welcome_local_first"
                 android:textColor="@color/sg_text_secondary"
-                android:textSize="15sp" />
+                android:textSize="17sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnWelcomeGetStarted"

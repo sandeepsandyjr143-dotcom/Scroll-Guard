@@ -20,8 +20,21 @@ import com.scrollguard.databinding.ActivityAccessibilityWalkthroughBinding
  */
 class AccessibilityWalkthroughActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_FAMILY = "extra_device_family"
+        const val EXTRA_START_STEP = "extra_start_step"
+        /**
+         * The bundled owner captures are marked runtime_eligible=false in the Final UI/UX guide
+         * manifest (historic OS build, older app branding). Until version-matched recaptures exist
+         * they are shown only in debug builds, labelled as examples; release builds use the
+         * text steps, which are the authoritative instructions either way.
+         */
+        fun showReferenceCaptures(context: android.content.Context): Boolean =
+            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+
     private lateinit var binding: ActivityAccessibilityWalkthroughBinding
-    private var selectedFamily = DeviceGuideCatalog.detectDeviceFamily()
+    private var selectedFamily = DeviceFamily.OTHER
     private var stepIndex = 0
     private var steps: List<WalkthroughStep> = emptyList()
 
@@ -54,7 +67,7 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
             runCatching {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }.onFailure {
-                Toast.makeText(this, "Open Settings → Accessibility → MinuteMine Blocker", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.intro_open_settings_failed, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -63,11 +76,20 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
         }
 
         binding.btnSkipWalkthrough.setOnClickListener {
-            Toast.makeText(this, "You can turn on Accessibility later in Settings.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.intro_declined, Toast.LENGTH_SHORT).show()
             finish()
         }
 
-        loadFamily(selectedFamily)
+        val requested = intent.getStringExtra(EXTRA_FAMILY)?.let { runCatching { DeviceFamily.valueOf(it) }.getOrNull() }
+        loadFamily(requested ?: DeviceGuideCatalog.familyFor(this))
+        stepIndex = (savedInstanceState?.getInt("step") ?: intent.getIntExtra(EXTRA_START_STEP, 0))
+            .coerceIn(0, (steps.size - 1).coerceAtLeast(0))
+        renderStep()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("step", stepIndex)
     }
 
     override fun onResume() {
@@ -77,6 +99,7 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
 
     private fun loadFamily(family: DeviceFamily) {
         selectedFamily = family
+        DeviceGuideCatalog.confirmFamily(this, family)
         steps = DeviceGuideCatalog.stepsFor(family)
         stepIndex = 0
         binding.tvDetectedDevice.text = family.displayName
@@ -85,7 +108,7 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
 
     private fun renderStep() {
         val step = steps.getOrNull(stepIndex) ?: return
-        binding.tvWalkthroughStep.text = "Step ${step.stepNumber} of ${steps.size}"
+        binding.tvWalkthroughStep.text = getString(R.string.walkthrough_step_format, step.stepNumber, steps.size)
         binding.progressWalkthrough.max = steps.size
         binding.progressWalkthrough.progress = step.stepNumber
         binding.tvStepTitle.text = step.title
@@ -93,9 +116,10 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
         binding.btnPrevStep.isEnabled = stepIndex > 0
         binding.btnNextStep.isEnabled = stepIndex < steps.lastIndex
 
-        val asset = step.assetPath
+        val asset = step.assetPath?.takeIf { showReferenceCaptures(this) }
         if (asset != null) {
             val bmp = runCatching { assets.open(asset).use { BitmapFactory.decodeStream(it) } }.getOrNull()
+            binding.tvScreenshotCaption.visibility = if (bmp != null) View.VISIBLE else View.GONE
             if (bmp != null) {
                 binding.cardScreenshotFrame.visibility = View.VISIBLE
                 binding.ivStepScreenshot.setImageBitmap(bmp)
@@ -105,6 +129,7 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
             }
         } else {
             binding.cardScreenshotFrame.visibility = View.GONE
+            binding.tvScreenshotCaption.visibility = View.GONE
         }
     }
 
@@ -137,29 +162,29 @@ class AccessibilityWalkthroughActivity : AppCompatActivity() {
         val state = AccessibilityUtils.getProtectionState(this)
         when (state) {
             AccessibilityUtils.ProtectionState.ACTIVE -> {
-                binding.tvPermissionLiveStatus.text = "Connected"
+                binding.tvPermissionLiveStatus.setText(R.string.intro_status_connected)
                 binding.tvPermissionLiveStatus.setTextColor(getColor(R.color.mm_orange_dark))
                 if (showToast) {
-                    Toast.makeText(this, "MinuteMine Blocker is active!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.intro_status_connected, Toast.LENGTH_SHORT).show()
                     finish()
                 }
             }
             AccessibilityUtils.ProtectionState.ENABLED_BUT_NOT_RUNNING -> {
-                binding.tvPermissionLiveStatus.text = "Service interrupted"
+                binding.tvPermissionLiveStatus.setText(R.string.intro_status_not_running)
                 binding.tvPermissionLiveStatus.setTextColor(getColor(R.color.sg_error))
                 if (showToast) {
                     Toast.makeText(this, "Enabled in Settings, but Android hasn't connected it yet.", Toast.LENGTH_LONG).show()
                 }
             }
             AccessibilityUtils.ProtectionState.DISABLED_MAY_BE_RESTRICTED -> {
-                binding.tvPermissionLiveStatus.text = "Restricted setting"
+                binding.tvPermissionLiveStatus.setText(R.string.intro_status_restricted)
                 binding.tvPermissionLiveStatus.setTextColor(getColor(R.color.sg_error))
                 if (showToast) {
                     Toast.makeText(this, "Open App info → ⋮ menu → Allow restricted settings, then enable.", Toast.LENGTH_LONG).show()
                 }
             }
             AccessibilityUtils.ProtectionState.DISABLED -> {
-                binding.tvPermissionLiveStatus.text = "Not enabled yet"
+                binding.tvPermissionLiveStatus.setText(R.string.intro_status_off)
                 binding.tvPermissionLiveStatus.setTextColor(getColor(R.color.sg_text_secondary))
                 if (showToast) {
                     Toast.makeText(this, "Not enabled yet — tap Open Accessibility settings.", Toast.LENGTH_SHORT).show()

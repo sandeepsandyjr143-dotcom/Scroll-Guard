@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
 import android.provider.Settings
 import android.text.InputType
 import android.util.Log
@@ -542,8 +541,6 @@ class MainActivity : AppCompatActivity() {
         TimerState.load(applicationContext)
 
         val accessOk = AccessibilityUtils.isProtectionActive(this)
-        val pm = getSystemService(POWER_SERVICE) as PowerManager
-        val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)
         // Notifications aren't gated by their own button in this card (Android 13+ only, and
         // not required for blocking to function) — btnSetup doubles as the generic "something
         // still needs attention" entry point into the full guide when it's the only thing left.
@@ -560,7 +557,9 @@ class MainActivity : AppCompatActivity() {
         // card still shows (so it stays the one reachable path back into the Setup Guide) but
         // with calm, non-alarming styling instead.
         val requiredOk = accessOk && notifOk
-        binding.cardPermissions.visibility = if (requiredOk && batteryOk) View.GONE else View.VISIBLE
+        // Battery stays optimized by default (Final UI/UX §4): it is optional guidance in Setup,
+        // never a standing warning on Home.
+        binding.cardPermissions.visibility = if (requiredOk) View.GONE else View.VISIBLE
         if (!requiredOk) {
             binding.tvPermissionsCardTitle.text = getString(R.string.action_required)
             binding.tvPermissionsCardTitle.setTextColor(ContextCompat.getColor(this, R.color.error))
@@ -574,7 +573,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnSetup.visibility   = if (accessOk && notifOk) View.GONE else View.VISIBLE
         binding.btnOverlay.visibility = View.GONE // optional: accessibility overlays replaced it
-        binding.btnBattery.visibility = if (batteryOk)  View.GONE else View.VISIBLE
+        binding.btnBattery.visibility = View.GONE
 
         val remaining = TimerState.getRemainingSeconds()
         val phase = TimerState.phase
@@ -788,7 +787,6 @@ class MainActivity : AppCompatActivity() {
         }
         val problems = buildList {
             if (h.accessibilityState != "ACTIVE") add(getString(R.string.ui_health_missing_accessibility))
-            if (!h.batteryOptimizationIgnored) add(getString(R.string.ui_health_missing_battery))
         }
         val headline = getString(
             when (h.level) {

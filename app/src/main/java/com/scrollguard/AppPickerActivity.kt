@@ -6,25 +6,18 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.text.Editable
-import android.text.InputType
 import android.text.TextWatcher
 import android.view.View
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.data.AppPickerItem
 import com.scrollguard.databinding.ActivityAppPickerBinding
 import com.scrollguard.engine.AppRule
 import com.scrollguard.rules.AppRulesRepository
-import com.scrollguard.ui.rules.MinuteDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,9 +26,10 @@ import kotlinx.coroutines.withContext
  * "Choose apps" (DEC22 §3): the single app-selection screen, from setup and from Home.
  *
  * Selection is a draft until Continue: tapping a row (anywhere) only toggles the draft, which
- * survives rotation and process death via saved state. Continue -> one limits dialog for the
- * newly selected apps -> [AppRulesRepository.applySelection] (one Room transaction) -> an exact
- * result message -> Home. "Selected" means "has a personal per-app rule"; apps already
+ * survives rotation and process death via saved state. Continue -> Review: every newly selected
+ * app gets its own limit (Final UI/UX handoff: independent values, no silent apply-to-all; "Use
+ * the same limits for all" is an explicit choice) -> Save N app limits ->
+ * [AppRulesRepository.applySelection] (one Room transaction) -> an exact result message -> Home. "Selected" means "has a personal per-app rule"; apps already
  * configured keep their own limits, parent rules are never touched, and an app that is blocking
  * right now cannot be deselected silently.
  */
@@ -44,6 +38,8 @@ class AppPickerActivity : AppCompatActivity() {
     companion object {
         private const val STATE_DRAFT = "draft_selection"
         private const val STATE_INITIAL = "initial_selection"
+        private const val STATE_REVIEWING = "reviewing"
+        private const val STATE_REVIEW = "review_drafts"
         const val DEFAULT_ALLOWED_MIN = 10
         const val DEFAULT_COOLDOWN_MIN = 5
         const val EXTRA_FROM_ONBOARDING = "extra_from_onboarding"
@@ -58,6 +54,10 @@ class AppPickerActivity : AppCompatActivity() {
     /** The user's draft: package -> label. */
     private val draft = LinkedHashMap<String, String>()
     private var saving = false
+    /** Step 2: per-app limit drafts for the newly selected apps. */
+    private var reviewing = false
+    private var drafts: List<com.scrollguard.ui.rules.RuleDraft> = emptyList()
+    private val draftAdapter = com.scrollguard.ui.rules.RuleDraftAdapter { pos -> editDraft(pos) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,11 +69,21 @@ class AppPickerActivity : AppCompatActivity() {
             initial = st.getStringArrayList(STATE_INITIAL)?.toSet()
             val keys = st.getStringArrayList(STATE_DRAFT).orEmpty()
             keys.forEach { draft[it] = it } // labels are refreshed when the list loads
+            reviewing = st.getBoolean(STATE_REVIEWING, false)
+            drafts = st.getStringArrayList(STATE_REVIEW).orEmpty().mapNotNull(::decodeDraft)
         }
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (reviewing) showSelection() else finish()
+            }
+        })
+        binding.rvReview.layoutManager = LinearLayoutManager(this)
+        binding.rvReview.adapter = draftAdapter
+        binding.btnSameForAll.setOnClickListener { editAll() }
         binding.rvApps.layoutManager = LinearLayoutManager(this)
         // Change animations could carry a stale checkbox state across rebinds (see adapter).
         binding.rvApps.itemAnimator = null
@@ -86,6 +96,8 @@ class AppPickerActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(STATE_DRAFT, ArrayList(draft.keys))
+        outState.putBoolean(STATE_REVIEWING, reviewing)
+        outState.putStringArrayList(STATE_REVIEW, ArrayList(drafts.map(::encodeDraft)))
         initial?.let { outState.putStringArrayList(STATE_INITIAL, ArrayList(it)) }
     }
 
@@ -116,6 +128,7 @@ class AppPickerActivity : AppCompatActivity() {
     private fun changed(): Boolean = initial != null && draft.keys != initial
 
     private fun renderCount() {
+        if (reviewing) { renderReview(); return }
         val n = draft.size
         supportActionBar?.subtitle = resources.getQuantityString(R.plurals.selected_apps_count, n, n)
         val init = initial
@@ -129,58 +142,86 @@ class AppPickerActivity : AppCompatActivity() {
 
     private fun onContinue() {
         if (saving) return
+        if (reviewing) {
+            if (drafts.all { it.reviewed }) save(drafts.associate {
+                it.packageName to AppRule.UsageCycle(it.allowedMin * 60_000L, it.cooldownMin * 60_000L)
+            }) else drafts.indexOfFirst { !it.reviewed }.takeIf { it >= 0 }?.let(::editDraft)
+            return
+        }
         val added = draft.keys - (initial ?: emptySet())
-        if (added.isEmpty()) save(AppRule.UsageCycle(DEFAULT_ALLOWED_MIN * 60_000L, DEFAULT_COOLDOWN_MIN * 60_000L))
-        else promptLimits(added.size)
+        if (added.isEmpty()) save(emptyMap()) else showReview(added.toList())
     }
 
-    /** One dialog for every newly selected app: exact whole minutes, 1..180, typed directly. */
-    private fun promptLimits(count: Int) {
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        fun field(label: Int, value: Int): Pair<TextView, EditText> {
-            val tv = TextView(this).apply { setText(label) }
-            val et = EditText(this).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER
-                setText(value.toString())
-                hint = getString(R.string.core_minutes_range_hint, MinuteDuration.MIN, MinuteDuration.EDITOR_MAX)
-            }
-            return tv to et
+    // ── Step 2: Review ───────────────────────────────────────────────────
+
+    private fun showReview(added: List<String>) {
+        val previous = drafts.associateBy { it.packageName }
+        drafts = added.map { pkg ->
+            previous[pkg] ?: com.scrollguard.ui.rules.RuleDraft(pkg, draft[pkg] ?: pkg,
+                DEFAULT_ALLOWED_MIN, DEFAULT_COOLDOWN_MIN, reviewed = false)
         }
-        val (tvA, etA) = field(R.string.picker_limits_allowed, DEFAULT_ALLOWED_MIN)
-        val (tvC, etC) = field(R.string.picker_limits_cooldown, DEFAULT_COOLDOWN_MIN)
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(tvA); addView(etA); addView(tvC); addView(etC)
-        }
-        val dlg = MaterialAlertDialogBuilder(this)
-            .setTitle(resources.getQuantityString(R.plurals.picker_limits_title, count, count))
-            .setMessage(R.string.picker_limits_body)
-            .setView(box)
-            .setPositiveButton(R.string.save, null)
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val a = MinuteDuration.parse(etA.text?.toString(), MinuteDuration.EDITOR_MAX)
-                val c = MinuteDuration.parse(etC.text?.toString(), MinuteDuration.EDITOR_MAX)
-                val err = getString(R.string.core_minutes_range_error, MinuteDuration.MIN, MinuteDuration.EDITOR_MAX)
-                if (a == null) etA.error = err
-                if (c == null) etC.error = err
-                if (a != null && c != null) {
-                    dlg.dismiss()
-                    save(AppRule.UsageCycle(a * 60_000L, c * 60_000L))
-                }
-            }
-        }
-        dlg.show()
+        reviewing = true
+        renderStep()
     }
 
-    private fun save(rule: AppRule.UsageCycle) {
+    private fun showSelection() {
+        reviewing = false
+        renderStep()
+    }
+
+    private fun renderStep() {
+        binding.searchLayout.visibility = if (reviewing) View.GONE else View.VISIBLE
+        binding.rvApps.visibility = if (reviewing) View.GONE else View.VISIBLE
+        binding.layoutReview.visibility = if (reviewing) View.VISIBLE else View.GONE
+        if (reviewing) binding.layoutEmptyState.visibility = View.GONE
+        supportActionBar?.title = getString(if (reviewing) R.string.picker_review_title else R.string.choose_apps)
+        binding.btnSameForAll.visibility = if (reviewing && drafts.size > 1) View.VISIBLE else View.GONE
+        draftAdapter.items = drafts
+        renderCount()
+    }
+
+    private fun renderReview() {
+        val pending = drafts.count { !it.reviewed }
+        supportActionBar?.subtitle = resources.getQuantityString(R.plurals.selected_apps_count, draft.size, draft.size)
+        binding.btnPickerContinue.isEnabled = !saving && drafts.isNotEmpty()
+        binding.btnPickerContinue.text = if (pending == 0)
+            resources.getQuantityString(R.plurals.picker_review_save, drafts.size, drafts.size)
+        else resources.getQuantityString(R.plurals.picker_review_remaining, pending, pending)
+    }
+
+    private fun editDraft(pos: Int) {
+        val d = drafts.getOrNull(pos) ?: return
+        com.scrollguard.ui.rules.CycleEditorDialog.show(this, d.label, d.allowedMin, d.cooldownMin) { a, c ->
+            drafts = drafts.toMutableList().also { it[pos] = d.copy(allowedMin = a, cooldownMin = c, reviewed = true) }
+            draftAdapter.items = drafts
+            renderCount()
+        }
+    }
+
+    /** Explicit "Use the same limits for all": the only way one value reaches several apps. */
+    private fun editAll() {
+        val first = drafts.firstOrNull() ?: return
+        com.scrollguard.ui.rules.CycleEditorDialog.show(this, getString(R.string.picker_review_same_title),
+            first.allowedMin, first.cooldownMin) { a, c ->
+            drafts = drafts.map { it.copy(allowedMin = a, cooldownMin = c, reviewed = true) }
+            draftAdapter.items = drafts
+            renderCount()
+        }
+    }
+
+    private fun encodeDraft(d: com.scrollguard.ui.rules.RuleDraft) =
+        listOf(d.packageName, d.allowedMin, d.cooldownMin, d.reviewed, d.label).joinToString("\u001F")
+
+    private fun decodeDraft(s: String): com.scrollguard.ui.rules.RuleDraft? = runCatching {
+        val p = s.split('\u001F', limit = 5)
+        com.scrollguard.ui.rules.RuleDraft(p[0], p[4], p[1].toInt(), p[2].toInt(), p[3].toBooleanStrict())
+    }.getOrNull()
+
+    private fun save(rules: Map<String, AppRule.UsageCycle>) {
         saving = true
         renderCount()
         lifecycleScope.launch {
-            val result = AppRulesRepository.applySelection(applicationContext, LinkedHashMap(draft), rule)
+            val result = AppRulesRepository.applySelection(applicationContext, LinkedHashMap(draft), rules)
             saving = false
             if (!result.ok) {
                 renderCount()
@@ -277,7 +318,7 @@ class AppPickerActivity : AppCompatActivity() {
             binding.rvApps.adapter = newAdapter
             binding.layoutEmptyState.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
             binding.etSearch.text?.takeIf { it.isNotEmpty() }?.let { newAdapter.filter.filter(it) }
-            renderCount()
+            renderStep()
         }
     }
 }

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One app's repeating cycle: allowed use (foreground minutes) then a break (elapsed minutes),
+     each 1..180, typed directly or adjusted with -/+. Used by Choose apps review. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp">
+
+    <TextView
+        android:id="@+id/tvCycleSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:textColor="@color/sg_text_secondary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvAllowedLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:labelFor="@+id/etAllowed"
+        android:text="@string/picker_limits_allowed"
+        android:textColor="@color/sg_text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAllowedMinus"
+            style="@style/ScrollGuard.Button.Outlined"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/cycle_decrease_allowed"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/symbol_minus"
+            android:textSize="20sp" />
+
+        <EditText
+            android:id="@+id/etAllowed"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="3"
+            android:textSize="20sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAllowedPlus"
+            style="@style/ScrollGuard.Button.Outlined"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/cycle_increase_allowed"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/symbol_plus"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvCooldownLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@+id/etCooldown"
+        android:text="@string/picker_limits_cooldown"
+        android:textColor="@color/sg_text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCooldownMinus"
+            style="@style/ScrollGuard.Button.Outlined"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/cycle_decrease_cooldown"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/symbol_minus"
+            android:textSize="20sp" />
+
+        <EditText
+            android:id="@+id/etCooldown"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="3"
+            android:textSize="20sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCooldownPlus"
+            style="@style/ScrollGuard.Button.Outlined"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/cycle_increase_cooldown"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/symbol_plus"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/cycle_range_hint"
+        android:textColor="@color/sg_text_muted"
+        android:textSize="13sp" />
+</LinearLayout>

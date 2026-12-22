@@ -164,20 +164,35 @@ object AppRulesRepository {
      */
     suspend fun applySelection(
         context: Context, selected: Map<String, String>, newAppRule: AppRule.UsageCycle
+    ): SelectionResult = applySelection(context, selected, selected.keys.associateWith { newAppRule })
+
+    /**
+     * Final UI/UX handoff ("Individual limits" / "Review"): every newly selected app carries its
+     * own reviewed rule from [rulesForNew] — no silent apply-to-all. A newly selected app without
+     * a rule, or any invalid rule, fails the whole save before anything is written.
+     */
+    suspend fun applySelection(
+        context: Context, selected: Map<String, String>, rulesForNew: Map<String, AppRule.UsageCycle>
     ): SelectionResult = withContext(Dispatchers.IO) {
         init(context)
-        val errors = AppRuleValidator.validate(newAppRule, RuleSource.PERSONAL)
-        if (errors.isNotEmpty()) return@withContext SelectionResult(emptyList(), emptyList(), emptyList(),
-            errors.joinToString { it.name })
         try {
             val dao = ScrollGuardDatabase.getDatabase(context).ruleDao()
             val existing = dao.packagesFor(RuleSource.PERSONAL.name).toSet()
             val added = selected.keys.filter { it !in existing }
+            val missing = added.filter { it !in rulesForNew }
+            if (missing.isNotEmpty()) return@withContext SelectionResult(emptyList(), emptyList(), emptyList(),
+                "MISSING_RULE:" + missing.joinToString())
+            val errors = added.flatMap { AppRuleValidator.validate(rulesForNew.getValue(it), RuleSource.PERSONAL) }
+            val outOfEditorRange = added.filter { !inEditorRange(rulesForNew.getValue(it)) }
+            if (outOfEditorRange.isNotEmpty()) return@withContext SelectionResult(emptyList(), emptyList(), emptyList(),
+                "OUT_OF_RANGE:" + outOfEditorRange.joinToString())
+            if (errors.isNotEmpty()) return@withContext SelectionResult(emptyList(), emptyList(), emptyList(),
+                errors.joinToString { it.name })
             val deselected = existing.filter { it !in selected.keys }
             val (kept, removed) = deselected.partition { personalBlockActive(it) }
             val now = EnforcementCoordinator.trusted.nowWallMs()
             val entities = added.map { pkg ->
-                RuleMapper.toEntity(pkg, selected.getValue(pkg), SourcedRule(RuleSource.PERSONAL, newAppRule), now)
+                RuleMapper.toEntity(pkg, selected.getValue(pkg), SourcedRule(RuleSource.PERSONAL, rulesForNew.getValue(pkg)), now)
             }
             dao.applyPersonalSelection(entities, removed)
             SelectionResult(added, removed, kept)
@@ -185,6 +200,13 @@ object AppRulesRepository {
             Log.e(TAG, "applySelection failed", e)
             SelectionResult(emptyList(), emptyList(), emptyList(), e.message ?: "write failed")
         }
+    }
+
+    /** New picks use whole minutes 1..180 (DEC22 §2); older saved rules keep their values. */
+    private fun inEditorRange(r: AppRule.UsageCycle): Boolean {
+        fun ok(ms: Long) = ms % 60_000L == 0L &&
+            ms / 60_000L in com.scrollguard.ui.rules.MinuteDuration.MIN..com.scrollguard.ui.rules.MinuteDuration.EDITOR_MAX
+        return ok(r.usageAllowanceMs) && ok(r.cooldownMs)
     }
 
     private const val MIGRATION_PREFS = "mm_rule_migrations"

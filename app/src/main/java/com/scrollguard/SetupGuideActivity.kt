@@ -204,8 +204,14 @@ class SetupGuideActivity : AppCompatActivity() {
             AccessibilityUtils.ProtectionState.ENABLED_BUT_NOT_RUNNING ->
                 R.string.setup_step_accessibility_why_stopped
         }
-        showInfoDialog(R.string.setup_step_accessibility_title, bodyRes) {
-            startActivity(Intent(this, com.scrollguard.onboarding.AccessibilityWalkthroughActivity::class.java))
+        // Final UI/UX locked flow: phone choice -> why Accessibility -> steps + live check. A service
+        // that was enabled but stopped (or may be restricted) still gets its specific explanation.
+        if (bodyRes == R.string.setup_step_accessibility_why) {
+            startActivity(Intent(this, com.scrollguard.onboarding.AccessibilityIntroActivity::class.java))
+        } else {
+            showInfoDialog(R.string.setup_step_accessibility_title, bodyRes) {
+                startActivity(Intent(this, com.scrollguard.onboarding.AccessibilityIntroActivity::class.java))
+            }
         }
     }
 
@@ -354,8 +360,10 @@ class SetupGuideActivity : AppCompatActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         setRowState(binding.tvNotificationsCheck, binding.tvNotificationsStatus, binding.btnNotificationsAction, notifOk)
 
+        // Final UI/UX: battery stays optimized by default; the exemption is optional guidance only,
+        // so readiness depends on saved rules, a connected service and reminders permission.
         binding.tvAllDone.visibility =
-            if (appsChosen && accessibilityActive && batteryOk && notifOk) View.VISIBLE else View.GONE
+            if (appsChosen && accessibilityActive && notifOk) View.VISIBLE else View.GONE
     }
 
     private fun setRowState(

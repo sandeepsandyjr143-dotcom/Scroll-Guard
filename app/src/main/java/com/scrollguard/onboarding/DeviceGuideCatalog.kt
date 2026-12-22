@@ -30,6 +30,22 @@ data class WalkthroughStep(
 
 object DeviceGuideCatalog {
 
+    private const val PREFS = "mm_device_guide"
+    private const val KEY_FAMILY = "confirmed_family"
+
+    /** The phone family the user confirmed (or corrected); null until confirmed once. */
+    fun confirmedFamily(context: android.content.Context): DeviceFamily? =
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getString(KEY_FAMILY, null)
+            ?.let { runCatching { DeviceFamily.valueOf(it) }.getOrNull() }
+
+    fun confirmFamily(context: android.content.Context, family: DeviceFamily) {
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .putString(KEY_FAMILY, family.name).apply()
+    }
+
+    /** Confirmed choice first, live detection otherwise. */
+    fun familyFor(context: android.content.Context): DeviceFamily = confirmedFamily(context) ?: detectDeviceFamily()
+
     fun detectDeviceFamily(): DeviceFamily {
         val mfg = Build.MANUFACTURER.lowercase()
         val brand = Build.BRAND.lowercase()
@@ -54,7 +70,7 @@ object DeviceGuideCatalog {
             WalkthroughStep(1, "Open Downloaded apps", "In Accessibility settings, scroll down and tap Downloaded apps.", "guides/poco/poco_01_accessibility.webp", GuideHighlight(3f, 89.7f, 94f, 6.5f)),
             WalkthroughStep(2, "Select MinuteMine Blocker", "Find MinuteMine Blocker in the list and tap it.", "guides/poco/poco_02_downloaded_apps.webp", GuideHighlight(3f, 42.4f, 94f, 6.8f)),
             WalkthroughStep(3, "Review the service switch", "Read the description. Turn on Use MinuteMine Blocker only if you agree.", "guides/poco/poco_03_service_off.webp", GuideHighlight(3f, 17.5f, 94f, 6.3f)),
-            WalkthroughStep(4, "Read Android's warning", "Read Android's full warning carefully and decide whether to allow or cancel.", "guides/poco/poco_04_system_warning.webp", null)
+            WalkthroughStep(4, "Read Android's warning", "Read Android's full warning. Ask a parent or trusted adult for help if you need it, then decide whether to allow or cancel.", "guides/poco/poco_04_system_warning.webp", null)
         )
         DeviceFamily.ONEPLUS -> listOf(
             WalkthroughStep(1, "Open Downloaded apps", "In Accessibility settings, tap Downloaded apps.", "guides/oneplus/07_oneplus_accessibility.jpeg", GuideHighlight(3f, 64f, 94f, 8f)),
@@ -64,9 +80,9 @@ object DeviceGuideCatalog {
             WalkthroughStep(5, "Return to MinuteMine", "Once enabled, return to MinuteMine to verify the live connection.", "guides/oneplus/13_oneplus_service_on.jpeg", null)
         )
         DeviceFamily.MOTOROLA -> listOf(
-            WalkthroughStep(1, "Open Accessibility", "In Accessibility settings, look for MinuteMine Blocker under Downloaded apps.", "guides/moto/01_moto_accessibility_off.jpeg", null),
+            WalkthroughStep(1, "Find MinuteMine Blocker", "In Accessibility settings, find MinuteMine Blocker under Downloaded apps and tap it.", "guides/moto/01_moto_accessibility_off.jpeg", GuideHighlight(3f, 33.1f, 94f, 7.5f)),
             WalkthroughStep(2, "Restricted setting note", "If Android shows 'Restricted setting', open App info → ⋮ menu → Allow restricted settings.", "guides/moto/02_moto_restricted_setting.jpeg", null),
-            WalkthroughStep(3, "Review and toggle on", "Review the Accessibility description and toggle Use MinuteMine Blocker if you agree.", "guides/moto/03_moto_service_off.jpeg", null),
+            WalkthroughStep(3, "Review and decide", "Review the description and turn on Use MinuteMine Blocker only if you agree.", "guides/moto/03_moto_service_off.jpeg", GuideHighlight(3f, 12f, 94f, 7.8f)),
             WalkthroughStep(4, "Confirm in MinuteMine", "Return to MinuteMine and tap Check permission to verify connection.", "guides/moto/04_moto_service_on.jpeg", null)
         )
         DeviceFamily.SAMSUNG -> listOf(

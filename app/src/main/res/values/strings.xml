@@ -290,8 +290,8 @@
     <string name="setup_continue_anyway">Continue Anyway</string>
     <string name="setup_step_overlay_title">Display over other apps</string>
     <string name="setup_step_overlay_why">The lock screen MinuteMine shows has to appear on top of the app you\'re trying to use — this permission is what allows that.\n\nTap \"Open Settings\" and turn the switch on for MinuteMine, then come back here.</string>
-    <string name="setup_step_battery_title">Ignore battery optimization</string>
-    <string name="setup_step_battery_why">Android aggressively pauses background apps to save power, which can stop MinuteMine\'s timer from running while your screen is off. Exempting MinuteMine keeps it working reliably.\n\nTap \"Open Settings\" and allow MinuteMine to run in the background, then come back here.</string>
+    <string name="setup_step_battery_title">Battery (optional)</string>
+    <string name="setup_step_battery_why">MinuteMine is designed to work with battery optimization on, and that is the recommended setting. Some phones pause apps in the background; only if your limits stop working while the screen is off, you can let MinuteMine run in the background. This may use a little more battery.\n\nYou can skip this, and you can undo it any time in Settings, Apps, MinuteMine, Battery.</string>
     <string name="setup_step_xiaomi_autostart_title">Xiaomi Autostart</string>
     <string name="setup_step_xiaomi_autostart_short">Turn on Autostart, and lock MinuteMine in Recents so \"Clear all\" cannot stop it.</string>
     <string name="setup_step_xiaomi_autostart_why">Xiaomi phones have their own extra background-management setting, separate from Android\'s own battery settings, that can silently stop MinuteMine from running in the background — which would let blocking quietly stop working without any warning.\n\nTo keep MinuteMine protecting your apps when you\'re not actively using it, Xiaomi requires this setting.\n\nTap \"Open Settings\", find MinuteMine in the Autostart list, and turn it on. MinuteMine can\'t check whether this is actually on from inside the app — Android doesn\'t allow that — so please confirm it yourself in that list.\n\nWhile you\'re there: also check Xiaomi\'s battery saver setting for MinuteMine and set it to \"No restrictions\" rather than the default, and make sure \"Close apps after N minutes of background activity\" is off for MinuteMine specifically.
@@ -560,8 +560,8 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
         <item quantity="other">Limits for %d new apps</item>
     </plurals>
     <string name="picker_limits_body">Each app gets its own allowance and cooldown. You can change any app later from Apps.</string>
-    <string name="picker_limits_allowed">Allowed usage (minutes)</string>
-    <string name="picker_limits_cooldown">Cooldown (minutes)</string>
+    <string name="picker_limits_allowed">Allowed use (minutes of actual use)</string>
+    <string name="picker_limits_cooldown">Break (minutes)</string>
     <string name="picker_saved_summary">Saved: %1$d added, %2$d removed</string>
     <plurals name="picker_kept_blocking">
         <item quantity="one">%d app is restricted right now and was kept. Remove it after its cooldown ends.</item>
@@ -603,4 +603,66 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
         <item quantity="one">%1$d open task</item>
         <item quantity="other">%1$d open tasks</item>
     </plurals>
+    <string name="picker_review_title">Set each app\'s limit</string>
+    <string name="picker_review_intro">Each app repeats on its own: use it for the allowed minutes, then take the break. Tap an app to set or confirm its limit.</string>
+    <string name="picker_review_same_for_all">Use the same limits for all</string>
+    <string name="picker_review_ready">Ready</string>
+    <string name="picker_review_needed">Review needed</string>
+    <string name="picker_review_row_cd">%1$s, %2$s, %3$s</string>
+    <string name="picker_review_same_title">Same limits for all selected apps</string>
+    <string name="cycle_summary_format">Use %1$s → break %2$s → repeat</string>
+    <string name="cycle_range_hint">Whole minutes from 1 to 180.</string>
+    <string name="cycle_decrease_allowed">Decrease allowed minutes</string>
+    <string name="cycle_increase_allowed">Increase allowed minutes</string>
+    <string name="cycle_decrease_cooldown">Decrease break minutes</string>
+    <string name="cycle_increase_cooldown">Increase break minutes</string>
+    <plurals name="picker_review_save">
+        <item quantity="one">Save %1$d app limit</item>
+        <item quantity="other">Save %1$d app limits</item>
+    </plurals>
+    <plurals name="picker_review_remaining">
+        <item quantity="one">Review %1$d more app</item>
+        <item quantity="other">Review %1$d more apps</item>
+    </plurals>
+    <string name="intro_back">Back</string>
+    <string name="intro_progress_cd">Step %1$d of %2$d</string>
+    <string name="intro_device_title">Which phone do you use?</string>
+    <string name="intro_device_detected">Detected: %1$s\n%2$s</string>
+    <string name="intro_device_change_hint">Change it if this is incorrect.</string>
+    <string name="intro_device_confirm">Confirm phone</string>
+    <string name="intro_device_option_cd">%1$s, not selected</string>
+    <string name="intro_device_selected_cd">%1$s, selected</string>
+    <string name="intro_why_title">Why Accessibility?</string>
+    <string name="intro_why_body">Detect which app is open and apply the limits you choose.</string>
+    <string name="intro_why_personal"><b>Personal Mode:</b> usage stays on this phone.</string>
+    <string name="intro_why_family"><b>Family Mode:</b> restricted-app summaries may be shared with your authorized parent.</string>
+    <string name="intro_why_not_collected">MinuteMine does not read your messages, passwords or what you type. Android will show its own warning next; read it and decide for yourself. If you are a child, ask a parent or trusted adult to help.</string>
+    <string name="intro_open_accessibility">Open Accessibility settings</string>
+    <string name="intro_not_now">Not now</string>
+    <string name="intro_declined">You can turn it on later in Settings. Your limits stay saved.</string>
+    <string name="intro_steps_body">Open these items in order on your %1$s. Tap a step to see a guide.</string>
+    <string name="intro_steps_footnote">Read Android\'s warning and decide whether to allow access.</string>
+    <string name="intro_check_permission">Check permission</string>
+    <string name="intro_step_cd">Step %1$d of %2$d: %3$s. Opens the guide.</string>
+    <string name="intro_open_settings_failed">Open Settings, then Accessibility, then MinuteMine Blocker.</string>
+    <string name="intro_status_connected">MinuteMine Blocker is connected.</string>
+    <string name="intro_status_not_running">Turned on, but Android hasn\'t connected it yet. Turn it off and on again.</string>
+    <string name="intro_status_restricted">Android may be restricting this setting. Open App info, ⋮, Allow restricted settings.</string>
+    <string name="intro_status_off">Not turned on yet.</string>
+    <string name="walkthrough_step_format">Step %1$d of %2$d</string>
+    <string name="walkthrough_capture_caption">Example screenshot from another phone. Your screen may look different.</string>
+    <string name="walkthrough_purpose">MinuteMine uses Accessibility only to detect which app is open and apply the limits you choose. If you are a child, ask a parent or trusted adult for help.</string>
+    <string name="walkthrough_change">Change</string>
+    <string name="walkthrough_previous">Previous</string>
+    <string name="walkthrough_next">Next</string>
+    <string name="walkthrough_screen_different">My screen looks different</string>
+    <string name="walkthrough_skip">Skip for now</string>
+    <plurals name="intro_steps_title">
+        <item quantity="one">Set up in %1$d step</item>
+        <item quantity="other">Set up in %1$d steps</item>
+    </plurals>
+    <string name="onboarding_annual_not_estimated">Not estimated</string>
+    <string name="onboarding_annual_example_note">You chose not to estimate your daily use. As an example, 1 hour a day adds up to about 15.2 full days a year. That is time spent, not all time wasted.</string>
+    <string name="welcome_make_time_yours">Make time yours.</string>
+    <string name="welcome_local_first">Personal Mode works offline. Your usage stays on this device.</string>
 </resources>
