@@ -19,6 +19,7 @@ class AdminReceiver : DeviceAdminReceiver() {
 
     override fun onEnabled(context: Context, intent: Intent) {
         Toast.makeText(context, context.getString(R.string.toast_protection_enabled), Toast.LENGTH_SHORT).show()
+        com.scrollguard.protection.UninstallProtection.onAdminEnabled(context)
     }
 
     override fun onDisabled(context: Context, intent: Intent) {

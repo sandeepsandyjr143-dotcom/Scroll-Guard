@@ -278,6 +278,18 @@ class SettingsActivity : AppCompatActivity() {
         com.scrollguard.nearby.NearbyChild.isPaired(this) ||
             (ParentalControlState.isPaired && ParentalControlState.role == "child")
 
+    private fun uninstallStatusText(): String {
+        val owner = UninstallProtection.state(this).level == UninstallProtection.Level.DEVICE_OWNER_BLOCKED
+        return getString(when (UninstallProtection.status(this)) {
+            UninstallProtection.Status.UNSUPPORTED -> R.string.uninstall_status_unsupported
+            UninstallProtection.Status.DISABLED -> R.string.uninstall_status_disabled
+            UninstallProtection.Status.AUTHORIZATION_REQUIRED -> R.string.uninstall_status_auth_required
+            UninstallProtection.Status.ENABLED -> if (owner) R.string.uninstall_status_enabled_owner else R.string.uninstall_status_enabled
+            UninstallProtection.Status.FAILED -> R.string.uninstall_status_failed
+            UninstallProtection.Status.RECOVERY_REQUIRED -> R.string.uninstall_status_recovery
+        })
+    }
+
     private fun updateUninstallProtectionUI() {
         val st = UninstallProtection.state(this)
         if (st.level == UninstallProtection.Level.NONE && !managedByParent()) {
@@ -292,18 +304,15 @@ class SettingsActivity : AppCompatActivity() {
             }
             return
         }
-        binding.tvUninstallProtectionSummary.text = when (st.level) {
-            UninstallProtection.Level.NONE -> getString(R.string.protection_level_none)
-            UninstallProtection.Level.ADMIN_FRICTION -> getString(R.string.protection_level_admin)
-            UninstallProtection.Level.DEVICE_OWNER_BLOCKED -> getString(R.string.protection_level_device_owner)
-        }
+        // Real status only (DEC22 item 5): never "enabled" unless Android reports it.
+        binding.tvUninstallProtectionSummary.text = uninstallStatusText()
         binding.rowUninstallProtection.setOnClickListener {
             when (st.level) {
                 UninstallProtection.Level.NONE -> {
                     startActivity(Intent(this, SetupGuideActivity::class.java))
                 }
                 UninstallProtection.Level.ADMIN_FRICTION -> {
-                    Toast.makeText(this, R.string.protection_level_admin, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, uninstallStatusText(), Toast.LENGTH_LONG).show()
                 }
                 UninstallProtection.Level.DEVICE_OWNER_BLOCKED -> {
                     AlertDialog.Builder(this)

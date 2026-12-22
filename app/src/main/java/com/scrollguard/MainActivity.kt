@@ -450,6 +450,13 @@ class MainActivity : AppCompatActivity() {
                     .show()
             }
         } else {
+            // A family-managed device: the parent, not an in-app switch, ends this protection
+            // (Android Settings remains available and is reported to the parent as tampering).
+            if (isDeviceAdminActive() && com.scrollguard.protection.OwnerReleaseGate.isPairedChild(this)) {
+                Toast.makeText(this, R.string.uninstall_refused_child, Toast.LENGTH_LONG).show()
+                syncStrictModeSwitch(true)
+                return
+            }
             if (isDeviceAdminActive()) {
                 try {
                     val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager

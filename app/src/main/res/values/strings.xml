@@ -408,6 +408,16 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="commitment_accessible_wait">Take a moment to read (%1$ds)</string>
     <string name="commitment_accessible_cd">Continue after reading this message</string>
     <string name="commitment_mode_refused">Verification can\'t be turned off while a focus session or one of your own limits is active.</string>
+    <string name="uninstall_status_unsupported">Not supported on this device.</string>
+    <string name="uninstall_status_disabled">Off — not used in Personal Mode. You can always uninstall MinuteMine.</string>
+    <string name="uninstall_status_auth_required">Authorization required — your parent manages this device. Android will ask you to confirm.</string>
+    <string name="uninstall_status_enabled">On — Android asks to turn this off before MinuteMine can be uninstalled.</string>
+    <string name="uninstall_status_enabled_owner">On — uninstalling is blocked on this managed device.</string>
+    <string name="uninstall_status_failed">Couldn\'t turn on. Try again with your parent.</string>
+    <string name="uninstall_status_recovery">Turned off outside MinuteMine. Ask your parent to turn it back on.</string>
+    <string name="uninstall_action_enable">Turn on with Android</string>
+    <string name="uninstall_info_body">On a device your parent manages, MinuteMine can ask Android for Device Admin. Android then requires turning it off before MinuteMine can be uninstalled. It is never hidden: Android Settings and factory reset always remain available, and Personal Mode never uses it.</string>
+    <string name="uninstall_refused_child">Your parent manages this protection. Ask them to remove this device from the family to turn it off.</string>
     <string name="task_fullscreen_title">Full-screen reminders</string>
     <string name="task_fullscreen_body">To show this reminder over the lock screen, Android needs your permission for full-screen notifications. If you don\'t allow it, you\'ll still get a heads-up notification.</string>
     <string name="task_fullscreen_keep">Use notifications</string>

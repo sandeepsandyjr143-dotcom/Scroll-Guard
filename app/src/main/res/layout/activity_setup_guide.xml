@@ -452,6 +452,70 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- DEC22 item 5: uninstall protection status, shown during setup on every device. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUninstall"
+                style="@style/ScrollGuard.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:id="@+id/tvUninstallCheck"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:gravity="center"
+                            android:textSize="18sp"
+                            android:textColor="@color/text_muted"
+                            tools:text="○" />
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_uninstall_protection"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold"
+                            android:textSize="15sp"
+                            android:layout_marginStart="8dp" />
+                        <ImageButton
+                            android:id="@+id/btnUninstallInfo"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_menu_info_details"
+                            app:tint="@color/text_secondary"
+                            android:contentDescription="@string/cd_info" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvUninstallStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:layout_marginStart="36dp"
+                        android:layout_marginTop="2dp"
+                        tools:text="@string/uninstall_status_disabled" />
+                    <Button
+                        android:id="@+id/btnUninstallAction"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/uninstall_action_enable"
+                        android:textColor="@color/text_primary"
+                        app:strokeColor="@color/text_primary"
+                        android:layout_marginTop="12dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 android:id="@+id/tvAllDone"
                 android:layout_width="match_parent"

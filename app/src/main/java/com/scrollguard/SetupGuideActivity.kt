@@ -359,11 +359,56 @@ class SetupGuideActivity : AppCompatActivity() {
         val notifOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         setRowState(binding.tvNotificationsCheck, binding.tvNotificationsStatus, binding.btnNotificationsAction, notifOk)
+        renderUninstallProtection()
 
         // Final UI/UX: battery stays optimized by default; the exemption is optional guidance only,
         // so readiness depends on saved rules, a connected service and reminders permission.
         binding.tvAllDone.visibility =
             if (appsChosen && accessibilityActive && notifOk) View.VISIBLE else View.GONE
+    }
+
+    /** Android's Device Admin consent result: the real state is read back, never assumed. */
+    private val adminConsent = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) {
+        com.scrollguard.protection.UninstallProtection.recordActivationOutcome(this)
+        refreshStatus()
+    }
+
+    /** DEC22 item 5: every real state is shown; only a family-managed device gets an action. */
+    private fun renderUninstallProtection() {
+        val p = com.scrollguard.protection.UninstallProtection
+        val status = p.status(this)
+        val owner = p.state(this).level == com.scrollguard.protection.UninstallProtection.Level.DEVICE_OWNER_BLOCKED
+        val text = getString(when (status) {
+            com.scrollguard.protection.UninstallProtection.Status.UNSUPPORTED -> R.string.uninstall_status_unsupported
+            com.scrollguard.protection.UninstallProtection.Status.DISABLED -> R.string.uninstall_status_disabled
+            com.scrollguard.protection.UninstallProtection.Status.AUTHORIZATION_REQUIRED -> R.string.uninstall_status_auth_required
+            com.scrollguard.protection.UninstallProtection.Status.ENABLED ->
+                if (owner) R.string.uninstall_status_enabled_owner else R.string.uninstall_status_enabled
+            com.scrollguard.protection.UninstallProtection.Status.FAILED -> R.string.uninstall_status_failed
+            com.scrollguard.protection.UninstallProtection.Status.RECOVERY_REQUIRED -> R.string.uninstall_status_recovery
+        })
+        val enabled = status == com.scrollguard.protection.UninstallProtection.Status.ENABLED
+        val actionable = p.activationIntent(this, getString(R.string.admin_description)) != null
+        setRowState(binding.tvUninstallCheck, binding.tvUninstallStatus, binding.btnUninstallAction, enabled,
+            doneText = text, actionNeededText = text)
+        if (!enabled && !actionable) binding.btnUninstallAction.visibility = View.GONE
+        if (!enabled && !actionable) binding.tvUninstallCheck.text = "–"
+        binding.btnUninstallAction.setOnClickListener {
+            p.activationIntent(this, getString(R.string.admin_description))?.let { intent ->
+                runCatching { adminConsent.launch(intent) }.onFailure {
+                    p.recordActivationOutcome(this); refreshStatus()
+                }
+            }
+        }
+        binding.btnUninstallInfo.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.settings_uninstall_protection)
+                .setMessage(R.string.uninstall_info_body)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
     }
 
     private fun setRowState(
