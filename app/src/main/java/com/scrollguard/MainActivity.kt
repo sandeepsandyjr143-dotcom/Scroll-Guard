@@ -51,6 +51,21 @@ class MainActivity : AppCompatActivity() {
         /** How long to give BlockerAccessibilityService to finish (re)connecting before trusting
          *  a "not active" reading right after resume — see the recheck in onResume(). */
         private const val ACCESSIBILITY_RECHECK_DELAY_MS = 600L
+        /** Set by Choose apps after Save: open the Apps tab so the saved apps are visible. */
+        const val EXTRA_OPEN_APPS_TAB = "extra_open_apps_tab"
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openAppsTabIfRequested(intent)
+    }
+
+    private fun openAppsTabIfRequested(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_APPS_TAB, false) == true) {
+            intent.removeExtra(EXTRA_OPEN_APPS_TAB)
+            binding.bottomNav.selectedItemId = R.id.nav_apps
+        }
     }
 
     private lateinit var binding: ActivityMainBinding
@@ -137,9 +152,12 @@ class MainActivity : AppCompatActivity() {
         loadSavedConfig()
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             com.scrollguard.motivation.MotivationRepository.prewarmCommitmentLibrary(applicationContext)
+            com.scrollguard.rules.AppRulesRepository.migrateLegacyFocusApps(applicationContext)
         }
         setupListeners()
         setupPerAppRules()
+        hideLegacyStrictnessChoice()
+        openAppsTabIfRequested(intent)
         AccessibilityHealthWorker.schedule(applicationContext)
 
         // First-ever launch (or first launch after updating from a version without this guide):
@@ -830,4 +848,13 @@ class MainActivity : AppCompatActivity() {
         ).show()
     }
 
+    /**
+     * DEC22 §2: Gentle/Nuclear is no longer a user choice; per-app rules are the product. The
+     * stored value is left as it is so a legacy session that is still running ends exactly as
+     * it was configured.
+     */
+    private fun hideLegacyStrictnessChoice() {
+        binding.toggleStrictness.visibility = View.GONE
+        binding.tvModeDescription.visibility = View.GONE
+    }
 }

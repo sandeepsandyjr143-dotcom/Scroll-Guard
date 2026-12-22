@@ -85,6 +85,16 @@ interface RuleDao {
         upsertRule(rule)
     }
 
+    /** "Choose apps" Save: adds and removals of PERSONAL rules commit together or not at all. */
+    @Transaction
+    suspend fun applyPersonalSelection(add: List<AppRuleEntity>, removePackages: List<String>) {
+        removePackages.forEach { deleteRulesFor(it, RuleSource.PERSONAL.name) }
+        if (add.isNotEmpty()) upsertRules(add)
+    }
+
+    @Query("SELECT DISTINCT packageName FROM app_rules WHERE source = :source")
+    suspend fun packagesFor(source: String): List<String>
+
     /** Atomically replaces every PARENT rule with the freshly pulled set. */
     @Transaction
     suspend fun replaceParentRules(rules: List<AppRuleEntity>) {

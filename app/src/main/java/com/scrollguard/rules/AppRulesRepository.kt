@@ -138,6 +138,95 @@ object AppRulesRepository {
         }
     }
 
+    /** Outcome of [applySelection]; the UI reports exactly these numbers. */
+    data class SelectionResult(
+        val added: List<String>,
+        val removed: List<String>,
+        /** Deselected, but their personal rule is blocking right now: kept, never silently dropped. */
+        val keptWhileBlocking: List<String>,
+        val failure: String? = null
+    ) {
+        val ok: Boolean get() = failure == null
+    }
+
+    /** Packages that currently have a PERSONAL rule (the "selected" state of Choose apps). */
+    suspend fun personalPackages(context: Context): Set<String> = withContext(Dispatchers.IO) {
+        try { ScrollGuardDatabase.getDatabase(context).ruleDao().packagesFor(RuleSource.PERSONAL.name).toSet() }
+        catch (e: Exception) { Log.e(TAG, "personalPackages failed", e); emptySet() }
+    }
+
+    /**
+     * Authoritative "Choose apps" contract (DEC22 §3). [selected] (package -> label) becomes the
+     * set of apps with a personal rule: newly selected apps get [newAppRule]; apps that already
+     * had a personal rule keep their configured limits; deselected apps lose their personal
+     * rules, except one that is blocking right now (reported in keptWhileBlocking). Parent rules
+     * are never touched. One Room transaction; the engine picks it up through observeRules().
+     */
+    suspend fun applySelection(
+        context: Context, selected: Map<String, String>, newAppRule: AppRule.UsageCycle
+    ): SelectionResult = withContext(Dispatchers.IO) {
+        init(context)
+        val errors = AppRuleValidator.validate(newAppRule, RuleSource.PERSONAL)
+        if (errors.isNotEmpty()) return@withContext SelectionResult(emptyList(), emptyList(), emptyList(),
+            errors.joinToString { it.name })
+        try {
+            val dao = ScrollGuardDatabase.getDatabase(context).ruleDao()
+            val existing = dao.packagesFor(RuleSource.PERSONAL.name).toSet()
+            val added = selected.keys.filter { it !in existing }
+            val deselected = existing.filter { it !in selected.keys }
+            val (kept, removed) = deselected.partition { personalBlockActive(it) }
+            val now = EnforcementCoordinator.trusted.nowWallMs()
+            val entities = added.map { pkg ->
+                RuleMapper.toEntity(pkg, selected.getValue(pkg), SourcedRule(RuleSource.PERSONAL, newAppRule), now)
+            }
+            dao.applyPersonalSelection(entities, removed)
+            SelectionResult(added, removed, kept)
+        } catch (e: Exception) {
+            Log.e(TAG, "applySelection failed", e)
+            SelectionResult(emptyList(), emptyList(), emptyList(), e.message ?: "write failed")
+        }
+    }
+
+    private const val MIGRATION_PREFS = "mm_rule_migrations"
+    private const val KEY_FOCUS_TO_RULES = "focus_apps_to_rules_v1"
+
+    /**
+     * One-time DEC22 §2 migration: apps in the legacy global Focus list (TimerState.monitoredApps,
+     * configured under Gentle/Nuclear) become independent per-app UsageCycle rules, taking the
+     * legacy free/lock durations clamped to 1..180 minutes. Nothing is deleted: the legacy list
+     * and any running session are left as they are; apps that already have a personal rule keep
+     * it; parent rules are untouched. Marked done only after the write commits, so a failure is
+     * retried on the next launch. Returns the number of rules created.
+     */
+    suspend fun migrateLegacyFocusApps(context: Context): Int = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(MIGRATION_PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_FOCUS_TO_RULES, false)) return@withContext 0
+        try {
+            com.scrollguard.TimerState.load(app)
+            val legacy = HashSet(com.scrollguard.TimerState.monitoredApps)
+            val dao = ScrollGuardDatabase.getDatabase(app).ruleDao()
+            val existing = dao.packagesFor(RuleSource.PERSONAL.name).toSet()
+            val todo = legacy.filter { it !in existing }
+            val usageMin = (com.scrollguard.TimerState.freeDuration / 60).coerceIn(1L, 180L)
+            val coolMin = (com.scrollguard.TimerState.lockDuration / 60).coerceIn(1L, 180L)
+            val rule = AppRule.UsageCycle(usageMin * 60_000L, coolMin * 60_000L)
+            val now = System.currentTimeMillis()
+            val entities = todo.map { pkg ->
+                val label = runCatching {
+                    app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString()
+                }.getOrDefault(pkg)
+                RuleMapper.toEntity(pkg, label, SourcedRule(RuleSource.PERSONAL, rule), now)
+            }
+            if (entities.isNotEmpty()) dao.applyPersonalSelection(entities, emptyList())
+            prefs.edit().putBoolean(KEY_FOCUS_TO_RULES, true).apply()
+            entities.size
+        } catch (e: Exception) {
+            Log.e(TAG, "Legacy focus-app migration failed; will retry", e)
+            0
+        }
+    }
+
     /** A PERSONAL rule is blocking right now (independent of any focus-session or parent block). */
     private fun personalBlockActive(packageName: String): Boolean =
         com.scrollguard.engine.PolicyResolver.Source.PERSONAL_RULE in EnforcementCoordinator.restrictionSources(packageName)

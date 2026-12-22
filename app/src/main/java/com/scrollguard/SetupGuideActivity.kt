@@ -13,6 +13,8 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -94,6 +96,8 @@ class SetupGuideActivity : AppCompatActivity() {
     }
 
     private lateinit var binding: ActivitySetupGuideBinding
+    /** Last known "has at least one saved per-app rule" (Room read is async). */
+    private var appsChosenCached = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -299,11 +303,16 @@ class SetupGuideActivity : AppCompatActivity() {
         // defaults haven't necessarily been loaded from SharedPreferences yet.
         TimerState.load(this)
 
-        val appsChosen = TimerState.monitoredApps.isNotEmpty()
+        // DEC22 §3: "apps chosen" means at least one saved per-app rule, not a selected package.
+        val appsChosen = appsChosenCached
         setRowState(
             binding.tvAppsCheck, binding.tvAppsStatus, binding.btnAppsAction, appsChosen,
             doneText = getString(R.string.setup_step_done)
         )
+        lifecycleScope.launch {
+            val fresh = com.scrollguard.rules.AppRulesRepository.personalPackages(applicationContext).isNotEmpty()
+            if (fresh != appsChosenCached) { appsChosenCached = fresh; refreshStatus() }
+        }
 
         // The checkmark below must never appear unless the service is genuinely enabled AND
         // currently connected — a system setting reading "on" is not sufficient proof (see

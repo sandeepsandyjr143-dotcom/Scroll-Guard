@@ -540,4 +540,28 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="device_owner_released">Managed device protection released</string>
     <string name="settings_personalization_title">Personalization &amp; goals</string>
     <string name="settings_personalization_body">Update or clear your local routine and focus goals</string>
+    <string name="picker_continue_none">Select apps to continue</string>
+    <plurals name="picker_continue_count">
+        <item quantity="one">Continue with %d app</item>
+        <item quantity="other">Continue with %d apps</item>
+    </plurals>
+    <string name="picker_continue_save">Save changes</string>
+    <plurals name="picker_limits_title">
+        <item quantity="one">Limit for %d new app</item>
+        <item quantity="other">Limits for %d new apps</item>
+    </plurals>
+    <string name="picker_limits_body">Each app gets its own allowance and cooldown. You can change any app later from Apps.</string>
+    <string name="picker_limits_allowed">Allowed usage (minutes)</string>
+    <string name="picker_limits_cooldown">Cooldown (minutes)</string>
+    <string name="picker_saved_summary">Saved: %1$d added, %2$d removed</string>
+    <plurals name="picker_kept_blocking">
+        <item quantity="one">%d app is restricted right now and was kept. Remove it after its cooldown ends.</item>
+        <item quantity="other">%d apps are restricted right now and were kept. Remove them after their cooldown ends.</item>
+    </plurals>
+    <string name="picker_save_failed">Could not save your apps. Nothing was changed. Please try again.</string>
+    <string name="save">Save</string>
+    <plurals name="selected_apps_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
 </resources>

@@ -48,7 +48,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:padding="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/btnPickerContinue"
         app:layout_constraintTop_toBottomOf="@id/appBarLayout"
         tools:listitem="@android:layout/simple_list_item_2" />
 
@@ -82,5 +82,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         tools:visibility="visible" />
+
+    <!-- DEC22 §3: the single confirmation action of Choose apps (styling: Antigravity). -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPickerContinue"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:minHeight="56dp"
+        android:enabled="false"
+        android:text="@string/picker_continue_none"
+        app:cornerRadius="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
