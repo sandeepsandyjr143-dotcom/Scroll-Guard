@@ -46,6 +46,7 @@ class AppPickerActivity : AppCompatActivity() {
         private const val STATE_INITIAL = "initial_selection"
         const val DEFAULT_ALLOWED_MIN = 10
         const val DEFAULT_COOLDOWN_MIN = 5
+        const val EXTRA_FROM_ONBOARDING = "extra_from_onboarding"
     }
 
     private lateinit var binding: ActivityAppPickerBinding
@@ -193,9 +194,13 @@ class AppPickerActivity : AppCompatActivity() {
                 Toast.makeText(this@AppPickerActivity,
                     resources.getQuantityString(R.plurals.picker_kept_blocking, n, n), Toast.LENGTH_LONG).show()
             }
-            startActivity(Intent(this@AppPickerActivity, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(MainActivity.EXTRA_OPEN_APPS_TAB, true))
+            if (intent.getBooleanExtra(EXTRA_FROM_ONBOARDING, false)) {
+                startActivity(Intent(this@AppPickerActivity, SetupGuideActivity::class.java))
+            } else {
+                startActivity(Intent(this@AppPickerActivity, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(MainActivity.EXTRA_OPEN_APPS_TAB, true))
+            }
             finish()
         }
     }

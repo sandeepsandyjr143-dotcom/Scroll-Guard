@@ -131,11 +131,46 @@
             android:textStyle="bold"
             tools:text="YOUR GOALS DESERVE YOUR ATTENTION." />
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAnnualEstimate"
+            style="@style/ScrollGuard.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvAnnualDays"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mm_orange"
+                    android:textSize="32sp"
+                    android:textStyle="bold"
+                    tools:text="45.6 days / year" />
+
+                <TextView
+                    android:id="@+id/tvAnnualNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Estimated time spent on your phone per year (not all time wasted). Imagine what you could do with some of that time back." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:id="@+id/tvResponseBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
             android:textColor="@color/sg_text_secondary"
             android:textSize="16sp"

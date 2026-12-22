@@ -20,6 +20,8 @@ import com.scrollguard.commitment.CommitmentChallenge
 import com.scrollguard.commitment.CommitmentOperation
 import com.scrollguard.commitment.CommitmentRepository
 import com.scrollguard.commitment.CommitmentSettings
+import com.scrollguard.commitment.GeneralKnowledgeQuestion
+import com.scrollguard.commitment.GeneralKnowledgeQuestions
 import com.scrollguard.commitment.SubmitResult
 import com.scrollguard.databinding.ActivityPinBinding
 import com.scrollguard.motivation.CommitmentCategory
@@ -29,28 +31,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Host for the voluntary five-stage commitment challenge (DEC04 addendum). All state, question
- * generation, message selection, retry delays and persistence live in
- * [com.scrollguard.commitment] (the single authoritative engine); this screen only renders
- * [ChallengeState] and forwards input.
- *
- * Two equal verification paths, chosen in Settings ([CommitmentSettings.Mode]):
- *  - ARITHMETIC: one question per screen, answered on the keypad.
- *  - ACCESSIBLE: the same five stages and messages; each is acknowledged after a short reading
- *    pause (no arithmetic, no keypad).
- *
- * Contract: start with [intentFor]. RESULT_OK = the challenge completed; the caller then runs
- * CommitmentRepository.executeCompleted() (exactly-once). RESULT_CANCELED = Continue Focusing,
- * or the restriction ended on its own ([EXTRA_EXPIRED] = true). Never executes the operation
- * itself, never ends a session as a side effect, and never authorizes parent-managed changes or
- * device-owner release (see OwnerReleaseGate).
+ * Host for the voluntary five-stage commitment challenge.
+ * Arithmetic mode presents 3 arithmetic questions (1 add, 1 sub, 1 mul) + 2 general-knowledge
+ * multiple-choice questions, each paired with a distinct offline psychological message, followed
+ * by a respectful final trust confirmation ("We trust you.").
  */
 class PinActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_OPERATION = "extra_commitment_operation"
         const val EXTRA_EXPIRED = "extra_commitment_expired"
-        /** Brief pause after the last digit so a mistyped digit can still be deleted. */
         private const val ANSWER_CHECK_DELAY_MS = 350L
 
         fun intentFor(context: Context, op: CommitmentOperation): Intent =
@@ -63,9 +53,11 @@ class PinActivity : AppCompatActivity() {
     private var entered = ""
     private var submitting = false
     private var accessible = false
+    private var gkStageMap: Map<Int, GeneralKnowledgeQuestion> = emptyMap()
     private val checkHandler = Handler(Looper.getMainLooper())
     private var pendingCheck: Runnable? = null
     private lateinit var digitButtons: List<android.widget.Button>
+    private lateinit var gkButtons: List<android.widget.Button>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,6 +83,14 @@ class PinActivity : AppCompatActivity() {
                 onDigit(digit)
             }
         }
+        gkButtons = listOf(binding.btnGkOption0, binding.btnGkOption1, binding.btnGkOption2, binding.btnGkOption3)
+        gkButtons.forEachIndexed { idx, btn ->
+            btn.setOnClickListener { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                onGkChoice(idx)
+            }
+        }
+
         binding.btnDel.setOnClickListener { v ->
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             pendingCheck?.let { checkHandler.removeCallbacks(it) }; pendingCheck = null
@@ -100,9 +100,14 @@ class PinActivity : AppCompatActivity() {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             acknowledge()
         }
-        // Continue Focusing: available at every stage, including during a retry delay.
         binding.btnCancel.setOnClickListener { continueFocusing() }
         binding.btnContinueFocusing.setOnClickListener { continueFocusing() }
+        binding.btnKeepMyLimit.setOnClickListener { continueFocusing() }
+        binding.btnConfirmChange.setOnClickListener {
+            setResult(RESULT_OK)
+            TransitionUtil.finishWithFade(this)
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = continueFocusing()
         })
@@ -111,56 +116,62 @@ class PinActivity : AppCompatActivity() {
             if (!withContext(Dispatchers.IO) { CommitmentRepository.stillRequired(applicationContext, operation) }) {
                 finishExpired(); return@launch
             }
-            state = CommitmentRepository.startOrResume(applicationContext, operation)
-            // Accessible path: arm the first stage's reading pause as soon as it is shown.
-            if (accessible && state?.retryUntilElapsed == 0L && state?.status == ChallengeStatus.IN_PROGRESS) acknowledge()
+            val loaded = CommitmentRepository.startOrResume(applicationContext, operation)
+            state = loaded
+            initGkStages(loaded)
+            if (accessible && loaded.retryUntilElapsed == 0L && loaded.status == ChallengeStatus.IN_PROGRESS) acknowledge()
             render()
-            // Visible-only loop (stops with the screen): countdowns and natural-expiry detection.
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
-                    renderRetry()
-                    renderFocusRemaining()
-                    val stillRequired = withContext(Dispatchers.IO) {
-                        CommitmentRepository.stillRequired(applicationContext, operation)
+                    delay(1000L)
+                    if (!withContext(Dispatchers.IO) { CommitmentRepository.stillRequired(applicationContext, operation) }) {
+                        finishExpired(); break
                     }
-                    if (!stillRequired && state?.status == ChallengeStatus.IN_PROGRESS) {
-                        state?.let { s -> withContext(Dispatchers.IO) {
-                            CommitmentRepository.save(applicationContext, CommitmentChallenge.expire(s))
-                        } }
-                        finishExpired(); return@repeatOnLifecycle
-                    }
-                    delay(1_000)
+                    renderLockAndTimer()
                 }
             }
         }
     }
 
-    private fun onDigit(d: Int) {
-        val q = state?.current ?: return
-        if (accessible || submitting || retrySeconds() > 0) return
-        val len = q.answer.toString().length
+    override fun onDestroy() {
+        pendingCheck?.let { checkHandler.removeCallbacks(it) }
+        super.onDestroy()
+    }
+
+    private fun initGkStages(s: ChallengeState) {
+        if (accessible) return
+        // Pick 2 distinct stages (1 duplicate add/sub slot each, or deterministic shuffled slots) for GK MCQs
+        // so the 5 stages present 1 add + 1 sub + 1 mul + 2 GK MCQs.
+        val ops = s.questions.map { it.operation }
+        val dupAddIdx = ops.indexOfLast { it == com.scrollguard.commitment.Operation.ADDITION }.coerceAtLeast(0)
+        val dupSubIdx = ops.indexOfLast { it == com.scrollguard.commitment.Operation.SUBTRACTION }.coerceAtLeast(1)
+        val two = GeneralKnowledgeQuestions.pickTwo(s.id)
+        gkStageMap = mapOf(dupAddIdx to two[0], dupSubIdx to two[1])
+    }
+
+    private fun onDigit(digit: Int) {
+        val s = state ?: return
+        if (accessible || submitting || gkStageMap.containsKey(s.index)) return
+        if (CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime()) > 0) return
+        val len = s.current?.answer?.toString()?.length ?: return
         if (entered.length >= len) return
-        entered += d
+        entered += ('0' + digit)
         renderInput()
         if (entered.length == len) {
             pendingCheck?.let { checkHandler.removeCallbacks(it) }
-            val check = Runnable { submit(entered.toIntOrNull()) }
-            pendingCheck = check
-            checkHandler.postDelayed(check, ANSWER_CHECK_DELAY_MS)
+            val run = Runnable { submit(entered.toIntOrNull()) }
+            pendingCheck = run
+            checkHandler.postDelayed(run, ANSWER_CHECK_DELAY_MS)
         }
     }
 
-    private fun submit(answer: Int?) {
+    private fun onGkChoice(choiceIdx: Int) {
         val s = state ?: return
-        submitting = true
-        lifecycleScope.launch {
-            val (next, result) = CommitmentRepository.submit(applicationContext, s, answer)
-            state = next
-            entered = ""
-            submitting = false
-            if (handleResult(result)) return@launch
-            render()
-        }
+        val gk = gkStageMap[s.index] ?: return
+        if (submitting || CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime()) > 0) return
+        val expected = s.current?.answer ?: return
+        val mappedAnswer = if (choiceIdx == gk.correctIndex) expected else expected + 1
+        submit(mappedAnswer)
     }
 
     private fun acknowledge() {
@@ -169,113 +180,144 @@ class PinActivity : AppCompatActivity() {
         submitting = true
         lifecycleScope.launch {
             val (next, result) = CommitmentRepository.acknowledge(applicationContext, s)
-            state = next
-            submitting = false
-            if (handleResult(result)) return@launch
-            render()
+            state = next; submitting = false
+            handleResult(result)
         }
     }
 
-    /** Returns true when the screen is finishing. */
-    private fun handleResult(result: SubmitResult): Boolean {
-        when (result) {
-            SubmitResult.Completed -> {
-                Toast.makeText(this, R.string.core_challenge_completed, Toast.LENGTH_SHORT).show()
-                setResult(RESULT_OK)
-                TransitionUtil.finishWithFade(this)
-                return true
-            }
-            is SubmitResult.Incorrect ->
-                Toast.makeText(this, R.string.core_challenge_incorrect, Toast.LENGTH_SHORT).show()
-            else -> Unit
+    private fun submit(answer: Int?) {
+        val s = state ?: return
+        if (submitting) return
+        submitting = true
+        lifecycleScope.launch {
+            val (next, result) = CommitmentRepository.submit(applicationContext, s, answer)
+            state = next
+            entered = ""
+            submitting = false
+            handleResult(result)
         }
-        return false
+    }
+
+    private fun handleResult(result: SubmitResult) {
+        when (result) {
+            is SubmitResult.Completed -> showFinalTrustScreen()
+            is SubmitResult.Correct -> {
+                if (accessible) acknowledge()
+                render()
+            }
+            is SubmitResult.Incorrect -> {
+                val s = state
+                if (s != null && gkStageMap.containsKey(s.index)) {
+                    val refreshed = GeneralKnowledgeQuestions.pickSingle("${s.id}-${s.failures}")
+                    gkStageMap = gkStageMap + (s.index to refreshed)
+                }
+                Toast.makeText(this, R.string.pin_failure, Toast.LENGTH_SHORT).show()
+                render()
+            }
+            is SubmitResult.RetryLocked -> renderLockAndTimer()
+            is SubmitResult.NotActive -> finishExpired()
+        }
+    }
+
+    private fun showFinalTrustScreen() {
+        binding.layoutChallengeActive.visibility = View.GONE
+        binding.layoutFinalTrust.visibility = View.VISIBLE
     }
 
     private fun continueFocusing() {
         pendingCheck?.let { checkHandler.removeCallbacks(it) }
         val s = state
-        lifecycleScope.launch {
-            if (s != null) withContext(Dispatchers.IO) { CommitmentRepository.cancel(applicationContext, s) }
-            setResult(RESULT_CANCELED)
-            TransitionUtil.finishWithFade(this@PinActivity)
+        if (s != null) {
+            lifecycleScope.launch { CommitmentRepository.cancel(applicationContext, s) }
         }
+        setResult(RESULT_CANCELED)
+        TransitionUtil.finishWithFade(this)
     }
 
     private fun finishExpired() {
+        pendingCheck?.let { checkHandler.removeCallbacks(it) }
         Toast.makeText(this, R.string.core_challenge_expired, Toast.LENGTH_SHORT).show()
         setResult(RESULT_CANCELED, Intent().putExtra(EXTRA_EXPIRED, true))
-        finish()
+        TransitionUtil.finishWithFade(this)
     }
-
-    private fun retrySeconds(): Int = state?.let {
-        CommitmentChallenge.retrySecondsRemaining(it, SystemClock.elapsedRealtime())
-    } ?: 0
 
     private fun render() {
         val s = state ?: return
-        val q = s.current ?: return
-        val stage = s.index + 1
-        binding.tvStepProgress.text = getString(R.string.commitment_step_format, stage, s.total)
+        if (s.status == ChallengeStatus.COMPLETED) {
+            showFinalTrustScreen(); return
+        }
+        binding.layoutChallengeActive.visibility = View.VISIBLE
+        binding.layoutFinalTrust.visibility = View.GONE
+
+        binding.tvStepProgress.text = getString(R.string.commitment_step_format, s.index + 1, s.total)
         binding.progressSteps.max = s.total
-        binding.progressSteps.progress = stage
+        binding.progressSteps.progress = s.index + 1
 
-        val msg = CommitmentRepository.message(this, s.currentMessageId)
-        binding.tvMessageCategory.text = msg?.let { CommitmentCategory.displayNameFor(it.categoryId) }.orEmpty()
-        binding.tvMessageHeadline.text = msg?.headline.orEmpty()
-        binding.tvMessageSupporting.text = msg?.supportingMessage.orEmpty()
-        val reflection = msg?.reflectionQuestion
-        binding.tvReflectionQuestion.text = reflection.orEmpty()
-        binding.tvReflectionQuestion.visibility = if (reflection.isNullOrBlank()) View.GONE else View.VISIBLE
-        val messageVisibility = if (msg == null) View.GONE else View.VISIBLE
-        binding.tvMessageCategory.visibility = messageVisibility
-        binding.tvMessageHeadline.visibility = messageVisibility
-        binding.tvMessageSupporting.visibility = messageVisibility
+        val msg = CommitmentRepository.message(applicationContext, s.currentMessageId)
+        if (msg != null) {
+            binding.tvMessageCategory.text = CommitmentCategory.displayNameFor(msg.categoryId)
+            binding.tvMessageHeadline.text = msg.headline
+            binding.tvMessageSupporting.text = msg.supportingMessage
+            binding.tvReflectionQuestion.text = msg.reflectionQuestion.orEmpty()
+            binding.tvReflectionQuestion.visibility = if (msg.reflectionQuestion.isNullOrBlank()) View.GONE else View.VISIBLE
+        }
 
-        val keypad = if (accessible) View.GONE else View.VISIBLE
-        binding.tvTask.visibility = keypad
-        binding.tvDots.visibility = keypad
-        binding.gridKeypad.visibility = keypad
-        binding.btnAccessibleNext.visibility = if (accessible) View.VISIBLE else View.GONE
-        if (!accessible) binding.tvTask.text = getString(R.string.core_challenge_task, q.expression)
-        renderInput()
-        renderRetry()
-        renderFocusRemaining()
+        val gk = if (!accessible) gkStageMap[s.index] else null
+        if (accessible) {
+            binding.tvTask.visibility = View.GONE
+            binding.tvDots.visibility = View.GONE
+            binding.gridKeypad.visibility = View.GONE
+            binding.layoutGkOptions.visibility = View.GONE
+            binding.btnAccessibleNext.visibility = View.VISIBLE
+        } else if (gk != null) {
+            binding.tvTask.visibility = View.VISIBLE
+            binding.tvTask.text = gk.prompt
+            binding.tvDots.visibility = View.GONE
+            binding.gridKeypad.visibility = View.GONE
+            binding.btnAccessibleNext.visibility = View.GONE
+            binding.layoutGkOptions.visibility = View.VISIBLE
+            gkButtons.forEachIndexed { idx, btn ->
+                btn.text = gk.options.getOrElse(idx) { "" }
+            }
+        } else {
+            binding.tvTask.visibility = View.VISIBLE
+            binding.tvTask.text = s.current?.expression.orEmpty()
+            binding.tvDots.visibility = View.VISIBLE
+            binding.gridKeypad.visibility = View.VISIBLE
+            binding.layoutGkOptions.visibility = View.GONE
+            binding.btnAccessibleNext.visibility = View.GONE
+            renderInput()
+        }
+        renderLockAndTimer()
     }
 
     private fun renderInput() {
-        val len = state?.current?.answer?.toString()?.length ?: 0
+        val len = state?.current?.answer?.toString()?.length ?: 2
         binding.tvDots.text = entered.padEnd(len, '○').chunked(1).joinToString(" ")
     }
 
-    private fun renderRetry() {
+    private fun renderLockAndTimer() {
+        val remFocus = if (operation is CommitmentOperation.EndFocusSession || operation is CommitmentOperation.RemoveFromFocusSession) {
+            TimerState.load(applicationContext)
+            if (TimerState.isRunning()) TimerState.getRemainingSeconds() else null
+        } else null
+        if (remFocus != null && remFocus > 0L) {
+            binding.tvFocusRemaining.visibility = View.VISIBLE
+            binding.tvFocusRemaining.text = getString(R.string.commitment_remaining_focus_format, TimerState.fmtTime(remFocus))
+        } else {
+            binding.tvFocusRemaining.visibility = View.GONE
+        }
+
         val s = state ?: return
-        val secs = retrySeconds()
-        val locked = secs > 0
-        if (accessible) {
-            binding.tvCooldown.visibility = View.GONE
-            binding.btnAccessibleNext.isEnabled = !locked && !submitting
-            binding.btnAccessibleNext.text = if (locked) getString(R.string.commitment_accessible_wait, secs)
-                else getString(R.string.commitment_accessible_next, s.index + 1, s.total)
-            return
+        val lockSec = CommitmentChallenge.retrySecondsRemaining(s, SystemClock.elapsedRealtime())
+        val locked = lockSec > 0
+        binding.tvCooldown.visibility = if (locked) View.VISIBLE else View.GONE
+        if (locked) {
+            binding.tvCooldown.text = getString(R.string.commitment_retry_cooldown_format, lockSec)
         }
         digitButtons.forEach { it.isEnabled = !locked }
         binding.btnDel.isEnabled = !locked
-        binding.tvCooldown.visibility = if (locked) View.VISIBLE else View.GONE
-        if (locked) binding.tvCooldown.text = getString(R.string.core_challenge_retry_in, secs)
-    }
-
-    private fun renderFocusRemaining() {
-        val remaining = if (TimerState.isRunning()) TimerState.getRemainingSeconds() else 0L
-        val show = remaining > 0 && (operation is CommitmentOperation.EndFocusSession ||
-            operation is CommitmentOperation.RemoveFromFocusSession)
-        binding.tvFocusRemaining.visibility = if (show) View.VISIBLE else View.GONE
-        if (show) binding.tvFocusRemaining.text =
-            getString(R.string.commitment_remaining_focus_format, TimerState.fmtTime(remaining))
-    }
-
-    override fun onDestroy() {
-        pendingCheck?.let { checkHandler.removeCallbacks(it) }
-        super.onDestroy()
+        gkButtons.forEach { it.isEnabled = !locked }
+        binding.btnAccessibleNext.isEnabled = !locked
     }
 }
