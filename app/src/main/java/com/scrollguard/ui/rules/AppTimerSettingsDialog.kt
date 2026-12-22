@@ -226,11 +226,13 @@ class AppTimerSettingsDialog(
             }
 
             val result = AppRulesRepository.setPersonalRule(context, packageName, appName, rule, force = force)
-            handlePersonalRuleResult(result, onRetryWithForce = { savePersonalRule(force = true) })
+            handlePersonalRuleResult(result, onRetryWithForce = { savePersonalRule(force = true) }, pendingRule = rule)
         }
     }
 
-    private fun handlePersonalRuleResult(result: RuleWriteResult, onRetryWithForce: () -> Unit, disabled: Boolean = false) {
+    private fun handlePersonalRuleResult(
+        result: RuleWriteResult, onRetryWithForce: () -> Unit, disabled: Boolean = false, pendingRule: AppRule? = null
+    ) {
         when (result) {
             is RuleWriteResult.Saved -> {
                 dialog?.dismiss()
@@ -244,10 +246,17 @@ class AppTimerSettingsDialog(
             }
             is RuleWriteResult.RequiresVerification -> {
                 if (onLaunchVerification != null) {
+                    // The requested change is carried by the operation (persisted with the
+                    // challenge) — nothing is written until verification succeeds.
                     val op = if (disabled) com.scrollguard.commitment.CommitmentOperation.DisablePersonalRule(packageName)
-                        else com.scrollguard.commitment.CommitmentOperation.LoosenPersonalRule(packageName)
-                    onLaunchVerification.invoke(op) {
-                        onRetryWithForce()
+                        else com.scrollguard.commitment.CommitmentOperation.LoosenPersonalRule(packageName, appName, pendingRule)
+                    if (com.scrollguard.commitment.CommitmentSettings.isEnabled(context)) {
+                        // The challenge applies the change itself; this editor must not stay open
+                        // with a second Save that could race it.
+                        dialog?.dismiss()
+                        onLaunchVerification.invoke(op) { }
+                    } else {
+                        onLaunchVerification.invoke(op) { onRetryWithForce() }
                     }
                 } else {
                     binding.tvDialogError.setText(R.string.core_rule_loosen_title)

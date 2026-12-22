@@ -38,6 +38,9 @@ class PinActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_OPERATION = "extra_commitment_operation"
         const val EXTRA_EXPIRED = "extra_commitment_expired"
+        /** RESULT_OK only: the authorized change was applied here (true) or failed (false + error). */
+        const val EXTRA_APPLIED = "extra_commitment_applied"
+        const val EXTRA_ERROR = "extra_commitment_error"
         private const val STATE_SELECTED = "selected_choice"
 
         fun intentFor(context: Context, op: CommitmentOperation): Intent =
@@ -90,10 +93,7 @@ class PinActivity : AppCompatActivity() {
         }
         binding.btnContinueFocusing.setOnClickListener { continueFocusing() }
         binding.btnKeepMyLimit.setOnClickListener { continueFocusing() }
-        binding.btnConfirmChange.setOnClickListener {
-            setResult(RESULT_OK)
-            TransitionUtil.finishWithFade(this)
-        }
+        binding.btnConfirmChange.setOnClickListener { confirmChange() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = continueFocusing()
@@ -176,11 +176,37 @@ class PinActivity : AppCompatActivity() {
         binding.layoutFinalTrust.visibility = View.VISIBLE
     }
 
-    private fun continueFocusing() {
-        val s = state
-        if (s != null) {
-            lifecycleScope.launch { CommitmentRepository.cancel(applicationContext, s) }
+    /**
+     * Confirm change: the change is authorized, persisted and applied here, exactly once, before
+     * the screen closes. Callers only refresh; a lost or duplicate result callback changes nothing.
+     */
+    private var confirming = false
+    private fun confirmChange() {
+        if (confirming) return
+        confirming = true
+        binding.btnConfirmChange.isEnabled = false
+        binding.btnKeepMyLimit.isEnabled = false
+        lifecycleScope.launch {
+            val r = CommitmentRepository.confirmAndExecute(applicationContext)
+            val data = Intent()
+            when (r) {
+                CommitmentRepository.ExecResult.Done, CommitmentRepository.ExecResult.AlreadyExecuted ->
+                    data.putExtra(EXTRA_APPLIED, true)
+                is CommitmentRepository.ExecResult.Failed ->
+                    data.putExtra(EXTRA_APPLIED, false).putExtra(EXTRA_ERROR, r.message)
+                else -> data.putExtra(EXTRA_APPLIED, false)
+            }
+            setResult(RESULT_OK, data)
+            TransitionUtil.finishWithFade(this@PinActivity)
         }
+    }
+
+    /** Continue Focusing / Keep my limit / Back: the original rule and timer stay untouched. */
+    private fun continueFocusing() {
+        if (confirming) return
+        // Synchronous: the cancellation is persisted before the screen goes away, so neither a
+        // process death nor executePendingIfAny can apply the declined change afterwards.
+        state?.let { CommitmentRepository.cancel(applicationContext, it) }
         setResult(RESULT_CANCELED)
         TransitionUtil.finishWithFade(this)
     }

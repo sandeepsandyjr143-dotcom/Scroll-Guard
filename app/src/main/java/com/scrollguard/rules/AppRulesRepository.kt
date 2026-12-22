@@ -55,7 +55,11 @@ data class EnforcementHealth(
 sealed class RuleWriteResult {
     object Saved : RuleWriteResult()
     data class Invalid(val errors: List<RuleError>) : RuleWriteResult()
-    /** Removing/loosening a PERSONAL rule that is blocking right now needs force=true behind PinActivity. */
+    /**
+     * Weakening a PERSONAL rule needs verification first: with commitment verification on, any
+     * removal/loosening (see [com.scrollguard.commitment.RuleChangeGate]); with it off, only one
+     * that is blocking right now (plain confirmation). Nothing was written.
+     */
     object RequiresVerification : RuleWriteResult()
     data class Failed(val message: String) : RuleWriteResult()
 }
@@ -90,7 +94,7 @@ object AppRulesRepository {
         init(context)
         val errors = AppRuleValidator.validate(rule, RuleSource.PERSONAL)
         if (errors.isNotEmpty()) return@withContext RuleWriteResult.Invalid(errors)
-        if (!force && loosensActivePersonalBlock(packageName, rule)) return@withContext RuleWriteResult.RequiresVerification
+        if (!force && requiresVerification(context, packageName, rule)) return@withContext RuleWriteResult.RequiresVerification
         try {
             val entity = RuleMapper.toEntity(packageName, appName, SourcedRule(RuleSource.PERSONAL, rule),
                 EnforcementCoordinator.trusted.nowWallMs())
@@ -106,7 +110,7 @@ object AppRulesRepository {
         context: Context, packageName: String, ruleType: RuleType, force: Boolean = false
     ): RuleWriteResult = withContext(Dispatchers.IO) {
         init(context)
-        if (!force && personalBlockActive(packageName)) return@withContext RuleWriteResult.RequiresVerification
+        if (!force && requiresVerification(context, packageName, null)) return@withContext RuleWriteResult.RequiresVerification
         try {
             ScrollGuardDatabase.getDatabase(context).ruleDao()
                 .deleteRule(packageName, RuleSource.PERSONAL.name, ruleType.name)
@@ -127,7 +131,7 @@ object AppRulesRepository {
         context: Context, packageName: String, force: Boolean = false
     ): RuleWriteResult = withContext(Dispatchers.IO) {
         init(context)
-        if (!force && personalBlockActive(packageName)) return@withContext RuleWriteResult.RequiresVerification
+        if (!force && requiresVerification(context, packageName, null)) return@withContext RuleWriteResult.RequiresVerification
         try {
             ScrollGuardDatabase.getDatabase(context).ruleDao()
                 .deleteRulesFor(packageName, RuleSource.PERSONAL.name)
@@ -144,7 +148,12 @@ object AppRulesRepository {
         val removed: List<String>,
         /** Deselected, but their personal rule is blocking right now: kept, never silently dropped. */
         val keptWhileBlocking: List<String>,
-        val failure: String? = null
+        val failure: String? = null,
+        /**
+         * Deselected, but commitment verification is on: kept until the user completes the
+         * challenge for [com.scrollguard.commitment.CommitmentOperation.DeselectPersonalApps].
+         */
+        val keptPendingVerification: List<String> = emptyList()
     ) {
         val ok: Boolean get() = failure == null
     }
@@ -189,13 +198,18 @@ object AppRulesRepository {
             if (errors.isNotEmpty()) return@withContext SelectionResult(emptyList(), emptyList(), emptyList(),
                 errors.joinToString { it.name })
             val deselected = existing.filter { it !in selected.keys }
-            val (kept, removed) = deselected.partition { personalBlockActive(it) }
+            // Verification on: every deselected app keeps its rule until a challenge authorizes the
+            // removal (DEC22 owner P0: an "Allowed" rule is still a commitment). Off: only a rule
+            // that is blocking right now is kept.
+            val committed = com.scrollguard.commitment.CommitmentSettings.isEnabled(context)
+            val pending = if (committed) deselected else emptyList()
+            val (kept, removed) = (deselected - pending.toSet()).partition { personalBlockActive(it) }
             val now = EnforcementCoordinator.trusted.nowWallMs()
             val entities = added.map { pkg ->
                 RuleMapper.toEntity(pkg, selected.getValue(pkg), SourcedRule(RuleSource.PERSONAL, rulesForNew.getValue(pkg)), now)
             }
             dao.applyPersonalSelection(entities, removed)
-            SelectionResult(added, removed, kept)
+            SelectionResult(added, removed, kept, keptPendingVerification = pending)
         } catch (e: Exception) {
             Log.e(TAG, "applySelection failed", e)
             SelectionResult(emptyList(), emptyList(), emptyList(), e.message ?: "write failed")
@@ -248,6 +262,40 @@ object AppRulesRepository {
             0
         }
     }
+
+    /** The app's PERSONAL rules as stored (Room is authoritative; the engine may lag a write). */
+    private suspend fun storedPersonalRules(context: Context, packageName: String): List<AppRule> =
+        ScrollGuardDatabase.getDatabase(context).ruleDao().getRulesFor(packageName)
+            .filter { it.source == RuleSource.PERSONAL.name }
+            .mapNotNull { RuleMapper.toSourced(it)?.rule }
+
+    /**
+     * Single authoritative gate for every personal write path (editor switch, editor save,
+     * delete, Choose apps). [proposed] null = removal. Parent rules never reach here.
+     */
+    internal suspend fun requiresVerification(context: Context, packageName: String, proposed: AppRule?): Boolean =
+        if (com.scrollguard.commitment.CommitmentSettings.isEnabled(context)) {
+            com.scrollguard.commitment.RuleChangeGate.weakens(storedPersonalRules(context, packageName), proposed)
+        } else if (proposed == null) personalBlockActive(packageName)
+        else loosensActivePersonalBlock(packageName, proposed)
+
+    /** Force-apply the change a completed challenge authorized (called by CommitmentRepository only). */
+    internal suspend fun applyVerifiedLoosen(context: Context, packageName: String, appName: String, rule: AppRule): RuleWriteResult =
+        setPersonalRule(context, packageName, appName, rule, force = true)
+
+    internal suspend fun applyVerifiedRemoval(context: Context, packageNames: List<String>): RuleWriteResult = withContext(Dispatchers.IO) {
+        init(context)
+        try {
+            ScrollGuardDatabase.getDatabase(context).ruleDao().applyPersonalSelection(emptyList(), packageNames)
+            RuleWriteResult.Saved
+        } catch (e: Exception) {
+            Log.e(TAG, "applyVerifiedRemoval failed", e)
+            RuleWriteResult.Failed(e.message ?: "delete failed")
+        }
+    }
+
+    /** Whether any PERSONAL rule is stored (turning verification off would release them). */
+    suspend fun hasPersonalRules(context: Context): Boolean = personalPackages(context).isNotEmpty()
 
     /** A PERSONAL rule is blocking right now (independent of any focus-session or parent block). */
     private fun personalBlockActive(packageName: String): Boolean =

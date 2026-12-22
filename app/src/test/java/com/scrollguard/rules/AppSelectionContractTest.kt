@@ -35,6 +35,9 @@ class AppSelectionContractTest {
         // Room is a process singleton shared with other Robolectric classes in this JVM fork
         // (e.g. PolicyApplierAtomicityTest leaves a PARENT cycle on Chrome): start from no rules.
         RuleSource.values().forEach { dao.deleteAllForSource(it.name) }
+        // This contract covers the user's explicit "Off (No Verification)" choice. The default
+        // (verification on) path is covered by CommitmentRuleGateTest.
+        assertTrue(com.scrollguard.commitment.CommitmentSettings.setEnabled(ctx, false))
         // A parent rule on YouTube must survive everything a child-side picker does.
         dao.upsertRule(RuleMapper.toEntity(yt, "YouTube",
             SourcedRule(RuleSource.PARENT, AppRule.DailyAllowance(30 * 60_000L)), 0L))

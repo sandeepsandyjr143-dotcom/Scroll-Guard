@@ -217,6 +217,33 @@ class AppPickerActivity : AppCompatActivity() {
         com.scrollguard.ui.rules.RuleDraft(p[0], p[4], p[1].toInt(), p[2].toInt(), p[3].toBooleanStrict())
     }.getOrNull()
 
+    /**
+     * Deselected apps whose limits are committed: the challenge removes them (exactly once) only
+     * after verification; Continue Focusing keeps every one of those limits as it was.
+     */
+    private var pendingRemovals = 0
+    private val removalChallenge = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { r ->
+        if (r.resultCode == RESULT_OK && r.data?.getBooleanExtra(PinActivity.EXTRA_APPLIED, false) == true) {
+            Toast.makeText(this, getString(R.string.picker_saved_summary, 0, pendingRemovals), Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, R.string.picker_removal_kept, Toast.LENGTH_LONG).show()
+        }
+        leave()
+    }
+
+    private fun leave() {
+        if (intent.getBooleanExtra(EXTRA_FROM_ONBOARDING, false)) {
+            startActivity(Intent(this, SetupGuideActivity::class.java))
+        } else {
+            startActivity(Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_OPEN_APPS_TAB, true))
+        }
+        finish()
+    }
+
     private fun save(rules: Map<String, AppRule.UsageCycle>) {
         saving = true
         renderCount()
@@ -235,14 +262,13 @@ class AppPickerActivity : AppCompatActivity() {
                 Toast.makeText(this@AppPickerActivity,
                     resources.getQuantityString(R.plurals.picker_kept_blocking, n, n), Toast.LENGTH_LONG).show()
             }
-            if (intent.getBooleanExtra(EXTRA_FROM_ONBOARDING, false)) {
-                startActivity(Intent(this@AppPickerActivity, SetupGuideActivity::class.java))
-            } else {
-                startActivity(Intent(this@AppPickerActivity, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    .putExtra(MainActivity.EXTRA_OPEN_APPS_TAB, true))
+            if (result.keptPendingVerification.isNotEmpty()) {
+                pendingRemovals = result.keptPendingVerification.size
+                removalChallenge.launch(PinActivity.intentFor(this@AppPickerActivity,
+                    com.scrollguard.commitment.CommitmentOperation.DeselectPersonalApps(result.keptPendingVerification)))
+                return@launch
             }
-            finish()
+            leave()
         }
     }
 

@@ -408,6 +408,8 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="commitment_accessible_wait">Take a moment to read (%1$ds)</string>
     <string name="commitment_accessible_cd">Continue after reading this message</string>
     <string name="commitment_mode_refused">Verification can\'t be turned off while a focus session or one of your own limits is active.</string>
+    <string name="settings_clear_refused_rules">Your app limits are protected by commitment verification. Remove them first (each removal is verified), then clear local data.</string>
+    <string name="picker_removal_kept">Your existing limits were kept. Removing a committed limit needs verification.</string>
     <string name="settings_clear_refused_commitment">Your focus session is protected by commitment verification. End it first, then clear local data.</string>
     <string name="settings_copy_diagnostics">Copy diagnostics</string>
     <string name="settings_diagnostics_copied">Diagnostics copied (no personal data)</string>

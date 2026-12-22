@@ -23,15 +23,52 @@ class ArithmeticQuestionsTest {
         return (0..1000).filter { x -> eval(lhs.replace("?", x.toString())) == rhs.toInt() }
     }
 
-    @Test fun everyChallengeHasOneAddOneSubOneMulTwoGeneralKnowledge() {
+    /** Owner decision DEC22: exactly 2 maths (two different operations), 2 logic, 1 GK. */
+    @Test fun everyChallengeHasTwoMathsTwoLogicOneGeneralKnowledge() {
         val r = Random(1)
+        val mathPairs = HashSet<Set<Operation>>()
         repeat(2_000) {
             val set = ArithmeticQuestions.challengeSet(r)
             assertEquals(5, set.size)
-            val byOp = set.groupingBy { it.operation }.eachCount()
-            assertEquals(mapOf(Operation.ADDITION to 1, Operation.SUBTRACTION to 1, Operation.MULTIPLICATION to 1,
-                Operation.GENERAL_KNOWLEDGE to 2), byOp)
+            val math = set.filter { it.operation.isMath }.map { it.operation }
+            assertEquals(2, math.size)
+            assertEquals("two different maths operations", 2, math.toSet().size)
+            mathPairs += math.toSet()
+            assertEquals(2, set.count { it.operation == Operation.LOGICAL_REASONING })
+            assertEquals(1, set.count { it.operation == Operation.GENERAL_KNOWLEDGE })
             assertEquals("no prompt repeated within a challenge", 5, set.map { it.expression }.toSet().size)
+            set.forEach(::assertMultipleChoice)
+        }
+        assertEquals("every pair of maths operations occurs", 3, mathPairs.size)
+    }
+
+    @Test fun logicBankIsWellFormedAndSequencesHaveOneAnswer() {
+        val bank = LogicQuestions.BANK
+        assertTrue("enough logic items for rotation", bank.size >= 30)
+        assertEquals("prompts unique", bank.size, bank.map { it.prompt }.toSet().size)
+        for (e in bank) {
+            assertEquals(e.prompt, 3, e.distractors.size)
+            assertEquals(e.prompt, 4, (e.distractors + e.correct).map { it.lowercase() }.toSet().size)
+        }
+        val r = Random(9)
+        repeat(500) {
+            val q = LogicQuestions.sequence(r)
+            assertMultipleChoice(q)
+            val terms = q.expression.substringAfter(": ").removeSuffix(", ?").split(", ").map { it.toInt() }
+            val steps = terms.zipWithNext { a, b -> b - a }.toSet()
+            assertEquals(q.expression, 1, steps.size)
+            assertEquals(q.expression, (terms.last() + steps.single()).toString(), q.answer)
+        }
+        val positions = (1..400).map { LogicQuestions.fromBank(r).correctIndex }.toSet()
+        assertEquals("correct choice position is shuffled", setOf(0, 1, 2, 3), positions)
+    }
+
+    @Test fun recentHistoryIsAvoidedAcrossChallenges() {
+        val r = Random(11)
+        val recent = (GeneralKnowledgeQuestions.BANK.take(20).map { it.prompt } + LogicQuestions.BANK.take(20).map { it.prompt }).toSet()
+        repeat(500) {
+            val set = ArithmeticQuestions.challengeSet(r, recent)
+            assertTrue(set.joinToString { it.expression }, set.none { it.expression in recent })
         }
     }
 
@@ -43,7 +80,7 @@ class ArithmeticQuestionsTest {
 
     @Test fun everyArithmeticFormatHasOneUnambiguousNonNegativeIntegerAnswer() {
         val r = Random(3)
-        for (f in QuestionFormat.values().filter { it.op != Operation.GENERAL_KNOWLEDGE }) repeat(500) {
+        for (f in QuestionFormat.values().filter { it.op.isMath }) repeat(500) {
             val q = ArithmeticQuestions.generate(f, r)
             val value = q.answer.toInt()
             assertTrue(q.toString(), value >= 0)
@@ -74,7 +111,7 @@ class ArithmeticQuestionsTest {
 
     @Test fun allSupportedFormatsAreUsed() {
         val r = Random(4)
-        val seen = (1..3_000).flatMap { ArithmeticQuestions.challengeSet(r) }.map { it.format }.toSet()
+        val seen = (1..4_000).flatMap { ArithmeticQuestions.challengeSet(r) }.map { it.format }.toSet()
         assertEquals(QuestionFormat.values().toSet(), seen)
     }
 

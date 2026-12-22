@@ -18,9 +18,11 @@ import java.util.UUID
 import kotlin.random.Random
 
 /**
- * Voluntary commitment verification (default OFF). When the user turns it on, weakening an active
- * personal commitment (ending a focus session, removing an app from it, disabling/loosening a
- * personal rule that is blocking) requires the five-stage challenge. Never used for parent-managed
+ * Commitment verification. Owner decision DEC22 (supersedes "default OFF"): ON for a fresh install;
+ * an explicit earlier choice (either key stored) is kept. While on, weakening any personal
+ * commitment — ending a focus session, removing an app from it, disabling, deleting or loosening
+ * a personal rule (blocking or not), deselecting it in Choose apps, or switching verification off
+ * while personal limits exist — requires the five-stage challenge. Never used for parent-managed
  * restrictions (those need parent authorization) and never a security boundary.
  */
 object CommitmentSettings {
@@ -42,34 +44,40 @@ object CommitmentSettings {
         object RefusedCommitmentActive : ChangeResult()
     }
 
-    /** Pure: stored mode, falling back to the legacy flag (true meant the arithmetic challenge). */
-    fun resolveMode(stored: String?, legacyEnabled: Boolean): Mode =
+    /**
+     * Pure: stored mode, falling back to the legacy flag (true meant the arithmetic challenge).
+     * Nothing stored at all ([legacyPresent] false) = fresh install = verification on.
+     */
+    fun resolveMode(stored: String?, legacyEnabled: Boolean, legacyPresent: Boolean = true): Mode =
         stored?.let { s -> Mode.values().firstOrNull { it.name == s } }
-            ?: if (legacyEnabled) Mode.ARITHMETIC else Mode.OFF
+            ?: if (legacyEnabled || !legacyPresent) Mode.ARITHMETIC else Mode.OFF
 
     /** Pure: switching between ARITHMETIC and ACCESSIBLE is always allowed (both still verify);
-     *  turning verification OFF is refused while a session or a personal block is in force. */
+     *  turning verification OFF directly is refused while a session runs or any personal rule
+     *  exists — the caller then runs the challenge for CommitmentOperation.TurnOffVerification. */
     fun canChange(from: Mode, to: Mode, sessionRunning: Boolean, personalBlockActive: Boolean): Boolean =
         !(to == Mode.OFF && from != Mode.OFF && (sessionRunning || personalBlockActive))
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun mode(context: Context): Mode = prefs(context).let { resolveMode(it.getString(KEY_MODE, null), it.getBoolean(KEY_ENABLED, false)) }
+    fun mode(context: Context): Mode = prefs(context).let {
+        resolveMode(it.getString(KEY_MODE, null), it.getBoolean(KEY_ENABLED, false), it.contains(KEY_ENABLED))
+    }
 
     fun isEnabled(context: Context): Boolean = mode(context) != Mode.OFF
 
-    fun setMode(context: Context, to: Mode): ChangeResult {
+    /** Call off the main thread (reads Room). [verified] = a completed TurnOffVerification challenge. */
+    fun setMode(context: Context, to: Mode, verified: Boolean = false): ChangeResult {
         val app = context.applicationContext
         val from = mode(app)
-        if (to == Mode.OFF && from != Mode.OFF) {
+        if (to == Mode.OFF && from != Mode.OFF && !verified) {
             TimerState.load(app)
             AppRulesRepository.init(app)
-            val personalBlock = EnforcementCoordinator.statuses.value.any {
-                com.scrollguard.engine.PolicyResolver.Source.PERSONAL_RULE in EnforcementCoordinator.restrictionSources(it.packageName)
-            }
-            if (!canChange(from, to, TimerState.isRunning(), personalBlock)) return ChangeResult.RefusedCommitmentActive
+            val personalRules = kotlinx.coroutines.runBlocking { AppRulesRepository.hasPersonalRules(app) }
+            if (!canChange(from, to, TimerState.isRunning(), personalRules)) return ChangeResult.RefusedCommitmentActive
         }
-        prefs(app).edit().putString(KEY_MODE, to.name).putBoolean(KEY_ENABLED, to != Mode.OFF).apply()
+        // commit(): the choice must survive an immediate kill (it decides whether rules are guarded).
+        prefs(app).edit().putString(KEY_MODE, to.name).putBoolean(KEY_ENABLED, to != Mode.OFF).commit()
         return ChangeResult.Changed
     }
 
@@ -89,6 +97,9 @@ object CommitmentRepository {
     private const val KEY_STATE = "challenge"
     private const val KEY_RECENT = "recentIds"
     private const val RECENT_LIMIT = 300
+    /** Local recent-question history (prompts), so consecutive challenges rarely repeat. */
+    private const val KEY_RECENT_Q = "recentPrompts"
+    private const val RECENT_Q_LIMIT = 40
 
     @Volatile private var byId: Map<String, CommitmentMessage> = emptyMap()
 
@@ -136,11 +147,14 @@ object CommitmentRepository {
         library(context) // render() reads messages on the main thread: never load them there
         synchronized(this@CommitmentRepository) {
             val existing = load(context)
-            if (existing != null && existing.operation == operation && existing.status == ChallengeStatus.IN_PROGRESS) {
+            // Same request still open (also on the final screen after process death): resume it.
+            if (existing != null && existing.operation == operation && !existing.executed &&
+                (existing.status == ChallengeStatus.IN_PROGRESS || existing.status == ChallengeStatus.COMPLETED)) {
                 return@withContext existing
             }
             val random = Random(System.nanoTime())
-            val s = CommitmentChallenge.start(UUID.randomUUID().toString(), operation, random, bootCount(context), picker(context, random))
+            val s = CommitmentChallenge.start(UUID.randomUUID().toString(), operation, random, bootCount(context),
+                picker(context, random), recentPrompts(context).toSet())
             save(context, s)
             s
         }
@@ -151,11 +165,18 @@ object CommitmentRepository {
         return CommitmentChallenge.restoreAfterBoot(s, bootCount(context), SystemClock.elapsedRealtime(), System.currentTimeMillis())
     }
 
+    private const val PROMPT_SEP = '\u001E'
+
+    private fun recentPrompts(context: Context): List<String> =
+        prefs(context).getString(KEY_RECENT_Q, "").orEmpty().split(PROMPT_SEP).filter { it.isNotEmpty() }
+
     /** commit() (synchronous): a counted failure or completion must survive an immediate kill. */
     fun save(context: Context, s: ChallengeState) {
         val p = prefs(context)
         val recent = (recent(context) + s.shownIds).distinct().takeLast(RECENT_LIMIT)
-        p.edit().putString(KEY_STATE, CommitmentChallenge.encode(s)).putString(KEY_RECENT, recent.joinToString(",")).commit()
+        val prompts = (recentPrompts(context) + s.questions.map { it.expression }).distinct().takeLast(RECENT_Q_LIMIT)
+        p.edit().putString(KEY_STATE, CommitmentChallenge.encode(s)).putString(KEY_RECENT, recent.joinToString(","))
+            .putString(KEY_RECENT_Q, prompts.joinToString(PROMPT_SEP.toString())).commit()
     }
 
     suspend fun submit(context: Context, s: ChallengeState, answer: Int?): Pair<ChallengeState, SubmitResult> = withContext(Dispatchers.IO) {
@@ -177,11 +198,27 @@ object CommitmentRepository {
         }
     }
 
-    fun cancel(context: Context, s: ChallengeState): ChallengeState = CommitmentChallenge.cancel(s).also { save(context, it) }
+    /** Cancels the stored challenge [id] (its current persisted state, never a stale copy). */
+    fun cancel(context: Context, s: ChallengeState): ChallengeState = synchronized(this) {
+        val current = load(context)?.takeIf { it.id == s.id } ?: return s
+        CommitmentChallenge.cancel(current).also { save(context, it) }
+    }
+
+    /**
+     * Confirm change: authorizes the completed challenge (persisted first) and applies its
+     * operation exactly once. A second tap, a recreated screen or a late caller gets AlreadyExecuted.
+     */
+    suspend fun confirmAndExecute(context: Context): ExecResult = withContext(Dispatchers.IO) {
+        synchronized(this@CommitmentRepository) {
+            val s = load(context) ?: return@withContext ExecResult.NotCompleted
+            if (s.status == ChallengeStatus.COMPLETED) save(context, CommitmentChallenge.authorize(s))
+        }
+        executeCompleted(context)
+    }
 
     /** "Clear local data": drops the challenge state and the local recent-message history. */
     fun clearPersisted(context: Context) {
-        prefs(context).edit().remove(KEY_STATE).remove(KEY_RECENT).commit()
+        prefs(context).edit().remove(KEY_STATE).remove(KEY_RECENT).remove(KEY_RECENT_Q).commit()
     }
 
     /** Whether the operation still needs verification right now (restriction may have expired). */
@@ -191,18 +228,24 @@ object CommitmentRepository {
         return when (op) {
             CommitmentOperation.EndFocusSession -> TimerState.isRunning()
             is CommitmentOperation.RemoveFromFocusSession -> TimerState.isRunning() && op.packageName in TimerState.monitoredApps
-            is CommitmentOperation.DisablePersonalRule, is CommitmentOperation.LoosenPersonalRule -> {
-                val pkg = (op as? CommitmentOperation.DisablePersonalRule)?.packageName
-                    ?: (op as CommitmentOperation.LoosenPersonalRule).packageName
-                AppRulesRepository.init(app)
-                EnforcementCoordinator.restrictionSources(pkg).contains(com.scrollguard.engine.PolicyResolver.Source.PERSONAL_RULE)
+            // Rule changes stay required while the stored rule would be weakened by them.
+            is CommitmentOperation.DisablePersonalRule -> kotlinx.coroutines.runBlocking {
+                AppRulesRepository.requiresVerification(app, op.packageName, null)
             }
+            is CommitmentOperation.LoosenPersonalRule -> kotlinx.coroutines.runBlocking {
+                op.rule == null || AppRulesRepository.requiresVerification(app, op.packageName, op.rule)
+            }
+            is CommitmentOperation.DeselectPersonalApps -> kotlinx.coroutines.runBlocking {
+                op.packageNames.any { AppRulesRepository.requiresVerification(app, it, null) }
+            }
+            CommitmentOperation.TurnOffVerification -> CommitmentSettings.isEnabled(app)
         }
     }
 
     sealed class ExecResult {
         object Done : ExecResult()
-        /** Rule operations: the caller holds the edited rule; it may now save it with force = true. */
+        /** No longer produced: rule changes are carried by the operation and applied here. */
+        @Deprecated("Rule operations execute in executeCompleted and return Done")
         object AuthorizedForCaller : ExecResult()
         object AlreadyExecuted : ExecResult()
         object NotCompleted : ExecResult()
@@ -216,8 +259,8 @@ object CommitmentRepository {
     suspend fun executeCompleted(context: Context): ExecResult = withContext(Dispatchers.IO) {
         val (claimed, op) = synchronized(this@CommitmentRepository) {
             val s = load(context) ?: return@withContext ExecResult.NotCompleted
-            if (s.status != ChallengeStatus.COMPLETED) return@withContext ExecResult.NotCompleted
             if (s.executed) return@withContext ExecResult.AlreadyExecuted
+            if (s.status != ChallengeStatus.AUTHORIZED) return@withContext ExecResult.NotCompleted
             CommitmentChallenge.claim(s).also { save(context, it.first) }
         }
         when (op) {
@@ -234,20 +277,38 @@ object CommitmentRepository {
                     is FocusSessionController.MembershipResult.Failed -> ExecResult.Failed(r.message)
                     else -> ExecResult.Failed("unexpected $r")
                 }
-            is CommitmentOperation.DisablePersonalRule, is CommitmentOperation.LoosenPersonalRule ->
-                ExecResult.AuthorizedForCaller
-        }.also { if (claimed.executed) Log.i(TAG, "Executed ${op?.encode()}") }
+            // Personal-source writes only: parent rules and focus membership are never touched.
+            is CommitmentOperation.DisablePersonalRule ->
+                ruleResult(AppRulesRepository.applyVerifiedRemoval(context, listOf(op.packageName)))
+            is CommitmentOperation.DeselectPersonalApps ->
+                ruleResult(AppRulesRepository.applyVerifiedRemoval(context, op.packageNames))
+            is CommitmentOperation.LoosenPersonalRule -> op.rule
+                ?.let { ruleResult(AppRulesRepository.applyVerifiedLoosen(context, op.packageName, op.appName, it)) }
+                ?: ExecResult.Failed("This request came from an older version. Please make the change again.")
+            CommitmentOperation.TurnOffVerification ->
+                when (CommitmentSettings.setMode(context, CommitmentSettings.Mode.OFF, verified = true)) {
+                    CommitmentSettings.ChangeResult.Changed -> ExecResult.Done
+                    CommitmentSettings.ChangeResult.RefusedCommitmentActive -> ExecResult.Failed("refused")
+                }
+        }.also { if (claimed.executed) Log.i(TAG, "Executed ${op?.encode()?.substringBefore(':')}") }
+    }
+
+    private fun ruleResult(r: com.scrollguard.rules.RuleWriteResult): ExecResult = when (r) {
+        com.scrollguard.rules.RuleWriteResult.Saved -> ExecResult.Done
+        is com.scrollguard.rules.RuleWriteResult.Invalid -> ExecResult.Failed(r.errors.joinToString { it.name })
+        is com.scrollguard.rules.RuleWriteResult.Failed -> ExecResult.Failed(r.message)
+        com.scrollguard.rules.RuleWriteResult.RequiresVerification -> ExecResult.Failed("verification required")
     }
 
     /**
-     * A challenge completed but the process died before its caller executed it: run the
-     * payload-free operations (end session / remove app) once, if still applicable. Rule edits
-     * are not replayed — the edited values lived only in the closed editor.
+     * A challenge completed but the process died (or the screen was closed) before its result was
+     * delivered: apply the authorized operation once. Every operation carries its own payload, so
+     * the requested change is never lost and never applied twice (claim is exactly-once).
      */
     suspend fun executePendingIfAny(context: Context): ExecResult? {
         val s = withContext(Dispatchers.IO) { load(context) } ?: return null
-        if (s.status != ChallengeStatus.COMPLETED || s.executed) return null
-        if (s.operation !is CommitmentOperation.EndFocusSession && s.operation !is CommitmentOperation.RemoveFromFocusSession) return null
+        // Only a change the user confirmed; a challenge left on the final screen is not consent.
+        if (s.status != ChallengeStatus.AUTHORIZED || s.executed) return null
         return executeCompleted(context)
     }
 }

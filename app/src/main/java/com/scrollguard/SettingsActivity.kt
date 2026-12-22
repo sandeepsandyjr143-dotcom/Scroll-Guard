@@ -170,7 +170,14 @@ class SettingsActivity : AppCompatActivity() {
         }
     )
 
-    /** Voluntary commitment verification. Default OFF; never applies to parent-managed rules. */
+    /** Turning verification off while limits are committed: the challenge applies it (once). */
+    private val turnOffChallenge = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { _ ->
+        binding.tvCommitmentMode.text = commitmentModeLabel(com.scrollguard.commitment.CommitmentSettings.mode(this))
+    }
+
+    /** Commitment verification. On for a fresh install (DEC22); never applies to parent-managed rules. */
     private fun setupCommitmentMode() {
         val settings = com.scrollguard.commitment.CommitmentSettings
         binding.tvCommitmentMode.text = commitmentModeLabel(settings.mode(this))
@@ -185,7 +192,10 @@ class SettingsActivity : AppCompatActivity() {
                     lifecycleScope.launch {
                         val result = withContext(Dispatchers.IO) { settings.setMode(applicationContext, modes[which]) }
                         if (result is com.scrollguard.commitment.CommitmentSettings.ChangeResult.RefusedCommitmentActive) {
-                            Toast.makeText(this@SettingsActivity, R.string.commitment_mode_refused, Toast.LENGTH_LONG).show()
+                            // Not a dead end and not a bypass: the same verification as any other
+                            // weakening of a personal commitment.
+                            turnOffChallenge.launch(PinActivity.intentFor(this@SettingsActivity,
+                                com.scrollguard.commitment.CommitmentOperation.TurnOffVerification))
                         }
                         binding.tvCommitmentMode.text = commitmentModeLabel(settings.mode(this@SettingsActivity))
                     }
@@ -349,6 +359,22 @@ class SettingsActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.settings_clear_refused_commitment, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
+            // Clearing Room deletes every personal rule at once: with verification on that would be
+            // an unverified removal of committed limits (DEC22 owner P0, alternate-path bypass).
+            if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this)) {
+                lifecycleScope.launch {
+                    if (AppRulesRepository.hasPersonalRules(applicationContext)) {
+                        Toast.makeText(this@SettingsActivity, R.string.settings_clear_refused_rules, Toast.LENGTH_LONG).show()
+                    } else confirmClearLocalData()
+                }
+                return@setOnClickListener
+            }
+            confirmClearLocalData()
+        }
+        setupAbout()
+    }
+
+    private fun confirmClearLocalData() {
             AlertDialog.Builder(this)
                 .setTitle(R.string.settings_clear_local_data)
                 .setMessage(R.string.settings_clear_local_confirm)
@@ -365,8 +391,9 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
-        }
+    }
 
+    private fun setupAbout() {
         binding.rowAbout.setOnClickListener {
             // Sanitized diagnostics: versions and protection state only. No app names, usage,
             // account identifiers or family identifiers.

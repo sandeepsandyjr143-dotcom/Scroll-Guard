@@ -79,14 +79,20 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appStatusAdapter: AppStatusAdapter
     private lateinit var homePreviewAdapter: AppStatusAdapter
 
-    /** Continuation run after the voluntary commitment challenge completes (RESULT_OK only). */
+    /**
+     * Continuation run after the commitment challenge (RESULT_OK only). PinActivity already applied
+     * the authorized change exactly once; this only reports it. After recreation the lambda is
+     * gone, which loses a toast but never the change.
+     */
     private var pendingChallenge: ((com.scrollguard.commitment.CommitmentRepository.ExecResult) -> Unit)? = null
     private val challengeLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val next = pendingChallenge
         pendingChallenge = null
-        if (r.resultCode == RESULT_OK) lifecycleScope.launch {
-            // Exactly-once: a second claim (recreation, onResume recovery) returns AlreadyExecuted.
-            val result = com.scrollguard.commitment.CommitmentRepository.executeCompleted(applicationContext)
+        if (r.resultCode == RESULT_OK) {
+            val applied = r.data?.getBooleanExtra(PinActivity.EXTRA_APPLIED, false) == true
+            val result = if (applied) com.scrollguard.commitment.CommitmentRepository.ExecResult.Done
+                else com.scrollguard.commitment.CommitmentRepository.ExecResult.Failed(
+                    r.data?.getStringExtra(PinActivity.EXTRA_ERROR) ?: getString(R.string.error_generic_retry))
             next?.invoke(result)
             updateUI()
         }
@@ -881,8 +887,16 @@ class MainActivity : AppCompatActivity() {
             onSaved = { Toast.makeText(this, R.string.ui_rule_saved, Toast.LENGTH_SHORT).show() },
             onLaunchVerification = { op, onVerified ->
                 if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this)) {
+                    // The requested change travels inside [op] and is applied by the challenge
+                    // itself; Cancel / Back / Continue Focusing leave the rule and timer as they were.
                     launchChallenge(op) { res ->
-                        if (res is com.scrollguard.commitment.CommitmentRepository.ExecResult.AuthorizedForCaller) onVerified()
+                        when (res) {
+                            com.scrollguard.commitment.CommitmentRepository.ExecResult.Done ->
+                                Toast.makeText(this, R.string.ui_rule_saved, Toast.LENGTH_SHORT).show()
+                            is com.scrollguard.commitment.CommitmentRepository.ExecResult.Failed ->
+                                Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+                            else -> Unit
+                        }
                     }
                 } else {
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(this)

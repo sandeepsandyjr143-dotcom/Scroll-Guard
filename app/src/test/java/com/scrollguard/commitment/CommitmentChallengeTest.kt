@@ -65,9 +65,11 @@ class CommitmentChallengeTest {
         assertEquals(before.operation, n.current!!.operation)
         assertNotEquals(beforeMsg, n.currentMessageId)
         assertEquals("message never repeats within a challenge", n.shownIds.size, n.shownIds.toSet().size)
-        // distribution stays 1 add / 1 sub / 1 mul / 2 GK after replacement, no GK prompt repeated
-        assertEquals(mapOf(Operation.ADDITION to 1, Operation.SUBTRACTION to 1, Operation.MULTIPLICATION to 1,
-            Operation.GENERAL_KNOWLEDGE to 2), n.questions.groupingBy { it.operation }.eachCount())
+        // distribution stays 2 maths + 2 logic + 1 GK after replacement, no prompt repeated
+        assertEquals(s.questions.map { it.operation }, n.questions.map { it.operation })
+        assertEquals(2, n.questions.count { it.operation.isMath })
+        assertEquals(2, n.questions.count { it.operation == Operation.LOGICAL_REASONING })
+        assertEquals(1, n.questions.count { it.operation == Operation.GENERAL_KNOWLEDGE })
         assertEquals(5, n.questions.map { it.expression }.toSet().size)
     }
 
@@ -94,6 +96,9 @@ class CommitmentChallengeTest {
         var s = start(CommitmentOperation.RemoveFromFocusSession("com.android.chrome"))
         assertNull(CommitmentChallenge.claim(s).second) // not completed
         repeat(5) { s = submit(s, s.current!!.correctIndex).first }
+        assertEquals(ChallengeStatus.COMPLETED, s.status)
+        assertNull("answering is not consent: Confirm change is", CommitmentChallenge.claim(s).second)
+        s = CommitmentChallenge.authorize(s)
         val (c1, op1) = CommitmentChallenge.claim(s)
         assertEquals(CommitmentOperation.RemoveFromFocusSession("com.android.chrome"), op1)
         val (_, op2) = CommitmentChallenge.claim(c1)
@@ -107,6 +112,21 @@ class CommitmentChallengeTest {
         assertNull(CommitmentChallenge.claim(s).second)
     }
 
+    /** DEC22 P0: "Keep my limit" on the final screen after all five answers changes nothing. */
+    @Test fun keepMyLimitAfterCompletingCancelsAndNothingCanExecute() {
+        var s = start(CommitmentOperation.DisablePersonalRule("com.instagram.android"))
+        repeat(5) { s = submit(s, s.current!!.correctIndex).first }
+        s = CommitmentChallenge.cancel(s)
+        assertEquals(ChallengeStatus.CANCELLED, s.status)
+        assertEquals(ChallengeStatus.CANCELLED, CommitmentChallenge.authorize(s).status)
+        assertNull(CommitmentChallenge.claim(CommitmentChallenge.authorize(s)).second)
+        // Once authorized, a late Back cannot un-authorize, and execution stays exactly-once.
+        var t = start(CommitmentOperation.EndFocusSession)
+        repeat(5) { t = submit(t, t.current!!.correctIndex).first }
+        t = CommitmentChallenge.authorize(t)
+        assertEquals(ChallengeStatus.AUTHORIZED, CommitmentChallenge.cancel(t).status)
+    }
+
     @Test fun naturalExpiryClosesChallengeWithoutAuthorizing() {
         val s = CommitmentChallenge.expire(start())
         assertEquals(ChallengeStatus.EXPIRED, s.status)
@@ -114,7 +134,8 @@ class CommitmentChallengeTest {
     }
 
     @Test fun codecRoundTripPreservesEverything() {
-        var s = start(CommitmentOperation.LoosenPersonalRule("com.instagram.android"))
+        var s = start(CommitmentOperation.LoosenPersonalRule("com.instagram.android", "Insta|gram, 📸",
+            com.scrollguard.engine.AppRule.UsageCycle(30 * 60_000L, 2 * 60_000L)))
         s = submit(s, s.current!!.correctIndex).first
         s = submit(s, -5).first
         val back = CommitmentChallenge.decode(CommitmentChallenge.encode(s))
@@ -136,9 +157,17 @@ class CommitmentChallengeTest {
 
     @Test fun operationCodec() {
         listOf(CommitmentOperation.EndFocusSession, CommitmentOperation.DisablePersonalRule("a.b"),
-            CommitmentOperation.LoosenPersonalRule("c.d"), CommitmentOperation.RemoveFromFocusSession("e.f"))
+            CommitmentOperation.LoosenPersonalRule("c.d"), CommitmentOperation.RemoveFromFocusSession("e.f"),
+            CommitmentOperation.LoosenPersonalRule("c.d", "Name: with | , symbols",
+                com.scrollguard.engine.AppRule.UsageCycle(15 * 60_000L, 5 * 60_000L)),
+            CommitmentOperation.LoosenPersonalRule("c.d", "Daily", com.scrollguard.engine.AppRule.DailyAllowance(90 * 60_000L)),
+            CommitmentOperation.DeselectPersonalApps(listOf("a.b", "c,d")),
+            CommitmentOperation.TurnOffVerification)
             .forEach { assertEquals(it, CommitmentOperation.decode(it.encode())) }
         assertNull(CommitmentOperation.decode("NOPE:x"))
+        assertNull(CommitmentOperation.decode("LOOSEN2:broken"))
+        // A state from the previous build (no payload) still decodes, as a change to make again.
+        assertEquals(CommitmentOperation.LoosenPersonalRule("c.d"), CommitmentOperation.decode("LOOSEN:c.d"))
     }
 
     @Test fun sharedSelectorFavoursProfileAvoidsRecentAndIsChildSafe() {
@@ -162,7 +191,8 @@ class CommitmentChallengeTest {
     @Test fun contextTagsMatchTheBundledLibraryVocabulary() {
         val valid = setOf("end_focus_session", "disable_app_rule", "delete_app_rule", "reduce_commitment", "block_interruption", "general")
         listOf(CommitmentOperation.EndFocusSession, CommitmentOperation.DisablePersonalRule("a"),
-            CommitmentOperation.LoosenPersonalRule("a"), CommitmentOperation.RemoveFromFocusSession("a"))
+            CommitmentOperation.LoosenPersonalRule("a"), CommitmentOperation.RemoveFromFocusSession("a"),
+            CommitmentOperation.DeselectPersonalApps(listOf("a")), CommitmentOperation.TurnOffVerification)
             .forEach { assertTrue(it.context, it.context in valid) }
     }
 

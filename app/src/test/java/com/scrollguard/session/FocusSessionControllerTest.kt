@@ -16,8 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** DEC04 §10/§11: End Session without arithmetic by default; membership changes cannot silently
- *  weaken a running session; ending never touches anything but the personal session. */
+/** DEC04 §10/§11 + DEC22 owner decision: verification is ON for a fresh install; a user who
+ *  explicitly turned it off ends a session with a plain confirmation (no questions). Membership
+ *  changes cannot silently weaken a running session; ending touches only the personal session. */
 @RunWith(RobolectricTestRunner::class)
 class FocusSessionControllerTest {
     private lateinit var ctx: Context
@@ -30,6 +31,23 @@ class FocusSessionControllerTest {
         TimerState.phase = TimerState.Phase.IDLE
         TimerState.monitoredApps.clear()
         TimerState.save(ctx)
+        // Shared Room singleton: personal rules left by other test classes would (correctly) keep
+        // verification from being switched off.
+        kotlinx.coroutines.runBlocking {
+            com.scrollguard.data.ScrollGuardDatabase.getDatabase(ctx).ruleDao()
+                .deleteAllForSource(com.scrollguard.engine.RuleSource.PERSONAL.name)
+        }
+    }
+
+    /** An explicit user choice of "Off (No Verification)", stored like the Settings row does. */
+    private fun chooseOff() = assertTrue(CommitmentSettings.setEnabled(ctx, false))
+
+    @Test fun freshInstallDefaultsToVerification() {
+        assertTrue(CommitmentSettings.isEnabled(ctx))
+        startSession()
+        assertTrue(FocusSessionController.requestEnd(ctx) is EndRequest.RequiresCommitment)
+        assertEquals(EndResult.NotAuthorized, FocusSessionController.end(ctx, Authorization.CONFIRMED))
+        assertTrue(TimerState.isRunning())
     }
 
     private fun startSession() {
@@ -37,7 +55,8 @@ class FocusSessionControllerTest {
         TimerState.start(ctx)
     }
 
-    @Test fun endRequest_defaultIsConfirmOnly_noArithmetic() {
+    @Test fun endRequest_explicitOffIsConfirmOnly_noArithmetic() {
+        chooseOff()
         startSession()
         assertTrue(FocusSessionController.requestEnd(ctx) is EndRequest.ConfirmOnly)
         assertEquals(EndResult.Ended, FocusSessionController.end(ctx, Authorization.CONFIRMED))
@@ -45,6 +64,7 @@ class FocusSessionControllerTest {
     }
 
     @Test fun endKeepsSessionAppListAndIsIdempotent() {
+        chooseOff()
         startSession()
         FocusSessionController.end(ctx, Authorization.CONFIRMED)
         assertTrue(chrome in TimerState.monitoredApps)
@@ -74,6 +94,7 @@ class FocusSessionControllerTest {
     }
 
     @Test fun removingAppFromRunningSessionNeedsConfirmation_addingNeverDoes() {
+        chooseOff()
         startSession()
         assertEquals(MembershipResult.RequiresConfirmation, FocusSessionController.setMember(ctx, chrome, false))
         assertTrue(chrome in TimerState.monitoredApps)

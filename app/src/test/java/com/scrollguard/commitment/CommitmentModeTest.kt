@@ -9,8 +9,14 @@ import org.junit.Test
 /** Voluntary verification modes (Settings): default OFF, legacy flag migration, safe turn-off. */
 class CommitmentModeTest {
 
-    @Test fun defaultIsOff() {
-        assertEquals(Mode.OFF, CommitmentSettings.resolveMode(null, legacyEnabled = false))
+    /** DEC22 owner decision (supersedes "default OFF"): nothing stored = fresh install = on. */
+    @Test fun freshInstallDefaultsToVerification() {
+        assertEquals(Mode.ARITHMETIC, CommitmentSettings.resolveMode(null, legacyEnabled = false, legacyPresent = false))
+    }
+
+    /** An earlier explicit "off" (legacy flag stored as false) is respected. */
+    @Test fun storedLegacyOffStaysOff() {
+        assertEquals(Mode.OFF, CommitmentSettings.resolveMode(null, legacyEnabled = false, legacyPresent = true))
     }
 
     @Test fun legacyEnabledFlagMeansArithmetic() {

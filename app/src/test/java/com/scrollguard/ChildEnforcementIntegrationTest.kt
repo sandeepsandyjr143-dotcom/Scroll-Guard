@@ -124,8 +124,15 @@ class ChildEnforcementIntegrationTest {
 
         // 7. Editing an existing rule (same primary key) reaches the engine and the UI statuses
         //    (device finding, HyperOS 3: an edited allowance stayed at its old value).
-        assertEquals(RuleWriteResult.Saved,
+        //    15 min is MORE allowance: with verification on (fresh-install default, DEC22) the
+        //    unverified write is refused and nothing changes; the verified write (force, as the
+        //    completed challenge applies it) then reaches the engine.
+        assertEquals(RuleWriteResult.RequiresVerification,
             AppRulesRepository.setPersonalRule(ctx, yt, "YouTube", AppRule.UsageCycle(15 * 60_000L, 3 * 60_000L)))
+        assertEquals(10 * 60_000L, (runBlocking { db.ruleDao().getRulesFor(yt) }.single { it.source == "PERSONAL" }
+            .let { RuleMapper.toSourced(it)!!.rule } as AppRule.UsageCycle).usageAllowanceMs)
+        assertEquals(RuleWriteResult.Saved,
+            AppRulesRepository.setPersonalRule(ctx, yt, "YouTube", AppRule.UsageCycle(15 * 60_000L, 3 * 60_000L), force = true))
         waitUntil("edited rule reached the engine") {
             (EnforcementCoordinator.engine.rulesFor(yt).single { it.source == RuleSource.PERSONAL }.rule
                 as AppRule.UsageCycle).usageAllowanceMs == 15 * 60_000L

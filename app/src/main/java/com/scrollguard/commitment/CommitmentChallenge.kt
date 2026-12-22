@@ -6,6 +6,7 @@ import kotlin.random.Random
 object Contexts {
     const val END_SESSION = "end_focus_session"
     const val DISABLE_RULE = "disable_app_rule"
+    const val DELETE_RULE = "delete_app_rule"
     /** Loosening a limit and removing an app from a running session both weaken a commitment. */
     const val LOOSEN_RULE = "reduce_commitment"
     const val REMOVE_APP = "reduce_commitment"
@@ -14,42 +15,115 @@ object Contexts {
 /** A selected message as the engine needs it: identity and category (for per-challenge diversity). */
 data class PickedMessage(val id: String, val categoryId: String)
 
-/** The single operation a challenge authorizes; nothing else is ever executed on completion. */
+/**
+ * The single operation a challenge authorizes; nothing else is ever executed on completion.
+ * Rule operations carry the exact requested change, persisted with the challenge, so the change
+ * stays pending through recreation, process death and reboot, and is applied by the repository
+ * (never re-submitted by a UI callback) exactly once after verification succeeds.
+ */
 sealed class CommitmentOperation {
     abstract val context: String
     object EndFocusSession : CommitmentOperation() { override val context = Contexts.END_SESSION }
+    /** Turn the app's restriction off: every PERSONAL rule of the package is removed. */
     data class DisablePersonalRule(val packageName: String) : CommitmentOperation() { override val context = Contexts.DISABLE_RULE }
-    data class LoosenPersonalRule(val packageName: String) : CommitmentOperation() { override val context = Contexts.LOOSEN_RULE }
+    /**
+     * Replace the app's PERSONAL rule with [rule] (more allowance, shorter cooldown or a different
+     * type). [rule] is null only for a state written by an older build, which carried no payload:
+     * that request cannot be applied and must be made again.
+     */
+    data class LoosenPersonalRule(
+        val packageName: String,
+        val appName: String = packageName,
+        val rule: com.scrollguard.engine.AppRule? = null
+    ) : CommitmentOperation() { override val context = Contexts.LOOSEN_RULE }
     data class RemoveFromFocusSession(val packageName: String) : CommitmentOperation() { override val context = Contexts.REMOVE_APP }
+    /** Choose apps: these deselected packages lose their PERSONAL rules. */
+    data class DeselectPersonalApps(val packageNames: List<String>) : CommitmentOperation() { override val context = Contexts.DELETE_RULE }
+    /** Settings: switch commitment verification off while personal limits are in force. */
+    object TurnOffVerification : CommitmentOperation() { override val context = Contexts.LOOSEN_RULE }
 
     fun encode(): String = when (this) {
         EndFocusSession -> "END"
         is DisablePersonalRule -> "DISABLE:$packageName"
-        is LoosenPersonalRule -> "LOOSEN:$packageName"
+        is LoosenPersonalRule -> when (val r = rule) {
+            null -> "LOOSEN:$packageName"
+            is com.scrollguard.engine.AppRule.UsageCycle ->
+                "LOOSEN2:" + listOf(packageName, appName, "CYCLE", r.usageAllowanceMs.toString(), r.cooldownMs.toString()).joinToString("|") { enc(it) }
+            is com.scrollguard.engine.AppRule.DailyAllowance ->
+                "LOOSEN2:" + listOf(packageName, appName, "DAILY", r.allowanceMs.toString(), "0").joinToString("|") { enc(it) }
+            // The personal editor offers only the two types above; anything else is not encodable.
+            else -> "LOOSEN:$packageName"
+        }
         is RemoveFromFocusSession -> "REMOVE:$packageName"
+        is DeselectPersonalApps -> "DESELECT:" + packageNames.joinToString(",") { enc(it) }
+        TurnOffVerification -> "VERIFY_OFF"
     }
 
     companion object {
-        fun decode(s: String): CommitmentOperation? {
+        private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+        private fun dec(s: String) = java.net.URLDecoder.decode(s, "UTF-8")
+
+        fun decode(s: String): CommitmentOperation? = try {
             val (k, v) = s.split(':', limit = 2).let { it[0] to it.getOrNull(1) }
-            return when (k) {
+            when (k) {
                 "END" -> EndFocusSession
                 "DISABLE" -> v?.let(::DisablePersonalRule)
-                "LOOSEN" -> v?.let(::LoosenPersonalRule)
+                "LOOSEN" -> v?.let { LoosenPersonalRule(it) }
+                "LOOSEN2" -> v?.split('|')?.map(::dec)?.let { p ->
+                    require(p.size == 5)
+                    val rule = when (p[2]) {
+                        "CYCLE" -> com.scrollguard.engine.AppRule.UsageCycle(p[3].toLong(), p[4].toLong())
+                        "DAILY" -> com.scrollguard.engine.AppRule.DailyAllowance(p[3].toLong())
+                        else -> throw IllegalArgumentException(p[2])
+                    }
+                    LoosenPersonalRule(p[0], p[1], rule)
+                }
                 "REMOVE" -> v?.let(::RemoveFromFocusSession)
+                "DESELECT" -> v?.split(',')?.filter { it.isNotEmpty() }?.map(::dec)
+                    ?.takeIf { it.isNotEmpty() }?.let(::DeselectPersonalApps)
+                "VERIFY_OFF" -> TurnOffVerification
                 else -> null
+            }
+        } catch (e: Exception) { null }
+    }
+}
+
+/**
+ * Pure decision (DEC22 owner P0): with commitment verification on, any change that WEAKENS an
+ * existing personal rule needs a completed challenge — whether or not the app is blocked at that
+ * moment (the old "only while blocking" gate let an "Allowed" Instagram rule be switched off with
+ * one tap). Tightening or saving the same values is always free. [proposed] null = removal.
+ */
+object RuleChangeGate {
+    fun weakens(existing: List<com.scrollguard.engine.AppRule>, proposed: com.scrollguard.engine.AppRule?): Boolean {
+        if (existing.isEmpty()) return false
+        if (proposed == null) return true
+        // Saving replaces every personal rule of the app; dropping any other type is a removal.
+        if (existing.any { it.type != proposed.type }) return true
+        return existing.any { old ->
+            when {
+                old is com.scrollguard.engine.AppRule.UsageCycle && proposed is com.scrollguard.engine.AppRule.UsageCycle ->
+                    proposed.usageAllowanceMs > old.usageAllowanceMs || proposed.cooldownMs < old.cooldownMs
+                old is com.scrollguard.engine.AppRule.DailyAllowance && proposed is com.scrollguard.engine.AppRule.DailyAllowance ->
+                    proposed.allowanceMs > old.allowanceMs
+                else -> old != proposed
             }
         }
     }
 }
 
-enum class ChallengeStatus { IN_PROGRESS, COMPLETED, CANCELLED, EXPIRED }
+/**
+ * IN_PROGRESS → COMPLETED (all five answered; final "trust" screen) → AUTHORIZED (the user tapped
+ * Confirm change) → executed once. Keep my limit / Back / Continue Focusing on any state before
+ * AUTHORIZED → CANCELLED, so a declined change can never be applied later.
+ */
+enum class ChallengeStatus { IN_PROGRESS, COMPLETED, CANCELLED, EXPIRED, AUTHORIZED }
 
 /**
  * Authoritative, persistable challenge state. Times: [retryUntilElapsed] is monotonic
  * (elapsedRealtime of [bootCount]); [retryUntilWall] only re-derives a bounded deadline after a
- * reboot. Five multiple-choice questions (1 add, 1 sub, 1 mul, 2 general knowledge), one per
- * stage, each with its own message.
+ * reboot. Five multiple-choice questions (2 maths, 2 logical reasoning, 1 general knowledge, in
+ * random order), one per stage, each with its own message.
  */
 data class ChallengeState(
     val id: String,
@@ -71,7 +145,8 @@ data class ChallengeState(
     val total: Int get() = questions.size
     val current: Question? get() = questions.getOrNull(index)
     val currentMessageId: String? get() = messageIds.getOrNull(index)
-    val completedCount: Int get() = if (status == ChallengeStatus.COMPLETED) total else index
+    val completedCount: Int get() =
+        if (status == ChallengeStatus.COMPLETED || status == ChallengeStatus.AUTHORIZED) total else index
 }
 
 sealed class SubmitResult {
@@ -88,9 +163,10 @@ typealias MessagePicker = (context: String, exclude: Set<String>, usedCategories
 object CommitmentChallenge {
 
     fun start(
-        id: String, operation: CommitmentOperation, random: Random, bootCount: Int, pick: MessagePicker
+        id: String, operation: CommitmentOperation, random: Random, bootCount: Int, pick: MessagePicker,
+        recentPrompts: Set<String> = emptySet()
     ): ChallengeState {
-        val questions = ArithmeticQuestions.challengeSet(random)
+        val questions = ArithmeticQuestions.challengeSet(random, recentPrompts)
         val shown = ArrayList<String>()
         val used = HashSet<String>()
         val messageIds = questions.map {
@@ -108,7 +184,7 @@ object CommitmentChallenge {
     /**
      * Checks the chosen option index [answer] for the current stage. Correct → next stage
      * (completed stages stay done). Incorrect → failure counted, a fresh question of the same
-     * operation (distribution stays 1/1/1 + 2 GK, no GK prompt repeated within the challenge) and
+     * operation (distribution stays 2 maths + 2 logic + 1 GK, no prompt repeated within the challenge) and
      * a fresh message for the retry, plus the progressive retry delay.
      */
     fun submit(
@@ -163,17 +239,22 @@ object CommitmentChallenge {
         else s.copy(index = next, retryUntilElapsed = nowElapsed + dwell, retryUntilWall = nowWall + dwell) to SubmitResult.Correct(next)
     }
 
-    fun cancel(s: ChallengeState) = if (s.status == ChallengeStatus.IN_PROGRESS) s.copy(status = ChallengeStatus.CANCELLED) else s
+    /** Continue Focusing / Keep my limit / Back: nothing is executed, also after the questions. */
+    fun cancel(s: ChallengeState) =
+        if (s.status == ChallengeStatus.IN_PROGRESS || s.status == ChallengeStatus.COMPLETED) s.copy(status = ChallengeStatus.CANCELLED) else s
+
+    /** Confirm change on the final screen: the only transition that makes the operation executable. */
+    fun authorize(s: ChallengeState) = if (s.status == ChallengeStatus.COMPLETED) s.copy(status = ChallengeStatus.AUTHORIZED) else s
 
     /** The restriction ended on its own while the challenge was open: no verification needed. */
     fun expire(s: ChallengeState) = if (s.status == ChallengeStatus.IN_PROGRESS) s.copy(status = ChallengeStatus.EXPIRED) else s
 
     /**
-     * Hands out the authorized operation exactly once. Returns null if the challenge is not
-     * completed or the operation was already executed (duplicate callback / recreation).
+     * Hands out the authorized operation exactly once. Returns null unless the user completed the
+     * questions AND confirmed, or if it was already executed (duplicate callback / recreation).
      */
     fun claim(s: ChallengeState): Pair<ChallengeState, CommitmentOperation?> =
-        if (s.status == ChallengeStatus.COMPLETED && !s.executed) s.copy(executed = true) to s.operation
+        if (s.status == ChallengeStatus.AUTHORIZED && !s.executed) s.copy(executed = true) to s.operation
         else s to null
 
     /** After a reboot elapsedRealtime restarts: re-derive the retry deadline, bounded by the max. */

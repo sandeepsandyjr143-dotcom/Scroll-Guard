@@ -3,13 +3,16 @@ package com.scrollguard.commitment
 import kotlin.random.Random
 
 /**
- * Offline questions for the voluntary commitment challenge (Final UI/UX handoff §5): exactly five
- * sequential multiple-choice stages — three arithmetic (one addition, one subtraction, one
- * multiplication) and two general knowledge — each with one clear correct answer among four
- * shuffled choices. Arithmetic answers are non-negative integers; no fractions or negatives.
+ * Offline questions for the voluntary commitment challenge (owner decision DEC22, superseding the
+ * 3+2 handoff): exactly five sequential multiple-choice stages — two mathematics (two different
+ * operations out of addition, subtraction and multiplication), two logical reasoning and one
+ * general knowledge — in random order, each with one clear correct answer among four shuffled
+ * choices. Arithmetic answers are non-negative integers; no fractions or negatives.
  * Behavioural friction only — never an authentication or security boundary.
  */
-enum class Operation { ADDITION, SUBTRACTION, MULTIPLICATION, GENERAL_KNOWLEDGE }
+enum class Operation { ADDITION, SUBTRACTION, MULTIPLICATION, LOGICAL_REASONING, GENERAL_KNOWLEDGE;
+    val isMath: Boolean get() = this == ADDITION || this == SUBTRACTION || this == MULTIPLICATION
+}
 
 enum class QuestionFormat(val op: Operation) {
     ADD_TWO(Operation.ADDITION), ADD_THREE(Operation.ADDITION), ADD_MISSING_FIRST(Operation.ADDITION),
@@ -18,6 +21,7 @@ enum class QuestionFormat(val op: Operation) {
     SUB_MISSING_SECOND(Operation.SUBTRACTION), SUB_MISSING_RESULT(Operation.SUBTRACTION),
     MUL_STANDARD(Operation.MULTIPLICATION), MUL_MISSING_MULTIPLIER(Operation.MULTIPLICATION),
     MUL_MISSING_MULTIPLICAND(Operation.MULTIPLICATION), MUL_MISSING_PRODUCT(Operation.MULTIPLICATION),
+    LOGIC_CHOICE(Operation.LOGICAL_REASONING), LOGIC_SEQUENCE(Operation.LOGICAL_REASONING),
     GK_CHOICE(Operation.GENERAL_KNOWLEDGE);
 
     companion object {
@@ -45,19 +49,38 @@ object ArithmeticQuestions {
     const val TIMES = "×"
     const val CHOICES = 4
 
-    /** One addition, one subtraction, one multiplication and two general-knowledge stages. */
-    val DISTRIBUTION = listOf(Operation.ADDITION, Operation.SUBTRACTION, Operation.MULTIPLICATION,
-        Operation.GENERAL_KNOWLEDGE, Operation.GENERAL_KNOWLEDGE)
+    const val MATH_COUNT = 2
+    const val LOGIC_COUNT = 2
+    const val GK_COUNT = 1
+    const val TOTAL = MATH_COUNT + LOGIC_COUNT + GK_COUNT
 
-    fun challengeSet(random: Random): List<Question> {
+    private val MATH_OPS = listOf(Operation.ADDITION, Operation.SUBTRACTION, Operation.MULTIPLICATION)
+
+    /** Two different maths operations, two logic and one general-knowledge stage, shuffled. */
+    fun distribution(random: Random): List<Operation> =
+        (MATH_OPS.shuffled(random).take(MATH_COUNT) +
+            List(LOGIC_COUNT) { Operation.LOGICAL_REASONING } +
+            List(GK_COUNT) { Operation.GENERAL_KNOWLEDGE }).shuffled(random)
+
+    /**
+     * A fresh five-stage set. [recentPrompts] (local cross-challenge history) are avoided where the
+     * banks allow, and no prompt repeats within the set.
+     */
+    fun challengeSet(random: Random, recentPrompts: Set<String> = emptySet()): List<Question> {
         val used = HashSet<String>()
-        return DISTRIBUTION.shuffled(random).map { op -> generate(op, random, used).also { used += it.expression } }
+        return distribution(random).map { op -> generate(op, random, used + recentPrompts).also { used += it.expression } }
     }
 
-    /** A fresh question of [op]; general-knowledge prompts in [excludePrompts] are not reused. */
-    fun generate(op: Operation, random: Random, excludePrompts: Set<String> = emptySet()): Question =
-        if (op == Operation.GENERAL_KNOWLEDGE) GeneralKnowledgeQuestions.generate(random, excludePrompts)
-        else generate(QuestionFormat.of(op).random(random), random)
+    /** A fresh question of [op]; prompts in [excludePrompts] are not reused where avoidable. */
+    fun generate(op: Operation, random: Random, excludePrompts: Set<String> = emptySet()): Question = when (op) {
+        Operation.GENERAL_KNOWLEDGE -> GeneralKnowledgeQuestions.generate(random, excludePrompts)
+        Operation.LOGICAL_REASONING -> LogicQuestions.generate(random, excludePrompts)
+        else -> {
+            var q = generate(QuestionFormat.of(op).random(random), random)
+            repeat(8) { if (q.expression in excludePrompts) q = generate(QuestionFormat.of(op).random(random), random) }
+            q
+        }
+    }
 
     fun generate(f: QuestionFormat, r: Random): Question {
         val (expr, value) = arithmetic(f, r)
@@ -84,7 +107,8 @@ object ArithmeticQuestions {
         QuestionFormat.MUL_MISSING_MULTIPLIER -> { val a = r.nextInt(3, 13); val b = r.nextInt(2, 13); "$a $TIMES ? = ${a * b}" to b }
         QuestionFormat.MUL_MISSING_MULTIPLICAND -> { val a = r.nextInt(2, 13); val b = r.nextInt(3, 13); "? $TIMES $b = ${a * b}" to a }
         QuestionFormat.MUL_MISSING_PRODUCT -> { val a = r.nextInt(3, 13); val b = r.nextInt(3, 13); "$a $TIMES $b = ?" to a * b }
-        QuestionFormat.GK_CHOICE -> throw IllegalArgumentException("general knowledge has no arithmetic form")
+        QuestionFormat.GK_CHOICE, QuestionFormat.LOGIC_CHOICE, QuestionFormat.LOGIC_SEQUENCE ->
+            throw IllegalArgumentException("$f has no arithmetic form")
     }
 
     /** The answer plus three distinct, plausible, non-negative distractors, shuffled. */
