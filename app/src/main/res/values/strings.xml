@@ -66,7 +66,7 @@
     <string name="time_saved_weekly">FOCUS LOCK TIME (7 DAYS)</string>
     <string name="total_discipline">Focus lock time</string>
     <string name="cycles_defeated">Cycles Defeated</string>
-    <string name="no_data_yet">Your progress starts here.\nStatistics will appear once activity is recorded.</string>
+    <string name="no_data_yet">Not enough usage history yet.</string>
     <string name="time_saved_format">%1$dh %2$dm</string>
     <string name="chart_minutes_saved_label">Minutes Saved</string>
     <string name="error_loading_stats">Couldn\'t load your stats</string>
@@ -665,4 +665,17 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="onboarding_annual_example_note">You chose not to estimate your daily use. As an example, 1 hour a day adds up to about 15.2 full days a year. That is time spent, not all time wasted.</string>
     <string name="welcome_make_time_yours">Make time yours.</string>
     <string name="welcome_local_first">Personal Mode works offline. Your usage stays on this device.</string>
+    <string name="protection_family_only">Available when a parent manages this device</string>
+    <string name="protection_family_only_body">Uninstall protection is device-wide and is only offered when an authorized parent manages this device through Family. On a personal device you can always uninstall MinuteMine normally.</string>
+    <string name="insights_limited_apps">YOUR LIMITED APPS</string>
+    <string name="insights_columns">Today · 7 days · 30 days</string>
+    <string name="insights_no_rules">Choose apps to set your first limit. Their real usage will appear here.</string>
+    <string name="insights_no_access">Usage Access is off, so app time can\'t be shown. You can turn it on in Settings.</string>
+    <string name="insights_loading">Loading usage…</string>
+    <string name="insights_app_row_cd">%1$s: today %2$s, last 7 days %3$s, last 30 days %4$s</string>
+    <string name="insights_source_note">From Android\'s usage data on this phone. Totals cover only the days Android has recorded.</string>
+    <string name="nearby_child_connected_title">Connected to parent</string>
+    <string name="nearby_child_no_rules_yet">Paired. No restrictions have been received from your parent yet.</string>
+    <string name="nearby_child_last_synced">Last synced %1$s. Existing restrictions remain applied on this device.</string>
+    <string name="nearby_child_applied_never_synced">Existing restrictions remain applied on this device.</string>
 </resources>

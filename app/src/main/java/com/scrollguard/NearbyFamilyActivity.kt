@@ -207,12 +207,17 @@ class NearbyFamilyActivity : AppCompatActivity() {
         lifecycleScope.launch {
             ScrollGuardDatabase.getDatabase(applicationContext).parentalDao().observeConfig().collect { cfg ->
                 if (cfg != null && cfg.isPaired && cfg.role == "child") {
-                    binding.tvChildPairTitle.text = "Connected to parent"
+                    binding.tvChildPairTitle.setText(R.string.nearby_child_connected_title)
                     val lastSync = NearbyChild.lastSyncAt(applicationContext)
-                    binding.tvChildPairStatus.text = if (lastSync > 0L) {
-                        "Your limits are active. Last synced ${formatAgo(lastSync)}."
-                    } else {
-                        "Paired. Your limits are active."
+                    // Claim "applied" only when parent rules are actually stored for the engine.
+                    val parentRules = withContext(Dispatchers.IO) {
+                        ScrollGuardDatabase.getDatabase(applicationContext).ruleDao()
+                            .packagesFor(com.scrollguard.engine.RuleSource.PARENT.name).size
+                    }
+                    binding.tvChildPairStatus.text = when {
+                        parentRules == 0 -> getString(R.string.nearby_child_no_rules_yet)
+                        lastSync > 0L -> getString(R.string.nearby_child_last_synced, formatAgo(lastSync))
+                        else -> getString(R.string.nearby_child_applied_never_synced)
                     }
                 }
             }

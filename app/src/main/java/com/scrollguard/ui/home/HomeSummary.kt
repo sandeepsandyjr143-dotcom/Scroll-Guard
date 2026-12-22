@@ -31,6 +31,32 @@ object HomeSummary {
         }
     }
 
+    private fun startOfToday(): Long = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** Foreground ms per package since [sinceMs] for [packages]; null without Usage Access. */
+    fun appUsageSince(context: Context, packages: Set<String>, sinceMs: Long): Map<String, Long>? {
+        if (!EnforcementCoordinator.hasUsageAccess(context)) return null
+        return try {
+            val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val all = usm.queryAndAggregateUsageStats(sinceMs, System.currentTimeMillis())
+            packages.associateWith { (all[it]?.totalTimeInForeground ?: 0L).coerceAtLeast(0L) }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Today, last 7 days and last 30 days (each from local midnight) for [packages]. */
+    fun appUsageWindows(context: Context, packages: Set<String>): Triple<Map<String, Long>, Map<String, Long>, Map<String, Long>>? {
+        val day = 24 * 60 * 60_000L
+        val today = startOfToday()
+        val t = appUsageSince(context, packages, today) ?: return null
+        val w = appUsageSince(context, packages, today - 6 * day) ?: return null
+        val m = appUsageSince(context, packages, today - 29 * day) ?: return null
+        return Triple(t, w, m)
+    }
+
     private val OPEN = setOf(TaskStatus.SCHEDULED, TaskStatus.SNOOZED, TaskStatus.DUE,
         TaskStatus.IN_PROGRESS, TaskStatus.OVERDUE, TaskStatus.DELIVERY_FAILED)
 

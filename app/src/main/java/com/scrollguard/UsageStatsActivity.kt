@@ -48,6 +48,80 @@ class UsageStatsActivity : AppCompatActivity() {
         loadStats()
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadAppUsage() // refreshed on return (e.g. after granting Usage Access)
+    }
+
+    /** Real per-app foreground time for apps with any limit; no chart is invented. */
+    private fun loadAppUsage() {
+        lifecycleScope.launch {
+            val box = binding.layoutAppUsage
+            val state = binding.tvAppUsageState
+            box.removeAllViews(); box.addView(state)
+            state.setText(R.string.insights_loading)
+            val (labels, windows) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val dao = com.scrollguard.data.ScrollGuardDatabase.getDatabase(applicationContext).ruleDao()
+                val pkgs = com.scrollguard.engine.RuleSource.values()
+                    .flatMap { dao.packagesFor(it.name) }.toSet()
+                val names = pkgs.associateWith { pkg ->
+                    dao.getRulesFor(pkg).firstOrNull()?.appName?.takeIf { it.isNotBlank() } ?: pkg
+                }
+                names to com.scrollguard.ui.home.HomeSummary.appUsageWindows(applicationContext, pkgs)
+            }
+            when {
+                labels.isEmpty() -> { state.setText(R.string.insights_no_rules); return@launch }
+                windows == null -> { state.setText(R.string.insights_no_access); return@launch }
+            }
+            val (today, week, month) = windows!!
+            state.setText(R.string.insights_columns)
+            val d = resources.displayMetrics.density
+            labels.entries.sortedByDescending { week[it.key] ?: 0L }.forEach { (pkg, name) ->
+                val t = fmtMs(today[pkg] ?: 0L); val w = fmtMs(week[pkg] ?: 0L); val m = fmtMs(month[pkg] ?: 0L)
+                val row = android.widget.LinearLayout(this@UsageStatsActivity).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    minimumHeight = (48 * d).toInt()
+                    setPadding(0, (8 * d).toInt(), 0, 0)
+                    contentDescription = getString(R.string.insights_app_row_cd, name, t, w, m)
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                }
+                row.addView(android.widget.ImageView(this@UsageStatsActivity).apply {
+                    setImageDrawable(com.scrollguard.apps.InstalledAppRepository.loadIcon(this@UsageStatsActivity, pkg))
+                    layoutParams = android.widget.LinearLayout.LayoutParams((36 * d).toInt(), (36 * d).toInt())
+                        .apply { marginEnd = (12 * d).toInt() }
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                })
+                row.addView(android.widget.TextView(this@UsageStatsActivity).apply {
+                    text = name
+                    setTextColor(ContextCompat.getColor(this@UsageStatsActivity, R.color.text_primary))
+                    textSize = 15f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                })
+                row.addView(android.widget.TextView(this@UsageStatsActivity).apply {
+                    text = "$t · $w · $m"
+                    setTextColor(ContextCompat.getColor(this@UsageStatsActivity, R.color.text_secondary))
+                    textSize = 14f
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                })
+                box.addView(row)
+            }
+            box.addView(android.widget.TextView(this@UsageStatsActivity).apply {
+                setText(R.string.insights_source_note)
+                setTextColor(ContextCompat.getColor(this@UsageStatsActivity, R.color.text_muted))
+                textSize = 12f
+                setPadding(0, (12 * d).toInt(), 0, 0)
+            })
+        }
+    }
+
+    private fun fmtMs(ms: Long): String {
+        val min = ms / 60_000L
+        return if (min >= 60) "${min / 60}h ${min % 60}m" else "${min}m"
+    }
+
     private fun setupChart() {
         binding.chart.apply {
             description.isEnabled = false

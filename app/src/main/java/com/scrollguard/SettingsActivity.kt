@@ -263,8 +263,25 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvConnectionMethodSummary.text = "$label • $lan, $bt"
     }
 
+    /** Final UI/UX §4: uninstall protection is for a device an authorized parent manages. */
+    private fun managedByParent(): Boolean =
+        com.scrollguard.nearby.NearbyChild.isPaired(this) ||
+            (ParentalControlState.isPaired && ParentalControlState.role == "child")
+
     private fun updateUninstallProtectionUI() {
         val st = UninstallProtection.state(this)
+        if (st.level == UninstallProtection.Level.NONE && !managedByParent()) {
+            // No personal uninstall trap: offered only once a parent manages this device.
+            binding.tvUninstallProtectionSummary.setText(R.string.protection_family_only)
+            binding.rowUninstallProtection.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_uninstall_protection)
+                    .setMessage(R.string.protection_family_only_body)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+            return
+        }
         binding.tvUninstallProtectionSummary.text = when (st.level) {
             UninstallProtection.Level.NONE -> getString(R.string.protection_level_none)
             UninstallProtection.Level.ADMIN_FRICTION -> getString(R.string.protection_level_admin)
