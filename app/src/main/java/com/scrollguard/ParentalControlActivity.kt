@@ -78,6 +78,12 @@ class ParentalControlActivity : AppCompatActivity() {
 
     private var currentConfig: ParentalConfig? = null
     private var currentConsumedMap: Map<String, Long> = emptyMap()
+    /** DEC22 P0 §3: what the parent wrote vs what the child acknowledged as applied. */
+    private var parentConfigVersion: Long? = null
+    private var childAppliedVersion: Long? = null
+    private var childProtectionState: String? = null
+    private var childEpochDay: Long? = null
+    private var lastStatusArgs: Array<Any?> = arrayOfNulls(4)
 
     // Guards setupAsChild() against a double-tap racing two concurrent signInAnonymously()
     // calls: FirebaseAuth's check-then-act on currentUser isn't synchronized across callers, so
@@ -278,7 +284,7 @@ class ParentalControlActivity : AppCompatActivity() {
                 pendingAllowanceWrites[app.packageName] = lifecycleScope.launch(Dispatchers.IO) {
                     delay(ALLOWANCE_WRITE_DEBOUNCE_MS)
                     val result = syncEngine.writeAppRestriction(
-                        fid, app.packageName, app.appName, app.enabled, newAllowance
+                        fid, app.packageName, app.appName, app.enabled, newAllowance, setsDailyCap = true
                     )
                     withContext(Dispatchers.Main) { handleSyncWriteResult(result, fid) }
                 }
@@ -1171,6 +1177,8 @@ class ParentalControlActivity : AppCompatActivity() {
             .addSnapshotListener { snapshot, _ ->
                 if (snapshot == null) return@addSnapshotListener
                 val enabled = snapshot.getBoolean("enabled") ?: false
+                parentConfigVersion = snapshot.getLong("configVersion")
+                rerenderChildStatus()
                 // Reattaches the SAME listener buildGlobalRestrictionsListener() built (which
                 // does handle write failures — reverts the switch and toasts an error) instead
                 // of a bespoke inline lambda with none. This snapshot fires almost immediately
@@ -1186,6 +1194,9 @@ class ParentalControlActivity : AppCompatActivity() {
             .addSnapshotListener { snapshot, _ ->
                 if (snapshot == null) return@addSnapshotListener
                 val accessibilityHealthy = snapshot.getBoolean("accessibilityHealthy") ?: true
+                childAppliedVersion = snapshot.getLong("appliedConfigVersion")
+                childProtectionState = snapshot.getString("protectionState")
+                childEpochDay = snapshot.getLong("consumedEpochDay")
                 updateChildConnectionStatus(
                     snapshot.getTimestamp("lastSeen"),
                     accessibilityHealthy,
@@ -1345,6 +1356,7 @@ class ParentalControlActivity : AppCompatActivity() {
         tamperEvent: String? = null,
         tamperEventAt: com.google.firebase.Timestamp? = null
     ) {
+        lastStatusArgs = arrayOf(lastSeen, accessibilityHealthy, tamperEvent, tamperEventAt)
         val tamperIsFreshest = tamperEventAt != null &&
             (lastSeen == null || tamperEventAt.toDate().time > lastSeen.toDate().time)
         binding.tvChildStatus.text = when {
@@ -1358,9 +1370,24 @@ class ParentalControlActivity : AppCompatActivity() {
                     R.string.child_last_seen_format,
                     java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(lastSeen.toDate())
                 )
-            !accessibilityHealthy -> getString(R.string.child_connected_accessibility_disabled)
+            !accessibilityHealthy || childProtectionState == "ENABLED_BUT_NOT_RUNNING" ->
+                getString(R.string.child_connected_accessibility_disabled)
             else -> getString(R.string.child_connected)
-        }
+        } + pendingSuffix()
+    }
+
+    /** Remote Mode: a change is "applied" only once the child acknowledges that version. */
+    private fun pendingSuffix(): String {
+        val wrote = parentConfigVersion ?: return ""
+        val applied = childAppliedVersion
+        return if (applied == null || applied < wrote) "\n" + getString(R.string.child_policy_pending) else ""
+    }
+
+    private fun rerenderChildStatus() {
+        val a = lastStatusArgs
+        if (a[1] == null) return
+        updateChildConnectionStatus(a[0] as com.google.firebase.Timestamp?, a[1] as Boolean,
+            a[2] as String?, a[3] as com.google.firebase.Timestamp?)
     }
 
     /**
@@ -1385,7 +1412,9 @@ class ParentalControlActivity : AppCompatActivity() {
         familyRef.collection("config").document("current")
             .collection("apps").get().addOnSuccessListener { snapshot ->
                 if (isDestroyed || binding.layoutParentDashboard.visibility != View.VISIBLE) return@addOnSuccessListener
+                val paused = HashSet<String>()
                 val list = snapshot.documents.map { doc ->
+                    if (doc.getBoolean("blockNow") == true) paused += doc.id
                     val pkg = doc.id
                     val label = doc.getString("label") ?: pkg
                     val enabled = doc.getBoolean("enabled") ?: true
@@ -1398,10 +1427,14 @@ class ParentalControlActivity : AppCompatActivity() {
                         enabled = enabled,
                         allowanceSeconds = allowance,
                         consumedSeconds = consumed,
-                        consumedEpochDay = 0L
+                        consumedEpochDay = childEpochDay ?: 0L,
+                        bonusSeconds = doc.getLong("bonusSeconds")?.toInt() ?: 0,
+                        bonusEpochDay = doc.getLong("bonusEpochDay") ?: 0L,
+                        dailyLimitEnabled = doc.getBoolean("dailyLimitEnabled") ?: true
                     )
                 }
 
+                appAdapter?.pausedPackages = paused
                 appAdapter?.submitList(list)
                 binding.tvEmptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             }

@@ -185,8 +185,10 @@ object EnforcementCoordinator {
     private fun credit(interval: UsageInterval) {
         val transitions = engine.recordUsage(interval.packageName, interval.durationMs)
         creditParental(interval.packageName, interval.durationMs)
-        if (transitions.isNotEmpty()) persist(force = true)
+        if (transitions.isNotEmpty() || parentalReportUrgent) persist(force = true)
     }
+
+    @Volatile private var parentalReportUrgent = false
 
     private fun creditParental(pkg: String, durationMs: Long) {
         if (!ParentalControlState.isParentallyRestricted(pkg)) return
@@ -195,7 +197,10 @@ object EnforcementCoordinator {
             val seconds = total / 1000
             parentalRemainderMs[pkg] = total % 1000
             if (seconds > 0) {
+                val wasExhausted = ParentalControlState.isAppQuotaExhausted(pkg)
                 ParentalControlState.addConsumedSeconds(pkg, seconds)
+                // Allowance just ran out: the parent should see it now (flushed + reported below).
+                if (!wasExhausted && ParentalControlState.isAppQuotaExhausted(pkg)) parentalReportUrgent = true
                 val today = trusted.today().toEpochDay()
                 if (parentalPendingDay != today) { parentalPendingSeconds.clear(); parentalPendingDay = today }
                 parentalPendingSeconds[pkg] = (parentalPendingSeconds[pkg] ?: 0L) + seconds
@@ -274,6 +279,10 @@ object EnforcementCoordinator {
                 }
                 if (parental.isNotEmpty()) try {
                     db.parentalDao().incrementConsumedAll(parental, parentalDay)
+                    // DEC22 P0 §3: change-based report (≤ 1/min while restricted apps are used,
+                    // immediately when an allowance is exhausted). Never per second.
+                    val urgent = parentalReportUrgent.also { parentalReportUrgent = false }
+                    com.scrollguard.parental.ChildStatusReporter.request(appContext, urgent)
                 } catch (e: Exception) {
                     synchronized(parentalPendingSeconds) {
                         if (parentalPendingDay == parentalDay || parentalPendingSeconds.isEmpty()) {

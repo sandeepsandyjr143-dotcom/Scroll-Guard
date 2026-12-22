@@ -696,4 +696,9 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="nearby_child_no_rules_yet">Paired. No restrictions have been received from your parent yet.</string>
     <string name="nearby_child_last_synced">Last synced %1$s. Existing restrictions remain applied on this device.</string>
     <string name="nearby_child_applied_never_synced">Existing restrictions remain applied on this device.</string>
+    <!-- DEC22 P0 family: truthful parent dashboard -->
+    <string name="parent_app_paused">Blocked now by you. Use + to give daily time.</string>
+    <string name="parent_app_no_cap">No daily limit (other rules may apply)</string>
+    <string name="parent_app_remaining_format">%1$dm remaining (%2$dm today)</string>
+    <string name="child_policy_pending">Latest change not yet applied on the child\'s phone</string>
 </resources>

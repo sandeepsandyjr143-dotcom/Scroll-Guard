@@ -36,17 +36,31 @@ class ParentalAppAdapter(
         var item = items[position]
         with(holder.binding) {
             fun renderAllowance(current: ParentalAppRestriction) {
+                val ctx = root.context
                 val allowanceMin = current.allowanceSeconds / 60
-                val remainingMin = (current.remainingSeconds / 60).coerceAtLeast(0)
                 tvAllowanceValue.text = "${allowanceMin}m"
-                tvAllowanceSubtitle.text = "${remainingMin}m remaining (${allowanceMin}m limit)"
-                val progress = if (current.allowanceSeconds > 0) {
-                    ((current.remainingSeconds.toFloat() / current.allowanceSeconds.toFloat()) * 100)
-                        .toInt().coerceIn(0, 100)
-                } else {
-                    0
+                // DEC22 P0 §1: show what the child actually enforces. A "blocked now" pause and a
+                // disabled daily cap used to be hidden behind "Xm remaining".
+                val day = current.consumedEpochDay
+                val limit = current.allowanceSeconds.toLong() +
+                    if (day != 0L && current.bonusEpochDay == day) current.bonusSeconds else 0
+                val remaining = (limit - current.consumedSeconds).coerceAtLeast(0)
+                when {
+                    current.packageName in pausedPackages -> {
+                        tvAllowanceSubtitle.text = ctx.getString(R.string.parent_app_paused)
+                        progressRemaining.progress = 0
+                    }
+                    !current.dailyLimitEnabled -> {
+                        tvAllowanceSubtitle.text = ctx.getString(R.string.parent_app_no_cap)
+                        progressRemaining.progress = 100
+                    }
+                    else -> {
+                        tvAllowanceSubtitle.text = ctx.getString(R.string.parent_app_remaining_format,
+                            remaining / 60, limit / 60)
+                        progressRemaining.progress = if (limit > 0)
+                            ((remaining * 100) / limit).toInt().coerceIn(0, 100) else 0
+                    }
                 }
-                progressRemaining.progress = progress
             }
 
             com.scrollguard.icons.AppIconLoader.bind(ivAppIcon, tvMonogram, familyId, item.packageName, item.appName)
@@ -68,13 +82,17 @@ class ParentalAppAdapter(
             // onAllowanceChanged carries the already-stacked value to the caller, which
             // debounces the actual network write.
             btnMinus.setOnClickListener {
-                item = item.copy(allowanceSeconds = (item.allowanceSeconds - (5 * 60)).coerceAtLeast(0))
+                // Setting a daily total ends a "blocked now" pause and turns the cap on (the write
+                // does the same: SyncEngine.writeAppRestriction(setsDailyCap = true)).
+                pausedPackages = pausedPackages - item.packageName
+                item = item.copy(allowanceSeconds = (item.allowanceSeconds - (5 * 60)).coerceAtLeast(0), dailyLimitEnabled = true)
                 renderAllowance(item)
                 onAllowanceChanged(item, item.allowanceSeconds)
             }
 
             btnPlus.setOnClickListener {
-                item = item.copy(allowanceSeconds = (item.allowanceSeconds + (5 * 60)).coerceAtMost(24 * 3600))
+                pausedPackages = pausedPackages - item.packageName
+                item = item.copy(allowanceSeconds = (item.allowanceSeconds + (5 * 60)).coerceAtMost(24 * 3600), dailyLimitEnabled = true)
                 renderAllowance(item)
                 onAllowanceChanged(item, item.allowanceSeconds)
             }
@@ -87,6 +105,9 @@ class ParentalAppAdapter(
             root.contentDescription = root.context.getString(R.string.ui_configure_rules)
         }
     }
+
+    /** Packages under an indefinite parent pause ("blocked now"). */
+    var pausedPackages: Set<String> = emptySet()
 
     override fun getItemCount(): Int = items.size
 

@@ -99,6 +99,8 @@ class SyncEngine(private val context: Context) {
             )
             val outcome = PolicyApplier.apply(context, snapshot, force = true)
             Log.i(TAG, "Config pulled: enabled=$globalEnabled, version=$configVersion, outcome=${outcome::class.simpleName}")
+            // DEC22 P0 §3: acknowledge the version actually applied, now, not on the next 15 min run.
+            if (outcome is PolicyApplier.Outcome.Applied) ChildStatusReporter.request(context, urgent = true)
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to pull config", e)
@@ -197,13 +199,15 @@ class SyncEngine(private val context: Context) {
                 .collection("status").document("current")
 
             // Build consumed-by-package map.
+            val today = ParentalControlState.todayProvider()
+            // A counter still dated yesterday is not today's usage (it used to be reported as if it were).
             val consumedMap = restrictions.associate { r ->
                 r.packageName to mapOf(
-                    "consumedSeconds" to r.consumedSeconds
+                    "consumedSeconds" to (if (r.consumedEpochDay == today) r.consumedSeconds else 0L)
                 )
             }
-
-            val today = ParentalControlState.todayProvider()
+            val appliedVersion = config.configVersion
+            val protection = com.scrollguard.AccessibilityUtils.getProtectionState(context).name
             // Bounded daily history (UsageHistory.RETENTION_DAYS = 7 finished days) for the parent's Yesterday / 7-day
             // views — aggregated totals only, pushed on the existing status cadence (no extra writes).
             val todaySeconds = restrictions.filter { it.consumedEpochDay == today }
@@ -214,7 +218,8 @@ class SyncEngine(private val context: Context) {
                 .mapKeys { it.key.toString() }
             // Change-based push: identical payloads are re-sent only as an hourly heartbeat (so the
             // parent's "last sync" stays meaningful). Idle devices previously wrote every 15 min.
-            val fingerprint = listOf(consumedMap, history, today, TimerState.accessibilityHealthy).hashCode()
+            TimerState.accessibilityHealthy = protection == com.scrollguard.AccessibilityUtils.ProtectionState.ACTIVE.name
+            val fingerprint = listOf(consumedMap, history, today, TimerState.accessibilityHealthy, appliedVersion, protection).hashCode()
             val syncPrefs = context.getSharedPreferences("sg_status_push", Context.MODE_PRIVATE)
             val sinceLast = System.currentTimeMillis() - syncPrefs.getLong("at_$familyId", 0L)
             if (syncPrefs.getInt("fp_$familyId", 0) == fingerprint && sinceLast in 0 until STATUS_HEARTBEAT_MS) {
@@ -229,7 +234,12 @@ class SyncEngine(private val context: Context) {
                 // is the same flag TimerService's own health check already maintains, so the parent
                 // can now actually be told if the child device's enforcement mechanism (the
                 // AccessibilityService) has been disabled, instead of always reading "healthy".
-                "accessibilityHealthy" to TimerState.accessibilityHealthy
+                "accessibilityHealthy" to TimerState.accessibilityHealthy,
+                // DEC22 P0 §3: what the child has actually applied (the parent compares this with
+                // config/current.configVersion to show Pending vs Applied) and real service state.
+                "appliedConfigVersion" to appliedVersion,
+                "appliedAt" to (config.lastSyncedAt.takeIf { it > 0 }),
+                "protectionState" to protection
             )).await()
 
             syncPrefs.edit().putInt("fp_$familyId", fingerprint).putLong("at_$familyId", System.currentTimeMillis()).apply()
@@ -449,7 +459,12 @@ class SyncEngine(private val context: Context) {
         packageName: String,
         label: String,
         enabled: Boolean,
-        allowanceSeconds: Int
+        allowanceSeconds: Int,
+        /** True when the parent set a daily total (allowance stepper). That clears an indefinite
+         *  "blocked now" pause and turns the daily cap on: previously only allowanceSeconds was
+         *  merged, so a paused app showed "5m remaining" to the parent while the child stayed
+         *  blocked indefinitely (DEC22 P0 §1 root cause). Consumed usage is never reset. */
+        setsDailyCap: Boolean = false
     ): Result<Unit> {
         return try {
             val appRef = firestore.collection("families").document(familyId)
@@ -462,11 +477,12 @@ class SyncEngine(private val context: Context) {
                 .collection("config").document("current")
             // DEC22 §8B: the app doc and the version bump commit together or not at all.
             firestore.batch()
-                .set(appRef, mapOf(
-                    "enabled" to enabled,
-                    "label" to label,
-                    "allowanceSeconds" to allowanceSeconds
-                ), SetOptions.merge())
+                .set(appRef, buildMap {
+                    put("enabled", enabled)
+                    put("label", label)
+                    put("allowanceSeconds", allowanceSeconds)
+                    if (setsDailyCap) { put("blockNow", false); put("dailyLimitEnabled", true) }
+                }, SetOptions.merge())
                 .update(configRef, versionBump())
                 .commit().await()
 
