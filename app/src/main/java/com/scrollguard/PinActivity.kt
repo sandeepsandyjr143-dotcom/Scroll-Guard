@@ -57,6 +57,12 @@ class PinActivity : AppCompatActivity() {
     private lateinit var choiceButtons: List<com.google.android.material.button.MaterialButton>
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Owner decision DEC22: the commitment challenge (every question, retry and the final
+        // screen) is never captured — screenshots, screen recording/sharing and the Recents
+        // preview show a blank window. Set before super/setContentView so no frame, including a
+        // recreated one, is ever drawn unprotected. This window only: other screens are unaffected,
+        // and TalkBack is not affected by FLAG_SECURE.
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         super.onCreate(savedInstanceState)
         binding = ActivityPinBinding.inflate(layoutInflater)
         setContentView(binding.root)
