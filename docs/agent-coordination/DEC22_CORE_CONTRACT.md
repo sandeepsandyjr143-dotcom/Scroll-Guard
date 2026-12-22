@@ -22,3 +22,34 @@ below may be restyled freely; only the calls and states are fixed.
 - `SyncHealth.read(ctx, op)` / `allHealthy(ctx)`: show real sync health. "Synced" only when `allHealthy`.
 - Hybrid "internet fallback" for nearby families is disabled (no route exists). Do not re-enable it in UI.
 - `firestore.rules` adds a `deletingAt` marker (not deployed; needs owner approval).
+
+## Addendum — DEC22 critical core fixes (branch feature/mm-core-p0)
+
+Authoritative contracts for the UI. UI must not re-implement these decisions.
+
+### Commitment verification (P0 bypass fix)
+- Default ON for a fresh install; an explicitly stored choice is kept (`CommitmentSettings.mode`).
+- Any write that weakens a stored PERSONAL rule returns `RuleWriteResult.RequiresVerification`
+  (removal, more allowance, shorter cooldown, type swap), blocking or not. Tightening is free.
+- Launch `PinActivity.intentFor(ctx, op)` with the operation that carries the change:
+  `DisablePersonalRule(pkg)`, `LoosenPersonalRule(pkg, appName, rule)`,
+  `DeselectPersonalApps(pkgs)` (Choose apps → `SelectionResult.keptPendingVerification`),
+  `TurnOffVerification` (Settings, when `setMode(OFF)` is refused).
+- PinActivity applies the change itself on "Confirm change", exactly once. Result: `RESULT_OK` +
+  `EXTRA_APPLIED` (true/false) + `EXTRA_ERROR`. Callers only refresh. Keep my limit / Back /
+  Continue Focusing cancel, also after all five answers; nothing is applied later.
+- Statuses: IN_PROGRESS → COMPLETED (final screen) → AUTHORIZED (Confirm) → executed.
+- Questions: exactly 5 — 2 maths (two different operations), 2 logic, 1 general knowledge,
+  shuffled, 4 options, one at a time. `Question.format` includes LOGIC_CHOICE / LOGIC_SEQUENCE.
+
+### Task reminders
+- `TaskAttention.state(ctx, task)` → `TaskReminderState(taskId, title, notes, scheduledAt, status,
+  mode, actions: {START_NOW, SNOOZE, COMPLETE}, capability: FULL_SCREEN | HEADS_UP | NOTIFICATIONS_OFF)`.
+- Swipe control = COMPLETE (never snooze). Start now = acknowledge. Remind me later = snooze.
+- `TaskAttention.fullScreenSettings(ctx)` returns the Android 14+ settings intent or null.
+
+### Uninstall protection
+- `UninstallProtection.status(ctx)`: UNSUPPORTED, DISABLED (Personal), AUTHORIZATION_REQUIRED,
+  ENABLED (only when Android reports it), FAILED, RECOVERY_REQUIRED.
+- `activationIntent(ctx, explanation)` is non-null only on a family-managed device; after the
+  consent screen call `recordActivationOutcome(ctx)`.
