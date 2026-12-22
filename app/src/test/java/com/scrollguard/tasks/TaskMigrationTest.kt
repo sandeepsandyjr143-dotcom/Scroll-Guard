@@ -15,6 +15,14 @@ class TaskMigrationTest {
     @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(),
         ScrollGuardDatabase::class.java, emptyList(), FrameworkSQLiteOpenHelperFactory())
 
+    /** Schemas are packaged into the debug variant's assets only (they never ship); in
+     *  testReleaseUnitTest these migration checks are skipped, and they run in testDebugUnitTest. */
+    @org.junit.Before fun schemasAvailable() {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        org.junit.Assume.assumeTrue("Room schemas are debug-only assets",
+            runCatching { assets.list("com.scrollguard.data.ScrollGuardDatabase")?.isNotEmpty() == true }.getOrDefault(false))
+    }
+
     @Test fun migration5To6PreservesExistingDataAndCreatesTasks() {
         helper.createDatabase("tasks-migration", 5).apply {
             execSQL("INSERT INTO app_groups (id, name, freeDurationSec, lockDurationSec, allowDurationSec, colorHex) VALUES ('g','Focus',1800,600,120,'#000000')")

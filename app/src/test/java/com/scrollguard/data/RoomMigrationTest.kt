@@ -26,7 +26,16 @@ class RoomMigrationTest {
         ScrollGuardDatabase::class.java,
         emptyList(),
         FrameworkSQLiteOpenHelperFactory()
+
     )
+
+    /** Schemas are packaged into the debug variant's assets only (they never ship); in
+     *  testReleaseUnitTest these migration checks are skipped, and they run in testDebugUnitTest. */
+    @org.junit.Before fun schemasAvailable() {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        org.junit.Assume.assumeTrue("Room schemas are debug-only assets",
+            runCatching { assets.list("com.scrollguard.data.ScrollGuardDatabase")?.isNotEmpty() == true }.getOrDefault(false))
+    }
 
     @Test
     fun migrate4To5_preservesAllExistingData_andAddsNewTables() {
