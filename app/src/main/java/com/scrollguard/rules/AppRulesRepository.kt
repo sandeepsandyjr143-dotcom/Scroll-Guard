@@ -94,7 +94,7 @@ object AppRulesRepository {
         try {
             val entity = RuleMapper.toEntity(packageName, appName, SourcedRule(RuleSource.PERSONAL, rule),
                 EnforcementCoordinator.trusted.nowWallMs())
-            ScrollGuardDatabase.getDatabase(context).ruleDao().upsertRule(entity)
+            ScrollGuardDatabase.getDatabase(context).ruleDao().replacePersonalRule(entity)
             RuleWriteResult.Saved
         } catch (e: Exception) {
             Log.e(TAG, "setPersonalRule failed", e)
@@ -145,8 +145,12 @@ object AppRulesRepository {
     /** Tightening a rule mid-block is always allowed; anything else during an active block is not. */
     private fun loosensActivePersonalBlock(packageName: String, rule: AppRule): Boolean {
         if (!personalBlockActive(packageName)) return false
-        val existing = EnforcementCoordinator.engine.rulesFor(packageName)
-            .firstOrNull { it.source == RuleSource.PERSONAL && it.rule.type == rule.type }?.rule ?: return false
+        val personal = EnforcementCoordinator.engine.rulesFor(packageName).filter { it.source == RuleSource.PERSONAL }
+        if (personal.isEmpty()) return false
+        // Saving replaces every personal rule of the app; a different type swaps out the one
+        // that is blocking right now, which is a loosening.
+        if (personal.any { it.rule.type != rule.type }) return true
+        val existing = personal.first().rule
         return when {
             existing is AppRule.UsageCycle && rule is AppRule.UsageCycle ->
                 rule.usageAllowanceMs > existing.usageAllowanceMs || rule.cooldownMs < existing.cooldownMs

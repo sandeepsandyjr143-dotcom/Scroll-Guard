@@ -193,14 +193,30 @@ class AppTimerSettingsDialog(
         }
     }
 
+    /** One write at a time: a double tap must not issue two writes or two success messages. */
+    private var saving = false
+
+    private fun setSaving(value: Boolean) {
+        saving = value
+        binding.btnDialogSave.isEnabled = !value
+    }
+
     private fun savePersonalRule(force: Boolean) {
+        if (saving) return
+        setSaving(true)
         scope.launch {
+            try { savePersonalRuleNow(force) } finally { setSaving(false) }
+        }
+    }
+
+    private suspend fun savePersonalRuleNow(force: Boolean) {
+        run {
             if (!binding.swRestrictionEnabled.isChecked) {
                 // Switch OFF = no personal restriction for this app: every personal rule type goes
                 // (deleting only the selected radio's type left other personal rules active).
                 val result = AppRulesRepository.disablePersonalRules(context, packageName, force = force)
                 handlePersonalRuleResult(result, onRetryWithForce = { savePersonalRule(force = true) }, disabled = true)
-                return@launch
+                return
             }
 
             val rule: AppRule = if (binding.rbRepeatingCycle.isChecked) {
@@ -234,7 +250,7 @@ class AppTimerSettingsDialog(
                         onRetryWithForce()
                     }
                 } else {
-                    binding.tvDialogError.text = "PIN verification required to modify active restriction."
+                    binding.tvDialogError.setText(R.string.core_rule_loosen_title)
                     binding.tvDialogError.visibility = View.VISIBLE
                 }
             }
@@ -287,15 +303,16 @@ class AppTimerSettingsDialog(
         }
 
         val fid = familyId
+        if (saving) return
         if (fid.isNullOrBlank()) {
             binding.tvDialogError.text = context.getString(R.string.error_family_id_missing)
             binding.tvDialogError.visibility = View.VISIBLE
             return
         }
 
+        setSaving(true)
         scope.launch {
-            val syncEngine = SyncEngine(context)
-            val result = syncEngine.writeAppPolicy(fid, policy)
+            val result = try { SyncEngine(context).writeAppPolicy(fid, policy) } finally { setSaving(false) }
             if (result.isSuccess) {
                 dialog?.dismiss()
                 onSaved?.invoke()

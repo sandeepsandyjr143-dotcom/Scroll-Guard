@@ -74,6 +74,17 @@ interface RuleDao {
     @Query("DELETE FROM app_rules WHERE source = :source")
     suspend fun deleteAllForSource(source: String)
 
+    /**
+     * One app has at most one PERSONAL rule: saving a new type replaces the old one in a single
+     * transaction (one Flow emission), so switching cycle -> daily never leaves the cycle active.
+     * Usage counters live in app_usage_state and are untouched.
+     */
+    @Transaction
+    suspend fun replacePersonalRule(rule: AppRuleEntity) {
+        deleteRulesFor(rule.packageName, RuleSource.PERSONAL.name)
+        upsertRule(rule)
+    }
+
     /** Atomically replaces every PARENT rule with the freshly pulled set. */
     @Transaction
     suspend fun replaceParentRules(rules: List<AppRuleEntity>) {
