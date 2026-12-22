@@ -82,3 +82,9 @@ All under `app/build/outputs/` in the worktree:
 - AAB, unsigned: `bundle/release/app-release.aab`
 
 Core ↔ UI contract: `docs/agent-coordination/DEC22_CORE_CONTRACT.md`.
+
+## 6. GitHub
+
+- Branch: https://github.com/sandeepsandyjr143-dotcom/Scroll-Guard/tree/feature/mm-core-dec22
+- Validated commit: https://github.com/sandeepsandyjr143-dotcom/Scroll-Guard/commit/edc3e82d0a2a97965f0843ee9b6754ddafdfac98. All results above are from this tree; the only later commit adds this section.
+- Not merged into `main`, not published to Play, and Firebase rules not deployed. Each of these needs separate owner approval.
