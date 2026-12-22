@@ -151,6 +151,13 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
         }
+
+        binding.rowPersonalization.setOnClickListener {
+            startActivity(
+                Intent(this, com.scrollguard.onboarding.PersonalizationActivity::class.java)
+                    .putExtra(com.scrollguard.onboarding.PersonalizationActivity.EXTRA_EDIT, true)
+            )
+        }
     }
 
     private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(

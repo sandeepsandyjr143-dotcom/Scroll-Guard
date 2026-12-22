@@ -135,6 +135,9 @@ class MainActivity : AppCompatActivity() {
         applyEdgeToEdge(binding.root)
 
         loadSavedConfig()
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.scrollguard.motivation.MotivationRepository.prewarmCommitmentLibrary(applicationContext)
+        }
         setupListeners()
         setupPerAppRules()
         AccessibilityHealthWorker.schedule(applicationContext)
@@ -826,4 +829,5 @@ class MainActivity : AppCompatActivity() {
             }
         ).show()
     }
+
 }

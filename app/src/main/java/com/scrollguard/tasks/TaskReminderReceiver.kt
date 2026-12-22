@@ -31,11 +31,17 @@ class TaskReminderReceiver : BroadcastReceiver() {
                     ACTION_OVERDUE -> repository.markOverdue(id, revision)?.let { TaskNotifier(context).post(it) }
                     ACTION_ACK -> {
                         val task = repository.get(id)
-                        if (task?.scheduleRevision == revision) repository.acknowledge(id)
+                        if (task?.scheduleRevision == revision) {
+                            repository.acknowledge(id)
+                            androidx.core.app.NotificationManagerCompat.from(context).cancel(id.toInt())
+                        }
                     }
                     ACTION_SNOOZE_5 -> {
                         val task = repository.get(id)
-                        if (task?.scheduleRevision == revision) repository.snooze(id, 5)
+                        if (task?.scheduleRevision == revision) {
+                            repository.snooze(id, 5)
+                            androidx.core.app.NotificationManagerCompat.from(context).cancel(id.toInt())
+                        }
                     }
                 }
             } catch (error: Exception) {

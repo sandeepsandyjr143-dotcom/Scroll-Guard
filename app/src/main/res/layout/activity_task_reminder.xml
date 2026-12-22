@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootTaskReminder"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sg_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="28dp">
+
+        <!-- Stage 1: Due / Overdue Attention Interruption -->
+        <LinearLayout
+            android:id="@+id/layoutStageDue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_badge"
+                android:backgroundTint="@color/mm_orange_container"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="HEY, REMEMBER YOUR PLAN?"
+                android:textColor="@color/mm_on_orange_container"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="You promised yourself you'd get this done."
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvReminderTaskTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:textColor="@color/sg_text_primary"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                tools:text="GO TO CAFE" />
+
+            <TextView
+                android:id="@+id/tvReminderScheduledFor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/mm_orange_dark"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="Scheduled for 12:30 PM." />
+
+            <TextView
+                android:id="@+id/tvReminderNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="14sp"
+                android:visibility="gone"
+                tools:text="Bring notebook and finish chapter 4."
+                tools:visibility="visible" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="Give the task the attention you planned to give it."
+                android:textColor="@color/sg_text_primary"
+                android:textSize="16sp" />
+
+            <com.scrollguard.tasks.SwipeAcknowledgeView
+                android:id="@+id/swipeAcknowledge"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="28dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccessibleAcknowledge"
+                style="@style/ScrollGuard.Button.Subtle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="I'm on it — Start now" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemindLater"
+                style="@style/ScrollGuard.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Remind me later" />
+        </LinearLayout>
+
+        <!-- Stage 2: In-Progress Trust State -->
+        <LinearLayout
+            android:id="@+id/layoutStageInProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_minutemine_mark" />
+
+            <TextView
+                android:id="@+id/tvInProgressTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textColor="@color/mm_orange_dark"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Go to Cafe" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="You know what needs to be done.\nGo make it happen."
+                android:textColor="@color/sg_text_primary"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCompleteTask"
+                style="@style/ScrollGuard.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="I've completed my task" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBackToTasksInProgress"
+                style="@style/ScrollGuard.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Back to Tasks" />
+        </LinearLayout>
+
+        <!-- Stage 3: Trust-Based Completion -->
+        <LinearLayout
+            android:id="@+id/layoutStageCompleted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_minutemine_mark" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="I trust you got it done."
+                android:textColor="@color/sg_text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="One more thing accomplished. What's next?"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCreateAnother"
+                style="@style/ScrollGuard.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="Create another task" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBackToTasksDone"
+                style="@style/ScrollGuard.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Back to Tasks" />
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

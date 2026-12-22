@@ -2,167 +2,260 @@ package com.scrollguard.tasks
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Bundle
-import android.text.InputType
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.SeekBar
-import android.widget.Spinner
-import android.widget.ArrayAdapter
-import android.widget.TextView
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.scrollguard.onboarding.PersonalizationActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.scrollguard.R
+import com.scrollguard.applyEdgeToEdge
+import com.scrollguard.databinding.ActivityTasksBinding
+import com.scrollguard.databinding.DialogTaskFormBinding
+import com.scrollguard.onboarding.OnboardingRepository
 import kotlinx.coroutines.launch
-import java.text.DateFormat
 import java.util.Calendar
 
-/** Functional task surface; visual polish and navigation placement remain with the UI team. */
 class TasksActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityTasksBinding
     private lateinit var repository: TaskRepository
-    private lateinit var rows: LinearLayout
-    private lateinit var filter: Spinner
+    private lateinit var adapter: TaskAdapter
     private var currentTasks: List<TaskEntity> = emptyList()
+    private var activeFilter: TaskFilter = TaskFilter.ALL
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivityTasksBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applyEdgeToEdge(binding.root)
+
         repository = TaskRepository(this)
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20, 24, 20, 20) }
-        content.addView(TextView(this).apply { text = "Tasks"; textSize = 26f })
-        content.addView(Button(this).apply { text = "Set a reminder"; setOnClickListener { showForm(null) } })
-        content.addView(Button(this).apply {
-            text = "Personalization settings"
-            setOnClickListener {
-                startActivity(android.content.Intent(this@TasksActivity, PersonalizationActivity::class.java)
-                    .putExtra(PersonalizationActivity.EXTRA_EDIT, true))
-            }
-        })
-        content.addView(Button(this).apply {
-            text = "Clear completed history"
-            setOnClickListener {
-                AlertDialog.Builder(this@TasksActivity).setMessage("Delete completed and cancelled task history from this device?")
-                    .setNegativeButton("Keep history", null)
-                    .setPositiveButton("Clear") { _, _ -> lifecycleScope.launch { repository.clearHistory() } }
-                    .show()
-            }
-        })
-        filter = Spinner(this).apply {
-            adapter = ArrayAdapter(this@TasksActivity, android.R.layout.simple_spinner_dropdown_item, TaskFilter.values().map { it.name.replace('_', ' ') })
-            onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) = renderRows()
-                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-            }
+
+        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_clear_history) {
+                confirmClearHistory()
+                true
+            } else false
         }
-        content.addView(filter)
-        rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(ScrollView(this).apply { addView(rows) }, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(content)
+
+        binding.tvTodayDate.text = TaskTimeFormatter.formatHeaderDate()
+        binding.tvTasksMotivation.text = OnboardingRepository(this).messageContext()
+
+        adapter = TaskAdapter(
+            onCardClick = { task ->
+                if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS)) {
+                    startActivity(TaskReminderActivity.createIntent(this, task.id))
+                } else {
+                    showActionsDialog(task)
+                }
+            },
+            onPrimaryAction = { task ->
+                if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE)) {
+                    startActivity(TaskReminderActivity.createIntent(this, task.id))
+                } else {
+                    lifecycleScope.launch {
+                        repository.complete(task.id)
+                        Toast.makeText(
+                            this@TasksActivity,
+                            "I trust you got it done. One more thing accomplished.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            },
+            onMoreClick = { task, anchor -> showOverflowMenu(task, anchor) }
+        )
+
+        binding.rvTasks.layoutManager = LinearLayoutManager(this)
+        binding.rvTasks.adapter = adapter
+
+        binding.fabAddTask.setOnClickListener { showForm(null) }
+        binding.btnCreateFirstTask.setOnClickListener { showForm(null) }
+
+        binding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            activeFilter = when (checkedIds.firstOrNull()) {
+                R.id.chipToday -> TaskFilter.TODAY
+                R.id.chipUpcoming -> TaskFilter.UPCOMING
+                R.id.chipInProgress -> TaskFilter.IN_PROGRESS
+                R.id.chipCompleted -> TaskFilter.COMPLETED
+                R.id.chipOverdue -> TaskFilter.OVERDUE
+                else -> TaskFilter.ALL
+            }
+            renderTasks()
+        }
+
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 repository.observeAll().collect { tasks ->
                     currentTasks = tasks
-                    renderRows()
+                    renderTasks()
                     intent.getLongExtra(TaskNotifier.EXTRA_OPEN_TASK_ID, -1).takeIf { it > 0 }?.let { id ->
                         intent.removeExtra(TaskNotifier.EXTRA_OPEN_TASK_ID)
-                        tasks.firstOrNull { it.id == id }?.let { showActions(it) }
+                        tasks.firstOrNull { it.id == id }?.let {
+                            startActivity(TaskReminderActivity.createIntent(this@TasksActivity, it.id))
+                        }
                     }
                 }
             }
         }
     }
 
-    override fun onNewIntent(intent: android.content.Intent) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         val id = intent.getLongExtra(TaskNotifier.EXTRA_OPEN_TASK_ID, -1)
-        currentTasks.firstOrNull { it.id == id }?.let { showActions(it) }
-        intent.removeExtra(TaskNotifier.EXTRA_OPEN_TASK_ID)
+        if (id > 0) {
+            intent.removeExtra(TaskNotifier.EXTRA_OPEN_TASK_ID)
+            startActivity(TaskReminderActivity.createIntent(this, id))
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        if (::repository.isInitialized) lifecycleScope.launch { repository.refreshOverdue() }
-    }
-
-    private fun renderRows() {
-        if (!::rows.isInitialized || !::filter.isInitialized) return
-        rows.removeAllViews()
-        val selected = TaskFilter.values()[filter.selectedItemPosition.coerceAtLeast(0)]
-        val visible = TaskHistory.filter(currentTasks, selected, System.currentTimeMillis())
-        if (visible.isEmpty()) rows.addView(TextView(this).apply { text = "No tasks here yet."; setPadding(0, 24, 0, 0) })
-        visible.forEach { task ->
-            rows.addView(Button(this).apply {
-                text = "${task.title}\n${task.status.replace('_', ' ')} · ${DateFormat.getDateTimeInstance().format(task.nextReminderAt ?: task.scheduledAt)}"
-                setOnClickListener { showActions(task) }
-            })
+        if (::repository.isInitialized) {
+            lifecycleScope.launch { repository.refreshOverdue() }
         }
     }
 
+    private fun renderTasks() {
+        val upcomingCount = currentTasks.count { it.statusValue() in setOf(TaskStatus.SCHEDULED, TaskStatus.SNOOZED) }
+        val inProgressCount = currentTasks.count { it.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS) }
+        val completedCount = currentTasks.count { it.statusValue() == TaskStatus.COMPLETED }
+
+        binding.tvCountUpcoming.text = upcomingCount.toString()
+        binding.tvCountInProgress.text = inProgressCount.toString()
+        binding.tvCountCompleted.text = completedCount.toString()
+
+        val visible = TaskHistory.filter(currentTasks, activeFilter, System.currentTimeMillis())
+        adapter.submitList(visible)
+        val isEmpty = visible.isEmpty()
+        binding.layoutEmptyTasks.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        binding.rvTasks.visibility = if (isEmpty) View.GONE else View.VISIBLE
+    }
+
+    private fun confirmClearHistory() {
+        AlertDialog.Builder(this)
+            .setTitle("Clear completed history")
+            .setMessage("Delete completed and cancelled task history from this device?")
+            .setNegativeButton("Keep history", null)
+            .setPositiveButton("Clear") { _, _ ->
+                lifecycleScope.launch { repository.clearHistory() }
+            }
+            .show()
+    }
+
     private fun showForm(existing: TaskEntity?) {
-        val title = EditText(this).apply { hint = "Task title"; setText(existing?.title.orEmpty()); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES }
-        val notes = EditText(this).apply { hint = "Notes (optional)"; setText(existing?.notes.orEmpty()); minLines = 2 }
-        val calendar = Calendar.getInstance().apply { timeInMillis = existing?.nextReminderAt ?: System.currentTimeMillis() + 3_600_000 }
-        val time = Button(this)
-        fun refreshTime() { time.text = DateFormat.getDateTimeInstance().format(calendar.time) }
-        refreshTime()
-        time.setOnClickListener {
-            DatePickerDialog(this, { _, year, month, day ->
-                calendar.set(year, month, day)
-                TimePickerDialog(this, { _, hour, minute ->
+        val sheet = BottomSheetDialog(this)
+        val formBinding = DialogTaskFormBinding.inflate(layoutInflater)
+        sheet.setContentView(formBinding.root)
+
+        formBinding.tvFormTitle.text = if (existing == null) "Plan a task" else "Edit task"
+        formBinding.etTaskTitle.setText(existing?.title.orEmpty())
+        formBinding.etTaskNotes.setText(existing?.notes.orEmpty())
+
+        val calendar = Calendar.getInstance().apply {
+            timeInMillis = existing?.nextReminderAt ?: (System.currentTimeMillis() + 3_600_000L)
+        }
+
+        fun refreshDateTimeButtons() {
+            formBinding.btnPickDate.text = TaskTimeFormatter.formatDayLabel(calendar.timeInMillis)
+            formBinding.btnPickTime.text = TaskTimeFormatter.formatTimeOnly(calendar.timeInMillis)
+        }
+        refreshDateTimeButtons()
+
+        formBinding.btnPickDate.setOnClickListener {
+            DatePickerDialog(
+                this,
+                { _, year, month, day ->
+                    calendar.set(year, month, day)
+                    refreshDateTimeButtons()
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            ).show()
+        }
+
+        formBinding.btnPickTime.setOnClickListener {
+            TimePickerDialog(
+                this,
+                { _, hour, minute ->
                     calendar.set(Calendar.HOUR_OF_DAY, hour)
                     calendar.set(Calendar.MINUTE, minute)
                     calendar.set(Calendar.SECOND, 0)
                     calendar.set(Calendar.MILLISECOND, 0)
-                    refreshTime()
-                }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), false).show()
-            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
+                    refreshDateTimeButtons()
+                },
+                calendar.get(Calendar.HOUR_OF_DAY),
+                calendar.get(Calendar.MINUTE),
+                false
+            ).show()
         }
-        val mode = Spinner(this).apply {
-            adapter = ArrayAdapter(this@TasksActivity, android.R.layout.simple_spinner_dropdown_item, listOf("Gentle notification", "Attention notification"))
-            setSelection(if (existing?.modeValue() == ReminderMode.ATTENTION) 1 else 0)
+
+        val initialAttention = existing?.modeValue() != ReminderMode.GENTLE
+        formBinding.toggleReminderMode.check(
+            if (initialAttention) R.id.btnModeAttention else R.id.btnModeGentle
+        )
+        fun updateModeDesc() {
+            val isAttention = formBinding.toggleReminderMode.checkedButtonId == R.id.btnModeAttention
+            formBinding.tvModeDescription.text = if (isAttention) {
+                "High-importance reminder that opens the MinuteMine attention screen."
+            } else {
+                "Quiet standard notification at the scheduled time."
+            }
         }
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(24, 8, 24, 0)
-            addView(title); addView(notes); addView(time); addView(mode)
-        }
-        AlertDialog.Builder(this).setTitle(if (existing == null) "New task" else "Edit task")
-            .setView(form).setNegativeButton("Cancel", null)
-            .setPositiveButton("Save", null).create().also { dialog ->
-                dialog.setOnShowListener {
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        val input = TaskInput(title.text.toString(), notes.text.toString(), calendar.timeInMillis,
-                            if (mode.selectedItemPosition == 1) ReminderMode.ATTENTION else ReminderMode.GENTLE)
-                        lifecycleScope.launch {
-                            val result = if (existing == null) repository.create(input) else repository.edit(existing.id, input)
-                            when (result) {
-                                is TaskSaveResult.Saved -> {
-                                    Toast.makeText(this@TasksActivity, TaskPermissionContract.explanation(result.scheduling.capability), Toast.LENGTH_LONG).show()
-                                    dialog.dismiss()
-                                    if (result.scheduling.capability == SchedulingCapability.APPROXIMATE) {
-                                        TaskPermissionContract.exactAlarmSettings(this@TasksActivity)?.let { settings ->
-                                            AlertDialog.Builder(this@TasksActivity)
-                                                .setTitle("Precise reminders")
-                                                .setMessage("Android may deliver this reminder later than the time you chose. You can allow precise alarms in system settings; approximate reminders still work if you decline.")
-                                                .setNegativeButton("Keep approximate", null)
-                                                .setPositiveButton("Open settings") { _, _ -> startActivity(settings) }
-                                                .show()
-                                        }
-                                    }
-                                }
-                                is TaskSaveResult.Rejected -> showSaveFailure(result)
+        updateModeDesc()
+        formBinding.toggleReminderMode.addOnButtonCheckedListener { _, _, _ -> updateModeDesc() }
+
+        formBinding.btnCancelForm.setOnClickListener { sheet.dismiss() }
+
+        formBinding.btnSaveForm.setOnClickListener {
+            val titleText = formBinding.etTaskTitle.text?.toString().orEmpty()
+            val notesText = formBinding.etTaskNotes.text?.toString()
+            val mode = if (formBinding.toggleReminderMode.checkedButtonId == R.id.btnModeAttention) {
+                ReminderMode.ATTENTION
+            } else {
+                ReminderMode.GENTLE
+            }
+            val input = TaskInput(titleText, notesText, calendar.timeInMillis, mode)
+
+            lifecycleScope.launch {
+                val result = if (existing == null) repository.create(input) else repository.edit(existing.id, input)
+                when (result) {
+                    is TaskSaveResult.Saved -> {
+                        sheet.dismiss()
+                        val timeLabel = TaskTimeFormatter.formatTimeOnly(calendar.timeInMillis)
+                        val msg = if (result.scheduling.capability == SchedulingCapability.PRECISE) {
+                            "It's on your schedule. We'll remind you at $timeLabel."
+                        } else {
+                            "It's on your schedule for $timeLabel (approximate delivery under current Android settings)."
+                        }
+                        Toast.makeText(this@TasksActivity, msg, Toast.LENGTH_LONG).show()
+                        if (result.scheduling.capability == SchedulingCapability.APPROXIMATE) {
+                            TaskPermissionContract.exactAlarmSettings(this@TasksActivity)?.let { settings ->
+                                AlertDialog.Builder(this@TasksActivity)
+                                    .setTitle("Precise reminders")
+                                    .setMessage("Android may deliver this reminder slightly after $timeLabel. You can allow precise alarms in system settings; approximate reminders still work if you decline.")
+                                    .setNegativeButton("Keep approximate", null)
+                                    .setPositiveButton("Open settings") { _, _ -> startActivity(settings) }
+                                    .show()
                             }
                         }
                     }
+                    is TaskSaveResult.Rejected -> showSaveFailure(result)
                 }
-                dialog.show()
             }
+        }
+
+        sheet.show()
     }
 
     private fun showSaveFailure(failure: TaskSaveResult.Rejected) {
@@ -171,85 +264,74 @@ class TasksActivity : AppCompatActivity() {
             SchedulingCapability.APPROXIMATE -> TaskPermissionContract.exactAlarmSettings(this)
             else -> null
         }
-        AlertDialog.Builder(this).setMessage(failure.reason)
-            .setPositiveButton(if (settings == null) "OK" else "Open settings") { _, _ -> settings?.let { startActivity(it) } }
+        AlertDialog.Builder(this)
+            .setMessage(failure.reason)
+            .setPositiveButton(if (settings == null) "OK" else "Open settings") { _, _ ->
+                settings?.let { startActivity(it) }
+            }
             .show()
     }
 
-    private fun showActions(task: TaskEntity) {
-        val actions = mutableListOf<Pair<String, suspend () -> Unit>>()
-        when (task.statusValue()) {
-            TaskStatus.DUE, TaskStatus.OVERDUE -> actions += "I'll do it now" to { showAcknowledgement(task) }
-            else -> Unit
+    private fun showOverflowMenu(task: TaskEntity, anchor: View) {
+        val popup = PopupMenu(this, anchor)
+        val status = task.statusValue()
+        if (status !in setOf(TaskStatus.COMPLETED, TaskStatus.CANCELLED)) {
+            popup.menu.add(0, 1, 0, "Edit reminder")
+            if (status in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED)) {
+                popup.menu.add(0, 2, 1, "Remind me later")
+            }
+            popup.menu.add(0, 3, 2, "Cancel reminder")
         }
+        popup.menu.add(0, 4, 3, "Delete task")
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                1 -> { showForm(task); true }
+                2 -> { showSnoozeDialog(task); true }
+                3 -> { lifecycleScope.launch { repository.cancel(task.id) }; true }
+                4 -> { lifecycleScope.launch { repository.delete(task.id) }; true }
+                else -> false
+            }
+        }
+        popup.show()
+    }
+
+    private fun showActionsDialog(task: TaskEntity) {
+        val actions = mutableListOf<Pair<String, suspend () -> Unit>>()
         if (task.statusValue() !in setOf(TaskStatus.COMPLETED, TaskStatus.CANCELLED)) {
             actions += "I've completed my task" to {
                 repository.complete(task.id)
-                Toast.makeText(this, "I believe you've completed your task. One more thing accomplished today.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "I trust you got it done. One more thing accomplished.", Toast.LENGTH_LONG).show()
             }
-            if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED))
-                actions += "Remind me again" to { showSnooze(task) }
+            if (task.statusValue() in setOf(TaskStatus.DUE, TaskStatus.OVERDUE, TaskStatus.IN_PROGRESS, TaskStatus.SNOOZED)) {
+                actions += "Remind me later" to { showSnoozeDialog(task) }
+            }
             actions += "Edit reminder" to { showForm(task) }
             actions += "Cancel reminder" to { repository.cancel(task.id); Unit }
         }
         actions += "Delete task" to { repository.delete(task.id); Unit }
-        AlertDialog.Builder(this).setTitle(task.title).setMessage(task.notes ?: task.status.replace('_', ' '))
+        AlertDialog.Builder(this)
+            .setTitle(task.title)
+            .setMessage(task.notes?.takeIf { it.isNotBlank() } ?: TaskTimeFormatter.formatDateTime(task.nextReminderAt ?: task.scheduledAt))
             .setItems(actions.map { it.first }.toTypedArray()) { _, choice ->
                 lifecycleScope.launch { actions[choice].second() }
-            }.setNegativeButton("Return to MinuteMine", null).show()
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
-    private fun showAcknowledgement(task: TaskEntity) {
-        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 12, 24, 8) }
-        panel.addView(TextView(this).apply { text = "Slide to start: ${task.title}"; textSize = 18f })
-        val slider = SeekBar(this).apply { max = 100; contentDescription = "Slide right to acknowledge task" }
-        panel.addView(slider)
-        val button = Button(this).apply { text = "I'll do it now"; contentDescription = "Acknowledge task and open details" }
-        panel.addView(button)
-        val dialog = AlertDialog.Builder(this).setView(panel).setNegativeButton("Not now", null).create()
-        var acknowledging = false
-        fun acknowledgeOnce() {
-            if (acknowledging) return
-            acknowledging = true
-            lifecycleScope.launch {
-                val updated = repository.acknowledge(task.id)
-                dialog.dismiss()
-                if (updated != null) showActions(updated)
-                else Toast.makeText(this@TasksActivity, "This reminder is no longer due.", Toast.LENGTH_SHORT).show()
+    private fun showSnoozeDialog(task: TaskEntity) {
+        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "1 hour")
+        val minutes = intArrayOf(5, 15, 30, 60)
+        AlertDialog.Builder(this)
+            .setTitle("Remind me later")
+            .setItems(options) { _, which ->
+                lifecycleScope.launch {
+                    val result = repository.snooze(task.id, minutes[which])
+                    if (result is TaskSaveResult.Rejected) showSaveFailure(result)
+                    else Toast.makeText(this@TasksActivity, "We'll remind you in ${options[which]}.", Toast.LENGTH_SHORT).show()
+                }
             }
-        }
-        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) = Unit
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                if (slider.progress >= 90) acknowledgeOnce() else slider.progress = 0
-            }
-        })
-        button.setOnClickListener { acknowledgeOnce() }
-        dialog.show()
-    }
-
-    private fun showSnooze(task: TaskEntity) {
-        val choices = (TaskRepository.presetSnoozeMinutes.map { "$it minutes" } + "Custom duration").toTypedArray()
-        AlertDialog.Builder(this).setTitle("Remind me again").setItems(choices) { _, choice ->
-            if (choice < TaskRepository.presetSnoozeMinutes.size) saveSnooze(task.id, TaskRepository.presetSnoozeMinutes[choice])
-            else {
-                val input = EditText(this).apply { hint = "Minutes (1–1440)"; inputType = InputType.TYPE_CLASS_NUMBER }
-                AlertDialog.Builder(this).setTitle("Custom snooze").setView(input)
-                    .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Set reminder") { _, _ -> saveSnooze(task.id, input.text.toString().toIntOrNull() ?: 0) }
-                    .show()
-            }
-        }.show()
-    }
-
-    private fun saveSnooze(id: Long, minutes: Int) {
-        lifecycleScope.launch {
-            when (val result = repository.snooze(id, minutes)) {
-                is TaskSaveResult.Saved -> Toast.makeText(this@TasksActivity,
-                    "Next reminder: ${DateFormat.getDateTimeInstance().format(result.scheduling.scheduledAt)}", Toast.LENGTH_LONG).show()
-                is TaskSaveResult.Rejected -> showSaveFailure(result)
-            }
-        }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }

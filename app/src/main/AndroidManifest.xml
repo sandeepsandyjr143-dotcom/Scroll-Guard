@@ -111,6 +111,7 @@
 
         <activity android:name=".onboarding.PersonalizationActivity" android:exported="false" />
         <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
+        <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention" />
 
         <activity
             android:name=".AppPickerActivity"
