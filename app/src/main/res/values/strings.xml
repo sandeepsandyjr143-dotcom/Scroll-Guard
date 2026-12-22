@@ -398,16 +398,8 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_challenge_expired">The restriction already ended. Nothing to verify.</string>
     <string name="core_challenge_completed">Commitment check complete</string>
     <!-- Commitment challenge screen and mode (integrated from feature/mm-ui UI work) -->
-    <string name="commitment_verify_rule_title">Confirm rule change</string>
-    <string name="commitment_step_format">Step %1$d of %2$d</string>
-    <string name="commitment_remaining_focus_format">Focus remaining: %1$s</string>
-    <string name="commitment_accessible_next">I\'ve reflected — continue (%1$d/%2$d)</string>
     <string name="commitment_accessible_wait">Take a moment to read (%1$ds)</string>
     <string name="commitment_accessible_cd">Continue after reading this message</string>
-    <string name="commitment_mode_title">Commitment verification</string>
-    <string name="commitment_mode_off">Off: a simple confirmation</string>
-    <string name="commitment_mode_arithmetic">Five-question challenge</string>
-    <string name="commitment_mode_accessible">Mindful pause (no maths)</string>
     <string name="commitment_mode_refused">Verification can\'t be turned off while a focus session or one of your own limits is active.</string>
     <string name="settings_clear_refused_commitment">Your focus session is protected by commitment verification. End it first, then clear local data.</string>
     <string name="settings_copy_diagnostics">Copy diagnostics</string>
