@@ -807,3 +807,33 @@ describe("[core v5] time request bounds", () => {
     }));
   });
 });
+
+describe("[DEC22] deletion marker stops child writes during unpair", () => {
+  it("lets only the parent set deletingAt, then denies every child write", async () => {
+    await seedFamily({ parentUid: PARENT_UID, childUid: CHILD_UID });
+    const childDb = testEnv.authenticatedContext(CHILD_UID).firestore();
+    const parentDb = testEnv.authenticatedContext(PARENT_UID).firestore();
+    const otherDb = testEnv.authenticatedContext(OTHER_UID).firestore();
+    const status = { consumedEpochDay: 0, lastSeen: serverTimestamp(), syncState: "SYNCED", accessibilityHealthy: true };
+
+    // Before the marker the child writes normally.
+    await assertSucceeds(setDoc(doc(childDb, `families/${FAMILY_ID}/status/current`), status));
+    // Child and strangers cannot set the marker; the parent can, with the server time only.
+    await assertFails(updateDoc(doc(childDb, `families/${FAMILY_ID}`), { deletingAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(otherDb, `families/${FAMILY_ID}`), { deletingAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(parentDb, `families/${FAMILY_ID}`), { deletingAt: Timestamp.fromMillis(1) }));
+    await assertFails(updateDoc(doc(parentDb, `families/${FAMILY_ID}`), { deletingAt: serverTimestamp(), parentUid: OTHER_UID }));
+    await assertSucceeds(updateDoc(doc(parentDb, `families/${FAMILY_ID}`), { deletingAt: serverTimestamp() }));
+
+    // Every child write path is now denied ...
+    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/status/current`), status));
+    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/catalog/current`), { apps: [] }));
+    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/icons/com.example`), { png: new Uint8Array([1]), fp: "x", v: 1 }));
+    await assertFails(setDoc(doc(childDb, `families/${FAMILY_ID}/requests/r1`), {
+      type: "TIME", packageName: "com.example", appName: "Example", minutes: 5, status: "PENDING", createdAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(childDb, `families/${FAMILY_ID}`), { childDeviceName: "New name" }));
+    // ... while the parent's cleanup still works.
+    await assertSucceeds(deleteDoc(doc(parentDb, `families/${FAMILY_ID}/status/current`)));
+    await assertSucceeds(deleteDoc(doc(parentDb, `families/${FAMILY_ID}`)));
+  });
+});

@@ -16,6 +16,14 @@ service cloud.firestore {
         request.auth.uid == get(/databases/$(database)/documents/families/$(familyId)).data.childUid;
     }
 
+    // DEC22 §11: set by the parent as the first step of unpair / account deletion. From then on
+    // the child may no longer create or update anything under the family, so a sync running on
+    // the child during deletion cannot leave orphaned documents that nobody can delete later.
+    function childWritable(familyId) {
+      return isChildOfFamily(familyId) &&
+        !('deletingAt' in get(/databases/$(database)/documents/families/$(familyId)).data);
+    }
+
     function isFamilyMember(familyId) {
       return isParentOfFamily(familyId) || isChildOfFamily(familyId);
     }
@@ -127,7 +135,12 @@ service cloud.firestore {
         (isChildOfFamily(familyId) &&
           request.resource.data.parentUid == resource.data.parentUid &&
           request.resource.data.childUid == resource.data.childUid &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['childDeviceName', 'currentPairingCode']))
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['childDeviceName', 'currentPairingCode']) &&
+          !('deletingAt' in resource.data)) ||
+        // Case 3 (DEC22 §11): the parent marks the family as being deleted; nothing else changes.
+        (isParentOfFamily(familyId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletingAt']) &&
+          request.resource.data.deletingAt == request.time)
       );
 
       // Only the parent may delete the shared family record. A child that could delete this
@@ -168,7 +181,7 @@ service cloud.firestore {
         // account deletion: previously parent-side PairingManager.unpair() hit PERMISSION_DENIED
         // here, aborted, and left the whole family (config, requests, family doc) orphaned.
         // Daily history is bounded to the 7-day retention window (+1 for the rollover day).
-        allow create, update: if isChildOfFamily(familyId) &&
+        allow create, update: if childWritable(familyId) &&
                               (!('history' in request.resource.data) ||
                                (request.resource.data.history is map && request.resource.data.history.size() <= 8));
         allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
@@ -178,7 +191,7 @@ service cloud.firestore {
       match /catalog/current {
         allow read: if isFamilyMember(familyId);
         // Only the child writes the app catalog; the parent may only delete it (unpair cleanup).
-        allow create, update: if isChildOfFamily(familyId);
+        allow create, update: if childWritable(familyId);
         allow delete: if isChildOfFamily(familyId) || isParentOfFamily(familyId);
       }
 
@@ -187,7 +200,7 @@ service cloud.firestore {
       // cannot store large payloads; parent may delete (unpair cleanup) but never write.
       match /icons/{packageName} {
         allow read: if isFamilyMember(familyId);
-        allow create, update: if isChildOfFamily(familyId) &&
+        allow create, update: if childWritable(familyId) &&
                               packageName.size() <= 255 &&
                               request.resource.data.keys().hasOnly(['png', 'fp', 'v']) &&
                               request.resource.data.png is bytes &&
@@ -206,7 +219,7 @@ service cloud.firestore {
         // low-severity in practice (the actual quota/allowance data lives in config/current,
         // which stays parent-only regardless — a forged approval here would at most cause a
         // momentary, self-correcting UI flash), but there's no reason to leave it open.
-        allow create: if isChildOfFamily(familyId) &&
+        allow create: if childWritable(familyId) &&
                       request.resource.data.status == 'PENDING' &&
                       request.resource.data.type in ['TIME', 'UNPAIR'] &&
                       // v5: bounded asks (approval grants exactly this many minutes for today).

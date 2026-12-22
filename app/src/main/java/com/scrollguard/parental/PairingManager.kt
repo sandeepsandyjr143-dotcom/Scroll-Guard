@@ -219,6 +219,14 @@ object PairingManager {
                     return@withTimeout Result.success(Unit)
                 }
 
+                // DEC22 §11: mark the family as being deleted first, so a child sync in flight can
+                // no longer recreate status/catalog/icons/requests behind the sweep below
+                // (firestore.rules childWritable). Best-effort: rules deployed before this marker
+                // existed reject it, and unpair must still work there exactly as before.
+                runCatching {
+                    familyRef.update("deletingAt", com.google.firebase.firestore.FieldValue.serverTimestamp()).await()
+                }.onFailure { Log.w(TAG, "Deletion marker not accepted (older rules?); continuing", it) }
+
                 // Clean up the family's pairing code by its tracked ID (the pairing collection
                 // grants no `list`). Best-effort: an expired/claimed code is harmless.
                 family.getString("currentPairingCode")?.let { code ->
