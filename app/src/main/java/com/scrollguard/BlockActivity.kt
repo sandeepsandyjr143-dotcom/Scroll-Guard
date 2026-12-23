@@ -481,6 +481,26 @@ class BlockActivity : AppCompatActivity() {
             getString(R.string.sleep_ends_at_format, endLabel)
         }
 
+        // One calm rotating Sleep message from Claude's 50-message offline pool (UI contract §7).
+        lifecycleScope.launch(Dispatchers.IO) {
+            val msg = runCatching {
+                com.scrollguard.motivation.PersonalMessages.next(
+                    applicationContext,
+                    com.scrollguard.motivation.PersonalMessages.SLEEP
+                )
+            }.getOrNull()
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed || msg == null) return@withContext
+                val text = if (msg.supportingMessage.isNotBlank()) {
+                    "${msg.headline}\n${msg.supportingMessage}"
+                } else {
+                    msg.headline
+                }
+                binding.tvSleepMessage.text = text
+                binding.tvSleepMessage.visibility = View.VISIBLE
+            }
+        }
+
         if (exhausted) {
             binding.cardSleepFreeTime.visibility = View.GONE
             binding.btnUseFreeTime.visibility = View.GONE

@@ -50,6 +50,11 @@
     <string name="sleep_save_failed">Could not save your schedule. Please try again.</string>
     <string name="sleep_invalid_schedule">Choose at least one day and a schedule longer than 30 minutes.</string>
     <string name="sleep_active_until_format">Active until %1$s</string>
+    <string name="sleep_morning_pill_format">Morning protection until %1$s</string>
+    <string name="sleep_home_morning_format">Morning protection until %1$s</string>
+    <string name="sleep_report_attempts_zero">No reopening attempts recorded</string>
+    <string name="sleep_report_attempts_one">1 reopening attempt during the night</string>
+    <string name="sleep_report_attempts_format">%1$d reopening attempts during the night</string>
     <string name="sleep_view_morning_report">View morning report</string>
     <string name="sleep_guide_row_title">How Sleep Mode works</string>
     <string name="sleep_guide_row_subtitle">Replay the short Sleep Mode walkthrough</string>

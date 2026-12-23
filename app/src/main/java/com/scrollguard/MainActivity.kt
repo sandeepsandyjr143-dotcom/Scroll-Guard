@@ -68,18 +68,28 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateHomeSleepCard() {
         val cfg = com.scrollguard.ui.sleep.SleepPreferencesStore.load(this)
-        val activeNow = com.scrollguard.ui.sleep.SleepPreferencesStore.isWithinScheduleWindow(cfg)
-        val wakeStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.effectiveUnblockMinutes())
+        val night = com.scrollguard.sleep.SleepModeController.currentNight()
+        val now = System.currentTimeMillis()
+        val phase = night?.phase(now) ?: com.scrollguard.engine.sleep.SleepPhase.OFF
+        val info = com.scrollguard.sleep.SleepModeController.blockInfo()
         val bedStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.bedtimeMinutes)
         val durStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatDuration(cfg.durationMinutes())
         when {
+            phase == com.scrollguard.engine.sleep.SleepPhase.SLEEP -> {
+                val wakeMin = info?.endsAtMinuteOfDay ?: cfg.wakeMinutes
+                val wakeStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, wakeMin)
+                val remMin = info?.remainingMin ?: cfg.freeTimeAllowanceMin
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_active_format, wakeStr, remMin)
+            }
+            phase == com.scrollguard.engine.sleep.SleepPhase.MORNING -> {
+                val wakeStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.effectiveUnblockMinutes())
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_sunrise_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_morning_format, wakeStr)
+            }
             !cfg.enabled -> {
                 binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
                 binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_create_schedule)
-            }
-            activeNow -> {
-                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
-                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_active_format, wakeStr, cfg.freeTimeAllowanceMin)
             }
             else -> {
                 binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)

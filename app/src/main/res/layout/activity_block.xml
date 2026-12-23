@@ -95,6 +95,19 @@
                     android:textSize="15sp"
                     tools:text="Sleep Mode ends at 7:00 AM" />
 
+                <TextView
+                    android:id="@+id/tvSleepMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/sleep_text_muted"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:text="Tomorrow deserves your energy."
+                    tools:visibility="visible" />
+
                 <!-- Free Time Left Card (Active state) -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSleepFreeTime"

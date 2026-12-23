@@ -88,6 +88,21 @@ class SleepMorningReportActivity : AppCompatActivity() {
         }
         binding.btnReportDone.setOnClickListener { finish() }
 
+        val hasRecordedNight = report.status == MorningReportDataStatus.RECORDED ||
+            report.status == MorningReportDataStatus.PARTIAL_COVERAGE ||
+            report.status == MorningReportDataStatus.EARLY_EXIT ||
+            report.status == MorningReportDataStatus.ZERO_ALLOWANCE
+        if (hasRecordedNight && report.recordedAtWallMs > 0L) {
+            binding.tvReportAttempts.visibility = View.VISIBLE
+            binding.tvReportAttempts.text = when (report.reopenAttempts) {
+                0 -> getString(R.string.sleep_report_attempts_zero)
+                1 -> getString(R.string.sleep_report_attempts_one)
+                else -> getString(R.string.sleep_report_attempts_format, report.reopenAttempts)
+            }
+        } else {
+            binding.tvReportAttempts.visibility = View.GONE
+        }
+
         binding.bottomNav.selectedItemId = R.id.nav_sleep
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {

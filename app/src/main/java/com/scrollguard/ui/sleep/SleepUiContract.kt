@@ -62,7 +62,8 @@ data class SleepMorningReport(
     val wakeMinutes: Int = 7 * 60,
     val allowanceMinutes: Int = 0,
     val usedMinutes: Int = 0,
-    val recordedAtWallMs: Long = 0L
+    val recordedAtWallMs: Long = 0L,
+    val reopenAttempts: Int = 0
 ) {
     val unusedMinutes: Int get() = (allowanceMinutes - usedMinutes).coerceAtLeast(0)
     val usedPercent: Int
@@ -146,6 +147,7 @@ object SleepPreferencesStore {
     private const val KEY_REPORT_BED = "report_bed_min"
     private const val KEY_REPORT_WAKE = "report_wake_min"
     private const val KEY_REPORT_TS = "report_ts"
+    private const val KEY_REPORT_ATTEMPTS = "report_attempts"
 
     const val MIN_FREE_TIME = 0
     const val MAX_FREE_TIME = 60
@@ -216,7 +218,8 @@ object SleepPreferencesStore {
             wakeMinutes = p.getInt(KEY_REPORT_WAKE, cfg.wakeMinutes),
             allowanceMinutes = p.getInt(KEY_REPORT_ALLOW, cfg.freeTimeAllowanceMin),
             usedMinutes = p.getInt(KEY_REPORT_USED, 0),
-            recordedAtWallMs = p.getLong(KEY_REPORT_TS, 0L)
+            recordedAtWallMs = p.getLong(KEY_REPORT_TS, 0L),
+            reopenAttempts = p.getInt(KEY_REPORT_ATTEMPTS, 0).coerceAtLeast(0)
         )
     }
 
