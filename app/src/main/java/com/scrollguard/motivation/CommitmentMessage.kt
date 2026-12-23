@@ -117,13 +117,15 @@ object OnboardingPreferencesStore {
  */
 object CommitmentMessageLibrary {
 
-    fun parseJsonl(jsonl: String): List<CommitmentMessage> {
+    /** [requireKnownCategory] false: Personal Edition sets (PersonalMessages) with their own
+     *  categories, which never enter the challenge's category rotation. */
+    fun parseJsonl(jsonl: String, requireKnownCategory: Boolean = true): List<CommitmentMessage> {
         val seenIds = HashSet<String>(5100)
         val result = ArrayList<CommitmentMessage>(5000)
         jsonl.lineSequence().forEach { raw ->
             val line = raw.trim()
             if (line.isEmpty() || !line.startsWith("{")) return@forEach
-            val msg = parseLine(line) ?: return@forEach
+            val msg = parseLine(line, requireKnownCategory) ?: return@forEach
             if (seenIds.add(msg.id)) {
                 result.add(msg)
             }
@@ -131,7 +133,7 @@ object CommitmentMessageLibrary {
         return result
     }
 
-    internal fun parseLine(line: String): CommitmentMessage? {
+    internal fun parseLine(line: String, requireKnownCategory: Boolean = true): CommitmentMessage? {
         val fields = parseFlatJsonObject(line) ?: return null
         val id = fields["id"] as? String ?: return null
         val categoryId = fields["categoryId"] as? String ?: return null
@@ -139,7 +141,7 @@ object CommitmentMessageLibrary {
         val supporting = fields["supportingMessage"] as? String ?: return null
         val toneStr = fields["tone"] as? String ?: return null
         val tone = CommitmentTone.fromString(toneStr) ?: return null
-        if (id.isBlank() || CommitmentCategory.fromId(categoryId) == null ||
+        if (id.isBlank() || (requireKnownCategory && CommitmentCategory.fromId(categoryId) == null) ||
             headline.isBlank() || supporting.isBlank()
         ) {
             return null

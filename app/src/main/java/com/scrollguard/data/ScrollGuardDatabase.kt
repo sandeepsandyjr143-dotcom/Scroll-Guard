@@ -61,6 +61,9 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
                 db.execSQL("DELETE FROM `app_rules` WHERE `source` <> 'PERSONAL'")
                 db.execSQL("DELETE FROM `app_usage_state` WHERE `source` <> 'PERSONAL'")
                 db.execSQL("DELETE FROM `block_events` WHERE `blockMode` = 'PARENTAL_LIMIT'")
+                // One More Minute: penalty stored in the same row as the cooldown it extends.
+                db.execSQL("ALTER TABLE `app_usage_state` ADD COLUMN `penaltyAddedMs` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `app_usage_state` ADD COLUMN `penaltyAttempts` INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("DROP TABLE IF EXISTS `parental_app_restrictions`")
                 db.execSQL("DROP TABLE IF EXISTS `parental_config`")
             }

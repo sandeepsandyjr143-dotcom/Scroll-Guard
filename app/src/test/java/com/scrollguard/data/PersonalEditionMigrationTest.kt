@@ -76,6 +76,10 @@ class PersonalEditionMigrationTest {
         // Parent-managed TikTok limit was NOT turned into a personal rule.
         db.query("SELECT COUNT(*) FROM app_rules WHERE packageName = 'com.tiktok'").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
         db.query("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'parental%'").use { c -> assertFalse(c.moveToFirst()) }
+        // One More Minute columns exist and start at zero for the preserved cooldown.
+        db.query("SELECT penaltyAddedMs, penaltyAttempts FROM app_usage_state").use { c ->
+            assertTrue(c.moveToFirst()); assertEquals(0L, c.getLong(0)); assertEquals(0, c.getInt(1))
+        }
         db.close()
     }
 

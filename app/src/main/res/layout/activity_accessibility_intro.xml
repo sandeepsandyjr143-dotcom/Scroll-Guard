@@ -148,7 +148,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="16dp"
                             android:layout_weight="1"
-                            android:text="@string/intro_why_family"
+                            android:text="@string/intro_why_offline"
                             android:textColor="@color/sg_text_primary"
                             android:textSize="16sp" />
                     </LinearLayout>

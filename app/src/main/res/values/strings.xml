@@ -2,12 +2,9 @@
     <string name="app_name">MinuteMine</string>
     <string name="mm_tagline">EVERY MINUTE BELONGS TO YOU.</string>
     <string name="mm_growth_message">Scale your life, minute by minute.</string>
-    <string name="mm_campaign_message">Less scrolling. More living.</string>
-    <string name="admin_description">This app uses device administrator permissions to prevent unauthorized uninstallation during focus sessions.</string>
-    <string name="accessibility_description">MinuteMine uses accessibility services solely to detect which app is open (its package name) and where its window is on screen, in order to enforce focus sessions, per-app usage timers and cooldowns, and to cover a restricted app with a block screen. It never reads screen content, text, messages or keystrokes and never takes screenshots. If this device is paired with a parent, only the list of installed apps (names and icons), the daily usage time of parent-restricted apps (kept for up to 7 days) and whether protection is on are shared with that parent.</string>
+    <string name="accessibility_description">MinuteMine uses accessibility services solely to detect which app is open (its package name) and where its window is on screen, in order to enforce focus sessions, per-app usage timers and cooldowns, and to cover a restricted app with a block screen. It never reads screen content, text, messages or keystrokes and never takes screenshots. MinuteMine has no internet permission: nothing it observes ever leaves this device.</string>
 
     <!-- Main Dashboard -->
-    <string name="ready">READY</string>
     <string name="select_apps_start">Select apps and start your focus session</string>
     <string name="enjoy_freely">Enjoy freely - Tracking active</string>
     <string name="locked_put_phone_down">Locked - Put your phone down!</string>
@@ -37,7 +34,6 @@
     <string name="cd_increase_break">Increase break time by 1 minute</string>
     <string name="cd_edit_break_minutes">Edit break time directly</string>
 
-    <string name="strict_mode_uninstall">Strict Mode (Uninstall Protection)</string>
     <string name="action_required">Action Required</string>
     <string name="one_more_recommended_step">One More Recommended Step</string>
     <string name="enable_overlay">Enable Overlay</string>
@@ -47,7 +43,6 @@
     <!-- App Picker -->
     <string name="choose_apps">Choose Apps</string>
     <string name="search_apps">Search apps…</string>
-    <string name="apps_label">Apps</string>
     <string name="no_apps_found">No apps found</string>
     <string name="grant_usage_access_snackbar">Grant Usage Access to see daily time spent per app</string>
     <string name="action_grant">GRANT</string>
@@ -62,7 +57,6 @@
     <string name="stay_strong">Your future needs your attention.</string>
 
     <!-- Analytics -->
-    <string name="analytics">Analytics</string>
     <string name="time_saved_weekly">FOCUS LOCK TIME (7 DAYS)</string>
     <string name="total_discipline">Focus lock time</string>
     <string name="cycles_defeated">Cycles Defeated</string>
@@ -74,10 +68,7 @@
 
     <!-- PIN Activity -->
     <string name="admin_access">Confirm to End Session</string>
-    <string name="pin_solve_format">Solve to end your session: %1$d + %2$d</string>
-    <string name="pin_success">Focus Session Ended. ✅</string>
     <string name="pin_failure">Not quite. Take a breath and try again.</string>
-    <string name="pin_cooldown_format">Too many wrong answers — try again in %1$ds</string>
     <string name="commitment_step_format">Step %1$d of %2$d</string>
     <string name="commitment_remaining_focus_format">Focus remaining: %1$s</string>
     <string name="commitment_continue_focusing">Continue Focusing</string>
@@ -88,37 +79,16 @@
     <string name="commitment_keep_my_limit">Keep my limit</string>
     <string name="commitment_confirm_change">Confirm change</string>
     <string name="commitment_choice_cd">Answer %1$d of %2$d: %3$s</string>
-    <string name="commitment_accessible_next">I\'ve Reflected — Continue (%1$d/%2$d)</string>
-    <string name="commitment_expired_naturally">Your restriction has already ended.</string>
     <string name="commitment_verify_rule_title">Confirm Rule Change</string>
     <string name="commitment_retry_cooldown_format">Pause for %1$ds before your next attempt</string>
     <string name="commitment_mode_title">Commitment Verification</string>
     <string name="commitment_mode_arithmetic">5-Step Commitment Challenge (Recommended)</string>
     <string name="commitment_mode_accessible">Accessible Mindful Pause (No Math)</string>
     <string name="commitment_mode_off">Off (No Verification)</string>
-    <string name="commitment_mode_explanation">MinuteMine uses a 5-step psychological pause before ending focus sessions or loosening personal app limits. Choose the mode that works best for you — it is always free and works offline.</string>
-    <string name="cd_pin_cancel">Cancel</string>
-    <string name="cd_pin_delete">Delete last digit</string>
-    <string name="pin_digit_0">0</string>
-    <string name="pin_digit_1">1</string>
-    <string name="pin_digit_2">2</string>
-    <string name="pin_digit_3">3</string>
-    <string name="pin_digit_4">4</string>
-    <string name="pin_digit_5">5</string>
-    <string name="pin_digit_6">6</string>
-    <string name="pin_digit_7">7</string>
-    <string name="pin_digit_8">8</string>
-    <string name="pin_digit_9">9</string>
-    <string name="pin_cancel_symbol">X</string>
-    <string name="pin_delete_symbol">⌫</string>
 
     <!-- Toast Messages -->
     <string name="toast_select_apps">Please select apps to monitor first!</string>
-    <string name="toast_overlay_required">Allow overlay permission first!</string>
     <string name="toast_accessibility_required">Enable Accessibility first!</string>
-    <string name="toast_protection_enabled">MinuteMine: Protection Enabled</string>
-    <string name="toast_protection_disabled">MinuteMine: Protection Disabled</string>
-    <string name="toast_admin_removal_failed">This device won\'t allow removing admin access from within the app. Remove it from Settings ▸ Security ▸ Device Admin Apps.</string>
     <string name="toast_notifications_denied">Without notification permission, you won\'t see the ongoing timer or alerts if blocking stops working.</string>
 
     <!-- Service notifications -->
@@ -133,81 +103,13 @@
     <string name="notif_accessibility_lost_title">MinuteMine can\'t block apps right now</string>
     <string name="notif_accessibility_lost_text">The Accessibility service was turned off or stopped (on Xiaomi phones, \"Clear all\" in Recents can do this). Tap to turn it back on.</string>
 
-    <!-- Parental Control: Block Activity -->
-    <string name="parental_limit_reached">DAILY LIMIT REACHED</string>
-    <string name="parental_time_spent_format">%1$d / %2$d min used</string>
-    <string name="parental_ask_parent">Ask your parent to adjust your daily allowance</string>
 
-    <!-- Parental Control: Role Selection -->
-    <string name="parental_control">Parental Control</string>
-    <string name="parental_control_subtitle">Let a parent set and adjust app time limits on this device from their own phone. Setting this up creates a free account and syncs the app list and time limits (not browsing activity or content) between the two devices.</string>
-    <string name="setup_as_child">Set up as Child</string>
-    <string name="setup_as_child_desc">Let a parent manage your app time limits</string>
-    <string name="setup_as_parent">I\'m a Parent</string>
-    <string name="setup_as_parent_desc">Control your child\'s app usage remotely</string>
 
-    <!-- Parental Control: Child Pairing -->
-    <string name="child_pairing_title">Pair with Parent</string>
-    <string name="child_pairing_code_label">Your Pairing Code</string>
-    <string name="child_waiting_for_parent">Waiting for parent to enter this code…</string>
-    <string name="child_paired_success">Paired successfully.</string>
-    <string name="child_status_paired">Connected to parent</string>
-    <string name="child_status_syncing">Syncing…</string>
 
-    <!-- Parental Control: Parent Auth -->
-    <string name="parent_sign_in">Sign In</string>
-    <string name="parent_create_account">Create Account</string>
-    <string name="email_hint">Email address</string>
-    <string name="password_hint">Password</string>
-    <string name="forgot_password">Forgot password?</string>
-    <string name="password_reset_sent">If an account exists for that email, a password reset link has been sent.</string>
-    <string name="enter_pairing_code">Enter Pairing Code</string>
-    <string name="pair_with_child">Pair with Child</string>
-    <string name="scan_qr_code">Scan QR Code</string>
-    <string name="or_enter_manually">or enter 6-digit code manually</string>
-    <string name="child_qr_hint">Scan with parent phone or enter code below</string>
-    <string name="parent_pairing_heading">Connect to your child\'s device</string>
-    <string name="regenerate_pairing_code">Get a New Code</string>
-    <string name="camera_permission_rationale_title">Camera Access</string>
-    <string name="camera_permission_rationale_body">MinuteMine needs your camera to scan your child\'s pairing QR code. Nothing is recorded or stored — it\'s only used to read the code on screen.</string>
-    <string name="camera_permission_denied">Camera access is needed to scan the QR code. You can still enter the 6-digit code manually below.</string>
 
-    <!-- Parental Control: Parent Dashboard -->
-    <string name="parent_dashboard_title">Parent Dashboard</string>
-    <string name="child_device">Child Device</string>
-    <string name="child_connected">Connected</string>
-    <string name="child_connected_accessibility_disabled">Connected — Accessibility disabled, restrictions may not be enforced ⚠</string>
-    <string name="child_last_seen_format">Last seen: %1$s</string>
-    <string name="child_offline">Offline</string>
-    <string name="child_tamper_device_admin_disabled">⚠ Device Admin was removed on this device</string>
-    <string name="child_tamper_generic">⚠ A protection setting was changed on this device</string>
-    <string name="restrictions_enabled">Restrictions ON</string>
-    <string name="restrictions_disabled">Restrictions OFF</string>
-    <string name="child_status_loading">Loading…</string>
-    <string name="cd_remove_restriction">Remove restriction</string>
     <string name="cd_edit_group">Edit group</string>
     <string name="cd_delete_group">Delete group</string>
-    <string name="cd_pairing_qr_code">Pairing QR code</string>
-    <string name="cd_restrict_app_format">Restrict %1$s</string>
-    <string name="manage_apps">Manage Apps</string>
-    <string name="no_restricted_apps">No apps restricted yet.\nTap \'Manage Apps\' to get started.</string>
-    <string name="remaining_format">%1$d min remaining</string>
-    <string name="allowance_format">%1$d / %2$d min</string>
-    <string name="unpair">Unpair</string>
-    <string name="unpair_confirm">Are you sure you want to unpair this device? The child will no longer be restricted.</string>
-    <string name="delete_my_account">Delete My Account</string>
-    <string name="delete_account_confirm_message">This permanently deletes your parent account and, if paired, your child\'s restriction data. This cannot be undone.</string>
-    <string name="delete_account_reauth_title">Confirm Your Password</string>
-    <string name="delete_account_reauth_message">For your security, please re-enter your password to permanently delete your account.</string>
-    <string name="delete_account_success">Your account has been deleted.</string>
-    <string name="request_unpair">Request to Unpair</string>
-    <string name="request_unpair_confirm">This asks the parent to approve removing restrictions from this device. It won\'t take effect until they approve.</string>
-    <string name="unpair_request_sent">Request sent. Waiting for parent approval.</string>
-    <string name="unpair_request_denied">Parent denied the unpair request.</string>
-    <string name="delete_restriction_confirm">Remove the restriction on %1$s? It will no longer have a time limit.</string>
 
-    <!-- Parental Control: App Picker -->
-    <string name="select_apps_to_restrict">Select apps to restrict</string>
     <string name="set_daily_limit">Set daily limit (minutes)</string>
 
     <!-- App Groups -->
@@ -219,7 +121,6 @@
     <string name="group_cycle_format">%1$dm use / %2$dm lock</string>
     <string name="assigned_apps_count">%1$d apps in group</string>
     <string name="delete_group_confirm">Delete this group? Apps will revert to the standard focus cycle.</string>
-    <string name="assign_apps">Assign Apps</string>
     <string name="assign_apps_to_group_format">Assign Apps: %1$s</string>
     <string name="edit_group">Edit Group</string>
     <string name="error_group_name_required">Please enter a group name</string>
@@ -231,41 +132,15 @@
     <string name="emergency_pass_granted">Emergency pass activated (5 min) ⏳</string>
     <string name="emergency_pass_used_today">Emergency pass already used today. Available again tomorrow.</string>
     <string name="ask_extra_time_btn">Ask for +10 Minutes</string>
-    <string name="request_sent_waiting">Request sent to parent… Waiting for approval ⏳</string>
-    <string name="request_approved">Parent approved +10 minutes! 🎉</string>
-    <string name="request_denied">Parent denied extra time request ❌</string>
-    <string name="error_request_send_failed">Failed to send request</string>
-    <string name="pending_time_requests">Pending Time Requests</string>
-    <string name="approve">Approve</string>
-    <string name="deny">Deny</string>
-    <string name="child_requested_time_format">%1$s requested +%2$d min for %3$s</string>
-    <string name="child_requested_unpair_format">%1$s wants to unpair this device</string>
 
     <!-- Advanced Analytics -->
     <string name="top_blocked_apps">MOST BLOCKED APPS (WEEKLY)</string>
     <string name="discipline_score_label">Consistency</string>
     <string name="times_blocked_format">%1$d blocks</string>
-    <string name="total_blocks_count_format">%1$d total intercepts</string>
     <string name="no_blocks_yet">No blocked apps yet this week. Great job staying focused!</string>
 
     <!-- Errors -->
-    <string name="error_invalid_code">Invalid pairing code</string>
-    <string name="error_code_expired">Pairing code has expired</string>
-    <string name="error_code_used">Pairing code already used</string>
-    <string name="error_auth_failed">Authentication failed</string>
-    <string name="error_generate_code_failed">Failed to generate pairing code</string>
-    <string name="error_family_id_missing">Family ID missing</string>
-    <string name="unpaired_success">Unpaired</string>
-    <string name="error_sync_failed">Sync failed. Will retry automatically.</string>
-    <string name="error_fill_fields">Please fill in all fields</string>
-    <string name="error_password_short">Password must be at least 6 characters</string>
-    <string name="error_no_connection">No internet connection. Check your connection and try again.</string>
-    <string name="error_permission_denied">That action wasn\'t allowed. Try signing out and back in.</string>
     <string name="error_generic_retry">Something went wrong. Please try again.</string>
-    <string name="error_invalid_credentials">Incorrect email or password.</string>
-    <string name="error_account_exists">An account already exists with that email. Try signing in instead.</string>
-    <string name="error_change_not_saved">Change not saved — %1$s</string>
-    <string name="child_needs_repair">Connection lost with this account. Unpair below, then set up as a child again to reconnect.</string>
 
     <!-- Setup Guide -->
     <string name="setup_guide_title">Get MinuteMine Ready</string>
@@ -276,20 +151,13 @@
     <string name="setup_step_accessibility_short">Needed so MinuteMine can detect when you open a restricted app.</string>
     <string name="setup_step_accessibility_short_may_be_restricted">Not available yet — Android may be restricting this. Tap for details.</string>
     <string name="setup_step_accessibility_short_stopped">Protection is NOT active — it was working, but has stopped.</string>
-    <string name="setup_step_accessibility_why">MinuteMine needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, MinuteMine cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: MinuteMine NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: MinuteMine NEVER takes screenshots or captures on-screen activity.\n• On-device decisions: blocking decisions are made on your phone and work offline.\n• Parent pairing: only if this device is paired with a parent, the daily usage time of parent-restricted apps and the list of installed apps are shared with that parent.\n• No crash reports or analytics are sent. It never includes screen content, rules or usage.\n\nTap \"Agree &amp; Open Settings\", find \"MinuteMine Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
-    <string name="setup_step_accessibility_agree">Agree &amp; Open Settings</string>
-    <string name="setup_accessibility_disclosure_title">Accessibility &amp; Privacy Consent</string>
+    <string name="setup_step_accessibility_why">MinuteMine needs Accessibility access to detect when you open a restricted app so it can enforce focus sessions, per-app usage timers, and cooldowns. Without it, MinuteMine cannot detect app launches.\n\n• What this accesses: ONLY the open app\'s package name.\n• Privacy guarantee: MinuteMine NEVER reads screen content, text, messages, or keystrokes.\n• No screenshots: MinuteMine NEVER takes screenshots or captures on-screen activity.\n• On-device decisions: blocking decisions are made on your phone and work offline.\n• Stays on this phone: MinuteMine has no internet permission, no account and no analytics. Nothing is uploaded.\n\nTap \"Agree &amp; Open Settings\", find \"MinuteMine Blocker\" in the list, and turn it on. Then return here to verify protection is active.</string>
 
-    <string name="setup_step_usage_access_title">Usage Access (Optional)</string>
-    <string name="setup_step_usage_access_short">Used only locally to recover usage if MinuteMine was stopped.</string>
-    <string name="setup_step_usage_access_why">Usage Access is used exclusively on your device to recover accumulated usage if the system temporarily stops MinuteMine in the background.\n\nUsage data is processed strictly on-device and is NEVER uploaded or shared with any server.\n\nTap \"Grant Usage Access\" to enable, or skip this step if you prefer.</string>
-    <string name="setup_step_usage_access_action">Grant Usage Access</string>
     <string name="setup_step_accessibility_why_may_be_restricted">Protection is NOT active.\n\nMinuteMine doesn\'t appear as enabled in Accessibility settings. This can happen when an app is installed from outside the Play Store (for example, via ADB or a downloaded APK) — Android calls this Restricted Settings, and it\'s a deliberate security feature, not a bug. MinuteMine cannot and will not try to bypass it.\n\nTap \"Open Settings\" and look for MinuteMine Blocker under Accessibility. If Android reports the setting as restricted, follow whatever instructions Android itself offers there for allowing it — the exact screen and wording vary by device and Android version, so MinuteMine can\'t point to one specific menu. Installing MinuteMine from the Play Store avoids this restriction entirely.\n\nMinuteMine will automatically update this screen once the service is actually running. Until then, protection is NOT active.</string>
     <string name="setup_step_accessibility_why_stopped">Protection is NOT active.\n\nMinuteMine\'s Accessibility service was working before but isn\'t connected right now — this can happen if the system stopped it to save battery, if it crashed, or after a reboot.\n\nTap \"Open Settings\", turn MinuteMine Blocker off and back on, then come back here — MinuteMine will verify it reconnected before showing protection as active again.</string>
     <string name="setup_continue_without_accessibility_warning">Accessibility access isn\'t on yet, so MinuteMine can\'t detect or block restricted apps. Continue anyway?</string>
     <string name="setup_continue_anyway">Continue Anyway</string>
     <string name="setup_step_overlay_title">Display over other apps</string>
-    <string name="setup_step_overlay_why">The lock screen MinuteMine shows has to appear on top of the app you\'re trying to use — this permission is what allows that.\n\nTap \"Open Settings\" and turn the switch on for MinuteMine, then come back here.</string>
     <string name="setup_step_battery_title">Battery (optional)</string>
     <string name="setup_step_battery_why">MinuteMine is designed to work with battery optimization on, and that is the recommended setting. Some phones pause apps in the background; only if your limits stop working while the screen is off, you can let MinuteMine run in the background. This may use a little more battery.\n\nYou can skip this, and you can undo it any time in Settings, Apps, MinuteMine, Battery.</string>
     <string name="setup_step_xiaomi_autostart_title">Xiaomi Autostart</string>
@@ -319,30 +187,18 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="time_limit_info_title">How Free / Lock / Break work</string>
     <string name="time_limit_info_body">Your session runs in a repeating cycle:\n\n• Free — your restricted apps are usable for the number of minutes you set here. This only happens once, right when you tap Start.\n\n• Lock — after Free time runs out, restricted apps are blocked for the Lock duration.\n\n• Break — after each Lock, you get a short Break window (this duration, not Free time) before it locks again. Break repeats with Lock for as long as the session runs.\n\nThis follows real elapsed time even if you never open the app during a Lock or Break window — leaving it alone doesn\'t restart, extend, or skip anything.</string>
     
-    <!-- Family Hub (Multi-Child) -->
-    <string name="your_family">Your Family</string>
-    <string name="pair_another_child">Pair Another Child</string>
-    <string name="sign_out">Sign Out</string>
-    <string name="status_online">Online</string>
-    <string name="status_offline">Offline</string>
 
-    <string name="per_app_restrictions_title">Per-App Restrictions</string>
-    <string name="no_per_app_restrictions">No per-app restrictions configured.\nSelect an app to set cycle or daily limits.</string>
     <string name="protection_active">Protection active</string>
     <string name="protection_degraded">Protection degraded</string>
     <string name="protection_inactive">Protection inactive</string>
 
     <!-- Per-App Timer Settings Dialog -->
     <string name="timer_settings_title">Restriction Rule</string>
-    <string name="rule_type_cycle">Repeating Focus Cycle</string>
     <string name="rule_type_cycle_desc">Repeating Focus Cycle (e.g. 10m use, 2m cooldown)</string>
-    <string name="rule_type_daily">Daily Allowance Quota</string>
     <string name="rule_type_daily_desc">Daily Allowance Quota (cap per calendar day)</string>
     <string name="rule_type_immediate">Always Blocked (Immediate restriction)</string>
     <string name="rule_how_it_works">How this works</string>
-    <string name="rule_cycle_explanation">Your child can use %1$s for %2$s of actual usage. After that, it will be blocked for %3$s. Unused time is saved.</string>
     <string name="rule_cycle_personal_explanation">You can use %1$s for %2$s of actual usage. After that, it will be blocked for %3$s. Unused time is saved.</string>
-    <string name="rule_daily_explanation">Your child can use %1$s for up to %2$s each day. Once reached, it remains blocked until tomorrow.</string>
     <string name="rule_daily_personal_explanation">You can use %1$s for up to %2$s each day. Once reached, it remains blocked until tomorrow.</string>
     <string name="rule_immediate_explanation">%1$s is blocked immediately until this rule is updated or removed.</string>
     <string name="allowed_usage_minutes">Allowed Usage (minutes)</string>
@@ -350,9 +206,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="save_rule">Save Rule</string>
 
     <!-- ── Core engine strings (owned by Core; prefix core_) ───────────────── -->
-    <string name="core_block_parent_immediate">Your parent has paused this app for now.</string>
-    <string name="core_block_parent_schedule">This app is off during the schedule your parent set.</string>
-    <string name="core_block_parent_cycle">Break time. Your parent set a cooldown after each session.</string>
     <string name="core_block_personal_schedule">You scheduled this app to be off right now.</string>
     <string name="core_block_personal_daily">You\'ve reached today\'s limit for this app.</string>
     <string name="core_block_personal_cycle">Cooldown. You\'ve used this app\'s time for now.</string>
@@ -361,15 +214,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_enter_minutes_title">Enter minutes</string>
     <string name="core_minutes_range_hint">%1$d–%2$d</string>
     <string name="core_minutes_range_error">Enter a whole number from %1$d to %2$d.</string>
-    <string name="core_picker_no_changes">No changes</string>
-    <string name="core_picker_save_changes">Save (%1$d selected)</string>
-    <string name="core_picker_selected_count">%1$d selected</string>
-    <string name="core_picker_discard_title">Discard changes?</string>
-    <string name="core_picker_discard_body">Your app selection has not been saved.</string>
-    <string name="core_picker_discard">Discard</string>
-    <string name="core_picker_keep_editing">Keep editing</string>
-    <string name="core_picker_load_failed">Could not load the current rules. Check the connection and try again.</string>
-    <string name="core_picker_save_failed">Some changes were not saved. Check the connection and try again.</string>
     <string name="core_protection_initializing">Starting protection… your previous restrictions stay in force meanwhile.</string>
     <string name="core_protection_ready_nothing">Ready: nothing restricted yet</string>
     <string name="core_protection_ready_nothing_hint">Add apps to a focus session or set an app rule to start protecting your time.</string>
@@ -378,46 +222,23 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_protection_recovery">Your app rules could not be loaded. Restrictions that were active stay in force; reopen the app to retry.</string>
     <string name="core_no_data_dash">—</string>
     <string name="core_service_label">MinuteMine Blocker</string>
-    <string name="core_admin_label">MinuteMine Strict Mode</string>
     <string name="core_cover_unlocks_in">Unlocks in %1$s</string>
     <string name="core_pane_go_home">Go home</string>
     <!-- DEC04 core: End Session confirmation, commitment challenge, policy-source notices -->
     <string name="core_end_session_title">End this focus session?</string>
-    <string name="core_end_session_body">%1$s left in the current phase. Your individual app rules and any parent-set limits stay as they are.</string>
+    <string name="core_end_session_body">%1$s left in the current phase. Your individual app rules and Sleep Mode stay as they are.</string>
     <string name="core_end_session_confirm">End session</string>
     <string name="core_continue_focusing">Continue focusing</string>
     <string name="core_end_session_done">Focus session ended</string>
     <string name="core_end_session_failed">Could not end the session: %1$s</string>
     <string name="core_session_not_running">No focus session is running</string>
-    <string name="core_remove_from_session_title">Remove %1$s from the running session?</string>
-    <string name="core_remove_from_session_body">It is blocked by your focus session right now. Removing it lets you open it immediately.</string>
-    <string name="core_remove_from_session_confirm">Remove</string>
     <string name="core_rule_loosen_title">Loosen an active restriction?</string>
     <string name="core_rule_loosen_body">%1$s is blocked by this rule right now. Saving will lift or shorten that block.</string>
     <string name="core_rule_loosen_confirm">Save anyway</string>
     <string name="core_rule_off_still_focus">Rule turned off. %1$s stays blocked by your focus session until it ends.</string>
-    <string name="core_rule_off_still_parent">Rule turned off. %1$s is still limited by a parent-set rule.</string>
     <string name="core_challenge_header">Keep your commitment?</string>
-    <string name="core_challenge_progress">Question %1$d of %2$d</string>
-    <string name="core_challenge_task">Solve: %1$s</string>
-    <string name="core_challenge_incorrect">Not quite. Here is a new one.</string>
-    <string name="core_challenge_retry_in">Try again in %1$ds</string>
     <string name="core_challenge_expired">The restriction already ended. Nothing to verify.</string>
-    <string name="core_challenge_completed">Commitment check complete</string>
     <!-- Commitment challenge screen and mode (integrated from feature/mm-ui UI work) -->
-    <string name="commitment_accessible_wait">Take a moment to read (%1$ds)</string>
-    <string name="commitment_accessible_cd">Continue after reading this message</string>
-    <string name="commitment_mode_refused">Verification can\'t be turned off while a focus session or one of your own limits is active.</string>
-    <string name="uninstall_status_unsupported">Not supported on this device.</string>
-    <string name="uninstall_status_disabled">Off — not used in Personal Mode. You can always uninstall MinuteMine.</string>
-    <string name="uninstall_status_auth_required">Authorization required — your parent manages this device. Android will ask you to confirm.</string>
-    <string name="uninstall_status_enabled">On — Android asks to turn this off before MinuteMine can be uninstalled.</string>
-    <string name="uninstall_status_enabled_owner">On — uninstalling is blocked on this managed device.</string>
-    <string name="uninstall_status_failed">Couldn\'t turn on. Try again with your parent.</string>
-    <string name="uninstall_status_recovery">Turned off outside MinuteMine. Ask your parent to turn it back on.</string>
-    <string name="uninstall_action_enable">Turn on with Android</string>
-    <string name="uninstall_info_body">On a device your parent manages, MinuteMine can ask Android for Device Admin. Android then requires turning it off before MinuteMine can be uninstalled. It is never hidden: Android Settings and factory reset always remain available, and Personal Mode never uses it.</string>
-    <string name="uninstall_refused_child">Your parent manages this protection. Ask them to remove this device from the family to turn it off.</string>
     <string name="task_fullscreen_title">Full-screen reminders</string>
     <string name="task_fullscreen_body">To show this reminder over the lock screen, Android needs your permission for full-screen notifications. If you don\'t allow it, you\'ll still get a heads-up notification.</string>
     <string name="task_fullscreen_keep">Use notifications</string>
@@ -434,57 +255,27 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
 
     <!-- Integration wiring (MainActivity per-app rules / health) -->
-    <string name="ui_pick_app_for_rule">Choose an app</string>
-    <string name="ui_pick_app_subtitle">Most-used apps first. Tap one to set a usage cycle or a daily limit.</string>
-    <string name="ui_pick_app_search_hint">Search apps</string>
-    <string name="ui_pick_app_has_rule">Rule set</string>
-    <string name="ui_pick_app_empty">No apps match your search.</string>
-    <string name="ui_privacy_card_title">Privacy &amp; your data</string>
     <string name="ui_privacy_card_body">Your own limits and history stay on this phone. No ads, no tracking. Tap to see exactly what is and isn\'t shared.</string>
-    <string name="ui_privacy_dialog_title">What MinuteMine does with your data</string>
-    <string name="ui_privacy_dialog_body">On this phone only\n• Your own app rules, timers, usage history and block log are stored only on this device and are never uploaded.\n• Accessibility is used only to see which app is open (its package name). MinuteMine never reads screen content, text, messages or keystrokes, and never takes screenshots.\n• Usage Access is used only to measure time spent in apps and to show it to you.\n\nOnly if this phone is paired with a parent\n• The list of installed apps (names and small icons), the daily time used in parent-restricted apps (up to the last 7 days), and whether protection is switched on are shared with that parent through Google Firebase.\n\nAlways\n• No crash reports, analytics or telemetry are sent.\n• No ads, no advertising ID, no selling or sharing of data.\n\nYou can unpair, or delete a parent account, at any time from Parental Control.</string>
     <string name="ui_privacy_read_full">Read full policy</string>
     <string name="ui_privacy_no_browser">No browser found to open the policy.</string>
     <string name="ui_privacy_policy_url" translatable="false">https://scrollguard-aba84.web.app/privacy-policy.html</string>
     <string name="ui_per_app_rules_header">Per-app rules</string>
-    <string name="ui_add_app">Add app</string>
     <string name="ui_no_app_rules">Choose apps to set your first limit.</string>
-    <string name="ui_close">Close</string>
     <string name="ui_version_format">MinuteMine %1$s</string>
     <string name="ui_rule_saved">Rule saved</string>
-    <string name="ui_rule_set_by_parent">This app is managed by your parent.</string>
     <string name="ui_health_missing_accessibility">Accessibility service is not running.</string>
-    <string name="ui_health_missing_overlay">\"Display over other apps\" is off.</string>
-    <string name="ui_health_missing_battery">Battery optimization may stop MinuteMine in the background.</string>
-    <string name="ui_configure_rules">Configure rules</string>
 
     <!-- Google Sign-In & Auth Diagnostics -->
-    <string name="continue_with_google">Continue with Google</string>
-    <string name="or_divider">OR</string>
-    <string name="error_google_sign_in_failed">Google sign-in failed. Please check your Google account and try again.</string>
-    <string name="error_invalid_email">Please enter a valid email address.</string>
-    <string name="error_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
-    <string name="error_firebase_not_configured">Firebase is not configured for this build (missing valid google-services.json).</string>
-    <string name="error_google_not_configured">Google sign-in is not available in this version of the app. Please use email and password instead.</string>
-    <string name="error_recent_login_required">For your security, please sign in again and retry.</string>
-    <string name="error_enter_email_for_reset">Enter your email address above, then tap \"Forgot password\" again.</string>
-    <string name="sign_out_confirm">Sign out of your parent account on this device? Your children stay paired and their rules keep working.</string>
-    <string name="signed_out">Signed out</string>
-    <string name="error_auth_provider_disabled">This sign-in method is disabled in Firebase Authentication.</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_apps">Apps</string>
     <string name="nav_insights">Insights</string>
-    <string name="nav_family">Family</string>
     <string name="settings_title">Settings</string>
 
     <!-- First Launch / Simplified Onboarding -->
-    <string name="welcome_subtitle">Take back your focus with calm app timers and intentional breaks.</string>
     <string name="get_started">Get started</string>
     <string name="privacy_policy_link">Privacy Policy</string>
-    <string name="onboarding_youre_ready">You\'re ready.</string>
-    <string name="onboarding_your_time_rules">Your time. Your rules.</string>
 
     <!-- Home Dashboard -->
     <string name="protection_setup_required">Setup required</string>
@@ -498,9 +289,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <!-- Fullscreen & Floating Blocker -->
     <string name="app_paused_title_format">%1$s paused</string>
     <string name="time_for_a_break">Time for a break</string>
-    <string name="daily_limit_reached_title">Daily limit reached</string>
-    <string name="daily_limit_resets_tomorrow">Resets tomorrow at midnight</string>
-    <string name="parental_pause_reason">Paused by parent rule</string>
     <string name="go_home">Go home</string>
     <string name="cd_blocked_app_icon">Blocked application icon</string>
 
@@ -521,12 +309,8 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="settings_clear_local_confirm">Remove all local usage history, app rules, and session state from this device? This cannot be undone.</string>
     <string name="settings_local_data_cleared">Local data cleared</string>
     <string name="settings_section_about">Help &amp; About</string>
-    <string name="settings_help">Help &amp; troubleshooting</string>
-    <string name="settings_terms">Terms of Service</string>
     <string name="settings_about">About MinuteMine</string>
     <!-- Extracted from layouts / code (translation-ready) -->
-    <string name="mm_child_edit_name">Edit Name</string>
-    <string name="mm_child_select">Select</string>
     <string name="mm_phase_break">Break</string>
     <string name="mm_phase_free">Free time</string>
     <string name="mm_phase_locked">Paused</string>
@@ -534,50 +318,22 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="mm_welcome_1_choose_your_distractions">1. Choose your distractions</string>
     <string name="mm_welcome_2_personal_usage_stays_on_this_phone">2. Personal usage stays on this phone</string>
     <string name="mm_welcome_3_you_control_every_permission">3. You control every permission</string>
-    <string name="mm_welcome_choose_your_experience">Choose your experience</string>
     <string name="mm_welcome_continue">Continue</string>
     <string name="mm_welcome_explore_the_app">Explore the app</string>
-    <string name="mm_welcome_family_control">Family Control</string>
-    <string name="mm_welcome_help_your_child_develop_healthy_digital_">Help your child develop healthy digital habits.</string>
     <string name="mm_welcome_how_minutemine_works">How MinuteMine works:</string>
-    <string name="mm_welcome_manage_your_own_screen_time_and_build_be">Manage your own screen time and build better focus habits.</string>
     <string name="mm_welcome_no_account_is_needed_for_personal_use_no">No account is needed for personal use. No ads or ad tracking.</string>
-    <string name="mm_welcome_personal_focus">Personal Focus</string>
     <string name="mm_welcome_set_repeating_cycles_daily_limits_or_qui">Set repeating cycles, daily limits, or quiet focus sessions.</string>
-    <string name="mm_welcome_take_control_of_your_screen_time_build_b">Your phone was supposed to make life easier. Let\'s make sure it doesn\'t take over the time that matters.</string>
     <string name="mm_welcome_we_explain_why_access_is_needed_before_o">We explain why access is needed before opening Android Settings, and you can turn it off anytime.</string>
-    <string name="mm_welcome_you_can_always_switch_or_set_up_family_l">You can always switch or set up Family later.</string>
     <string name="mm_welcome_your_time_your_data_your_control">Your time. Your data. Your control.</string>
 
-    <!-- Offline Family & Protection Contracts (A-F) -->
-    <string name="nearby_request_sent">Request sent — your parent will see it next time your phones connect</string>
-    <string name="settings_section_family">Family</string>
-    <string name="settings_connection_method">Connection method</string>
-    <string name="connection_automatic">Automatic (recommended)</string>
-    <string name="connection_wifi_hotspot">Wi-Fi / hotspot</string>
-    <string name="connection_bluetooth">Bluetooth</string>
-    <string name="bluetooth_permission_rationale">Used only to talk to your family\'s other phone. MinuteMine does not scan for or track other devices.</string>
-    <string name="settings_uninstall_protection">Uninstall protection</string>
-    <string name="protection_level_none">MinuteMine can be uninstalled like any app.</string>
-    <string name="protection_level_admin">Strict Mode makes uninstalling take an extra step in Settings. Anyone with the phone can still turn it off.</string>
-    <string name="protection_level_device_owner">This phone is set up as a managed family device. Uninstalling is blocked until a parent releases it, or the phone is factory reset.</string>
-    <string name="release_device_owner">Release</string>
-    <string name="device_owner_released">Managed device protection released</string>
     <string name="settings_personalization_title">Personalization &amp; goals</string>
     <string name="settings_personalization_body">Update or clear your local routine and focus goals</string>
-    <string name="settings_family_title">Family &amp; parental control</string>
-    <string name="settings_family_body">Pair, manage or unpair a parent or child device</string>
     <string name="picker_continue_none">Select apps to continue</string>
     <plurals name="picker_continue_count">
         <item quantity="one">Continue with %d app</item>
         <item quantity="other">Continue with %d apps</item>
     </plurals>
     <string name="picker_continue_save">Save changes</string>
-    <plurals name="picker_limits_title">
-        <item quantity="one">Limit for %d new app</item>
-        <item quantity="other">Limits for %d new apps</item>
-    </plurals>
-    <string name="picker_limits_body">Each app gets its own allowance and cooldown. You can change any app later from Apps.</string>
     <string name="picker_limits_allowed">Allowed use (minutes of actual use)</string>
     <string name="picker_limits_cooldown">Break (minutes)</string>
     <string name="picker_saved_summary">Saved: %1$d added, %2$d removed</string>
@@ -591,8 +347,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
     </plurals>
-    <string name="nearby_remote_fallback_unavailable">Internet fallback for nearby families is not available yet. Use Remote Family for syncing over the internet.</string>
-    <string name="nearby_unreachable_no_remote">Child phone not reached. Nothing was sent over the internet. Changes will sync when you are on the same Wi-Fi or within Bluetooth range.</string>
     <string name="home_today_header">Today</string>
     <string name="home_screen_time_label">Screen time (Android usage data)</string>
     <string name="home_screen_time_unavailable">—</string>
@@ -602,20 +356,11 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="home_tasks_title">Upcoming tasks</string>
     <string name="home_tasks_none">No upcoming tasks. Plan one now.</string>
     <string name="home_tasks_next">Next: %1$s · %2$s</string>
-    <string name="home_family_title">Family</string>
-    <string name="home_family_not_set_up">Not set up. Pair a parent or child device.</string>
-    <string name="home_family_child_nearby">A parent manages limits here (Nearby, no cloud).</string>
-    <string name="home_family_child_remote">A parent manages limits here (Remote).</string>
-    <string name="home_family_parent_remote">Managing a child device (Remote).</string>
     <string name="home_limits_saved_inactive">Your limits are saved. Blocking isn\'t active yet.</string>
     <string name="home_protection_interrupted">Protection interrupted. Check settings.</string>
     <plurals name="home_rules_count_label">
         <item quantity="one">app limit</item>
         <item quantity="other">app limits</item>
-    </plurals>
-    <plurals name="home_family_parent_nearby">
-        <item quantity="one">Managing %1$d child device (Nearby).</item>
-        <item quantity="other">Managing %1$d child devices (Nearby).</item>
     </plurals>
     <plurals name="home_tasks_open_count">
         <item quantity="one">%1$d open task</item>
@@ -653,7 +398,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="intro_why_title">Why Accessibility?</string>
     <string name="intro_why_body">MinuteMine uses the Accessibility service to see which app is open and where its windows are, so it can show a block screen when a limit you chose is reached. It reads only the app\'s name and window position.</string>
     <string name="intro_why_personal"><b>Personal Mode:</b> your rules and time used in chosen apps are stored only on this phone.</string>
-    <string name="intro_why_family"><b>Family Mode:</b> time used in parent-restricted apps, and whether protection is on, is shared with your paired parent.</string>
+    <string name="intro_why_offline"><b>Stays on this phone:</b> MinuteMine has no internet permission, no account and no analytics. Your rules, usage and Sleep history never leave this device.</string>
     <string name="intro_why_not_collected">MinuteMine does not read screen text, messages, passwords or what you type, and takes no screenshots. You can turn it off any time in Settings &gt; Accessibility &gt; MinuteMine Blocker. If you choose Not now, limits are saved but not enforced. Android will show its own warning next; read it and decide for yourself. If you are a child, ask a parent or trusted adult to help.</string>
     <string name="intro_open_accessibility">Agree and open settings</string>
     <string name="intro_not_now">Not now</string>
@@ -683,8 +428,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="onboarding_annual_example_note">You chose not to estimate your daily use. As an example, 1 hour a day adds up to about 15.2 full days a year. That is time spent, not all time wasted.</string>
     <string name="welcome_make_time_yours">Make time yours.</string>
     <string name="welcome_local_first">Personal Mode works offline. Your usage stays on this device.</string>
-    <string name="protection_family_only">Available when a parent manages this device</string>
-    <string name="protection_family_only_body">Uninstall protection is device-wide and is only offered when an authorized parent manages this device through Family. On a personal device you can always uninstall MinuteMine normally.</string>
     <string name="insights_limited_apps">YOUR LIMITED APPS</string>
     <string name="insights_columns">Today · 7 days · 30 days</string>
     <string name="insights_no_rules">Choose apps to set your first limit. Their real usage will appear here.</string>
@@ -692,16 +435,4 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="insights_loading">Loading usage…</string>
     <string name="insights_app_row_cd">%1$s: today %2$s, last 7 days %3$s, last 30 days %4$s</string>
     <string name="insights_source_note">From Android\'s usage data on this phone. Totals cover only the days Android has recorded.</string>
-    <string name="nearby_child_connected_title">Connected to parent</string>
-    <string name="nearby_child_no_rules_yet">Paired. No restrictions have been received from your parent yet.</string>
-    <string name="nearby_child_last_synced">Last synced %1$s. Existing restrictions remain applied on this device.</string>
-    <string name="nearby_child_applied_never_synced">Existing restrictions remain applied on this device.</string>
-    <!-- DEC22 P0 family: truthful parent dashboard -->
-    <string name="parent_app_paused">Blocked now by you. Use + to give daily time.</string>
-    <string name="parent_app_no_cap">No daily limit (other rules may apply)</string>
-    <string name="parent_app_remaining_format">%1$dm remaining (%2$dm today)</string>
-    <string name="child_policy_pending">Latest change not yet applied on the child\'s phone</string>
-    <string name="family_notice_channel">Family management notice</string>
-    <string name="family_notice_title">This phone is managed by MinuteMine Family</string>
-    <string name="family_notice_text">Your parent or guardian can set limits for chosen apps and see how long those apps were used. MinuteMine does not read messages, passwords or screen content.</string>
 </resources>

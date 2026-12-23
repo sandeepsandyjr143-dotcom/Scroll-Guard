@@ -178,13 +178,44 @@ object EnforcementCoordinator {
         SleepModeController.credit(interval.packageName, interval.durationMs)
         if (interval.packageName !in engine.packagesWithRules()) return
         val transitions = engine.recordUsage(interval.packageName, interval.durationMs)
+        transitions.filterIsInstance<com.scrollguard.engine.CycleTransition.CooldownStarted>().forEach {
+            com.scrollguard.omm.OneMoreMinute.onCooldownStarted(appContext, it.packageName,
+                engine.personalCycleIndex(it.packageName) ?: 0)
+        }
         if (transitions.isNotEmpty()) persist(force = true)
+    }
+
+    /**
+     * A GENUINE reopening attempt of [packageName] (ReopenDetector; never raw events). Applies
+     * One More Minute to a running personal cooldown, or counts a Sleep reopening attempt.
+     * Main thread; the penalty is persisted (same row as the cooldown) before this returns.
+     */
+    fun onGenuineAttempt(packageName: String): com.scrollguard.engine.PenaltyResult {
+        if (!initialized || !hydrated) return com.scrollguard.engine.PenaltyResult.NotApplicable
+        val decision = decide(packageName) as? PolicyDecision.Blocked
+            ?: return com.scrollguard.engine.PenaltyResult.NotApplicable
+        return when (decision.reason) {
+            com.scrollguard.engine.BlockReason.SLEEP_MODE -> {
+                SleepModeController.recordAttempt()
+                com.scrollguard.engine.PenaltyResult.NotApplicable
+            }
+            com.scrollguard.engine.BlockReason.PERSONAL_CYCLE_COOLDOWN -> {
+                if (!com.scrollguard.omm.OneMoreMinute.isActive(appContext, packageName, engine.personalCycleIndex(packageName)))
+                    return com.scrollguard.engine.PenaltyResult.NotApplicable
+                val r = engine.applyReopenPenalty(packageName, com.scrollguard.omm.OneMoreMinute.DEFAULT_CONFIG)
+                if (r != com.scrollguard.engine.PenaltyResult.NotApplicable) { persist(force = true); publishStatuses() }
+                r
+            }
+            // Not applied to schedules, daily limits, focus sessions or morning protection (§12).
+            else -> com.scrollguard.engine.PenaltyResult.NotApplicable
+        }
     }
 
     /** Main thread, ~1 s. Replenishes cooldowns, persists, publishes UI state. */
     fun tick() {
         if (!initialized || !hydrated) return
         SleepModeController.refresh()
+        com.scrollguard.notify.InformationalNotifier.maybePost(appContext) // self rate-limited (5 min)
         val transitions = engine.tick()
         persist(force = transitions.isNotEmpty())
         publishStatuses()

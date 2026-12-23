@@ -66,6 +66,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateHomeSleepCard() {
+        val cfg = com.scrollguard.ui.sleep.SleepPreferencesStore.load(this)
+        val activeNow = com.scrollguard.ui.sleep.SleepPreferencesStore.isWithinScheduleWindow(cfg)
+        val wakeStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.effectiveUnblockMinutes())
+        val bedStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.bedtimeMinutes)
+        val durStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatDuration(cfg.durationMinutes())
+        when {
+            !cfg.enabled -> {
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_create_schedule)
+            }
+            activeNow -> {
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_active_format, wakeStr, cfg.freeTimeAllowanceMin)
+            }
+            else -> {
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_scheduled_format, bedStr, durStr)
+            }
+        }
+    }
+
     private lateinit var binding: ActivityMainBinding
 
 
@@ -319,6 +341,10 @@ class MainActivity : AppCompatActivity() {
                     binding.layoutAppsTab.visibility = View.VISIBLE
                     true
                 }
+                R.id.nav_sleep -> {
+                    TransitionUtil.startWithFade(this, Intent(this, com.scrollguard.ui.sleep.SleepModeActivity::class.java))
+                    false
+                }
                 R.id.nav_insights -> {
                     TransitionUtil.startWithFade(this, Intent(this, UsageStatsActivity::class.java))
                     false
@@ -329,6 +355,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 else -> false
             }
+        }
+
+        binding.cardHomeSleep.setOnClickListener {
+            TransitionUtil.startWithFade(this, Intent(this, com.scrollguard.ui.sleep.SleepModeActivity::class.java))
         }
 
         binding.cardHealthPill.setOnClickListener {
@@ -424,6 +454,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateHomeSleepCard()
         AppRulesRepository.refreshHealth(this)
         TimerState.load(applicationContext)
         // A challenge that completed just before a process death still ends the session / removes
@@ -586,8 +617,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Asked automatically at most once, ever (shared flag with SetupGuideActivity). After a
+            // denial MinuteMine never prompts again on its own; the Setup guide row lets the user
+            // choose to, and then opens system settings when Android no longer shows its prompt.
+            val setup = getSharedPreferences("sg_setup", MODE_PRIVATE)
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+                != PackageManager.PERMISSION_GRANTED && !setup.getBoolean("requested_notif_permission", false)) {
+                setup.edit().putBoolean("requested_notif_permission", true).apply()
                 ActivityCompat.requestPermissions(
                     this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIF_PERMISSION_REQUEST_CODE
                 )

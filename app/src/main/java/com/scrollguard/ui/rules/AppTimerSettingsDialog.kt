@@ -124,6 +124,27 @@ class AppTimerSettingsDialog(
         binding.btnDialogSave.setOnClickListener {
             handleSave()
         }
+
+        // One More Minute progressive penalty toggle (UI contract ready for backend engine)
+        val ommPrefs = context.getSharedPreferences("minutemine_one_more_minute_prefs", Context.MODE_PRIVATE)
+        if (mode == Mode.PERSONAL) {
+            val ommOn = ommPrefs.getBoolean("enabled_$packageName", false)
+            binding.swOneMoreMinute.isChecked = ommOn
+            binding.cbOmmVibration.isChecked = ommPrefs.getBoolean("vib_$packageName", true)
+            binding.layoutOneMoreMinuteDetails.visibility = if (ommOn) View.VISIBLE else View.GONE
+            binding.swOneMoreMinute.setOnCheckedChangeListener { v, checked ->
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                binding.layoutOneMoreMinuteDetails.visibility = if (checked) View.VISIBLE else View.GONE
+                ommPrefs.edit().putBoolean("enabled_$packageName", checked).apply()
+            }
+            binding.cbOmmVibration.setOnCheckedChangeListener { _, checked ->
+                ommPrefs.edit().putBoolean("vib_$packageName", checked).apply()
+            }
+        } else {
+            binding.dividerOneMoreMinute.visibility = View.GONE
+            binding.rowOneMoreMinuteHeader.visibility = View.GONE
+            binding.layoutOneMoreMinuteDetails.visibility = View.GONE
+        }
     }
 
     private fun updateSteppersDisplay() {

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom Navigation -->
+    <string name="nav_sleep">Sleep</string>
+    <string name="nav_tasks">Tasks</string>
+
+    <!-- Sleep Mode Main Screen -->
+    <string name="sleep_mode_title">Sleep Mode</string>
+    <string name="sleep_mode_toggle_cd">Enable or disable Sleep Mode</string>
+    <string name="sleep_help_cd">About Sleep Mode</string>
+    <string name="sleep_art_night_cd">Nighttime mountain landscape with glowing cabin</string>
+    <string name="sleep_art_sunrise_cd">Sunrise over mountain landscape with cabin</string>
+    <string name="sleep_schedule_title">Schedule</string>
+    <string name="sleep_bedtime_label">Bedtime</string>
+    <string name="sleep_wakeup_label">Wake up</string>
+    <string name="sleep_choose_bedtime">Choose your bedtime</string>
+    <string name="sleep_choose_wakeup">Choose your wake-up time</string>
+    <string name="sleep_duration_preview_format">Your sleep schedule will last %1$s.</string>
+    <string name="sleep_overnight_summary_format">Tonight %1$s → Tomorrow %2$s · %3$s</string>
+    <string name="sleep_same_day_summary_format">%1$s → %2$s · %3$s</string>
+    <string name="sleep_free_time_title">Free time</string>
+    <string name="sleep_free_time_subtitle">Shared across blocked apps.</string>
+    <string name="sleep_free_time_info_cd">How free time works</string>
+    <string name="sleep_free_time_how_title">How free time works</string>
+    <string name="sleep_free_time_how_body">Your %1$d minutes are yours to use throughout the night. Use 2 minutes now and keep the remaining %2$d for later.</string>
+    <string name="sleep_free_time_entry_hint">Enter between 0 and %1$d free minutes.</string>
+    <string name="sleep_always_allowed">Always allowed</string>
+    <string name="sleep_always_allowed_default">Calls, SMS and alarms</string>
+    <string name="sleep_always_allowed_plus_format">Calls, SMS, alarms + %1$d more</string>
+    <string name="sleep_essential_apps_header">ESSENTIAL APPLICATIONS</string>
+    <string name="sleep_essential_apps_body">• Phone and emergency calls\n• Messages (SMS)\n• Clock and alarms</string>
+    <string name="sleep_additional_apps_header">ADDITIONAL ALLOWED APPS</string>
+    <string name="sleep_search_apps_hint">Search installed apps…</string>
+    <string name="sleep_bedtime_reminder">Bedtime reminder</string>
+    <string name="sleep_bedtime_reminder_subtitle">Get a gentle reminder before Sleep Mode starts.</string>
+    <string name="sleep_reminder_off_preview">Bedtime reminders are turned off.</string>
+    <string name="sleep_reminder_on_preview">Your night begins in %1$d minutes. Finish what matters and leave the rest for tomorrow.</string>
+    <string name="sleep_morning_protection">Morning protection</string>
+    <string name="sleep_morning_protection_subtitle">Give yourself a few quiet minutes before opening distracting apps in the morning.</string>
+    <string name="sleep_morning_off_preview">Selected apps become available right at %1$s.</string>
+    <string name="sleep_morning_on_preview">Selected apps will become available at %1$s.</string>
+    <string name="sleep_off">Off</string>
+    <string name="sleep_min_format">%1$d min</string>
+    <string name="sleep_min_before_format">%1$d min before</string>
+    <string name="sleep_confirm">Confirm</string>
+    <string name="sleep_got_it">Got it</string>
+    <string name="sleep_save_schedule">Save schedule</string>
+    <string name="sleep_saved_ready">Your sleep schedule is ready for tonight.</string>
+    <string name="sleep_saved_disabled">Sleep Mode schedule saved (currently off).</string>
+    <string name="sleep_save_failed">Could not save your schedule. Please try again.</string>
+    <string name="sleep_invalid_schedule">Choose at least one day and a schedule longer than 30 minutes.</string>
+    <string name="sleep_active_until_format">Active until %1$s</string>
+    <string name="sleep_view_morning_report">View morning report</string>
+    <string name="sleep_guide_row_title">How Sleep Mode works</string>
+    <string name="sleep_guide_row_subtitle">Replay the short Sleep Mode walkthrough</string>
+
+    <!-- Sleep Blocker & Exhausted Screen -->
+    <string name="sleep_blocker_headline">Time to rest</string>
+    <string name="sleep_ends_at_format">Sleep Mode ends at %1$s</string>
+    <string name="sleep_blocker_free_left">Free time left</string>
+    <string name="sleep_blocker_free_caption">Use a little now. Keep the rest for later.</string>
+    <string name="sleep_back_to_sleep">Back to sleep</string>
+    <string name="sleep_use_free_time">Use free time</string>
+    <string name="sleep_essentials_footer">Calls, SMS and alarms stay available.</string>
+    <string name="sleep_exhausted_headline">That\'s enough for tonight.</string>
+    <string name="sleep_exhausted_subtitle">You\'ve used your free time.\nEverything else can wait until morning.</string>
+    <string name="sleep_exhausted_available_label">Remaining sleep protection</string>
+    <string name="sleep_exhausted_wake_format">Available again at %1$s.</string>
+
+    <!-- Good Morning Report -->
+    <string name="sleep_good_morning">Good morning</string>
+    <string name="sleep_last_night">Last night</string>
+    <string name="sleep_report_used">used</string>
+    <string name="sleep_report_allowance">Allowance</string>
+    <string name="sleep_report_unused">Unused</string>
+    <string name="sleep_report_recorded_format">You used %1$d of your %2$d free minutes.</string>
+    <string name="sleep_report_partial_format">Partial data recorded: %1$d of %2$d free minutes used.</string>
+    <string name="sleep_report_early_exit_format">Session ended early: %1$d of %2$d free minutes used.</string>
+    <string name="sleep_report_zero_allowance">Free time was set to 0 minutes for this schedule.</string>
+    <string name="sleep_report_allowance_zero_label">free time set</string>
+    <string name="sleep_report_disabled">Sleep Mode is currently turned off. Turn it on to track your nightly schedule.</string>
+    <string name="sleep_report_awaiting">no session yet</string>
+    <string name="sleep_report_no_data">Your morning summary will appear here once a Sleep Mode session has recorded data.</string>
+    <string name="sleep_tonight">Tonight</string>
+    <string name="sleep_done">Done</string>
+
+    <!-- Sleep Onboarding -->
+    <string name="sleep_skip">Skip</string>
+    <string name="sleep_next">Next</string>
+    <string name="sleep_maybe_later">Maybe later</string>
+    <string name="sleep_onb_setup_cta">Set up Sleep Mode</string>
+    <string name="sleep_onb_1_title">Give your night back.</string>
+    <string name="sleep_onb_1_body">Choose when distracting apps should pause so you can wind down.</string>
+    <string name="sleep_onb_2_title">Keep a little time for yourself.</string>
+    <string name="sleep_onb_2_body">Use your free minutes whenever you need them. The remaining balance stays available throughout the night.</string>
+    <string name="sleep_onb_3_title">Stay connected to what matters.</string>
+    <string name="sleep_onb_3_body">Calls, messages, alarms and your essential apps remain available.</string>
+
+    <!-- Home Sleep Summary -->
+    <string name="sleep_home_create_schedule">Create your sleep schedule.</string>
+    <string name="sleep_home_scheduled_format">Starts at %1$s · %2$s schedule</string>
+    <string name="sleep_home_active_format">Active until %1$s · %2$d min free time</string>
+
+    <!-- One More Minute Progressive Penalty -->
+    <string name="one_more_minute_title">One More Minute</string>
+    <string name="one_more_minute_subtitle">Repeatedly opening this blocked app adds extra time to its cooldown.</string>
+    <string name="one_more_minute_defaults">Default: +1 min per repeat · First attempt warns · Max +15 min</string>
+    <string name="one_more_minute_example">Try again during a 5-minute block and another minute may be added.</string>
+    <string name="one_more_minute_vibration">Haptic feedback on penalty</string>
+    <string name="one_more_minute_badge_format">One More Minute · +%1$d:%2$02d</string>
+
+    <!-- Future Me Personal Promise -->
+    <string name="promise_screen_title">Personal promise</string>
+    <string name="promise_headline">What are you doing this for?</string>
+    <string name="promise_subtitle">Write something your future self would want you to remember.</string>
+    <string name="promise_placeholder">I want to build a better future for my family.</string>
+    <string name="promise_privacy_note">Your promise stays on this device.</string>
+    <string name="promise_save">Save promise</string>
+    <string name="promise_empty_hint">Write a short message or tap Skip.</string>
+    <string name="promise_delete_title">Delete personal promise?</string>
+    <string name="promise_delete_body">This removes your saved promise from this device.</string>
+    <string name="promise_settings_empty">Write a short reminder for your future self</string>
+    <string name="promise_interruption_header">Remember what you promised yourself?</string>
+
+    <!-- Quiet Notification Settings -->
+    <string name="notif_settings_title">Notifications</string>
+    <string name="notif_settings_row_subtitle">Quiet by default — scheduled alerts only</string>
+    <string name="notif_keep_quiet_title">Keep MinuteMine quiet</string>
+    <string name="notif_keep_quiet_body">Only hear from MinuteMine when something you scheduled needs your attention.</string>
+    <string name="notif_section_reminders">SCHEDULED REMINDERS</string>
+    <string name="notif_section_optional">OPTIONAL MESSAGES (OFF BY DEFAULT)</string>
+    <string name="notif_task_reminders">Task reminders</string>
+    <string name="notif_reminder_sound">Reminder sound</string>
+    <string name="notif_reminder_vibration">Reminder vibration</string>
+    <string name="notif_morning_summary">Morning summary</string>
+    <string name="notif_privacy_trust">Privacy and trust messages</string>
+    <string name="notif_daily_motivation">Daily motivation</string>
+
+    <!-- Privacy Centre -->
+    <string name="privacy_centre_title">Privacy Centre</string>
+    <string name="privacy_principles_title">Built for quiet local control</string>
+    <string name="privacy_principles_body">• Works offline for personal focus and Sleep Mode\n• No mandatory account required\n• No advertisements\n• Personal settings stay on this device</string>
+    <string name="privacy_section_data">YOUR DATA</string>
+    <string name="privacy_your_data_body">• App usage (read locally when Usage Access is granted)\n• Personal goals and optional personal promise\n• Sleep schedules and free time preferences\n• Tasks, reminders and app rules\n\nNo personal promise or schedule is sent externally.</string>
+    <string name="privacy_section_permissions">YOUR PERMISSIONS</string>
+    <string name="privacy_manage_permissions">Manage permissions</string>
+    <string name="privacy_section_control">YOUR CONTROL</string>
+    <string name="privacy_clear_promise">Clear personal promise</string>
+    <string name="privacy_promise_cleared">Personal promise cleared from this device.</string>
+    <string name="privacy_clear_local_history">Clear local history</string>
+    <string name="privacy_clear_history_confirm">This removes saved block counts and usage summary records from this device. Your rules and tasks stay intact.</string>
+    <string name="privacy_history_cleared">Local history cleared.</string>
+</resources>

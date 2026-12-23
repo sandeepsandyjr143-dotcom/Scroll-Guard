@@ -22,6 +22,10 @@ class TaskNotifier(private val context: Context) {
         // blocked channel is a silent no-op, which must count as a failed delivery.
         if (scheduler.capability(task.modeValue()) == SchedulingCapability.NOTIFICATIONS_DISABLED) return false
         val attention = task.modeValue() == ReminderMode.ATTENTION
+        // User choices from Settings › Notifications (task reminders are never budget-limited).
+        val quiet = context.getSharedPreferences(com.scrollguard.notify.InformationalNotifier.QUIET_PREFS, Context.MODE_PRIVATE)
+        val soundOn = quiet.getBoolean("reminder_sound", true)
+        val vibrationOn = quiet.getBoolean("reminder_vibration", true)
         val channel = if (attention) "personal_tasks_attention" else "personal_tasks_gentle"
         // Owner DEC22 Fix 1: a tap always opens the dedicated reminder screen, never the Tasks
         // dashboard (gentle reminders too; only attention ones interrupt automatically).
@@ -39,6 +43,8 @@ class TaskNotifier(private val context: Context) {
             .setPriority(if (attention) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setSilent(!soundOn)
+            .setOnlyAlertOnce(true)
             .addAction(0, "Start now", action(task, TaskReminderReceiver.ACTION_ACK))
             .addAction(0, "Snooze 5 min", action(task, TaskReminderReceiver.ACTION_SNOOZE_5))
             .addAction(0, "Completed", action(task, TaskReminderReceiver.ACTION_COMPLETE))
@@ -51,6 +57,7 @@ class TaskNotifier(private val context: Context) {
         val notification = builder.build()
         return try {
             NotificationManagerCompat.from(context).notify(task.id.toInt(), notification)
+            vibrateOnce(task, vibrationOn)
             true
         } catch (_: SecurityException) { false }
     }
@@ -62,6 +69,16 @@ class TaskNotifier(private val context: Context) {
             putExtra(TaskReminderReceiver.EXTRA_TASK_ID, task.id)
             putExtra(TaskReminderReceiver.EXTRA_REVISION, task.scheduleRevision)
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    /** §25: one noticeable double vibration per delivery (task + revision), bounded (< 1 s); a
+     *  re-surfaced reminder never vibrates again, so nothing overlaps or repeats. */
+    private fun vibrateOnce(task: TaskEntity, enabled: Boolean) {
+        val p = context.getSharedPreferences("mm_task_vibrated", Context.MODE_PRIVATE)
+        val key = "${task.id}:${task.scheduleRevision}:${task.nextReminderAt}"
+        if (p.getString("t${task.id}", null) == key) return
+        p.edit().putString("t${task.id}", key).apply()
+        com.scrollguard.feedback.Haptics.play(context, com.scrollguard.feedback.Haptics.Pattern.REMINDER, enabled)
+    }
 
     companion object {
         const val EXTRA_OPEN_TASK_ID = "com.scrollguard.tasks.OPEN_TASK_ID"

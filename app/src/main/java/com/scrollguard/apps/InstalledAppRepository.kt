@@ -109,8 +109,4 @@ object InstalledAppRepository {
 
     fun loadIcon(context: Context, packageName: String): Drawable? =
         try { context.packageManager.getApplicationIcon(packageName) } catch (e: Exception) { null }
-
-    /** Catalog payload for Firestore (child → parent). Minimal fields only: package + label. */
-    suspend fun catalogPayload(context: Context): List<Map<String, String>> =
-        getEligibleApps(context).map { mapOf("packageName" to it.packageName, "label" to it.label) }
 }

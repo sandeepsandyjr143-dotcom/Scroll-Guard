@@ -94,12 +94,6 @@ class InstalledAppRepositoryTest {
     }
 
     @Test
-    fun catalogPayloadContainsOnlyPackageAndLabel() = runBlocking {
-        val payload = InstalledAppRepository.catalogPayload(context)
-        assertTrue(payload.all { it.keys == setOf("packageName", "label") })
-    }
-
-    @Test
     fun staticExemptionsHold() {
         assertTrue(InstalledAppRepository.isExempt(context, "com.android.systemui"))
         assertTrue(InstalledAppRepository.isExempt(context, context.packageName))

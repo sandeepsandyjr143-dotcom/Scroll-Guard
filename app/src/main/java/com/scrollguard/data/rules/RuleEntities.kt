@@ -44,7 +44,9 @@ data class AppUsageStateEntity(
     val cooldownBootCount: Int?,
     val dailyUsedMs: Long,
     val dailyEpochDay: Long,
-    val updatedAtWallMs: Long
+    val updatedAtWallMs: Long,
+    @androidx.room.ColumnInfo(defaultValue = "0") val penaltyAddedMs: Long = 0L,
+    @androidx.room.ColumnInfo(defaultValue = "0") val penaltyAttempts: Int = 0
 )
 
 @Dao
@@ -141,11 +143,13 @@ object RuleMapper {
     fun toCounters(e: AppUsageStateEntity): UsageCounters? {
         val source = runCatching { RuleSource.valueOf(e.source) }.getOrNull() ?: return null
         return UsageCounters(e.packageName, source, e.cycleUsedMs, e.cycleIndex, e.cooldownStartElapsedMs,
-            e.cooldownEndElapsedMs, e.cooldownEndWallMs, e.cooldownBootCount, e.dailyUsedMs, e.dailyEpochDay)
+            e.cooldownEndElapsedMs, e.cooldownEndWallMs, e.cooldownBootCount, e.dailyUsedMs, e.dailyEpochDay,
+            e.penaltyAddedMs.coerceAtLeast(0L), e.penaltyAttempts.coerceAtLeast(0))
     }
 
     fun toEntity(c: UsageCounters, nowWallMs: Long) = AppUsageStateEntity(
         c.packageName, c.source.name, c.cycleUsedMs, c.cycleIndex, c.cooldownStartElapsedMs,
-        c.cooldownEndElapsedMs, c.cooldownEndWallMs, c.cooldownBootCount, c.dailyUsedMs, c.dailyEpochDay, nowWallMs
+        c.cooldownEndElapsedMs, c.cooldownEndWallMs, c.cooldownBootCount, c.dailyUsedMs, c.dailyEpochDay, nowWallMs,
+        c.penaltyAddedMs, c.penaltyAttempts
     )
 }

@@ -148,6 +148,19 @@
                 tools:text="Pause for 10s before your next attempt"
                 tools:visibility="visible" />
 
+            <!-- Visible 60-second deadline per question (arithmetic mode only, §19). -->
+            <TextView
+                android:id="@+id/tvQuestionTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:accessibilityLiveRegion="none"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="14sp"
+                android:visibility="gone"
+                tools:text="0:45 left for this question"
+                tools:visibility="visible" />
+
             <!-- Five multiple-choice stages (3 arithmetic + 2 general knowledge), explicit Submit -->
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/groupChoices"

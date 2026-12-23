@@ -153,7 +153,9 @@ data class SleepNight(
     /** Protection was interrupted (process restarted after a long gap) during this night. */
     val partialCoverage: Boolean = false,
     /** The morning report for this night has been written. */
-    val reported: Boolean = false
+    val reported: Boolean = false,
+    /** Genuine reopening attempts of sleep-restricted apps (ReopenDetector), for the report. */
+    val attempts: Int = 0
 ) {
     fun remainingMs(): Long = (allowanceMs - usedMs).coerceAtLeast(0L)
     fun isOver(nowWallMs: Long): Boolean = nowWallMs >= morningEndWallMs

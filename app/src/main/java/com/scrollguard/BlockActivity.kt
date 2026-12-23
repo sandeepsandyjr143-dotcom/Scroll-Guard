@@ -31,6 +31,14 @@ class BlockActivity : AppCompatActivity() {
         /** APP_RULE mode: BlockReason.name and wall-ms unblock time (-1 = unknown). */
         const val EXTRA_BLOCK_REASON = "extra_block_reason"
         const val EXTRA_UNBLOCK_AT_WALL_MS = "extra_unblock_at_wall_ms"
+        /** Sleep Mode blocking surface extras (authoritative values from Sleep engine). */
+        const val BLOCK_MODE_SLEEP = "SLEEP_MODE"
+        const val EXTRA_SLEEP_FREE_REMAINING_MIN = "extra_sleep_free_remaining_min"
+        const val EXTRA_SLEEP_FREE_ALLOWANCE_MIN = "extra_sleep_free_allowance_min"
+        const val EXTRA_SLEEP_ENDS_AT_MIN = "extra_sleep_ends_at_min"
+        /** One More Minute progressive penalty feedback (confirmed by backend). */
+        const val EXTRA_PENALTY_ADDED_SECONDS = "extra_penalty_added_seconds"
+        const val ACTION_USE_SLEEP_FREE_TIME = "com.scrollguard.action.USE_SLEEP_FREE_TIME"
 
         /** Package this block screen is currently resumed for (main thread), or null. The service
          *  uses it to avoid relaunch churn and to treat the screen as the episode's surface. */
@@ -85,10 +93,8 @@ class BlockActivity : AppCompatActivity() {
         renderMinuteMineBlockHeader()
 
         when (blockMode) {
-            BlockerAccessibilityService.BLOCK_MODE_APP_RULE,
-            // Core fallback: message + countdown. The Sleep UI (feature/mm-ui-sleep) renders the
-            // full Sleep screen with "Use my free time" / "Back to sleep" for this mode.
-            BlockerAccessibilityService.BLOCK_MODE_SLEEP -> setupAppRuleMode()
+            BLOCK_MODE_SLEEP -> setupSleepBlockMode()
+            BlockerAccessibilityService.BLOCK_MODE_APP_RULE -> setupAppRuleMode()
             else -> setupFocusTimerMode()
         }
     }
@@ -156,6 +162,15 @@ class BlockActivity : AppCompatActivity() {
         }
 
         // Populate icon, app label, and psychological message off the critical first frame
+        val promise = com.scrollguard.ui.promise.PersonalPromiseStore.get(this)
+        if (!promise.isNullOrEmpty()) {
+            binding.tvPersonalPromiseQuote.text = promise
+            binding.cardPersonalPromise.visibility = View.VISIBLE
+        } else {
+            binding.cardPersonalPromise.visibility = View.GONE
+        }
+        renderPenaltyIfConfirmed(intent)
+
         val blockKey = "$pkg@${intent.getLongExtra(EXTRA_UNBLOCK_AT_WALL_MS, -1L) / 60_000L}"
         lifecycleScope.launch(Dispatchers.IO) {
             val resolved = if (!pkg.isNullOrBlank()) {
@@ -167,7 +182,15 @@ class BlockActivity : AppCompatActivity() {
                 }.getOrNull()
             } else null
 
-            val quote = com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(
+            // A fresh message for the moment the engine created (§14: after a penalty; §10: morning).
+            val momentCtx = when {
+                intent.getIntExtra(EXTRA_PENALTY_ADDED_SECONDS, 0) > 0 -> com.scrollguard.motivation.PersonalMessages.REOPEN
+                reasonFromIntent() == BlockReason.MORNING_PROTECTION -> com.scrollguard.motivation.PersonalMessages.MORNING
+                else -> null
+            }
+            val quote = momentCtx?.let { c ->
+                com.scrollguard.motivation.PersonalMessages.next(this@BlockActivity, c)?.let { "${it.headline}\n${it.supportingMessage}" }
+            } ?: com.scrollguard.ui.motivation.MotivationalLibrary.pickForBlock(
                 this@BlockActivity, pkg, blockKey
             ) ?: com.scrollguard.motivation.MotivationRepository.selectNextCommitmentMessage(
                 this@BlockActivity, "block_interruption"
@@ -433,6 +456,104 @@ class BlockActivity : AppCompatActivity() {
         if (visibleFor == blockedPackage) visibleFor = null
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
+    }
+
+    private fun setupSleepBlockMode() {
+        binding.layoutStandardBlocker.visibility = View.GONE
+        binding.layoutSleepBlocker.visibility = View.VISIBLE
+
+        val cfg = com.scrollguard.ui.sleep.SleepPreferencesStore.load(this)
+        val allowanceMin = intent.getIntExtra(EXTRA_SLEEP_FREE_ALLOWANCE_MIN, cfg.freeTimeAllowanceMin).coerceAtLeast(0)
+        val remainingMin = intent.getIntExtra(EXTRA_SLEEP_FREE_REMAINING_MIN, allowanceMin).coerceIn(0, allowanceMin)
+        val endsAtMin = intent.getIntExtra(EXTRA_SLEEP_ENDS_AT_MIN, cfg.effectiveUnblockMinutes())
+        val endLabel = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, endsAtMin)
+        val exhausted = remainingMin <= 0
+
+        binding.ivSleepBlockerArt.setImageResource(
+            if (exhausted) R.drawable.sleep_art_night_exhausted else R.drawable.sleep_art_night_hero
+        )
+        binding.tvSleepHeadline.setText(
+            if (exhausted) R.string.sleep_exhausted_headline else R.string.sleep_blocker_headline
+        )
+        binding.tvSleepSubtitle.text = if (exhausted) {
+            getString(R.string.sleep_exhausted_subtitle)
+        } else {
+            getString(R.string.sleep_ends_at_format, endLabel)
+        }
+
+        if (exhausted) {
+            binding.cardSleepFreeTime.visibility = View.GONE
+            binding.btnUseFreeTime.visibility = View.GONE
+            binding.cardSleepExhausted.visibility = View.VISIBLE
+            binding.tvSleepExhaustedWakeAt.text = getString(R.string.sleep_exhausted_wake_format, endLabel)
+            val unblockMs = intent.getLongExtra(EXTRA_UNBLOCK_AT_WALL_MS, -1L)
+            if (unblockMs > System.currentTimeMillis()) {
+                val remSec = ((unblockMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
+                val h = remSec / 3600L
+                val m = (remSec % 3600L) / 60L
+                val s = remSec % 60L
+                binding.tvSleepExhaustedCountdown.text = String.format(java.util.Locale.US, "%02d:%02d:%02d", h, m, s)
+            } else {
+                binding.tvSleepExhaustedCountdown.text = endLabel
+            }
+        } else {
+            binding.cardSleepFreeTime.visibility = View.VISIBLE
+            binding.btnUseFreeTime.visibility = View.VISIBLE
+            binding.cardSleepExhausted.visibility = View.GONE
+            binding.tvSleepFreeLeftValue.text = getString(R.string.sleep_min_format, remainingMin)
+            val segTotal = allowanceMin.coerceIn(1, 10)
+            val segFilled = if (allowanceMin <= 10) remainingMin else ((remainingMin * 10f) / allowanceMin).toInt().coerceIn(0, 10)
+            binding.segSleepRemaining.setState(segFilled, segTotal)
+        }
+
+        binding.btnBackToSleep.setOnClickListener {
+            val homeIntent = android.content.Intent(android.content.Intent.ACTION_MAIN).apply {
+                addCategory(android.content.Intent.CATEGORY_HOME)
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(homeIntent)
+        }
+
+        binding.btnUseFreeTime.setOnClickListener {
+            // Synchronous grant in-process (a broadcast could arrive after the next enforcement
+            // pass and re-block the app). Nothing is deducted here: only real foreground use is.
+            blockedPackage?.let { com.scrollguard.sleep.SleepModeController.useFreeTime(it) }
+            finish()
+        }
+
+        val pkg = blockedPackage
+        if (!pkg.isNullOrBlank()) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val info = runCatching {
+                    val appInfo = packageManager.getApplicationInfo(pkg, 0)
+                    packageManager.getApplicationIcon(appInfo) to packageManager.getApplicationLabel(appInfo).toString()
+                }.getOrNull()
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed || info == null) return@withContext
+                    binding.ivSleepAppIcon.setImageDrawable(info.first)
+                    binding.tvSleepAppPaused.text = getString(R.string.app_paused_title_format, info.second)
+                }
+            }
+        } else {
+            binding.tvSleepAppPaused.text = getString(R.string.sleep_mode_title)
+        }
+    }
+
+    private fun renderPenaltyIfConfirmed(sourceIntent: android.content.Intent?) {
+        val addedSec = sourceIntent?.getIntExtra(EXTRA_PENALTY_ADDED_SECONDS, 0) ?: 0
+        if (addedSec <= 0) {
+            binding.tvPenaltyBadge.visibility = View.GONE
+            return
+        }
+        val m = addedSec / 60
+        val s = addedSec % 60
+        binding.tvPenaltyBadge.text = getString(R.string.one_more_minute_badge_format, m, s)
+        binding.tvPenaltyBadge.visibility = View.VISIBLE
+        binding.tvPenaltyBadge.scaleX = 0.85f
+        binding.tvPenaltyBadge.scaleY = 0.85f
+        binding.tvPenaltyBadge.alpha = 0f
+        binding.tvPenaltyBadge.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(300L).start()
+        // The haptic is played once by the engine when the penalty is persisted (OneMoreMinute.feedback).
     }
 }
 

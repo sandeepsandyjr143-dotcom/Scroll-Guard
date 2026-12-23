@@ -1,3 +1,5 @@
+> **Superseded for the Personal Edition (2026-12-23).** This file describes the combined Personal + Family build. For the Personal Edition use PERSONAL_EDITION_MASTER.md, PLAY_STORE_SUBMISSION.md and OWNER_ACTIONS_REQUIRED.md. Family, Firebase and pairing content here is historical.
+
 # 06 — Permission justification matrix
 
 Covers `PERMISSION_JUSTIFICATION_MATRIX.md`, `PLAY_PERMISSION_DECLARATIONS.md`, `MERGED_MANIFEST_AUDIT.md` (merged-manifest results: see section at end, filled from the release build).

@@ -1,3 +1,5 @@
+> **Superseded for the Personal Edition (2026-12-23).** This file describes the combined Personal + Family build. For the Personal Edition use PERSONAL_EDITION_MASTER.md, PLAY_STORE_SUBMISSION.md and OWNER_ACTIONS_REQUIRED.md. Family, Firebase and pairing content here is historical.
+
 # 00 — Start here: MinuteMine release package
 
 Branch `release/mm-rc1` on remote `mine` (no force-push; main untouched). Commit: see `git log -1 release/mm-rc1`.

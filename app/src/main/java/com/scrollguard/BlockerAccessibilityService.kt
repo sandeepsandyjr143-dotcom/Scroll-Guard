@@ -111,6 +111,8 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         /** Same value as BlockActivity.BLOCK_MODE_SLEEP in the UI contract. */
         const val BLOCK_MODE_SLEEP = "SLEEP_MODE"
+        private const val REOPEN_PREFS = "mm_reopen"
+        private const val KEY_EPISODES = "episodes"
 
         fun blockModeFor(reason: BlockReason): String = when (reason) {
             BlockReason.FOCUS_TIMER -> BLOCK_MODE_FOCUS_TIMER
@@ -253,6 +255,39 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     /** Packages whose BlockActivity was requested (uptime ms) and has not drawn its first frame. */
     private val handoffPending = HashMap<String, Long>()
+
+    /** Genuine-reopening episodes (One More Minute, Sleep attempts). Persisted so process
+     *  recreation never replays an attempt; restored in onServiceConnected. */
+    private val reopen by lazy {
+        com.scrollguard.engine.ReopenDetector(setOf(packageName, "com.android.systemui", "android",
+            "com.android.permissioncontroller", "com.google.android.permissioncontroller")).also { d ->
+            getSharedPreferences(REOPEN_PREFS, MODE_PRIVATE).getStringSet(KEY_EPISODES, null)?.let { d.restore(it) }
+        }
+    }
+    private var lastSavedEpisodes: Set<String>? = null
+
+    /** A confirmed penalty waiting for the block screen launch: pkg → (seconds added, uptime). */
+    private val pendingPenalty = HashMap<String, Pair<Int, Long>>()
+
+    private fun observeReopenings(snapshots: List<WindowPlanner.Window>, usable: Boolean) {
+        val visible = snapshots.filter { it.isApplication && it.pkg != null && !it.bounds.isEmpty }
+            .mapNotNullTo(HashSet()) { it.pkg }
+        val started = reopen.observe(visible, usable)
+        val episodes = reopen.snapshot()
+        if (episodes != lastSavedEpisodes) {
+            lastSavedEpisodes = episodes
+            getSharedPreferences(REOPEN_PREFS, MODE_PRIVATE).edit().putStringSet(KEY_EPISODES, episodes).apply()
+        }
+        for (p in started) {
+            if (p !in EnforcementCoordinator.engine.packagesWithRules() &&
+                !com.scrollguard.sleep.SleepModeController.needsFastTick()) continue
+            val r = EnforcementCoordinator.onGenuineAttempt(p)
+            if (r is com.scrollguard.engine.PenaltyResult.Added) {
+                pendingPenalty[p] = (r.addedMs / 1000L).toInt() to SystemClock.uptimeMillis()
+            }
+            com.scrollguard.omm.OneMoreMinute.feedback(applicationContext, p, r)
+        }
+    }
     private var burstIndex = 0
     private val burstRunnable = object : Runnable {
         override fun run() {
@@ -341,6 +376,8 @@ class BlockerAccessibilityService : AccessibilityService() {
             rearmFastTickIfNeeded(activePkg)
             return
         }
+        // Before planning, so a penalty just persisted is already in this pass's decision.
+        observeReopenings(snapshots, usable)
         val detectedAt = SystemClock.uptimeMillis()
         val plan = WindowPlanner.plan(snapshots, screenBox(), packageName,
             { EnforcementCoordinator.decide(it) }, activeHandoffs(detectedAt))
@@ -688,6 +725,9 @@ class BlockerAccessibilityService : AccessibilityService() {
             putExtra(BlockActivity.EXTRA_BLOCK_MODE, blockModeFor(decision.reason))
             putExtra(BlockActivity.EXTRA_BLOCK_REASON, decision.reason.name)
             putExtra(BlockActivity.EXTRA_UNBLOCK_AT_WALL_MS, decision.unblockAtWallMs ?: -1L)
+            pendingPenalty.remove(packageName)?.let { (secs, at) ->
+                if (SystemClock.uptimeMillis() - at < 3_000L) putExtra(BlockActivity.EXTRA_PENALTY_ADDED_SECONDS, secs)
+            }
             if (decision.reason == BlockReason.SLEEP_MODE) {
                 // UI contract §2 (string keys match BlockActivity on feature/mm-ui-sleep).
                 com.scrollguard.sleep.SleepModeController.blockInfo()?.let { s ->

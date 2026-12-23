@@ -103,6 +103,7 @@ class TaskReminderActivity : AppCompatActivity() {
      * task that is already in progress just re-renders.
      */
     private fun acknowledgeTask() {
+        com.scrollguard.feedback.Haptics.cancel(this) // stop at once (§25)
         lifecycleScope.launch {
             val updated = repository.acknowledge(taskId)
             if (updated != null) {
@@ -131,6 +132,7 @@ class TaskReminderActivity : AppCompatActivity() {
      */
     private var completing = false
     private fun completeFromSwipe() {
+        com.scrollguard.feedback.Haptics.cancel(this)
         if (completing) return
         completing = true
         lifecycleScope.launch {
@@ -150,6 +152,7 @@ class TaskReminderActivity : AppCompatActivity() {
     }
 
     private fun completeTask() {
+        com.scrollguard.feedback.Haptics.cancel(this)
         lifecycleScope.launch {
             val done = repository.complete(taskId)
             if (done != null) {
@@ -162,6 +165,7 @@ class TaskReminderActivity : AppCompatActivity() {
     }
 
     private fun showSnoozePicker() {
+        com.scrollguard.feedback.Haptics.cancel(this)
         SnoozePicker.show(this) { minutes ->
             lifecycleScope.launch {
                 val res = repository.snooze(taskId, minutes)

@@ -36,6 +36,8 @@ import kotlinx.coroutines.withContext
 class PinActivity : AppCompatActivity() {
 
     companion object {
+        private const val DEADLINE_PREFS = "mm_question_deadline"
+        const val QUESTION_DEADLINE_MS = 60_000L
         const val EXTRA_OPERATION = "extra_commitment_operation"
         const val EXTRA_EXPIRED = "extra_commitment_expired"
         /** RESULT_OK only: the authorized change was applied here (true) or failed (false + error). */
@@ -154,6 +156,36 @@ class PinActivity : AppCompatActivity() {
             if (result !is SubmitResult.RetryLocked) clearSelection()
             handleResult(result)
         }
+    }
+
+    /**
+     * Master brief §19: each arithmetic-mode question has a visible 60-second deadline, starting
+     * once it is answerable (after any retry pause). Monotonic and persisted per question
+     * (challenge id + stage + failure count), so rotation or process recreation never restarts it.
+     * Expiry is an unsuccessful attempt through the normal submit path: the restriction stays, a
+     * fresh question and the progressive retry delay follow. Not used on the accessible path.
+     */
+    private fun renderQuestionDeadline(s: com.scrollguard.commitment.ChallengeState, locked: Boolean) {
+        val active = !accessible && !locked && !submitting && s.status == ChallengeStatus.IN_PROGRESS &&
+            binding.layoutChallengeActive.visibility == View.VISIBLE
+        if (!active) { binding.tvQuestionTimer.visibility = View.GONE; return }
+        val prefs = getSharedPreferences(DEADLINE_PREFS, MODE_PRIVATE)
+        val key = "${s.id}:${s.index}:${s.failures}"
+        val now = SystemClock.elapsedRealtime()
+        var deadline = prefs.getLong(key, 0L)
+        if (deadline == 0L || deadline - now > QUESTION_DEADLINE_MS) { // new question, or a reboot reset the clock
+            deadline = now + QUESTION_DEADLINE_MS
+            prefs.edit().clear().putLong(key, deadline).apply()
+        }
+        val left = ((deadline - now + 999) / 1000).toInt()
+        if (left <= 0) {
+            binding.tvQuestionTimer.visibility = View.GONE
+            Toast.makeText(this, R.string.core_question_time_up, Toast.LENGTH_SHORT).show()
+            submit(-1) // no choice = unsuccessful attempt
+            return
+        }
+        binding.tvQuestionTimer.visibility = View.VISIBLE
+        binding.tvQuestionTimer.text = getString(R.string.core_question_timer_format, left / 60, left % 60)
     }
 
     private fun clearSelection() {
@@ -293,6 +325,7 @@ class PinActivity : AppCompatActivity() {
         if (locked) {
             binding.tvCooldown.text = getString(R.string.commitment_retry_cooldown_format, lockSec)
         }
+        renderQuestionDeadline(s, locked)
         choiceButtons.forEach { it.isEnabled = !locked }
         binding.btnAccessibleNext.isEnabled = !locked
         renderSubmitEnabled()

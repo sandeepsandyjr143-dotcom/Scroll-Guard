@@ -4,216 +4,502 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#15191D"
+    android:background="@color/sleep_bg"
     android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="28dp">
+        android:layout_height="wrap_content">
 
-        <!-- Official MinuteMine Brand Mark -->
-        <ImageView
-            android:id="@+id/ivBrandLogo"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_minutemine_mark"
-            app:layout_constraintBottom_toTopOf="@id/tvBlockedHeadline"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <TextView
-            android:id="@+id/tvBlockedHeadline"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:text="Time for a break"
-            android:textColor="#F7F6F2"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/rowBlockedApp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/ivBrandLogo" />
-
-        <!-- Genuine Restricted App Icon + Name -->
+        <!-- ═══ SLEEP MODE BLOCKING SURFACE (Active & Exhausted) ═════════════════════ -->
         <LinearLayout
-            android:id="@+id/rowBlockedApp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toTopOf="@id/tvMessage"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvBlockedHeadline">
+            android:id="@+id/layoutSleepBlocker"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-            <ImageView
-                android:id="@+id/ivBlockedAppIcon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:contentDescription="@string/cd_blocked_app_icon"
-                android:src="@drawable/ic_launcher" />
+            <!-- Panoramic Hero Night Landscape with App Badge overlaid near top -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/tvBlockedAppTitle"
-                android:layout_width="wrap_content"
+                <ImageView
+                    android:id="@+id/ivSleepBlockerArt"
+                    android:layout_width="match_parent"
+                    android:layout_height="248dp"
+                    android:contentDescription="@string/sleep_art_night_cd"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/sleep_art_night_hero" />
+
+                <!-- Dynamic App Paused Pill Badge -->
+                <LinearLayout
+                    android:id="@+id/pillSleepAppPaused"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_sleep_badge"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:id="@+id/ivSleepAppIcon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@string/cd_blocked_app_icon"
+                        android:src="@drawable/ic_launcher" />
+
+                    <TextView
+                        android:id="@+id/tvSleepAppPaused"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:textColor="@color/sleep_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        tools:text="Instagram is paused" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:textColor="#F7F6F2"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                tools:text="Chrome is paused" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingBottom="24dp">
+
+                <TextView
+                    android:id="@+id/tvSleepHeadline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/sleep_blocker_headline"
+                    android:textColor="@color/sleep_text_primary"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSleepSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/sleep_text_secondary"
+                    android:textSize="15sp"
+                    tools:text="Sleep Mode ends at 7:00 AM" />
+
+                <!-- Free Time Left Card (Active state) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSleepFreeTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    app:cardBackgroundColor="@color/sleep_surface"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/sleep_border"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:id="@+id/tvSleepCardTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sleep_blocker_free_left"
+                            android:textColor="@color/sleep_text_secondary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvSleepFreeLeftValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/sleep_text_primary"
+                            android:textSize="36sp"
+                            android:textStyle="bold"
+                            tools:text="8 min" />
+
+                        <com.scrollguard.ui.sleep.SegmentedProgressBar
+                            android:id="@+id/segSleepRemaining"
+                            android:layout_width="match_parent"
+                            android:layout_height="20dp"
+                            android:layout_marginTop="12dp" />
+
+                        <TextView
+                            android:id="@+id/tvSleepCardCaption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/sleep_blocker_free_caption"
+                            android:textColor="@color/sleep_text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Exhausted Countdown Card (0 min left) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSleepExhausted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/sleep_surface"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/sleep_border"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sleep_exhausted_available_label"
+                            android:textColor="@color/sleep_text_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvSleepExhaustedCountdown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/sleep_accent"
+                            android:textSize="40sp"
+                            android:textStyle="bold"
+                            tools:text="04:26:18" />
+
+                        <TextView
+                            android:id="@+id/tvSleepExhaustedWakeAt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/sleep_text_muted"
+                            android:textSize="13sp"
+                            tools:text="Available again at 7:00 AM." />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Primary Action: Back to sleep -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBackToSleep"
+                    style="@style/ScrollGuard.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/sleep_back_to_sleep" />
+
+                <!-- Secondary Action: Use free time (hidden when exhausted) -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnUseFreeTime"
+                    style="@style/Sleep.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/sleep_use_free_time" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center"
+                    android:text="@string/sleep_essentials_footer"
+                    android:textColor="@color/sleep_text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Restriction Reason -->
-        <TextView
-            android:id="@+id/tvMessage"
-            android:layout_width="wrap_content"
+        <!-- ═══ STANDARD FOCUS / APP RULE / PARENTAL BLOCK SURFACE ═══════════════════ -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layoutStandardBlocker"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_pill_badge"
-            android:backgroundTint="#22272B"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="6dp"
-            android:text="@string/focus_mode_active"
-            android:textColor="#F78220"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/frameTimer"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/rowBlockedApp" />
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="24dp">
 
-        <!-- Remaining Time + Restrained Progress Ring -->
-        <FrameLayout
-            android:id="@+id/frameTimer"
-            android:layout_width="196dp"
-            android:layout_height="196dp"
-            android:layout_marginTop="22dp"
-            app:layout_constraintBottom_toTopOf="@id/tvSubMessage"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvMessage">
-
-            <ProgressBar
-                android:id="@+id/progressTimer"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:indeterminate="false"
-                android:max="100"
-                android:progress="65"
-                android:progressDrawable="@drawable/circular_progress_bar" />
+            <ImageView
+                android:id="@+id/ivBrandLogo"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_minutemine_mark"
+                app:layout_constraintBottom_toTopOf="@id/tvBlockedHeadline"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed" />
 
             <TextView
-                android:id="@+id/tvTimer"
+                android:id="@+id/tvBlockedHeadline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Time for a break"
+                android:textColor="@color/sleep_text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toTopOf="@id/rowBlockedApp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivBrandLogo" />
+
+            <LinearLayout
+                android:id="@+id/rowBlockedApp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="#F78220"
-                android:textSize="36sp"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                app:layout_constraintBottom_toTopOf="@id/tvMessage"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvBlockedHeadline">
+
+                <ImageView
+                    android:id="@+id/ivBlockedAppIcon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="@string/cd_blocked_app_icon"
+                    android:src="@drawable/ic_launcher" />
+
+                <TextView
+                    android:id="@+id/tvBlockedAppTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/sleep_text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    tools:text="Chrome is paused" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_pill_badge"
+                android:backgroundTint="@color/sleep_surface"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="@string/focus_mode_active"
+                android:textColor="@color/sleep_accent"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                tools:text="03:42" />
-        </FrameLayout>
+                app:layout_constraintBottom_toTopOf="@id/tvPenaltyBadge"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/rowBlockedApp" />
 
-        <!-- Authoritative Sub-message / Reset Info -->
-        <TextView
-            android:id="@+id/tvSubMessage"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:lineSpacingExtra="4dp"
-            android:text="@string/short_form_addictive"
-            android:textColor="#BFC4C7"
-            android:textSize="14sp"
-            app:layout_constraintBottom_toTopOf="@id/tvMotivationQuote"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/frameTimer" />
+            <!-- One More Minute Progressive Penalty Animated Badge (hidden unless triggered) -->
+            <TextView
+                android:id="@+id/tvPenaltyBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_pill_badge"
+                android:backgroundTint="#3B230E"
+                android:fontFeatureSettings="tnum"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="5dp"
+                android:textColor="@color/sleep_accent_soft"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:layout_constraintBottom_toTopOf="@id/frameTimer"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvMessage"
+                tools:text="One More Minute · +1:00"
+                tools:visibility="visible" />
 
-        <!-- One Strong Motivational Message -->
-        <TextView
-            android:id="@+id/tvMotivationQuote"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:lineSpacingExtra="4dp"
-            android:text="@string/stay_strong"
-            android:textColor="#F7F6F2"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/btnGoHome"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvSubMessage" />
+            <FrameLayout
+                android:id="@+id/frameTimer"
+                android:layout_width="188dp"
+                android:layout_height="188dp"
+                android:layout_marginTop="16dp"
+                app:layout_constraintBottom_toTopOf="@id/tvSubMessage"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvPenaltyBadge">
 
-        <!-- Clear Primary Action: Go home -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGoHome"
-            style="@style/ScrollGuard.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/go_home"
-            app:layout_constraintBottom_toTopOf="@id/btnEmergencyPass"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvMotivationQuote" />
+                <ProgressBar
+                    android:id="@+id/progressTimer"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="65"
+                    android:progressDrawable="@drawable/circular_progress_bar" />
 
-        <!-- Personal Mode: 5-minute Emergency Pass -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEmergencyPass"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:text="@string/emergency_pass_btn"
-            android:textAllCaps="false"
-            android:textColor="#BFC4C7"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnGoHome" />
+                <TextView
+                    android:id="@+id/tvTimer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/sleep_accent"
+                    android:textSize="38sp"
+                    android:textStyle="bold"
+                    tools:text="03:42" />
+            </FrameLayout>
 
-        <!-- Parental Mode: Ask for +10 Min -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRequestTime"
-            style="@style/ScrollGuard.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ask_extra_time_btn"
-            android:textColor="#F7F6F2"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnGoHome"
-            app:strokeColor="#454B50" />
+            <TextView
+                android:id="@+id/tvSubMessage"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/short_form_addictive"
+                android:textColor="@color/sleep_text_secondary"
+                android:textSize="14sp"
+                app:layout_constraintBottom_toTopOf="@id/tvMotivationQuote"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/frameTimer" />
 
-        <!-- Status text for emergency / time requests -->
-        <TextView
-            android:id="@+id/tvOverrideStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:textColor="#F78220"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnRequestTime" />
+            <!-- Editorial Motivational Message -->
+            <TextView
+                android:id="@+id/tvMotivationQuote"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:lineSpacingExtra="5dp"
+                android:text="@string/stay_strong"
+                android:textColor="@color/sleep_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toTopOf="@id/cardPersonalPromise"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvSubMessage" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <!-- Optional Future Me Personal Promise Callout -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPersonalPromise"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/sleep_surface"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:layout_constraintBottom_toTopOf="@id/btnGoHome"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvMotivationQuote"
+                app:strokeColor="@color/sleep_border"
+                app:strokeWidth="1dp"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:letterSpacing="0.06"
+                        android:text="@string/promise_interruption_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/sleep_accent_soft"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvPersonalPromiseQuote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/sleep_text_primary"
+                        android:textSize="15sp"
+                        tools:text="I want to build a better future for my family." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoHome"
+                style="@style/ScrollGuard.Button"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="22dp"
+                android:text="@string/go_home"
+                app:layout_constraintBottom_toTopOf="@id/btnEmergencyPass"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cardPersonalPromise" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEmergencyPass"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/emergency_pass_btn"
+                android:textAllCaps="false"
+                android:textColor="@color/sleep_text_secondary"
+                android:textSize="14sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnGoHome" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRequestTime"
+                style="@style/ScrollGuard.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/ask_extra_time_btn"
+                android:textColor="@color/sleep_text_primary"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnGoHome"
+                app:strokeColor="@color/sleep_border" />
+
+            <TextView
+                android:id="@+id/tvOverrideStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textColor="@color/sleep_accent"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnRequestTime" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
 </androidx.core.widget.NestedScrollView>

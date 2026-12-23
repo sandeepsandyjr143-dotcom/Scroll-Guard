@@ -1,3 +1,5 @@
+> **Superseded for the Personal Edition (2026-12-23).** This file describes the combined Personal + Family build. For the Personal Edition use PERSONAL_EDITION_MASTER.md, PLAY_STORE_SUBMISSION.md and OWNER_ACTIONS_REQUIRED.md. Family, Firebase and pairing content here is historical.
+
 # 22 — Reviewer access instructions
 
 Covers `REVIEWER_ACCESS_INSTRUCTIONS.md`, `REVIEWER_TEST_SCENARIOS.md`, `REVIEW_ACCOUNT_SETUP.md`. Paste the "App access" text below into Play Console > App content > App access. **Never commit the credentials**; enter them only in the Console form.

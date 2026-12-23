@@ -1,3 +1,5 @@
+> **Superseded for the Personal Edition (2026-12-23).** This file describes the combined Personal + Family build. For the Personal Edition use PERSONAL_EDITION_MASTER.md, PLAY_STORE_SUBMISSION.md and OWNER_ACTIONS_REQUIRED.md. Family, Firebase and pairing content here is historical.
+
 # 30 — Final go / no-go
 
 | Gate | Status | Evidence | Required action | Owner |

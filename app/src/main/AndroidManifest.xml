@@ -13,6 +13,8 @@
     <!-- REQUEST_IGNORE_BATTERY_OPTIMIZATIONS intentionally NOT declared (Personal Edition, Play
          policy): Setup opens the system battery-optimization list and the user decides. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Normal (install-time) permission: One More Minute and task-reminder haptics only. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Attention task reminders (owner P0): full-screen intent over the lock screen. On Android 14+
          it is special access the user may deny; the heads-up notification is the fallback. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
@@ -109,6 +111,42 @@
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity
+            android:name=".ui.sleep.SleepModeActivity"
+            android:exported="false"
+            android:label="@string/sleep_mode_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.sleep.SleepMorningReportActivity"
+            android:exported="false"
+            android:label="@string/sleep_good_morning"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.sleep.SleepOnboardingActivity"
+            android:exported="false"
+            android:label="@string/sleep_mode_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.promise.PersonalPromiseActivity"
+            android:exported="false"
+            android:label="@string/promise_screen_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.notifications.QuietNotificationSettingsActivity"
+            android:exported="false"
+            android:label="@string/notif_settings_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.privacy.PrivacyCentreActivity"
+            android:exported="false"
+            android:label="@string/privacy_centre_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
             android:name=".BlockActivity"
             android:exported="false"
             android:launchMode="singleTask"
@@ -165,6 +203,15 @@
         </receiver>
 
         <receiver android:name=".tasks.TaskReminderReceiver" android:exported="false" />
+        <receiver android:name=".notify.BedtimeReminder$Receiver" android:exported="false" />
+        <receiver android:name=".notify.BedtimeReminder$RescheduleReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".tasks.TaskRecoveryReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

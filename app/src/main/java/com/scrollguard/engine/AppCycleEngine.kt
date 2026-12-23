@@ -64,9 +64,29 @@ data class UsageCounters(
     val cooldownEndWallMs: Long? = null,
     val cooldownBootCount: Int? = null,
     val dailyUsedMs: Long = 0L,
-    val dailyEpochDay: Long = 0L
+    val dailyEpochDay: Long = 0L,
+    /** One More Minute: time added to the CURRENT cooldown (cleared when it ends). */
+    val penaltyAddedMs: Long = 0L,
+    /** Genuine reopening attempts during the current cooldown (cleared when it ends). */
+    val penaltyAttempts: Int = 0
 ) {
     val inCooldown: Boolean get() = cooldownEndElapsedMs != null
+}
+
+/** One More Minute settings for one app (docs/architecture/ONE_MORE_MINUTE.md). */
+data class PenaltyConfig(
+    val stepMs: Long = 60_000L,
+    val firstAttemptWarningOnly: Boolean = true,
+    val capMs: Long = 15 * 60_000L
+)
+
+sealed class PenaltyResult {
+    /** Not in a personal cooldown (or not tracked): nothing recorded. */
+    object NotApplicable : PenaltyResult()
+    data class Warning(val attempt: Int) : PenaltyResult()
+    data class Added(val attempt: Int, val addedMs: Long, val totalAddedMs: Long, val reachedCap: Boolean) : PenaltyResult()
+    /** Cap already reached: the attempt is counted, no time added. */
+    data class AtCap(val attempt: Int, val totalAddedMs: Long) : PenaltyResult()
 }
 
 /** Emitted when a cycle enters or leaves cooldown — callers persist immediately on these. */
@@ -143,7 +163,8 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
             var updated = c
             if (cycle == null && c.cycleUsedMs + (c.cooldownEndElapsedMs ?: 0) != 0L) {
                 updated = updated.copy(cycleUsedMs = 0, cooldownStartElapsedMs = null,
-                    cooldownEndElapsedMs = null, cooldownEndWallMs = null, cooldownBootCount = null)
+                    cooldownEndElapsedMs = null, cooldownEndWallMs = null, cooldownBootCount = null,
+                    penaltyAddedMs = 0L, penaltyAttempts = 0)
             }
             val oldCycle = old[key.packageName].orEmpty()
                 .filter { it.source == key.source }.firstNotNullOfOrNull { it.rule as? AppRule.UsageCycle }
@@ -153,12 +174,22 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
                 runStart != null && runEnd != null
             ) {
                 // A shortened cooldown shortens one already running; a lengthened one never extends it.
-                val newEnd = runStart + cycle.cooldownMs
+                // One More Minute time already added stays added (it was earned by reopening).
+                val newEnd = runStart + cycle.cooldownMs + updated.penaltyAddedMs
                 val shrinkBy = (runEnd - newEnd).coerceAtLeast(0)
                 updated = updated.copy(
                     cooldownEndElapsedMs = runEnd - shrinkBy,
                     cooldownEndWallMs = updated.cooldownEndWallMs?.minus(shrinkBy)
                 )
+            }
+            // Master brief §21: a RAISED allowance (a weakening the user verified or confirmed) during
+            // a cooldown makes the app available at once for exactly the difference; after that
+            // much measured use the cooldown starts again. Re-saving the same allowance never does.
+            if (cycle != null && oldCycle != null && cycle.usageAllowanceMs > oldCycle.usageAllowanceMs &&
+                updated.inCooldown && updated.cycleUsedMs < cycle.usageAllowanceMs
+            ) {
+                updated = updated.copy(cooldownStartElapsedMs = null, cooldownEndElapsedMs = null,
+                    cooldownEndWallMs = null, cooldownBootCount = null, penaltyAddedMs = 0L, penaltyAttempts = 0)
             }
             if (updated != c) { counters[key] = updated; dirty = true }
         }
@@ -282,7 +313,7 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
         if (!trusted.isSameBoot(c.cooldownBootCount, startElapsed)) {
             // Different boot: the monotonic deadline is meaningless. Use the wall deadline, clamped
             // so a clock change can never make it longer than the configured cooldown.
-            val maxMs = cycle?.cooldownMs ?: (endElapsed - startElapsed)
+            val maxMs = cycle?.let { it.cooldownMs + c.penaltyAddedMs } ?: (endElapsed - startElapsed)
             val remaining = ((c.cooldownEndWallMs ?: 0L) - trusted.nowWallMs()).coerceIn(0L, maxMs)
             cur = c.copy(
                 cooldownStartElapsedMs = nowElapsed - (maxMs - remaining),
@@ -295,11 +326,57 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
             return cur.copy(
                 cycleUsedMs = 0L, cycleIndex = cur.cycleIndex + 1,
                 cooldownStartElapsedMs = null, cooldownEndElapsedMs = null,
-                cooldownEndWallMs = null, cooldownBootCount = null
+                cooldownEndWallMs = null, cooldownBootCount = null,
+                penaltyAddedMs = 0L, penaltyAttempts = 0
             )
         }
         return cur
     }
+
+    /**
+     * One More Minute: a GENUINE reopening attempt (ReopenDetector) of [packageName] while its
+     * personal usage cycle is cooling down. Extends the current deadline by [PenaltyConfig.stepMs]
+     * (never restarts the cooldown; elapsed time keeps counting) up to [PenaltyConfig.capMs] per
+     * cooldown. The caller persists immediately: the penalty and the new deadline are one row.
+     */
+    @Synchronized
+    fun applyReopenPenalty(packageName: String, config: PenaltyConfig): PenaltyResult {
+        val key = Key(packageName, RuleSource.PERSONAL)
+        val cycle = rulesByPackage[packageName].orEmpty()
+            .filter { it.source == RuleSource.PERSONAL }.firstNotNullOfOrNull { it.rule as? AppRule.UsageCycle }
+            ?: return PenaltyResult.NotApplicable
+        val before = counters[key] ?: return PenaltyResult.NotApplicable
+        val c = advance(before, cycle, mutableListOf())
+        if (!c.inCooldown) { if (c != before) { counters[key] = c; dirty = true }; return PenaltyResult.NotApplicable }
+        val attempt = c.penaltyAttempts + 1
+        val room = (config.capMs - c.penaltyAddedMs).coerceAtLeast(0L)
+        val add = minOf(config.stepMs.coerceAtLeast(0L), room)
+        val result: PenaltyResult
+        val next = when {
+            config.firstAttemptWarningOnly && attempt == 1 -> {
+                result = PenaltyResult.Warning(attempt); c.copy(penaltyAttempts = attempt)
+            }
+            add <= 0L -> {
+                result = PenaltyResult.AtCap(attempt, c.penaltyAddedMs); c.copy(penaltyAttempts = attempt)
+            }
+            else -> {
+                val total = c.penaltyAddedMs + add
+                result = PenaltyResult.Added(attempt, add, total, reachedCap = total >= config.capMs)
+                c.copy(
+                    penaltyAttempts = attempt, penaltyAddedMs = total,
+                    cooldownEndElapsedMs = c.cooldownEndElapsedMs?.plus(add),
+                    cooldownEndWallMs = c.cooldownEndWallMs?.plus(add)
+                )
+            }
+        }
+        counters[key] = next
+        dirty = true
+        return result
+    }
+
+    /** Current cooldown cycle number of the personal cycle, for arming One More Minute. */
+    @Synchronized
+    fun personalCycleIndex(packageName: String): Int? = counters[Key(packageName, RuleSource.PERSONAL)]?.cycleIndex
 
     // ── Evaluation ──────────────────────────────────────────────────────────────────────────
 

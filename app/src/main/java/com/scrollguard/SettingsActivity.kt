@@ -59,6 +59,12 @@ class SettingsActivity : AppCompatActivity() {
             EnforcementLevel.INITIALIZING -> getString(R.string.core_protection_initializing)
             EnforcementLevel.RECOVERY_REQUIRED -> getString(R.string.core_protection_recovery)
         }
+        val promise = com.scrollguard.ui.promise.PersonalPromiseStore.get(this)
+        binding.tvPersonalPromiseSummary.text = if (promise.isNullOrEmpty()) {
+            getString(R.string.promise_settings_empty)
+        } else {
+            promise
+        }
     }
 
     private fun setupAppearance() {
@@ -127,6 +133,15 @@ class SettingsActivity : AppCompatActivity() {
                     .putExtra(com.scrollguard.onboarding.PersonalizationActivity.EXTRA_EDIT, true)
             )
         }
+        binding.rowPersonalPromise.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.ui.promise.PersonalPromiseActivity::class.java))
+        }
+        binding.rowQuietNotifications.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.ui.notifications.QuietNotificationSettingsActivity::class.java))
+        }
+        binding.rowSleepGuide.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.ui.sleep.SleepOnboardingActivity::class.java))
+        }
     }
 
     private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(
@@ -179,16 +194,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowPrivacyData.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.ui_privacy_dialog_title)
-                .setMessage(R.string.ui_privacy_dialog_body)
-                .setPositiveButton(R.string.ui_privacy_read_full) { _, _ ->
-                    runCatching {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.ui_privacy_policy_url))))
-                    }.onFailure { Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show() }
-                }
-                .setNegativeButton(R.string.ui_close, null)
-                .show()
+            startActivity(Intent(this, com.scrollguard.ui.privacy.PrivacyCentreActivity::class.java))
         }
 
         binding.rowClearLocalData.setOnClickListener {
@@ -222,6 +228,10 @@ class SettingsActivity : AppCompatActivity() {
                         db.clearAllTables()
                         TimerState.reset(applicationContext)
                         com.scrollguard.commitment.CommitmentRepository.clearPersisted(applicationContext)
+                        com.scrollguard.sleep.SleepModeController.clearHistory(applicationContext)
+                        listOf("mm_notif_policy", "mm_omm_core", "mm_reopen", "mm_question_deadline").forEach {
+                            getSharedPreferences(it, MODE_PRIVATE).edit().clear().commit()
+                        }
                         withContext(Dispatchers.Main) {
                             Toast.makeText(this@SettingsActivity, R.string.settings_local_data_cleared, Toast.LENGTH_SHORT).show()
                         }

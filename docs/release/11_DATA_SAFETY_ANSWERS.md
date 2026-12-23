@@ -1,3 +1,5 @@
+> **Superseded for the Personal Edition (2026-12-23).** This file describes the combined Personal + Family build. For the Personal Edition use PERSONAL_EDITION_MASTER.md, PLAY_STORE_SUBMISSION.md and OWNER_ACTIONS_REQUIRED.md. Family, Firebase and pairing content here is historical.
+
 # 11 — Play Data safety answers (draft from code)
 
 Also serves as `PLAY_DATA_SAFETY_ANSWERS.md` and `DATA_SAFETY_EVIDENCE.md`. Matrix: `DATA_FLOW_MATRIX.csv` (same folder).

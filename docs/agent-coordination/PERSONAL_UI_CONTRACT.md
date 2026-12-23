@@ -55,7 +55,18 @@ The core never writes `NO_DATA` or `SCHEDULE_DISABLED`. Those are the UI's own e
   - plus the user's `extra_allowed_pkgs`.
 - Every other app is sleep-restricted.
 
-## 6. Still to come from the core (not yet available)
-- One More Minute: persisted penalty and `EXTRA_PENALTY_ADDED_SECONDS`. Do not rely on `minutemine_one_more_minute_prefs` alone.
-- Bedtime reminder alarm.
-- Central quiet-notification policy (`minutemine_quiet_notif_prefs` will be read by the core).
+## 6. Now provided by the core
+- **One More Minute**:
+  - The engine reads `enabled_<pkg>` and `vib_<pkg>` from `minutemine_one_more_minute_prefs`.
+  - It sends `EXTRA_PENALTY_ADDED_SECONDS` only after the penalty has been saved.
+  - The engine plays the haptic, so `BlockActivity` must not play its own.
+  - It shows a fresh `PersonalMessages.REOPEN` message.
+- **Bedtime reminder**: scheduled by the core from the Sleep settings plus the `bedtime_reminder` key in `minutemine_quiet_notif_prefs`. That key now defaults to true, per section 9.
+- **Quiet-notification keys read by the core**: `keep_quiet`, `morning_summary`, `privacy_trust`, `daily_motivation`, `reminder_sound`, `reminder_vibration`, `bedtime_reminder`.
+- **Morning report**: also writes `report_attempts`, the number of genuine reopening attempts during the night.
+- **Sleep saving**: after saving during a night, `SleepModeActivity` calls `SleepModeController.hasDeferredChangesTonight()`, explains the deferral, and offers the `ApplySleepChangeTonight` challenge.
+
+## 7. Requests for the UI (Antigravity)
+- The Sleep blocker layout has no message slot. Please add one and fill it with `PersonalMessages.next(context, PersonalMessages.SLEEP)`; there are 50 original messages.
+- `MainActivity` and `SleepModeActivity` decide "active now" with `SleepPreferencesStore.isWithinScheduleWindow(cfg)`. Please use `SleepModeController.currentNight()?.phase(now)`, so the Home card matches enforcement when a change is deferred or the night was ended early.
+- The morning report could show `report_attempts`.

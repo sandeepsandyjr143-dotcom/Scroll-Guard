@@ -1,3 +1,5 @@
+> **Superseded for the Personal Edition (2026-12-23).** This file describes the combined Personal + Family build. For the Personal Edition use PERSONAL_EDITION_MASTER.md, PLAY_STORE_SUBMISSION.md and OWNER_ACTIONS_REQUIRED.md. Family, Firebase and pairing content here is historical.
+
 # 21 — Store listing (drafts)
 
 Limits (answer/9866151 and Console): app name 30 chars, short description 80, full description 4000. Graphics must not use "Best", "#1", "Top", "New", "Free", "Discount". No claims of 100 % blocking, zero battery, guaranteed results, universal compatibility or E2EE.

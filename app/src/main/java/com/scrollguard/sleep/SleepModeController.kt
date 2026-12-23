@@ -80,10 +80,15 @@ object SleepModeController {
     private var coverageChecked = false
     private var nowWall: () -> Long = System::currentTimeMillis
 
-    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key?.startsWith("report_") == true) return@OnSharedPreferenceChangeListener // our own writes
         schedule = readSchedule()
         essentialAt = Long.MIN_VALUE
         refresh()
+        rescheduleBedtime(app)
+    }
+    private val quietListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "bedtime_reminder") rescheduleBedtime(app)
     }
 
     private val freeTimeReceiver = object : BroadcastReceiver() {
@@ -101,18 +106,31 @@ object SleepModeController {
         schedule = readSchedule()
         night = decodeNight(app.getSharedPreferences(CORE_PREFS, Context.MODE_PRIVATE).getString(KEY_NIGHT, null))
         app.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
+        app.getSharedPreferences(com.scrollguard.notify.InformationalNotifier.QUIET_PREFS, Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(quietListener)
         // NOT_EXPORTED: only MinuteMine's own BlockActivity can grant free time.
         ContextCompat.registerReceiver(app, freeTimeReceiver, IntentFilter(ACTION_USE_FREE_TIME),
             ContextCompat.RECEIVER_NOT_EXPORTED)
         initialized = true
         refresh()
+        rescheduleBedtime(app)
+    }
+
+    /** Re-plans the single bedtime-reminder alarm from the stored settings. Safe without init. */
+    fun rescheduleBedtime(context: Context) {
+        val c = context.applicationContext
+        val allow = c.getSharedPreferences(com.scrollguard.notify.InformationalNotifier.QUIET_PREFS, Context.MODE_PRIVATE)
+            .getBoolean("bedtime_reminder", true)
+        com.scrollguard.notify.BedtimeReminder.reschedule(c, readSchedule(c), allow)
     }
 
     // ── Settings ───────────────────────────────────────────────────────────────────────────
 
     /** Maps the UI's stored settings (SleepPreferencesStore keys) to the engine schedule. */
-    private fun readSchedule(): SleepSchedule {
-        val p = app.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+    private fun readSchedule(): SleepSchedule = readSchedule(app)
+
+    fun readSchedule(context: Context): SleepSchedule {
+        val p = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
         val days = (p.getString("active_days", "1,2,3,4,5,6,7") ?: "")
             .split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 1..7 }
             .map { DayOfWeek.of(it) }.toSet()
@@ -182,6 +200,16 @@ object SleepModeController {
         val now = nowWall()
         save(SleepNightPolicy.applyVerified(night, live(now), now))
         refresh()
+    }
+
+    /** True when saved settings are weaker than tonight's protected night and so wait for the
+     *  next night (or a verified ApplySleepChangeTonight). */
+    @Synchronized
+    fun hasDeferredChangesTonight(): Boolean {
+        if (!changesNeedVerificationTonight()) return false
+        val now = nowWall()
+        val n = night ?: return false
+        return SleepNightPolicy.applyVerified(n, live(now), now) != n
     }
 
     /** Whether editing Sleep settings now needs verification to take effect tonight. */
@@ -270,13 +298,38 @@ object SleepModeController {
         if (spent.remainingMs() <= 0) grantedPackage = null
     }
 
+    /** A genuine reopening attempt of a sleep-restricted app (for the morning report). */
+    @Synchronized
+    fun recordAttempt() {
+        val n = night ?: return
+        if (n.phase(nowWall()) != SleepPhase.SLEEP) return
+        save(n.copy(attempts = n.attempts + 1))
+    }
+
+    /**
+     * Settings › Clear local data: deletes Sleep history (the last morning report). A night that
+     * is still running is kept — clearing it would hand out a fresh allowance mid-night.
+     */
+    @Synchronized
+    fun clearHistory(context: Context) {
+        val c = context.applicationContext
+        c.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().apply {
+            listOf("report_status", "report_allowance_min", "report_used_min", "report_bed_min",
+                "report_wake_min", "report_ts", "report_attempts").forEach { remove(it) }
+        }.commit()
+        if (!initialized) return
+        val n = night ?: return
+        if (n.isOver(nowWall())) save(null)
+    }
+
     /** Values for the block screen (UI contract §2). */
     data class BlockInfo(val allowanceMin: Int, val remainingMin: Int, val endsAtMinuteOfDay: Int, val remainingMs: Long)
 
     fun blockInfo(): BlockInfo? {
         val n = night ?: return null
         val end = Instant.ofEpochMilli(n.endWallMs).atZone(ZoneId.systemDefault())
-        return BlockInfo((n.allowanceMs / 60_000L).toInt(), (n.remainingMs() / 60_000L).toInt(),
+        // Remaining rounds UP: 30 s left is "1 min", never a false "exhausted".
+        return BlockInfo((n.allowanceMs / 60_000L).toInt(), ((n.remainingMs() + 59_999L) / 60_000L).toInt(),
             end.hour * 60 + end.minute, n.remainingMs())
     }
 
@@ -301,6 +354,7 @@ object SleepModeController {
             .putInt("report_bed_min", start.hour * 60 + start.minute)
             .putInt("report_wake_min", end.hour * 60 + end.minute)
             .putLong("report_ts", n.endWallMs)
+            .putInt("report_attempts", n.attempts)
             .apply()
     }
 
@@ -318,6 +372,7 @@ object SleepModeController {
         .put("allowance", n.allowanceMs).put("allowed", JSONArray(n.allowedPackages.toList()))
         .put("used", n.usedMs).put("endedEarlyAt", n.endedEarlyAtWallMs ?: -1L)
         .put("exitedEarly", n.exitedEarly).put("partial", n.partialCoverage).put("reported", n.reported)
+        .put("attempts", n.attempts)
         .toString()
 
     internal fun decodeNight(s: String?): SleepNight? = try {
@@ -327,7 +382,7 @@ object SleepModeController {
             SleepNight(o.getString("id"), o.getLong("start"), o.getLong("end"), o.getLong("morningEnd"),
                 o.getLong("allowance"), allowed, o.getLong("used"),
                 o.getLong("endedEarlyAt").takeIf { e -> e >= 0 }, o.getBoolean("exitedEarly"),
-                o.getBoolean("partial"), o.getBoolean("reported"))
+                o.getBoolean("partial"), o.getBoolean("reported"), o.optInt("attempts", 0))
         }
     } catch (e: Exception) {
         Log.e(TAG, "Unreadable stored night; starting clean", e)
