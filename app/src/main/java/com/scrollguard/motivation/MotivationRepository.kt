@@ -2,7 +2,6 @@ package com.scrollguard.motivation
 
 import android.content.Context
 import android.util.Log
-import com.scrollguard.ParentalControlState
 import java.util.Random
 
 /**
@@ -206,7 +205,6 @@ object MotivationRepository {
         val lib = commitmentLibrary(context)
         val onboarding = OnboardingPreferencesStore.load(context)
         val recent = recentCommitmentIds(context).toSet()
-        val isChild = ParentalControlState.isPaired && ParentalControlState.role == "child"
         val picked = CommitmentMessageSelector(Random()).selectNext(
             library = lib,
             challengeContext = challengeContext,
@@ -214,7 +212,7 @@ object MotivationRepository {
             excludeIds = excludeIds,
             excludeCategories = excludeCategories,
             recentIds = recent,
-            childSafeOnly = isChild
+            childSafeOnly = prefs(context).childSafeOnly
         ) ?: COMMITMENT_FALLBACK.first()
         recordShownCommitmentId(context, picked.id)
         return picked
@@ -222,12 +220,11 @@ object MotivationRepository {
 
     fun prefs(context: Context): MotivationPrefs {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val isChild = ParentalControlState.isPaired && ParentalControlState.role == "child"
         return MotivationPrefs(
             enabled = p.getBoolean("enabled", true),
             tone = p.getString("tone", null)?.let { runCatching { Tone.valueOf(it) }.getOrNull() },
             categories = p.getStringSet("categories", emptySet()) ?: emptySet(),
-            childSafeOnly = isChild || p.getBoolean("childSafeOnly", false)
+            childSafeOnly = p.getBoolean("childSafeOnly", false)
         )
     }
 

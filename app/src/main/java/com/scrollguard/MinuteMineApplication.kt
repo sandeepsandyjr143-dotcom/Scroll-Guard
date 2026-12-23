@@ -17,9 +17,8 @@ class MinuteMineApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // No Firebase initialization here: FirebaseInitProvider is removed and Firebase starts lazily
-        // only on a Remote Family path (DEC04 §8).
-        com.scrollguard.parental.FirebaseGate.install(this)
+        // Upgrade from the combined build: remove inert Family leftovers (notification, jobs, caches).
+        com.scrollguard.migration.LegacyFamilyCleanup.runOnceAsync(this)
         // One cheap deferred health check per process start (DEC22 P0 §4); the worker exits
         // immediately when nothing is configured to enforce.
         runCatching { AccessibilityHealthWorker.probeSoon(this) }

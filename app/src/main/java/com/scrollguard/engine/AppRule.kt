@@ -2,9 +2,11 @@ package com.scrollguard.engine
 
 import java.time.DayOfWeek
 
-enum class RuleSource { PARENT, PERSONAL }
+/** Personal Edition: every rule is the user's own. (PARENT existed in the combined build; rows with
+ *  any other stored source are ignored by RuleMapper and deleted by MIGRATION_6_7.) */
+enum class RuleSource { PERSONAL }
 
-enum class RuleType { USAGE_CYCLE, DAILY_ALLOWANCE, SCHEDULE, IMMEDIATE_BLOCK }
+enum class RuleType { USAGE_CYCLE, DAILY_ALLOWANCE, SCHEDULE }
 
 sealed class AppRule {
     abstract val type: RuleType
@@ -23,12 +25,6 @@ sealed class AppRule {
     data class Schedule(val windows: List<ScheduleWindow>) : AppRule() {
         override val type get() = RuleType.SCHEDULE
     }
-
-    /** Blocked unconditionally until removed. PARENT only. */
-    object ImmediateBlock : AppRule() {
-        override val type get() = RuleType.IMMEDIATE_BLOCK
-        override fun toString() = "ImmediateBlock"
-    }
 }
 
 /**
@@ -41,7 +37,7 @@ data class SourcedRule(val source: RuleSource, val rule: AppRule)
 
 enum class RuleError {
     USAGE_OUT_OF_RANGE, COOLDOWN_OUT_OF_RANGE, ALLOWANCE_OUT_OF_RANGE,
-    EMPTY_SCHEDULE, TOO_MANY_WINDOWS, WINDOW_INVALID, SOURCE_NOT_ALLOWED
+    EMPTY_SCHEDULE, TOO_MANY_WINDOWS, WINDOW_INVALID
 }
 
 object AppRuleValidator {
@@ -63,8 +59,6 @@ object AppRuleValidator {
                 if (rule.windows.size > MAX_WINDOWS) errors += RuleError.TOO_MANY_WINDOWS
                 if (rule.windows.any { !isValidWindow(it) }) errors += RuleError.WINDOW_INVALID
             }
-            AppRule.ImmediateBlock ->
-                if (source != RuleSource.PARENT) errors += RuleError.SOURCE_NOT_ALLOWED
         }
         return errors
     }

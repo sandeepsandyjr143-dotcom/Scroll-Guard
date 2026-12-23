@@ -5,10 +5,7 @@ import java.time.ZonedDateTime
 
 /** Ordered by precedence: the lowest ordinal among simultaneous blocks is the reported reason. */
 enum class BlockReason {
-    PARENT_IMMEDIATE, PARENT_SCHEDULE, PARENT_DAILY_LIMIT, PARENT_CYCLE_COOLDOWN,
-    PERSONAL_SCHEDULE, PERSONAL_DAILY_LIMIT, PERSONAL_CYCLE_COOLDOWN, FOCUS_TIMER;
-
-    val isParent: Boolean get() = ordinal <= PARENT_CYCLE_COOLDOWN.ordinal
+    PERSONAL_SCHEDULE, PERSONAL_DAILY_LIMIT, PERSONAL_CYCLE_COOLDOWN, FOCUS_TIMER
 }
 
 sealed class PolicyDecision {
@@ -75,12 +72,11 @@ sealed class CycleTransition {
 }
 
 /**
- * Independent per-package usage cycles, personal daily allowances, schedules and immediate blocks.
+ * Independent per-package usage cycles, personal daily allowances and schedules.
  *
  * Pure Kotlin, thread-safe (all public methods synchronize on the instance), no I/O. Time comes
  * only from [clock] (monotonic) and [trusted] (tamper-resistant wall clock), so behaviour is fully
- * deterministic under test. Parent *daily* limits are intentionally not here — they remain in
- * ParentalControlState because they are reported to the parent; PolicyResolver merges both.
+ * deterministic under test.
  */
 class AppCycleEngine(private val clock: EngineClock, private val trusted: TrustedClock) {
 
@@ -312,15 +308,11 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
         val today = now.toLocalDate().toEpochDay()
 
         for (sr in rules) {
-            val parent = sr.source == RuleSource.PARENT
             when (val rule = sr.rule) {
-                AppRule.ImmediateBlock ->
-                    if (parent) out += BlockCandidate(BlockReason.PARENT_IMMEDIATE, null)
                 is AppRule.Schedule -> activeWindowEnd(rule.windows, now)?.let { end ->
-                    out += BlockCandidate(
-                        if (parent) BlockReason.PARENT_SCHEDULE else BlockReason.PERSONAL_SCHEDULE, end)
+                    out += BlockCandidate(BlockReason.PERSONAL_SCHEDULE, end)
                 }
-                is AppRule.DailyAllowance -> if (!parent) {
+                is AppRule.DailyAllowance -> {
                     val c = counters[Key(packageName, sr.source)]
                     val used = if (c != null && c.dailyEpochDay == today) c.dailyUsedMs else 0L
                     if (used >= rule.allowanceMs) {
@@ -335,9 +327,7 @@ class AppCycleEngine(private val clock: EngineClock, private val trusted: Truste
                     val end = c.cooldownEndElapsedMs
                     if (end != null) {
                         val remaining = (end - clock.elapsedRealtimeMs()).coerceAtLeast(0)
-                        out += BlockCandidate(
-                            if (parent) BlockReason.PARENT_CYCLE_COOLDOWN else BlockReason.PERSONAL_CYCLE_COOLDOWN,
-                            nowWall + remaining)
+                        out += BlockCandidate(BlockReason.PERSONAL_CYCLE_COOLDOWN, nowWall + remaining)
                     }
                 }
             }

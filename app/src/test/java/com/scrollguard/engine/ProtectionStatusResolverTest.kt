@@ -8,9 +8,9 @@ import org.junit.Test
 class ProtectionStatusResolverTest {
     private fun inputs(
         enabled: Boolean = true, connected: Boolean = true, hydrating: Boolean = false, recovery: Boolean = false,
-        members: Int = 0, running: Boolean = false, personal: Int = 0, parent: Boolean = false,
+        members: Int = 0, running: Boolean = false, personal: Int = 0,
         personalActive: Boolean = false, blocked: Int = 0, battery: Boolean = true, usage: Boolean = true
-    ) = ProtectionStatusResolver.Inputs(enabled, connected, hydrating, recovery, members, running, personal, parent,
+    ) = ProtectionStatusResolver.Inputs(enabled, connected, hydrating, recovery, members, running, personal,
         personalActive, blocked, battery, usage)
 
     @Test fun permissionMissingIsNeverProtected() {
@@ -36,7 +36,7 @@ class ProtectionStatusResolverTest {
 
     @Test fun configuredButNothingBlockedIsReady() {
         assertEquals(ProtectionHeadline.READY, ProtectionStatusResolver.resolve(inputs(members = 2)).headline)
-        assertEquals(ProtectionHeadline.READY, ProtectionStatusResolver.resolve(inputs(parent = true)).headline)
+        assertEquals(ProtectionHeadline.READY, ProtectionStatusResolver.resolve(inputs(personal = 1)).headline)
     }
 
     @Test fun blockedAppMeansProtecting() {

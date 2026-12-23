@@ -14,46 +14,41 @@ class PolicyAndClockTest {
     private fun inputs(
         candidates: List<BlockCandidate> = emptyList(),
         exempt: Boolean = false,
-        parentActive: Boolean = true,
-        parentDaily: Boolean = false,
         focus: Boolean = false
-    ) = PolicyResolver.Inputs(pkg, exempt, parentActive, candidates, parentDaily, 5_000L, focus, 7_000L)
+    ) = PolicyResolver.Inputs(pkg, exempt, candidates, focus, 7_000L)
 
     @Test
     fun exemptAlwaysAllowed() {
-        val d = PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PARENT_IMMEDIATE, null)), exempt = true))
+        val d = PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PERSONAL_SCHEDULE, null)), exempt = true, focus = true))
         assertTrue(d is PolicyDecision.Allowed)
     }
 
     @Test
-    fun precedenceOrder_parentBeforePersonalBeforeFocus() {
+    fun precedenceOrder_scheduleBeforeDailyBeforeCycleBeforeFocus() {
         val d = PolicyResolver.resolve(inputs(
-            listOf(BlockCandidate(BlockReason.PERSONAL_CYCLE_COOLDOWN, 3_000L), BlockCandidate(BlockReason.PARENT_SCHEDULE, 4_000L)),
-            parentDaily = true, focus = true)) as PolicyDecision.Blocked
-        assertEquals(BlockReason.PARENT_SCHEDULE, d.reason)
+            listOf(BlockCandidate(BlockReason.PERSONAL_CYCLE_COOLDOWN, 3_000L), BlockCandidate(BlockReason.PERSONAL_SCHEDULE, 4_000L),
+                BlockCandidate(BlockReason.PERSONAL_DAILY_LIMIT, 5_000L)),
+            focus = true)) as PolicyDecision.Blocked
+        assertEquals(BlockReason.PERSONAL_SCHEDULE, d.reason)
         assertEquals(7_000L, d.unblockAtWallMs) // all must lift: max of 3000/4000/5000/7000
     }
 
     @Test
-    fun parentDailyOutranksParentCycle() {
-        val d = PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PARENT_CYCLE_COOLDOWN, 1L)), parentDaily = true))
-        assertEquals(BlockReason.PARENT_DAILY_LIMIT, (d as PolicyDecision.Blocked).reason)
+    fun personalDailyOutranksPersonalCycle() {
+        val d = PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PERSONAL_CYCLE_COOLDOWN, 1L),
+            BlockCandidate(BlockReason.PERSONAL_DAILY_LIMIT, 2L))))
+        assertEquals(BlockReason.PERSONAL_DAILY_LIMIT, (d as PolicyDecision.Blocked).reason)
     }
 
     @Test
     fun indefiniteBlockMakesUnblockTimeUnknown() {
-        val d = PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PARENT_IMMEDIATE, null)), focus = true))
+        val d = PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PERSONAL_SCHEDULE, null)), focus = true))
         assertEquals(null, (d as PolicyDecision.Blocked).unblockAtWallMs)
     }
 
     @Test
-    fun parentDisabledIgnoresAllParentReasonsButKeepsPersonal() {
-        val d = PolicyResolver.resolve(inputs(
-            listOf(BlockCandidate(BlockReason.PARENT_IMMEDIATE, null), BlockCandidate(BlockReason.PERSONAL_SCHEDULE, 9L)),
-            parentActive = false, parentDaily = true)) as PolicyDecision.Blocked
-        assertEquals(BlockReason.PERSONAL_SCHEDULE, d.reason)
-        assertTrue(PolicyResolver.resolve(inputs(listOf(BlockCandidate(BlockReason.PARENT_IMMEDIATE, null)),
-            parentActive = false)) is PolicyDecision.Allowed)
+    fun noCandidatesAndNoFocus_allowed() {
+        assertTrue(PolicyResolver.resolve(inputs()) is PolicyDecision.Allowed)
     }
 
     @Test
@@ -108,10 +103,9 @@ class PolicyAndClockTest {
         assertEquals(emptyList<RuleError>(), v.validate(AppRule.UsageCycle(10 * MIN, 2 * MIN), RuleSource.PERSONAL))
         assertEquals(listOf(RuleError.USAGE_OUT_OF_RANGE, RuleError.COOLDOWN_OUT_OF_RANGE),
             v.validate(AppRule.UsageCycle(0, 25 * HOUR), RuleSource.PERSONAL))
-        assertEquals(listOf(RuleError.SOURCE_NOT_ALLOWED), v.validate(AppRule.ImmediateBlock, RuleSource.PERSONAL))
-        assertEquals(listOf(RuleError.EMPTY_SCHEDULE), v.validate(AppRule.Schedule(emptyList()), RuleSource.PARENT))
+        assertEquals(listOf(RuleError.EMPTY_SCHEDULE), v.validate(AppRule.Schedule(emptyList()), RuleSource.PERSONAL))
         assertEquals(listOf(RuleError.WINDOW_INVALID),
-            v.validate(AppRule.Schedule(listOf(ScheduleWindow(setOf(DayOfWeek.MONDAY), 60, 60))), RuleSource.PARENT))
+            v.validate(AppRule.Schedule(listOf(ScheduleWindow(setOf(DayOfWeek.MONDAY), 60, 60))), RuleSource.PERSONAL))
     }
 
     @Test

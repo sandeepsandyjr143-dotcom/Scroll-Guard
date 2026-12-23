@@ -134,7 +134,7 @@ object CommitmentRepository {
         val lib = library(app)
         val onboarding = OnboardingPreferencesStore.load(app)
         val recent = (recent(app) + MotivationRepository.recentCommitmentIds(app)).toSet()
-        val childSafe = com.scrollguard.protection.OwnerReleaseGate.isPairedChild(app)
+        val childSafe = false // Personal Edition: no paired child devices
         val selector = CommitmentMessageSelector(java.util.Random(random.nextLong()))
         return { ctx, exclude, used ->
             selector.selectNext(lib, ctx, onboarding, exclude, used, recent, childSafe)

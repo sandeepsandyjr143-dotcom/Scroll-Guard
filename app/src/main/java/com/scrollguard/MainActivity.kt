@@ -1,7 +1,6 @@
 package com.scrollguard
 
 import android.Manifest
-import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -69,11 +68,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
-    // Extracted so it can be detached/reattached when we programmatically sync the switch to
-    // the real Device Admin state (see syncStrictModeSwitch) without re-triggering itself.
-    private val strictModeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
-        onStrictModeToggled(isChecked)
-    }
 
     // ── Per-app rules (contract §5.1) ───────────────────────────────────
     private lateinit var appStatusAdapter: AppStatusAdapter
@@ -344,9 +338,6 @@ class MainActivity : AppCompatActivity() {
         binding.btnManageAppsPreview.setOnClickListener {
             binding.bottomNav.selectedItemId = R.id.nav_apps
         }
-        binding.cardHomeFamily.setOnClickListener {
-            TransitionUtil.startWithFade(this, FamilyNavigation.entryIntent(this))
-        }
         binding.cardHomeTasks.setOnClickListener {
             TransitionUtil.startWithFade(this, Intent(this, com.scrollguard.tasks.TasksActivity::class.java))
         }
@@ -385,12 +376,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.switchStrict.setOnCheckedChangeListener(strictModeListener)
-        // Personal distribution: no Device Admin and no Family (compiled out, docs/release/03).
-        if (!resources.getBoolean(R.bool.uninstall_protection_available)) {
-            (binding.switchStrict.parent as? View)?.visibility = View.GONE
-        }
-        if (!resources.getBoolean(R.bool.family_available)) binding.cardHomeFamily.visibility = View.GONE
 
         binding.btnStart.setOnClickListener {
             if (TimerState.monitoredApps.isEmpty()) {
@@ -422,72 +407,6 @@ class MainActivity : AppCompatActivity() {
             requestEndSession()
         }
     }
-
-    /**
-     * Strict Mode / Device Admin (FIX: previously the app could show the switch as ON while
-     * the user had cancelled the system Device Admin dialog, and turning it OFF never actually
-     * revoked admin — so the switch silently snapped back ON the next time the screen resumed.
-     */
-    private fun onStrictModeToggled(isChecked: Boolean) {
-        if (isChecked) {
-            if (isDeviceAdminActive()) {
-                TimerState.strictMode = true
-                TimerState.save(this)
-            } else {
-                // Explain what this actually does in-app, before bouncing to the system's own
-                // Device Admin dialog — previously this jumped straight there with no in-app
-                // context at all. Revert the switch if the user backs out here, since nothing
-                // has been granted yet.
-                AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.strict_mode_uninstall))
-                    .setMessage(getString(R.string.admin_description))
-                    .setPositiveButton(getString(R.string.setup_step_open_settings)) { _, _ ->
-                        // Don't persist strictMode=true yet — wait for the user to actually
-                        // grant admin in the system dialog. onResume() reconciles the outcome.
-                        val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-                            putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this@MainActivity, AdminReceiver::class.java))
-                            putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_description))
-                        }
-                        startActivity(intent)
-                    }
-                    .setNegativeButton(android.R.string.cancel) { _, _ -> syncStrictModeSwitch(false) }
-                    .setOnCancelListener { syncStrictModeSwitch(false) }
-                    .show()
-            }
-        } else {
-            // A family-managed device: the parent, not an in-app switch, ends this protection
-            // (Android Settings remains available and is reported to the parent as tampering).
-            if (isDeviceAdminActive() && com.scrollguard.protection.OwnerReleaseGate.isPairedChild(this)) {
-                Toast.makeText(this, R.string.uninstall_refused_child, Toast.LENGTH_LONG).show()
-                syncStrictModeSwitch(true)
-                return
-            }
-            if (isDeviceAdminActive()) {
-                try {
-                    val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-                    dpm.removeActiveAdmin(ComponentName(this, AdminReceiver::class.java))
-                } catch (e: SecurityException) {
-                    Log.w(TAG, "Unable to remove device admin", e)
-                }
-            }
-            val stillActive = isDeviceAdminActive()
-            TimerState.strictMode = stillActive
-            TimerState.save(this)
-            if (stillActive) {
-                // The device restricted self-removal — don't lie to the user; reflect reality.
-                Toast.makeText(this, getString(R.string.toast_admin_removal_failed), Toast.LENGTH_LONG).show()
-                syncStrictModeSwitch(true)
-            }
-        }
-    }
-
-    /** Sets the switch's checked state without re-triggering strictModeListener. */
-    private fun syncStrictModeSwitch(checked: Boolean) {
-        binding.switchStrict.setOnCheckedChangeListener(null)
-        binding.switchStrict.isChecked = checked
-        binding.switchStrict.setOnCheckedChangeListener(strictModeListener)
-    }
-
 
     private fun checkAndStartTracking() {
         when {
@@ -521,13 +440,6 @@ class MainActivity : AppCompatActivity() {
             startForegroundService(i)
         }
 
-        // FIX H3: Always sync switch state with actual device admin status.
-        val adminActive = isDeviceAdminActive()
-        syncStrictModeSwitch(adminActive)
-        if (TimerState.strictMode != adminActive) {
-            TimerState.strictMode = adminActive
-            TimerState.save(this)
-        }
 
         // Runtime truth, not a config-only assumption: returning to the app (e.g. from
         // Accessibility Settings) is exactly when a stale accessibilityHealthy=false should be
@@ -670,11 +582,6 @@ class MainActivity : AppCompatActivity() {
                 binding.btnNuclear.isEnabled = false
             }
         }
-    }
-
-    private fun isDeviceAdminActive(): Boolean {
-        val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        return dpm.isAdminActive(ComponentName(this, AdminReceiver::class.java))
     }
 
     private fun checkNotificationPermission() {
@@ -837,9 +744,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Home cards from real local state only: screen time, tasks and Family pairing. */
+    /** Home cards from real local state only: screen time and tasks. */
     private fun renderHomeSummary() {
-        binding.tvHomeFamilySubtitle.text = FamilyNavigation.statusLine(this)
         lifecycleScope.launch {
             val screenMs = withContext(Dispatchers.IO) { com.scrollguard.ui.home.HomeSummary.screenTimeTodayMs(applicationContext) }
             if (screenMs == null) {
@@ -874,10 +780,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun onStatusRowClicked(status: AppRuleStatus) {
         val personal = personalRuleOf(status)
-        if (personal == null && status.rules.all { it.source == RuleSource.PARENT }) {
-            Toast.makeText(this, R.string.ui_rule_set_by_parent, Toast.LENGTH_SHORT).show()
-            return
-        }
         openPersonalRuleDialog(status.packageName, status.appName, personal)
     }
 

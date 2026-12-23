@@ -7,7 +7,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.scrollguard.NearbyFamilyActivity
 import com.scrollguard.R
 import com.scrollguard.SetupGuideActivity
 import com.scrollguard.applyEdgeToEdge
@@ -256,14 +255,10 @@ class PersonalizationActivity : AppCompatActivity() {
             repository.continueFrom(OnboardingStep.EXPERIENCE)
         }
         if (!intent.getBooleanExtra(EXTRA_EDIT, false)) {
-            if (repository.read().experience == Experience.FAMILY) {
-                startActivity(Intent(this, NearbyFamilyActivity::class.java))
-            } else {
-                startActivity(
-                    Intent(this, com.scrollguard.AppPickerActivity::class.java)
-                        .putExtra(com.scrollguard.AppPickerActivity.EXTRA_FROM_ONBOARDING, true)
-                )
-            }
+            startActivity(
+                Intent(this, com.scrollguard.AppPickerActivity::class.java)
+                    .putExtra(com.scrollguard.AppPickerActivity.EXTRA_FROM_ONBOARDING, true)
+            )
         }
         finish()
     }

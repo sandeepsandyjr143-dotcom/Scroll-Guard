@@ -16,10 +16,6 @@ import com.scrollguard.engine.BlockReason
 import com.scrollguard.engine.PolicyDecision
 
 fun BlockReason.toUserLabel(context: Context): String = when (this) {
-    BlockReason.PARENT_IMMEDIATE -> context.getString(R.string.core_block_parent_immediate)
-    BlockReason.PARENT_SCHEDULE -> context.getString(R.string.core_block_parent_schedule)
-    BlockReason.PARENT_DAILY_LIMIT -> "Parent daily limit reached"
-    BlockReason.PARENT_CYCLE_COOLDOWN -> context.getString(R.string.core_block_parent_cycle)
     BlockReason.PERSONAL_SCHEDULE -> context.getString(R.string.core_block_personal_schedule)
     BlockReason.PERSONAL_DAILY_LIMIT -> context.getString(R.string.core_block_personal_daily)
     BlockReason.PERSONAL_CYCLE_COOLDOWN -> context.getString(R.string.core_block_personal_cycle)

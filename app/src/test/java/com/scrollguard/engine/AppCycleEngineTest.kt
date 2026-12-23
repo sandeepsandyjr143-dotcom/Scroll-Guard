@@ -190,17 +190,6 @@ class AppCycleEngineTest {
     }
 
     @Test
-    fun parentAndPersonalCyclesCountIndependently() {
-        cycle(yt, 10, 2, RuleSource.PERSONAL)
-        cycle(yt, 5, 30, RuleSource.PARENT)
-        use(yt, 5 * MIN)
-        val reasons = engine.blockCandidates(yt).map { it.reason }
-        assertEquals(listOf(BlockReason.PARENT_CYCLE_COOLDOWN), reasons)
-        // The same 5 minutes counted toward the personal cycle too, independently.
-        assertEquals(5 * MIN, remaining(yt, RuleSource.PERSONAL))
-    }
-
-    @Test
     fun loweringAllowanceBelowUsageStartsCooldownImmediately() {
         cycle(yt, 10, 2)
         use(yt, 6 * MIN)
@@ -252,15 +241,6 @@ class AppCycleEngineTest {
         assertTrue(blocked(yt))
         clock.setWallBy(-48 * HOUR)
         assertTrue(blocked(yt))
-    }
-
-    @Test
-    fun immediateBlockOnlyHonouredFromParent() {
-        engine.setRules(yt, listOf(SourcedRule(RuleSource.PARENT, AppRule.ImmediateBlock)))
-        assertEquals(BlockReason.PARENT_IMMEDIATE, engine.blockCandidates(yt).single().reason)
-        assertNull(engine.blockCandidates(yt).single().unblockAtWallMs)
-        engine.setRules(yt, listOf(SourcedRule(RuleSource.PERSONAL, AppRule.ImmediateBlock)))
-        assertTrue(engine.blockCandidates(yt).isEmpty())
     }
 
     @Test

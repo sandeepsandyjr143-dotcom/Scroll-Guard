@@ -34,7 +34,6 @@ class TimerStateTest {
         TimerState.phase = TimerState.Phase.IDLE
         TimerState.cycleCount = 0
         TimerState.monitoredApps.clear()
-        TimerState.strictMode = false
         TimerState.strictness = TimerState.Strictness.NUCLEAR
         TimerState.totalSecondsSaved = 0L
         TimerState.scheduleEnabled = false

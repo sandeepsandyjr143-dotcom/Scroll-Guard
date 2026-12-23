@@ -6,9 +6,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.scrollguard.data.parental.ParentalAppRestriction
-import com.scrollguard.data.parental.ParentalConfig
-import com.scrollguard.data.parental.ParentalDao
 import com.scrollguard.data.rules.AppRuleEntity
 import com.scrollguard.data.rules.AppUsageStateEntity
 import com.scrollguard.data.rules.RuleDao
@@ -31,26 +28,43 @@ import com.scrollguard.tasks.TaskEntity
     entities = [
         AppEntry::class,
         UsageRecord::class,
-        ParentalConfig::class,
-        ParentalAppRestriction::class,
         AppGroup::class,
         BlockEvent::class,
         AppRuleEntity::class,
         AppUsageStateEntity::class,
         TaskEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 abstract class ScrollGuardDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
-    abstract fun parentalDao(): ParentalDao
     abstract fun ruleDao(): RuleDao
     abstract fun taskDao(): TaskDao
 
     companion object {
         @Volatile
         private var INSTANCE: ScrollGuardDatabase? = null
+
+        /**
+         * v6 -> v7: Personal Edition (docs/release/PERSONAL_DATA_MIGRATION.md). Removes only data
+         * that belonged to Family mode; every personal table and row is untouched:
+         *  - drops parental_config and parental_app_restrictions (parent-managed limits are NOT
+         *    converted into personal rules);
+         *  - deletes parent-sourced rows from app_rules / app_usage_state (source = 'PARENT');
+         *  - deletes PARENTAL_LIMIT entries from the local block-event log.
+         * Personal rules, usage counters, cooldowns, tasks, groups, usage history and personal
+         * block events are preserved (RoomMigrationTest.migrate6To7_*).
+         */
+        internal val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DELETE FROM `app_rules` WHERE `source` <> 'PERSONAL'")
+                db.execSQL("DELETE FROM `app_usage_state` WHERE `source` <> 'PERSONAL'")
+                db.execSQL("DELETE FROM `block_events` WHERE `blockMode` = 'PARENTAL_LIMIT'")
+                db.execSQL("DROP TABLE IF EXISTS `parental_app_restrictions`")
+                db.execSQL("DROP TABLE IF EXISTS `parental_config`")
+            }
+        }
 
         /** v5 -> v6: local personal tasks. All previous tables are untouched. */
         internal val MIGRATION_5_6 = object : Migration(5, 6) {
@@ -205,11 +219,11 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
                 )
                     // Scoped to the specific, disclosed v1 jump (see the class doc comment
                     // above) rather than the blanket, version-agnostic
-                    // fallbackToDestructiveMigration() — that form would silently wipe
-                    // parental_config/parental_app_restrictions too if a future migration is
-                    // ever forgotten, instead of crashing loudly and surfacing the bug.
+                    // fallbackToDestructiveMigration() — that form would silently wipe personal
+                    // rules and tasks if a future migration is ever forgotten, instead of
+                    // crashing loudly and surfacing the bug.
                     .fallbackToDestructiveMigrationFrom(1)
-                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .build()
                 INSTANCE = instance
                 instance

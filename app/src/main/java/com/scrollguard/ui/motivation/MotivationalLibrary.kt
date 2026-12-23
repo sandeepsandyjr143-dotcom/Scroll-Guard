@@ -1,7 +1,6 @@
 package com.scrollguard.ui.motivation
 
 import android.content.Context
-import com.scrollguard.ParentalControlState
 import com.scrollguard.motivation.MotivationPrefs
 import com.scrollguard.motivation.MotivationRepository
 
@@ -34,7 +33,7 @@ object MotivationalLibrary {
         val core = MotivationPrefs(
             enabled = prefs.getBoolean(KEY_ENABLED, true),
             categories = setOfNotNull(CATEGORIES[label]),
-            childSafeOnly = ParentalControlState.isPaired && ParentalControlState.role == "child"
+            childSafeOnly = false
         )
         return MotivationRepository.messageForBlock(context, blockKey, core)?.text
     }

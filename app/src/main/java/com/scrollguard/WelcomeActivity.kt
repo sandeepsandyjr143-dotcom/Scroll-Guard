@@ -66,22 +66,12 @@ class WelcomeActivity : AppCompatActivity() {
         }
         binding.btnWelcomePrivacy.setOnClickListener { openPrivacyPolicy() }
         binding.btnPrivacySkip.setOnClickListener { openPrivacyPolicy() }
-        binding.btnPrivacyContinue.setOnClickListener { showStep(2) }
-
-        binding.cardExpPersonal.setOnClickListener {
+        // Personal Edition: no Personal/Family choice — privacy straight into personalization.
+        binding.btnPrivacyContinue.setOnClickListener {
             OnboardingRepository(this).selectExperience(Experience.PERSONAL)
             startActivity(Intent(this, PersonalizationActivity::class.java))
             finish()
         }
-
-        binding.cardExpFamily.setOnClickListener {
-            OnboardingRepository(this).selectExperience(Experience.FAMILY)
-            startActivity(Intent(this, PersonalizationActivity::class.java))
-            finish()
-        }
-
-        // Personal distribution: Family is not part of this build.
-        if (!resources.getBoolean(R.bool.family_available)) binding.cardExpFamily.visibility = View.GONE
 
         showStep(0)
     }
@@ -91,7 +81,6 @@ class WelcomeActivity : AppCompatActivity() {
         TransitionManager.beginDelayedTransition(binding.root as android.view.ViewGroup, Fade().setDuration(180))
         binding.stepWelcome.visibility = if (step == 0) View.VISIBLE else View.GONE
         binding.stepPrivacy.visibility = if (step == 1) View.VISIBLE else View.GONE
-        binding.stepChooseExperience.visibility = if (step == 2) View.VISIBLE else View.GONE
     }
 
     private fun openPrivacyPolicy() {

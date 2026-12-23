@@ -33,14 +33,13 @@ class AppSelectionContractTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val dao = ScrollGuardDatabase.getDatabase(ctx).ruleDao()
         // Room is a process singleton shared with other Robolectric classes in this JVM fork
-        // (e.g. PolicyApplierAtomicityTest leaves a PARENT cycle on Chrome): start from no rules.
-        RuleSource.values().forEach { dao.deleteAllForSource(it.name) }
+        // start from no rules.
+        (RuleSource.values().map { it.name } + "PARENT").forEach { dao.deleteAllForSource(it) }
         // This contract covers the user's explicit "Off (No Verification)" choice. The default
         // (verification on) path is covered by CommitmentRuleGateTest.
         assertTrue(com.scrollguard.commitment.CommitmentSettings.setEnabled(ctx, false))
-        // A parent rule on YouTube must survive everything a child-side picker does.
-        dao.upsertRule(RuleMapper.toEntity(yt, "YouTube",
-            SourcedRule(RuleSource.PARENT, AppRule.DailyAllowance(30 * 60_000L)), 0L))
+        // A legacy non-personal row on YouTube must survive everything the picker does.
+        dao.upsertRule(com.scrollguard.data.rules.AppRuleEntity(yt, "PARENT", "DAILY_ALLOWANCE", "YouTube", dailyAllowanceMs = 30 * 60_000L, updatedAtWallMs = 0L))
 
         // 1. Select Chrome + Instagram: both get the chosen cycle.
         val cycle = AppRule.UsageCycle(10 * 60_000L, 5 * 60_000L)
@@ -72,7 +71,7 @@ class AppSelectionContractTest {
         // 5. Switch off on the editor removes every personal type; parent rule untouched.
         assertEquals(RuleWriteResult.Saved, AppRulesRepository.disablePersonalRules(ctx, insta))
         assertTrue(dao.getRulesFor(insta).isEmpty())
-        assertEquals(RuleSource.PARENT.name, dao.getRulesFor(yt).single().source)
+        assertEquals("PARENT", dao.getRulesFor(yt).single().source)
 
         // 6. Legacy Focus list -> per-app rules, once, durations clamped to 1..180 min.
         TimerState.load(ctx)

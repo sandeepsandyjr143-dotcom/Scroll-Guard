@@ -32,7 +32,6 @@ data class ProtectionStatus(
     val rulesConfigured: Boolean,
     val focusSessionActive: Boolean,
     val personalRestrictionActive: Boolean,
-    val parentPolicyApplied: Boolean,
     val blockedAppCount: Int,
     /** Reliability/accuracy reductions; enforcement still works. */
     val degraded: Set<DegradedReason>
@@ -50,7 +49,6 @@ object ProtectionStatusResolver {
         val focusSessionMembers: Int,
         val focusSessionActive: Boolean,
         val personalRulePackages: Int,
-        val parentPolicyApplied: Boolean,
         val personalRestrictionActive: Boolean,
         val blockedAppCount: Int,
         val batteryOptimizationIgnored: Boolean,
@@ -58,7 +56,7 @@ object ProtectionStatusResolver {
     )
 
     fun resolve(i: Inputs): ProtectionStatus {
-        val configured = i.focusSessionMembers > 0 || i.personalRulePackages > 0 || i.parentPolicyApplied
+        val configured = i.focusSessionMembers > 0 || i.personalRulePackages > 0
         val headline = when {
             !i.accessibilityEnabled -> ProtectionHeadline.PERMISSION_REQUIRED
             !i.serviceConnected -> ProtectionHeadline.SERVICE_UNAVAILABLE
@@ -76,7 +74,6 @@ object ProtectionStatusResolver {
             rulesConfigured = configured,
             focusSessionActive = i.focusSessionActive,
             personalRestrictionActive = running && i.personalRestrictionActive,
-            parentPolicyApplied = i.parentPolicyApplied,
             blockedAppCount = if (running) i.blockedAppCount else 0,
             degraded = buildSet {
                 if (!i.batteryOptimizationIgnored) add(DegradedReason.BATTERY_OPTIMIZATION)

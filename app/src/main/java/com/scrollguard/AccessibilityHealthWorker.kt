@@ -40,8 +40,8 @@ class AccessibilityHealthWorker(
         private const val WORK_NAME = "accessibility_health_check"
 
         /** Pure (unit-tested): whether the watchdog has anything to watch at all. */
-        fun shouldWatch(sessionRunning: Boolean, paired: Boolean, personalRulesExist: Boolean): Boolean =
-            sessionRunning || paired || personalRulesExist
+        fun shouldWatch(sessionRunning: Boolean, personalRulesExist: Boolean): Boolean =
+            sessionRunning || personalRulesExist
 
         /**
          * DEC22 P0 §4: HyperOS "Clear all" kills the process and Android then keeps the service
@@ -76,35 +76,21 @@ class AccessibilityHealthWorker(
         // defaults, since WorkManager may be starting this in a freshly (re)launched process.
         com.scrollguard.engine.android.EnforcementCoordinator.init(applicationContext)
         TimerState.load(applicationContext)
-        val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
-        ParentalControlState.hydrateFromRoom(applicationContext, dao)
-
         val personalSessionActive = TimerState.isRunning()
-        val parentalProtectionActive = ParentalControlState.isPaired && ParentalControlState.globalEnabled
         // Per-app personal rules enforce without a session, through the same service.
         val personalRulesExist = runCatching {
             ScrollGuardDatabase.getDatabase(applicationContext).ruleDao().getAllRules()
                 .any { it.source == com.scrollguard.engine.RuleSource.PERSONAL.name }
         }.getOrDefault(true)
-        val nearbyChild = com.scrollguard.protection.OwnerReleaseGate.isPairedChild(applicationContext)
-        if (!shouldWatch(personalSessionActive, ParentalControlState.isPaired || nearbyChild, personalRulesExist)) {
+        if (!shouldWatch(personalSessionActive, personalRulesExist)) {
             // Nothing is configured to enforce: stop waking the device every 15 minutes. The
             // watchdog is re-armed when the app goes to the background, at boot and at session
             // start, so it returns as soon as anything is configured.
             WorkManager.getInstance(applicationContext).cancelUniqueWork(WORK_NAME)
             return Result.success()
         }
-        if (!personalSessionActive && !parentalProtectionActive && !personalRulesExist && !nearbyChild) {
-            // Nothing is supposed to be enforcing right now — an unhealthy service isn't
-            // actionable (there's nothing for it to be blocking), so don't alarm the user.
-            return Result.success()
-        }
-
         val healthy = AccessibilityUtils.isProtectionActive(applicationContext)
-        val changed = TimerState.accessibilityHealthy != healthy
         TimerState.accessibilityHealthy = healthy
-        // Degraded (or restored) protection reaches the parent now, not on the next sync run.
-        if (changed || !healthy) com.scrollguard.parental.ChildStatusReporter.request(applicationContext, urgent = true, allowInit = true)
         if (!healthy) {
             Log.w(TAG, "Accessibility service unhealthy while protection should be active — alerting")
             AccessibilityHealthAlert.post(applicationContext)

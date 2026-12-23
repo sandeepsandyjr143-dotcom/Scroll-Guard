@@ -4,7 +4,6 @@ plugins {
     id 'com.android.application'
     id 'kotlin-android'
     id 'kotlin-kapt'
-    id 'com.google.gms.google-services'
 }
 
 // Release signing: never committed. Resolved from (in order of precedence) environment
@@ -44,26 +43,6 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    // Distribution builds (docs/release/03_ARCHITECTURE.md). Same applicationId: only ONE of them
-    // is ever uploaded to the com.scrollguard listing. Features are compiled in or out here; there
-    // is no remote switch that could enable undisclosed functionality after review.
-    //  - combined: Personal + Family (declares isMonitoringTool=child_monitoring).
-    //  - personal: no Family entry points, no network/camera/Bluetooth permissions, no
-    //    monitoring declaration, no Device Admin (src/personal/AndroidManifest.xml).
-    flavorDimensions = ["distribution"]
-    productFlavors {
-        combined {
-            dimension "distribution"
-            resValue "bool", "family_available", "true"
-            resValue "bool", "uninstall_protection_available", "true"
-        }
-        personal {
-            dimension "distribution"
-            resValue "bool", "family_available", "false"
-            resValue "bool", "uninstall_protection_available", "false"
-        }
     }
 
     signingConfigs {
@@ -165,22 +144,8 @@ dependencies {
     // Charts (for Analytics)
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
 
-    // Firebase: Auth + Firestore only, used solely by Remote Family Mode. No Analytics,
-    // Crashlytics or Messaging (privacy decision 2026-12-03: no automatic diagnostic uploads,
-    // no telemetry, and Personal Mode must not contact Firebase — those SDKs all phone home at
-    // process start regardless of mode).
-    implementation platform('com.google.firebase:firebase-bom:33.2.0')
-    implementation 'com.google.firebase:firebase-auth-ktx'
-    implementation 'com.google.firebase:firebase-firestore-ktx'
-    // Google Sign-In for Parent Auth
-    implementation 'com.google.android.gms:play-services-auth:21.2.0'
-
     // WorkManager (for background sync fallback)
     implementation "androidx.work:work-runtime-ktx:2.9.1"
-
-    // QR Code Generation & Scanning
-    implementation 'com.google.zxing:core:3.5.3'
-    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
 
     // Unit tests. Robolectric runs TimerState's real production code (SharedPreferences,
     // SystemClock, Log) against a simulated Android environment rather than a mocked one,

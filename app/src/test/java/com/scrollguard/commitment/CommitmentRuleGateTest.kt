@@ -37,9 +37,10 @@ class CommitmentRuleGateTest {
         ctx.getSharedPreferences("mm_commitment", Context.MODE_PRIVATE).edit().clear().commit()
         CommitmentRepository.clearPersisted(ctx)
         val dao = ScrollGuardDatabase.getDatabase(ctx).ruleDao()
-        RuleSource.values().forEach { dao.deleteAllForSource(it.name) }
-        // A parent rule that no personal path may touch.
-        dao.upsertRule(RuleMapper.toEntity(yt, "YouTube", SourcedRule(RuleSource.PARENT, AppRule.DailyAllowance(30 * 60_000L)), 0L))
+        (RuleSource.values().map { it.name } + "PARENT").forEach { dao.deleteAllForSource(it) }
+        // A legacy row from the combined build (source PARENT): ignored by the engine, and no
+        // personal path may touch it (MIGRATION_6_7 removes such rows on upgrade).
+        dao.upsertRule(com.scrollguard.data.rules.AppRuleEntity(yt, "PARENT", "DAILY_ALLOWANCE", "YouTube", dailyAllowanceMs = 30 * 60_000L, updatedAtWallMs = 0L))
         assertTrue("fresh install: verification on", CommitmentSettings.isEnabled(ctx))
         val r = AppRulesRepository.applySelection(ctx, linkedMapOf(insta to "Instagram"), mapOf(insta to rule))
         assertTrue(r.ok)
@@ -50,9 +51,12 @@ class CommitmentRuleGateTest {
             .filter { it.source == RuleSource.PERSONAL.name }.mapNotNull { RuleMapper.toSourced(it)?.rule }
     }
 
-    private fun parentIntact() = assertEquals(listOf(AppRule.DailyAllowance(30 * 60_000L)), runBlocking {
-        ScrollGuardDatabase.getDatabase(ctx).ruleDao().getRulesFor(yt).mapNotNull { RuleMapper.toSourced(it)?.rule }
-    })
+    /** The legacy row is untouched by personal paths, and the engine never reads it as a rule. */
+    private fun parentIntact() = runBlocking {
+        val rows = ScrollGuardDatabase.getDatabase(ctx).ruleDao().getRulesFor(yt)
+        assertEquals(listOf("PARENT" to 30 * 60_000L), rows.map { it.source to it.dailyAllowanceMs })
+        assertEquals(emptyList<Any>(), rows.mapNotNull { RuleMapper.toSourced(it) })
+    }
 
     /** Answers all five stages correctly through the repository (as PinActivity does). */
     private fun completeChallenge(op: CommitmentOperation): ChallengeState = runBlocking {

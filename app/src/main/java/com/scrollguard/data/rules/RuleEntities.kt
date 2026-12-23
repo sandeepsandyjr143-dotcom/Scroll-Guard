@@ -15,9 +15,8 @@ import com.scrollguard.engine.UsageCounters
 import kotlinx.coroutines.flow.Flow
 
 /**
- * One per-app rule. PERSONAL rows are written by the user via AppRulesRepository; PARENT rows are
- * a local mirror of the parent's Firestore config (replaced atomically on every successful pull)
- * so enforcement works offline. Only the columns relevant to [ruleType] are non-null.
+ * One per-app rule, written by the user via AppRulesRepository. The `source` column is always
+ * PERSONAL in Personal Edition. Only the columns relevant to [ruleType] are non-null.
  */
 @Entity(tableName = "app_rules", primaryKeys = ["packageName", "source", "ruleType"])
 data class AppRuleEntity(
@@ -95,13 +94,6 @@ interface RuleDao {
     @Query("SELECT DISTINCT packageName FROM app_rules WHERE source = :source")
     suspend fun packagesFor(source: String): List<String>
 
-    /** Atomically replaces every PARENT rule with the freshly pulled set. */
-    @Transaction
-    suspend fun replaceParentRules(rules: List<AppRuleEntity>) {
-        deleteAllForSource(RuleSource.PARENT.name)
-        if (rules.isNotEmpty()) upsertRules(rules)
-    }
-
     @Query("SELECT * FROM app_usage_state")
     suspend fun getAllUsage(): List<AppUsageStateEntity>
 
@@ -128,7 +120,6 @@ object RuleMapper {
             RuleType.USAGE_CYCLE -> AppRule.UsageCycle(e.usageAllowanceMs ?: return null, e.cooldownMs ?: return null)
             RuleType.DAILY_ALLOWANCE -> AppRule.DailyAllowance(e.dailyAllowanceMs ?: return null)
             RuleType.SCHEDULE -> AppRule.Schedule(ScheduleCodec.decode(e.scheduleSpec).ifEmpty { return null })
-            RuleType.IMMEDIATE_BLOCK -> AppRule.ImmediateBlock
             null -> return null
         }
         return SourcedRule(source, rule)
@@ -140,7 +131,6 @@ object RuleMapper {
             is AppRule.UsageCycle -> base.copy(usageAllowanceMs = r.usageAllowanceMs, cooldownMs = r.cooldownMs)
             is AppRule.DailyAllowance -> base.copy(dailyAllowanceMs = r.allowanceMs)
             is AppRule.Schedule -> base.copy(scheduleSpec = ScheduleCodec.encode(r.windows))
-            AppRule.ImmediateBlock -> base
         }
     }
 

@@ -429,7 +429,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="settings_clear_refused_commitment">Your focus session is protected by commitment verification. End it first, then clear local data.</string>
     <string name="settings_copy_diagnostics">Copy diagnostics</string>
     <string name="settings_diagnostics_copied">Diagnostics copied (no personal data)</string>
-    <string name="settings_diagnostics_format">Version %1$s (%2$d) · Android API %3$d\nProtection: %4$s (accessibility %5$s)\nChild device: %6$b · Commitment: %7$s</string>
+    <string name="settings_diagnostics_format">Version %1$s (%2$d) · Android API %3$d\nProtection: %4$s (accessibility %5$s)\nCommitment: %6$s</string>
     <string name="ui_version_code_format">%1$s (%2$d)</string>
     <string name="core_unblock_unknown">No end time is set for this restriction.</string>
 

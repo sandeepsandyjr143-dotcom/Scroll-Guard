@@ -10,8 +10,6 @@ import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.databinding.DialogAppTimerSettingsBinding
 import com.scrollguard.engine.AppRule
 import com.scrollguard.engine.RuleType
-import com.scrollguard.parental.ParentAppPolicy
-import com.scrollguard.parental.SyncEngine
 import com.scrollguard.rules.AppRulesRepository
 import com.scrollguard.rules.RuleWriteResult
 import kotlinx.coroutines.CoroutineScope
@@ -20,8 +18,7 @@ import kotlinx.coroutines.launch
 /**
  * Controller and presenter for the per-app timer configuration dialog (contract §5.1 & Phase D).
  *
- * Supports both PERSONAL (local self-control / child) and PARENT (remote parental management) modes.
- * In PERSONAL mode, "Always blocked" (ImmediateBlock) is strictly removed and hidden as it is parent-only.
+ * Personal Edition: the user's own rules only (repeating cycle or daily allowance).
  */
 class AppTimerSettingsDialog(
     private val context: Context,
@@ -29,16 +26,14 @@ class AppTimerSettingsDialog(
     val packageName: String,
     val appName: String,
     val mode: Mode,
-    private val familyId: String? = null,
     private val initialRule: AppRule? = null,
     private val initialEnabled: Boolean = true,
     private val onSaved: (() -> Unit)? = null,
     /** Weakening an active personal block: the host confirms (or runs the voluntary commitment
      *  challenge for [operation]) and then calls onVerified to save with force = true. */
-    private val onLaunchVerification: ((operation: com.scrollguard.commitment.CommitmentOperation, onVerified: () -> Unit) -> Unit)? = null,
-    private val onParentSave: ((ParentAppPolicy) -> Unit)? = null
+    private val onLaunchVerification: ((operation: com.scrollguard.commitment.CommitmentOperation, onVerified: () -> Unit) -> Unit)? = null
 ) {
-    enum class Mode { PERSONAL, PARENT }
+    enum class Mode { PERSONAL }
 
     val binding: DialogAppTimerSettingsBinding =
         DialogAppTimerSettingsBinding.inflate(LayoutInflater.from(context))
@@ -71,13 +66,7 @@ class AppTimerSettingsDialog(
 
         binding.swRestrictionEnabled.isChecked = initialEnabled
 
-        // Visibility based on mode:
-        // Core rejects ImmediateBlock from personal source with SOURCE_NOT_ALLOWED.
-        if (mode == Mode.PERSONAL) {
-            binding.rbAlwaysBlocked.visibility = View.GONE
-        } else {
-            binding.rbAlwaysBlocked.visibility = View.VISIBLE
-        }
+        binding.rbAlwaysBlocked.visibility = View.GONE
 
         // Initialize values from initialRule
         when (initialRule) {
@@ -92,11 +81,6 @@ class AppTimerSettingsDialog(
                 dailyAllowanceMinutes = (initialRule.allowanceMs / 60_000L).toInt().coerceAtLeast(1)
                 dailyCeiling = MinuteDuration.ceilingFor(dailyAllowanceMinutes)
                 binding.rbDailyAllowance.isChecked = true
-            }
-            is AppRule.ImmediateBlock -> {
-                if (mode == Mode.PARENT) {
-                    binding.rbAlwaysBlocked.isChecked = true
-                }
             }
             else -> {
                 binding.rbRepeatingCycle.isChecked = true
@@ -164,18 +148,10 @@ class AppTimerSettingsDialog(
     private fun updateRuleExplanations() {
         val explanation = when {
             binding.rbRepeatingCycle.isChecked -> {
-                if (mode == Mode.PERSONAL) {
-                    context.getString(R.string.rule_cycle_personal_explanation, appName, MinuteDuration.format(usageMinutes), MinuteDuration.format(cooldownMinutes))
-                } else {
-                    context.getString(R.string.rule_cycle_explanation, appName, MinuteDuration.format(usageMinutes), MinuteDuration.format(cooldownMinutes))
-                }
+                context.getString(R.string.rule_cycle_personal_explanation, appName, MinuteDuration.format(usageMinutes), MinuteDuration.format(cooldownMinutes))
             }
             binding.rbDailyAllowance.isChecked -> {
-                if (mode == Mode.PERSONAL) {
-                    context.getString(R.string.rule_daily_personal_explanation, appName, MinuteDuration.format(dailyAllowanceMinutes))
-                } else {
-                    context.getString(R.string.rule_daily_explanation, appName, MinuteDuration.format(dailyAllowanceMinutes))
-                }
+                context.getString(R.string.rule_daily_personal_explanation, appName, MinuteDuration.format(dailyAllowanceMinutes))
             }
             else -> {
                 context.getString(R.string.rule_immediate_explanation, appName)
@@ -186,11 +162,7 @@ class AppTimerSettingsDialog(
 
     fun handleSave() {
         binding.tvDialogError.visibility = View.GONE
-        if (mode == Mode.PERSONAL) {
-            savePersonalRule(force = false)
-        } else {
-            saveParentRule()
-        }
+        savePersonalRule(force = false)
     }
 
     /** One write at a time: a double tap must not issue two writes or two success messages. */
@@ -275,62 +247,11 @@ class AppTimerSettingsDialog(
     private fun notifyStillRestricted() {
         val sources = com.scrollguard.rules.AppPolicyRepository.view(context, packageName).activeRestrictions
         val msg = when {
-            com.scrollguard.engine.PolicyResolver.Source.PARENT in sources ->
-                context.getString(R.string.core_rule_off_still_parent, appName)
             com.scrollguard.engine.PolicyResolver.Source.FOCUS_SESSION in sources ->
                 context.getString(R.string.core_rule_off_still_focus, appName)
             else -> null
         }
         msg?.let { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }
-    }
-
-    private fun saveParentRule() {
-        val cycle = if (binding.rbRepeatingCycle.isChecked) {
-            AppRule.UsageCycle(usageMinutes * 60_000L, cooldownMinutes * 60_000L)
-        } else null
-
-        val dailyLimit = if (binding.rbDailyAllowance.isChecked) {
-            dailyAllowanceMinutes * 60
-        } else null
-
-        val blockNow = binding.rbAlwaysBlocked.isChecked
-
-        val policy = ParentAppPolicy(
-            packageName = packageName,
-            label = appName,
-            enabled = binding.swRestrictionEnabled.isChecked,
-            dailyLimitSeconds = dailyLimit,
-            cycle = cycle,
-            schedule = null,
-            blockNow = blockNow
-        )
-
-        if (onParentSave != null) {
-            dialog?.dismiss()
-            onParentSave.invoke(policy)
-            return
-        }
-
-        val fid = familyId
-        if (saving) return
-        if (fid.isNullOrBlank()) {
-            binding.tvDialogError.text = context.getString(R.string.error_family_id_missing)
-            binding.tvDialogError.visibility = View.VISIBLE
-            return
-        }
-
-        setSaving(true)
-        scope.launch {
-            val result = try { SyncEngine(context).writeAppPolicy(fid, policy) } finally { setSaving(false) }
-            if (result.isSuccess) {
-                dialog?.dismiss()
-                onSaved?.invoke()
-            } else {
-                val errMsg = result.exceptionOrNull()?.message ?: context.getString(R.string.error_generic_retry)
-                binding.tvDialogError.text = errMsg
-                binding.tvDialogError.visibility = View.VISIBLE
-            }
-        }
     }
 
     fun show(): AlertDialog {

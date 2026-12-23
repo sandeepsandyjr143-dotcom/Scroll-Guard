@@ -30,7 +30,6 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
-import com.google.firebase.firestore.ListenerRegistration
 import com.scrollguard.apps.InstalledAppRepository
 import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.engine.BlockReason
@@ -38,7 +37,6 @@ import com.scrollguard.engine.PolicyDecision
 import com.scrollguard.engine.WindowPlanner
 import com.scrollguard.engine.EnforcementTrace.Stage
 import com.scrollguard.engine.android.EnforcementCoordinator
-import com.scrollguard.parental.SyncEngine
 import com.scrollguard.rules.AppRulesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +55,7 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         /** Block modes passed to BlockActivity via EXTRA_BLOCK_MODE. */
         const val BLOCK_MODE_FOCUS_TIMER = "FOCUS_TIMER"
-        const val BLOCK_MODE_PARENTAL_LIMIT = "PARENTAL_LIMIT"
-        /** Per-app rule (cycle cooldown, schedule, immediate block, personal daily). */
+        /** Per-app rule (cycle cooldown, schedule, personal daily). */
         const val BLOCK_MODE_APP_RULE = "APP_RULE"
 
         /** Accounting/enforcement tick. */
@@ -114,7 +111,6 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         fun blockModeFor(reason: BlockReason): String = when (reason) {
             BlockReason.FOCUS_TIMER -> BLOCK_MODE_FOCUS_TIMER
-            BlockReason.PARENT_DAILY_LIMIT -> BLOCK_MODE_PARENTAL_LIMIT
             else -> BLOCK_MODE_APP_RULE
         }
     }
@@ -125,20 +121,6 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main.immediate + serviceJob)
     private var tickCollectJob: Job? = null
-    private var pairingObserverJob: Job? = null
-
-    /**
-     * Live Firestore listeners for parental config. ROOT-CAUSE FIX (parental enforcement only
-     * working while the Parental Control screen was open): these used to be attached once, in
-     * onServiceConnected, and only if the device was *already* a paired child at that moment. The
-     * normal setup order (enable accessibility first, pair afterwards) therefore never attached
-     * them, so parent changes only reached the child when ParentalControlActivity's one-shot
-     * syncOnAppOpen() ran — i.e. when that screen was opened — or after the ≥15-min SyncWorker.
-     * They are now driven by the Room pairing state (see [observePairingState]) and attach/detach
-     * whenever this device becomes / stops being a paired child, with no Activity involved.
-     */
-    private var liveConfigListeners: List<ListenerRegistration> = emptyList()
-    private var liveListenerFamilyId: String? = null
 
     private val tickHandler = Handler(Looper.getMainLooper())
     private var tickCount = 0
@@ -167,7 +149,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         ownPackage = packageName,
         coversShowing = overlays.isNotEmpty() || handoffPending.isNotEmpty(),
         focusSessionRunning = TimerState.isRunning(),
-        tracked = { p -> p in EnforcementCoordinator.engine.packagesWithRules() || ParentalControlState.isParentallyRestricted(p) }
+        tracked = { p -> p in EnforcementCoordinator.engine.packagesWithRules() }
     )
 
     /** An event brought something that needs 1 s accounting in front: re-arm now, not in 15 s. */
@@ -189,7 +171,6 @@ class BlockerAccessibilityService : AccessibilityService() {
             // Android decides heads-up vs full screen). No activity is started from here.
             if (intent.action == Intent.ACTION_USER_PRESENT) {
                 com.scrollguard.tasks.TaskAttention.onUserPresent(context)
-                com.scrollguard.parental.ChildMonitoringNotice.sync(context)
             }
             checkAndBlockCurrentApp()
             tickHandler.removeCallbacks(tickRunnable)
@@ -202,11 +183,6 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** New/removed apps must reach the parent's selector without waiting for SyncWorker. */
-    private val packageReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = pushCatalogIfPairedChild()
-    }
-
     override fun onServiceConnected() {
         super.onServiceConnected()
         isRuntimeConnected = true
@@ -217,37 +193,14 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         AppRulesRepository.init(applicationContext)
 
-        // The device's home/launcher must never be blockable (spec Issue I).
-        try {
-            val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            val resolveInfo = packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            ParentalControlState.registerLauncherPackage(resolveInfo?.activityInfo?.packageName)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to resolve launcher package", e)
-        }
+        // The launcher, dialer and this app are never blockable: InstalledAppRepository.isExempt.
 
         ContextCompat.registerReceiver(this, screenReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT)
         }, ContextCompat.RECEIVER_NOT_EXPORTED)
-        ContextCompat.registerReceiver(this, packageReceiver, IntentFilter().apply {
-            addAction(Intent.ACTION_PACKAGE_ADDED); addAction(Intent.ACTION_PACKAGE_REMOVED); addDataScheme("package")
-        }, ContextCompat.RECEIVER_NOT_EXPORTED)
 
-        serviceScope.launch(Dispatchers.IO) {
-            try {
-                val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
-                ParentalControlState.hydrateFromRoom(applicationContext, dao)
-                Log.i(TAG, "Parental state hydrated from Room on service connect")
-                // Reconnected (e.g. user re-enabled it after HyperOS stopped it): clear the
-                // warning and tell the parent protection is back, now.
-                AccessibilityHealthAlert.cancel(applicationContext)
-                com.scrollguard.parental.ChildStatusReporter.request(applicationContext, urgent = true)
-                com.scrollguard.parental.ChildMonitoringNotice.sync(applicationContext)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to hydrate parental state from Room", e)
-            }
-        }
-        observePairingState()
+        // Reconnected (e.g. the user re-enabled it after HyperOS stopped it): clear the warning.
+        AccessibilityHealthAlert.cancel(applicationContext)
         serviceScope.launch(Dispatchers.IO) {
             runCatching { com.scrollguard.motivation.MotivationRepository.library(applicationContext) }
         }
@@ -256,85 +209,6 @@ class BlockerAccessibilityService : AccessibilityService() {
             TimerState.tickSignal.collect { checkAndBlockCurrentApp() }
         }
         tickHandler.postDelayed(tickRunnable, TICK_INTERVAL_MS)
-    }
-
-    /**
-     * Follows the Room pairing row for the lifetime of the service. Every transition into
-     * "paired child of family X" (fresh pairing, re-pair, cold start) re-hydrates enforcement
-     * state, attaches the live listeners, and pulls once; every transition out detaches them.
-     */
-    private fun observePairingState() {
-        pairingObserverJob?.cancel()
-        val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
-        pairingObserverJob = serviceScope.launch {
-            dao.observeConfig()
-                .map { c -> if (c != null && c.isPaired && c.role == "child") c.familyId else null }
-                .distinctUntilChanged()
-                .collect { familyId ->
-                    liveConfigListeners.forEach { it.remove() }
-                    liveConfigListeners = emptyList()
-                    liveListenerFamilyId = familyId
-                    com.scrollguard.nearby.NearbyChild.stopHosting()
-                    if (familyId == null) {
-                        // A nearby child that is set up but not yet bound still has to be
-                        // reachable so the parent's first policy can arrive.
-                        if (com.scrollguard.nearby.NearbyChild.isPaired(applicationContext)) {
-                            withContext(Dispatchers.IO) { com.scrollguard.nearby.NearbyChild.startHosting(applicationContext) }
-                        }
-                        return@collect
-                    }
-                    if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) !=
-                        com.scrollguard.nearby.FamilyLinkMode.REMOTE) {
-                        // Nearby / hybrid child: host the encrypted local link. Enforcement already
-                        // runs from Room, so it continues with no connection at all.
-                        withContext(Dispatchers.IO) { com.scrollguard.nearby.NearbyChild.startHosting(applicationContext) }
-                        if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) ==
-                            com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY) return@collect // never Firebase
-                    }
-                    withContext(Dispatchers.IO) {
-                        try { ParentalControlState.hydrateFromRoom(applicationContext, dao) }
-                        catch (e: Exception) { Log.e(TAG, "Re-hydrate on pairing change failed", e) }
-                    }
-                    // Hybrid without parent-authorized remote fallback: nearby only, no Firestore.
-                    if (!com.scrollguard.parental.FirebaseGate.remoteAllowed(applicationContext)) return@collect
-                    val engine = SyncEngine(applicationContext)
-                    liveConfigListeners = engine.attachLiveConfigListener(familyId, serviceScope) {
-                        releaseRemovedFamily(familyId)
-                    }
-                    Log.i(TAG, "Live parental config listener attached")
-                    pushCatalogIfPairedChild()
-                }
-        }
-    }
-
-    /** The parent unpaired / deleted their account: drop local parental state (Room-driven, so
-     *  observePairingState detaches the listeners and enforcement lifts on the next pass). */
-    private fun releaseRemovedFamily(familyId: String) {
-        serviceScope.launch(Dispatchers.IO) {
-            try {
-                val dao = ScrollGuardDatabase.getDatabase(applicationContext).parentalDao()
-                if (dao.getConfig()?.familyId != familyId) return@launch
-                dao.clearConfig()
-                dao.clearAllRestrictions()
-                ParentalControlState.clear()
-                com.scrollguard.parental.SyncWorker.cancel(applicationContext)
-                com.scrollguard.parental.ParentalAuthManager.signOut()
-                deleteSharedPreferences("sg_icons_$familyId")
-                com.scrollguard.reporting.UsageHistoryStore.clear(applicationContext)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to release removed family", e)
-            }
-        }
-    }
-
-    private fun pushCatalogIfPairedChild() {
-        if (liveListenerFamilyId == null) return
-        // Nearby-only: the catalog travels in the nearby exchange instead; never Firestore.
-        if (com.scrollguard.nearby.FamilyLinkStore.mode(applicationContext) ==
-            com.scrollguard.nearby.FamilyLinkMode.NEARBY_ONLY) return
-        serviceScope.launch(Dispatchers.IO) {
-            SyncEngine(applicationContext).pushCatalogIfChanged()
-        }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -354,11 +228,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         // flush was launched on serviceScope and cancelled on the next line, losing up to 15 s.
         EnforcementCoordinator.shutdown()
         runCatching { unregisterReceiver(screenReceiver) }
-        runCatching { unregisterReceiver(packageReceiver) }
         removeAllPaneOverlays()
         releaseAudioFocus()
-        liveConfigListeners.forEach { it.remove() }
-        com.scrollguard.nearby.NearbyChild.stopHosting()
         serviceJob.cancel()
         super.onDestroy()
     }

@@ -2,19 +2,54 @@ package com.scrollguard.protection
 
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** DEC04 §9: permissions removed as unnecessary must not silently return. */
+/** Personal Edition permission contract (docs/release/PERSONAL_PERMISSION_MATRIX.md): removed
+ *  permissions must not silently return through code or a library merge. */
 @RunWith(RobolectricTestRunner::class)
 class ManifestPermissionsTest {
-    @Test fun systemAlertWindowIsNotRequested() {
+    private fun requested(): List<String> {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         @Suppress("DEPRECATION")
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS)
-        val requested = info.requestedPermissions?.toList().orEmpty()
-        assertFalse(requested.toString(), "android.permission.SYSTEM_ALERT_WINDOW" in requested)
+        return info.requestedPermissions?.toList().orEmpty()
+    }
+
+    @Test fun systemAlertWindowIsNotRequested() {
+        assertFalse(requested().toString(), "android.permission.SYSTEM_ALERT_WINDOW" in requested())
+    }
+
+    @Test fun personalEditionRequestsNoNetworkCameraBluetoothLocationOrAdmin() {
+        val forbidden = listOf(
+            "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.ACCESS_WIFI_STATE", "android.permission.CHANGE_WIFI_STATE",
+            "android.permission.CHANGE_WIFI_MULTICAST_STATE", "android.permission.NEARBY_WIFI_DEVICES",
+            "android.permission.BLUETOOTH", "android.permission.BLUETOOTH_ADMIN", "android.permission.BLUETOOTH_CONNECT",
+            "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_ADVERTISE", "android.permission.CAMERA",
+            "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.QUERY_ALL_PACKAGES", "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            "android.permission.USE_EXACT_ALARM", "android.permission.READ_CONTACTS", "android.permission.READ_SMS",
+            "android.permission.READ_CALL_LOG", "android.permission.RECORD_AUDIO",
+            "com.google.android.gms.permission.AD_ID"
+        )
+        val present = forbidden.filter { it in requested() }
+        assertEquals("forbidden permissions present: $present", emptyList<String>(), present)
+    }
+
+    @Test fun noDeviceAdminReceiverOrFamilyComponents() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        @Suppress("DEPRECATION")
+        val info = ctx.packageManager.getPackageInfo(ctx.packageName,
+            PackageManager.GET_RECEIVERS or PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES)
+        val names = (info.receivers.orEmpty().map { it.name } + info.activities.orEmpty().map { it.name } +
+            info.services.orEmpty().map { it.name })
+        val family = names.filter { n ->
+            listOf("AdminReceiver", "Parental", "Nearby", "Family", "firebase", "Firebase").any { n.contains(it) }
+        }
+        assertEquals(emptyList<String>(), family)
     }
 }

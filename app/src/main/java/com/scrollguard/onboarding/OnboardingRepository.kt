@@ -7,7 +7,8 @@ enum class OnboardingStep { INTRO, PRIVACY, SCREEN_TIME, PROFILE, GOALS, EXPERIE
 enum class ScreenTimeRange { UNDER_2_HOURS, HOURS_2_TO_4, HOURS_4_TO_6, OVER_6_HOURS, UNSURE }
 enum class UserProfile { STUDENT, EXAM_PREPARATION, PROFESSIONAL, BUSINESS_OWNER, FREELANCER, OTHER }
 enum class UserGoal { LESS_SCROLLING, STUDY_FOCUS, WORK_FOCUS, BETTER_HABITS, BETTER_SLEEP, TIME_MANAGEMENT, PERSONAL_TIME }
-enum class Experience { PERSONAL, FAMILY }
+/** Personal Edition has a single experience; a stored FAMILY value from the combined build reads as null. */
+enum class Experience { PERSONAL }
 
 data class OnboardingState(
     val version: Int,

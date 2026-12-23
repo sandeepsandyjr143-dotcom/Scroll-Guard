@@ -14,11 +14,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.scrollguard.data.ScrollGuardDatabase
 import com.scrollguard.databinding.ActivitySettingsBinding
-import com.scrollguard.nearby.BluetoothTransport
-import com.scrollguard.nearby.FamilyLinkStore
-import com.scrollguard.nearby.LanTransport
-import com.scrollguard.nearby.TransportKind
-import com.scrollguard.protection.UninstallProtection
 import com.scrollguard.rules.AppRulesRepository
 import com.scrollguard.rules.EnforcementLevel
 import com.scrollguard.ui.theme.ThemeManager
@@ -32,29 +27,6 @@ class SettingsActivity : AppCompatActivity() {
 
     private val motivationPrefs by lazy {
         getSharedPreferences("minutemine_motivation_prefs", MODE_PRIVATE)
-    }
-
-    private val bluetoothPermLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            FamilyLinkStore.setManualTransport(this, TransportKind.BLUETOOTH)
-        } else {
-            Toast.makeText(this, R.string.bluetooth_permission_rationale, Toast.LENGTH_LONG).show()
-        }
-        updateConnectionMethodLabel()
-    }
-
-    private val releaseVerifyLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val released = UninstallProtection.releaseDeviceOwner(this)
-            if (released) {
-                Toast.makeText(this, R.string.device_owner_released, Toast.LENGTH_SHORT).show()
-            }
-            updateUninstallProtectionUI()
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,7 +45,6 @@ class SettingsActivity : AppCompatActivity() {
         setupAppearance()
         setupMotivation()
         setupCommitmentMode()
-        setupFamilyConnection()
         setupHealthAndPrivacy()
     }
 
@@ -88,8 +59,6 @@ class SettingsActivity : AppCompatActivity() {
             EnforcementLevel.INITIALIZING -> getString(R.string.core_protection_initializing)
             EnforcementLevel.RECOVERY_REQUIRED -> getString(R.string.core_protection_recovery)
         }
-        updateUninstallProtectionUI()
-        updateConnectionMethodLabel()
     }
 
     private fun setupAppearance() {
@@ -158,9 +127,6 @@ class SettingsActivity : AppCompatActivity() {
                     .putExtra(com.scrollguard.onboarding.PersonalizationActivity.EXTRA_EDIT, true)
             )
         }
-        // Family is reachable from Home and here (the 4-tab nav has no Family tab).
-        binding.rowFamily.setOnClickListener { startActivity(FamilyNavigation.entryIntent(this)) }
-        if (!resources.getBoolean(R.bool.family_available)) binding.rowFamily.visibility = android.view.View.GONE
     }
 
     private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(
@@ -178,7 +144,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvCommitmentMode.text = commitmentModeLabel(com.scrollguard.commitment.CommitmentSettings.mode(this))
     }
 
-    /** Commitment verification. On for a fresh install (DEC22); never applies to parent-managed rules. */
+    /** Commitment verification. On for a fresh install (DEC22). */
     private fun setupCommitmentMode() {
         val settings = com.scrollguard.commitment.CommitmentSettings
         binding.tvCommitmentMode.text = commitmentModeLabel(settings.mode(this))
@@ -207,139 +173,6 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowCommitmentMode.contentDescription = getString(R.string.commitment_mode_title)
     }
 
-    private fun setupFamilyConnection() {
-        updateConnectionMethodLabel()
-        binding.rowConnectionMethod.setOnClickListener {
-            val lanOk = LanTransport.isAvailable(this)
-            val btOk = BluetoothTransport.isAvailable(this)
-            val options = arrayOf(
-                getString(R.string.connection_automatic),
-                "${getString(R.string.connection_wifi_hotspot)} (${if (lanOk) "Available" else "Off"})",
-                "${getString(R.string.connection_bluetooth)} (${if (btOk) "Available" else "Permission / Off"})"
-            )
-            val currentIdx = when (FamilyLinkStore.manualTransport(this)) {
-                null -> 0
-                TransportKind.LAN -> 1
-                TransportKind.BLUETOOTH -> 2
-                else -> 0
-            }
-            AlertDialog.Builder(this)
-                .setTitle(R.string.settings_connection_method)
-                .setSingleChoiceItems(options, currentIdx) { dialog, which ->
-                    dialog.dismiss()
-                    when (which) {
-                        0 -> {
-                            FamilyLinkStore.setManualTransport(this, null)
-                            updateConnectionMethodLabel()
-                        }
-                        1 -> {
-                            FamilyLinkStore.setManualTransport(this, TransportKind.LAN)
-                            updateConnectionMethodLabel()
-                        }
-                        2 -> selectBluetoothTransport()
-                    }
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
-    }
-
-    private fun selectBluetoothTransport() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-        ) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.connection_bluetooth)
-                .setMessage(R.string.bluetooth_permission_rationale)
-                .setPositiveButton(R.string.setup_step_allow) { _, _ ->
-                    bluetoothPermLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        } else {
-            FamilyLinkStore.setManualTransport(this, TransportKind.BLUETOOTH)
-            updateConnectionMethodLabel()
-        }
-    }
-
-    private fun updateConnectionMethodLabel() {
-        val label = when (FamilyLinkStore.manualTransport(this)) {
-            null -> getString(R.string.connection_automatic)
-            TransportKind.LAN -> getString(R.string.connection_wifi_hotspot)
-            TransportKind.BLUETOOTH -> getString(R.string.connection_bluetooth)
-            else -> getString(R.string.connection_automatic)
-        }
-        val lan = if (LanTransport.isAvailable(this)) "Wi-Fi ready" else "Wi-Fi off"
-        val bt = if (BluetoothTransport.isAvailable(this)) "Bluetooth ready" else "Bluetooth off"
-        binding.tvConnectionMethodSummary.text = "$label • $lan, $bt"
-    }
-
-    /** Final UI/UX §4: uninstall protection is for a device an authorized parent manages. */
-    private fun managedByParent(): Boolean =
-        com.scrollguard.nearby.NearbyChild.isPaired(this) ||
-            (ParentalControlState.isPaired && ParentalControlState.role == "child")
-
-    private fun uninstallStatusText(): String {
-        val owner = UninstallProtection.state(this).level == UninstallProtection.Level.DEVICE_OWNER_BLOCKED
-        return getString(when (UninstallProtection.status(this)) {
-            UninstallProtection.Status.UNSUPPORTED -> R.string.uninstall_status_unsupported
-            UninstallProtection.Status.DISABLED -> R.string.uninstall_status_disabled
-            UninstallProtection.Status.AUTHORIZATION_REQUIRED -> R.string.uninstall_status_auth_required
-            UninstallProtection.Status.ENABLED -> if (owner) R.string.uninstall_status_enabled_owner else R.string.uninstall_status_enabled
-            UninstallProtection.Status.FAILED -> R.string.uninstall_status_failed
-            UninstallProtection.Status.RECOVERY_REQUIRED -> R.string.uninstall_status_recovery
-        })
-    }
-
-    private fun updateUninstallProtectionUI() {
-        val st = UninstallProtection.state(this)
-        if (st.level == UninstallProtection.Level.NONE && !managedByParent()) {
-            // No personal uninstall trap: offered only once a parent manages this device.
-            binding.tvUninstallProtectionSummary.setText(R.string.protection_family_only)
-            binding.rowUninstallProtection.setOnClickListener {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.settings_uninstall_protection)
-                    .setMessage(R.string.protection_family_only_body)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show()
-            }
-            return
-        }
-        // Real status only (DEC22 item 5): never "enabled" unless Android reports it.
-        binding.tvUninstallProtectionSummary.text = uninstallStatusText()
-        binding.rowUninstallProtection.setOnClickListener {
-            when (st.level) {
-                UninstallProtection.Level.NONE -> {
-                    startActivity(Intent(this, SetupGuideActivity::class.java))
-                }
-                UninstallProtection.Level.ADMIN_FRICTION -> {
-                    Toast.makeText(this, uninstallStatusText(), Toast.LENGTH_LONG).show()
-                }
-                UninstallProtection.Level.DEVICE_OWNER_BLOCKED -> {
-                    AlertDialog.Builder(this)
-                        .setTitle(R.string.settings_uninstall_protection)
-                        .setMessage(R.string.protection_level_device_owner)
-                        .setPositiveButton(R.string.release_device_owner) { _, _ ->
-                            // DEC04 contracts §8: device credential, never PIN/arithmetic. The gate in
-                            // UninstallProtection.releaseDeviceOwner() makes the final decision.
-                            com.scrollguard.protection.OwnerReleaseGate.prepare(this)
-                            val confirm = getSystemService(android.app.KeyguardManager::class.java)
-                                ?.createConfirmDeviceCredentialIntent(getString(R.string.release_device_owner), null)
-                            if (confirm != null) releaseVerifyLauncher.launch(confirm)
-                            else {
-                                if (UninstallProtection.releaseDeviceOwner(this)) {
-                                    Toast.makeText(this, R.string.device_owner_released, Toast.LENGTH_SHORT).show()
-                                }
-                                updateUninstallProtectionUI()
-                            }
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
-                }
-            }
-        }
-    }
-
     private fun setupHealthAndPrivacy() {
         binding.rowProtectionHealth.setOnClickListener {
             startActivity(Intent(this, SetupGuideActivity::class.java))
@@ -359,12 +192,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowClearLocalData.setOnClickListener {
-            // Clearing Room and the timer would remove parent rules on a child device and end a
-            // committed session without verification: refuse both (DEC04 §7, §9).
-            if (com.scrollguard.protection.OwnerReleaseGate.isPairedChild(this)) {
-                Toast.makeText(this, R.string.ui_rule_set_by_parent, Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
+            // Clearing Room and the timer would end a committed session without verification.
             if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this) && TimerState.isRunning()) {
                 Toast.makeText(this, R.string.settings_clear_refused_commitment, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
@@ -406,7 +234,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupAbout() {
         binding.rowAbout.setOnClickListener {
             // Sanitized diagnostics: versions and protection state only. No app names, usage,
-            // account identifiers or family identifiers.
+            // task text, promises or identifiers.
             val health = AppRulesRepository.health.value
             val pkgInfo = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
             val code = pkgInfo?.let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) } ?: 1L
@@ -414,7 +242,6 @@ class SettingsActivity : AppCompatActivity() {
                 R.string.settings_diagnostics_format,
                 pkgInfo?.versionName ?: "1.0", code, Build.VERSION.SDK_INT,
                 health.level.name, health.accessibilityState.toString(),
-                com.scrollguard.protection.OwnerReleaseGate.isPairedChild(this),
                 com.scrollguard.commitment.CommitmentSettings.mode(this).name
             )
             AlertDialog.Builder(this)

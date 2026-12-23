@@ -56,7 +56,6 @@ object TimerState {
      *  before the accessibility service has reported anything (e.g. right after process start). */
     @Volatile var currentForegroundPackage: String? = null
 
-    @Volatile var strictMode = false
     @Volatile var strictness = Strictness.NUCLEAR
 
     // H5: currentStreak removed — it was never incremented (always 0).
@@ -311,7 +310,7 @@ object TimerState {
             // warn that SharedPreferences may reuse the internal set reference,
             // causing writes to be silently dropped if the same object is passed.
             putStringSet("monitoredApps", HashSet(monitoredApps))
-            putBoolean("strictMode", strictMode)
+            remove("strictMode") // uninstall-protection flag of the combined build; unused
             putString("strictness", strictness.name)
             putLong("freeDuration", freeDuration)
             putLong("lockDuration", lockDuration)
@@ -354,7 +353,6 @@ object TimerState {
         concurrentApps.addAll(loadedApps)
         monitoredApps = concurrentApps
 
-        strictMode = p.getBoolean("strictMode", false)
 
         // FIX C2: Safe enum parsing for Strictness
         strictness = try {

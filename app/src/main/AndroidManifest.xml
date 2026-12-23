@@ -10,7 +10,8 @@
     <!-- SYSTEM_ALERT_WINDOW intentionally NOT declared (DEC04 §9): block covers are
          TYPE_ACCESSIBILITY_OVERLAY windows and BlockActivity is started by the system-bound
          accessibility service, neither of which needs "Display over other apps". -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- REQUEST_IGNORE_BATTERY_OPTIMIZATIONS intentionally NOT declared (Personal Edition, Play
+         policy): Setup opens the system battery-optimization list and the user decides. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Attention task reminders (owner P0): full-screen intent over the lock screen. On Android 14+
          it is special access the user may deny; the heads-up notification is the fallback. -->
@@ -19,26 +20,15 @@
          explicitly through Settings.ACTION_USAGE_ACCESS_SETTINGS (see AppPickerActivity). This
          is the documented pattern for apps that need optional usage-access data. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Nearby Family Mode (local links, no internet service needed). Bluetooth: legacy
-         permissions only up to Android 11; BLUETOOTH_CONNECT is requested at runtime, in context,
-         only when the user picks Bluetooth. No location or scan permission is used. -->
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
-    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Personal Edition is offline: no INTERNET, network-state, Wi-Fi, Bluetooth or camera
+         permission. Nothing in this app opens a network connection. -->
+    <!-- Defensive: no library (e.g. WorkManager's network constraints) may merge these in. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
-    <!-- No Analytics or Crashlytics SDK is a dependency (BoM: auth + firestore only, DEC04 §8).
-         AD_ID permissions are still stripped defensively so no future transitive dependency can
-         merge them in: this app has no advertising use case and handles child data. -->
+    <!-- No advertising use case: strip AD_ID if any future dependency tries to merge it in. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <!-- Package-visibility scope for the app picker: only launchable (user-facing) apps need to
          be selectable as block targets, so this is deliberately narrower than QUERY_ALL_PACKAGES. -->
@@ -65,28 +55,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ScrollGuard">
 
-        <!-- Defensive: no Analytics SDK is present today; these keep collection off if one is
-             ever added transitively. -->
-        <!-- DEC04 §8: no Firebase auto-initialization at process start. Remote Family code paths
-             initialize it lazily through parental/FirebaseGate. -->
-        <provider
-            android:name="com.google.firebase.provider.FirebaseInitProvider"
-            android:authorities="${applicationId}.firebaseinitprovider"
-            tools:node="remove" />
-
-        <!-- Google Play monitoring-app policy (answer/12955211): Family Mode lets a parent see a
-             paired child's restricted-app usage, so this combined build declares child
-             monitoring in every version code. A future personal-only build (no Family) must not
-             carry it. See docs/release/03_ARCHITECTURE.md (distribution decision). -->
-        <meta-data
-            android:name="isMonitoringTool"
-            android:value="child_monitoring" />
-        <meta-data
-            android:name="firebase_analytics_collection_enabled"
-            android:value="false" />
-        <meta-data
-            android:name="google_analytics_adid_collection_enabled"
-            android:value="false" />
 
         <activity
             android:name=".MainActivity"
@@ -151,24 +119,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".ParentalControlActivity"
-            android:exported="false"
-            android:label="@string/parental_control"
-            android:theme="@style/Theme.ScrollGuard" />
-
-        <activity
-            android:name=".NearbyFamilyActivity"
-            android:exported="false"
-            android:label="@string/nav_family"
-            android:theme="@style/Theme.ScrollGuard" />
-
-        <activity
-            android:name=".ParentalAppPickerActivity"
-            android:exported="false"
-            android:label="@string/select_apps_to_restrict"
-            android:theme="@style/Theme.ScrollGuard" />
-
-        <activity
             android:name=".AppGroupsActivity"
             android:exported="false"
             android:label="@string/app_groups"
@@ -218,20 +168,6 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".AdminReceiver"
-            android:label="@string/core_admin_label"
-            android:description="@string/admin_description"
-            android:permission="android.permission.BIND_DEVICE_ADMIN"
-            android:exported="true">
-            <meta-data
-                android:name="android.app.device_admin"
-                android:resource="@xml/device_admin_rules" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
 
