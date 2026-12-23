@@ -20,6 +20,8 @@ fun BlockReason.toUserLabel(context: Context): String = when (this) {
     BlockReason.PERSONAL_DAILY_LIMIT -> context.getString(R.string.core_block_personal_daily)
     BlockReason.PERSONAL_CYCLE_COOLDOWN -> context.getString(R.string.core_block_personal_cycle)
     BlockReason.FOCUS_TIMER -> "Focus session locked"
+    BlockReason.MORNING_PROTECTION -> context.getString(R.string.core_block_morning_label)
+    BlockReason.SLEEP_MODE -> context.getString(R.string.core_block_sleep_label)
 }
 
 class AppStatusAdapter(

@@ -74,7 +74,9 @@ object CommitmentSettings {
             TimerState.load(app)
             AppRulesRepository.init(app)
             val personalRules = kotlinx.coroutines.runBlocking { AppRulesRepository.hasPersonalRules(app) }
-            if (!canChange(from, to, TimerState.isRunning(), personalRules)) return ChangeResult.RefusedCommitmentActive
+            // A running Sleep night counts too: otherwise turning verification off would release it.
+            val sleepNight = com.scrollguard.sleep.SleepModeController.changesNeedVerificationTonight()
+            if (!canChange(from, to, TimerState.isRunning(), personalRules || sleepNight)) return ChangeResult.RefusedCommitmentActive
         }
         // commit(): the choice must survive an immediate kill (it decides whether rules are guarded).
         prefs(app).edit().putString(KEY_MODE, to.name).putBoolean(KEY_ENABLED, to != Mode.OFF).commit()
@@ -239,6 +241,8 @@ object CommitmentRepository {
                 op.packageNames.any { AppRulesRepository.requiresVerification(app, it, null) }
             }
             CommitmentOperation.TurnOffVerification -> CommitmentSettings.isEnabled(app)
+            CommitmentOperation.ApplySleepChangeTonight ->
+                com.scrollguard.sleep.SleepModeController.changesNeedVerificationTonight()
         }
     }
 
@@ -290,6 +294,10 @@ object CommitmentRepository {
                     CommitmentSettings.ChangeResult.Changed -> ExecResult.Done
                     CommitmentSettings.ChangeResult.RefusedCommitmentActive -> ExecResult.Failed("refused")
                 }
+            CommitmentOperation.ApplySleepChangeTonight -> {
+                com.scrollguard.sleep.SleepModeController.applyVerifiedChange()
+                ExecResult.Done
+            }
         }.also { if (claimed.executed) Log.i(TAG, "Executed ${op?.encode()?.substringBefore(':')}") }
     }
 

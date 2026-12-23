@@ -41,6 +41,12 @@ sealed class CommitmentOperation {
     data class DeselectPersonalApps(val packageNames: List<String>) : CommitmentOperation() { override val context = Contexts.DELETE_RULE }
     /** Settings: switch commitment verification off while personal limits are in force. */
     object TurnOffVerification : CommitmentOperation() { override val context = Contexts.LOOSEN_RULE }
+    /**
+     * Sleep: the user saved weaker settings during a protected night (off, earlier wake-up, more
+     * free time, more allowed apps). The saved settings already apply from the next night; this
+     * verified operation makes them apply tonight (SleepModeController.applyVerifiedChange).
+     */
+    object ApplySleepChangeTonight : CommitmentOperation() { override val context = Contexts.LOOSEN_RULE }
 
     fun encode(): String = when (this) {
         EndFocusSession -> "END"
@@ -57,6 +63,7 @@ sealed class CommitmentOperation {
         is RemoveFromFocusSession -> "REMOVE:$packageName"
         is DeselectPersonalApps -> "DESELECT:" + packageNames.joinToString(",") { enc(it) }
         TurnOffVerification -> "VERIFY_OFF"
+        ApplySleepChangeTonight -> "SLEEP_TONIGHT"
     }
 
     companion object {
@@ -82,6 +89,7 @@ sealed class CommitmentOperation {
                 "DESELECT" -> v?.split(',')?.filter { it.isNotEmpty() }?.map(::dec)
                     ?.takeIf { it.isNotEmpty() }?.let(::DeselectPersonalApps)
                 "VERIFY_OFF" -> TurnOffVerification
+                "SLEEP_TONIGHT" -> ApplySleepChangeTonight
                 else -> null
             }
         } catch (e: Exception) { null }

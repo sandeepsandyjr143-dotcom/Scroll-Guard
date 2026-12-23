@@ -3,9 +3,15 @@ package com.scrollguard.engine
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
 
-/** Ordered by precedence: the lowest ordinal among simultaneous blocks is the reported reason. */
+/**
+ * Ordered by precedence: the lowest ordinal among simultaneous blocks is the reported reason.
+ * Sleep reasons come last on purpose: Sleep free time cannot lift a personal rule or focus
+ * session, so when one of those also blocks, the block screen must explain that one (and must not
+ * offer "Use my free time", which would not help).
+ */
 enum class BlockReason {
-    PERSONAL_SCHEDULE, PERSONAL_DAILY_LIMIT, PERSONAL_CYCLE_COOLDOWN, FOCUS_TIMER
+    PERSONAL_SCHEDULE, PERSONAL_DAILY_LIMIT, PERSONAL_CYCLE_COOLDOWN, FOCUS_TIMER,
+    MORNING_PROTECTION, SLEEP_MODE
 }
 
 sealed class PolicyDecision {

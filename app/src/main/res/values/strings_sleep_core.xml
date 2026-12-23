@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Core (engine-facing) Sleep Mode strings. UI copy lives in Antigravity's strings_sleep_personal.xml. -->
+<resources>
+    <string name="core_block_sleep">Sleep Mode. This app rests until morning.</string>
+    <string name="core_block_morning">Morning protection. Start your day before this app.</string>
+    <string name="core_block_sleep_label">Sleep Mode</string>
+    <string name="core_block_morning_label">Morning protection</string>
+</resources>

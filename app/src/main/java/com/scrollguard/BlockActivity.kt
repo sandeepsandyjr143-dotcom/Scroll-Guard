@@ -85,7 +85,10 @@ class BlockActivity : AppCompatActivity() {
         renderMinuteMineBlockHeader()
 
         when (blockMode) {
-            BlockerAccessibilityService.BLOCK_MODE_APP_RULE -> setupAppRuleMode()
+            BlockerAccessibilityService.BLOCK_MODE_APP_RULE,
+            // Core fallback: message + countdown. The Sleep UI (feature/mm-ui-sleep) renders the
+            // full Sleep screen with "Use my free time" / "Back to sleep" for this mode.
+            BlockerAccessibilityService.BLOCK_MODE_SLEEP -> setupAppRuleMode()
             else -> setupFocusTimerMode()
         }
     }
@@ -338,7 +341,7 @@ class BlockActivity : AppCompatActivity() {
         val pkg = blockedPackage ?: run { finish(); return }
         val decision = EnforcementCoordinator.decide(pkg)
         if (decision !is PolicyDecision.Blocked) { returnToApp(pkg); return }
-        if (BlockerAccessibilityService.blockModeFor(decision.reason) != BlockerAccessibilityService.BLOCK_MODE_APP_RULE) {
+        if (BlockerAccessibilityService.blockModeFor(decision.reason) != blockMode) {
             finish(); return // a different restriction now governs; the service relaunches with it
         }
         binding.tvMessage.visibility = View.VISIBLE
@@ -389,6 +392,8 @@ class BlockActivity : AppCompatActivity() {
         BlockReason.PERSONAL_DAILY_LIMIT -> R.string.core_block_personal_daily
         BlockReason.PERSONAL_CYCLE_COOLDOWN -> R.string.core_block_personal_cycle
         BlockReason.FOCUS_TIMER -> R.string.focus_mode_active
+        BlockReason.MORNING_PROTECTION -> R.string.core_block_morning
+        BlockReason.SLEEP_MODE -> R.string.core_block_sleep
         }
     }
 

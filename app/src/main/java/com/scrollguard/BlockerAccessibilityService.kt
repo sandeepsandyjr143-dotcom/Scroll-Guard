@@ -109,8 +109,12 @@ class BlockerAccessibilityService : AccessibilityService() {
             }
         }
 
+        /** Same value as BlockActivity.BLOCK_MODE_SLEEP in the UI contract. */
+        const val BLOCK_MODE_SLEEP = "SLEEP_MODE"
+
         fun blockModeFor(reason: BlockReason): String = when (reason) {
             BlockReason.FOCUS_TIMER -> BLOCK_MODE_FOCUS_TIMER
+            BlockReason.SLEEP_MODE -> BLOCK_MODE_SLEEP
             else -> BLOCK_MODE_APP_RULE
         }
     }
@@ -149,7 +153,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         ownPackage = packageName,
         coversShowing = overlays.isNotEmpty() || handoffPending.isNotEmpty(),
         focusSessionRunning = TimerState.isRunning(),
-        tracked = { p -> p in EnforcementCoordinator.engine.packagesWithRules() }
+        tracked = { p -> p in EnforcementCoordinator.engine.packagesWithRules() ||
+            com.scrollguard.sleep.SleepModeController.needsFastTick() }
     )
 
     /** An event brought something that needs 1 s accounting in front: re-arm now, not in 15 s. */
@@ -683,6 +688,14 @@ class BlockerAccessibilityService : AccessibilityService() {
             putExtra(BlockActivity.EXTRA_BLOCK_MODE, blockModeFor(decision.reason))
             putExtra(BlockActivity.EXTRA_BLOCK_REASON, decision.reason.name)
             putExtra(BlockActivity.EXTRA_UNBLOCK_AT_WALL_MS, decision.unblockAtWallMs ?: -1L)
+            if (decision.reason == BlockReason.SLEEP_MODE) {
+                // UI contract §2 (string keys match BlockActivity on feature/mm-ui-sleep).
+                com.scrollguard.sleep.SleepModeController.blockInfo()?.let { s ->
+                    putExtra("extra_sleep_free_allowance_min", s.allowanceMin)
+                    putExtra("extra_sleep_free_remaining_min", s.remainingMin)
+                    putExtra("extra_sleep_ends_at_min", s.endsAtMinuteOfDay)
+                }
+            }
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP or

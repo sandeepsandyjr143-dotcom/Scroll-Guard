@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import com.scrollguard.sleep.SleepModeController
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -83,6 +84,8 @@ object EnforcementCoordinator {
         val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         lastSavedSnapshot = prefs.getString(KEY_STARTUP_SNAPSHOT, null)
         startupSnapshot = com.scrollguard.engine.StartupBlockSnapshot.decode(lastSavedSnapshot, trusted.nowWallMs())
+        // Sleep Mode needs no Room hydration: it enforces from its own persisted night at once.
+        SleepModeController.init(appContext) { trusted.nowWallMs() }
         initialized = true
 
         CoreScope.io.launch {
@@ -146,14 +149,17 @@ object EnforcementCoordinator {
                     },
                 focusTimerBlocked = focusBlocked,
                 focusTimerUnblockAtWallMs = if (focusBlocked)
-                    trusted.nowWallMs() + TimerState.getRemainingSeconds() * 1000 else null
+                    trusted.nowWallMs() + TimerState.getRemainingSeconds() * 1000 else null,
+                sleepCandidate = SleepModeController.candidateFor(packageName,
+                    hasPersonalRule = packageName in engine.packagesWithRules() || packageName in startupSnapshot)
             )
     }
 
     /** Whether time in [packageName] should be credited right now. */
     private fun isCountable(packageName: String): Boolean {
         if (InstalledAppRepository.isExempt(appContext, packageName)) return false
-        return packageName in engine.packagesWithRules() && decide(packageName) is PolicyDecision.Allowed
+        val relevant = packageName in engine.packagesWithRules() || SleepModeController.spends(packageName)
+        return relevant && decide(packageName) is PolicyDecision.Allowed
     }
 
     // ── Accounting ─────────────────────────────────────────────────────────────────────────
@@ -164,9 +170,13 @@ object EnforcementCoordinator {
         val obs = ForegroundAccountant.Observation(foregroundPackage, screenInteractive, keyguardLocked,
             clock.elapsedRealtimeMs())
         accountant.observe(obs, ::isCountable)?.let(::credit)
+        // After the span is closed and credited: an app switch / screen-off ends a free-time grant.
+        SleepModeController.onForeground(foregroundPackage, screenInteractive, keyguardLocked)
     }
 
     private fun credit(interval: UsageInterval) {
+        SleepModeController.credit(interval.packageName, interval.durationMs)
+        if (interval.packageName !in engine.packagesWithRules()) return
         val transitions = engine.recordUsage(interval.packageName, interval.durationMs)
         if (transitions.isNotEmpty()) persist(force = true)
     }
@@ -174,6 +184,7 @@ object EnforcementCoordinator {
     /** Main thread, ~1 s. Replenishes cooldowns, persists, publishes UI state. */
     fun tick() {
         if (!initialized || !hydrated) return
+        SleepModeController.refresh()
         val transitions = engine.tick()
         persist(force = transitions.isNotEmpty())
         publishStatuses()

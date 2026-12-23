@@ -13,7 +13,7 @@ object PolicyResolver {
 
     /** Which independent policies currently restrict a package, so the UI can say "rule off, but
      *  still blocked by your focus session". */
-    enum class Source { FOCUS_SESSION, PERSONAL_RULE }
+    enum class Source { FOCUS_SESSION, PERSONAL_RULE, SLEEP }
 
     /** Every source that is blocking right now (same filtering as [resolve]); empty = allowed. */
     fun activeSources(i: Inputs): Set<Source> {
@@ -21,6 +21,7 @@ object PolicyResolver {
         val out = LinkedHashSet<Source>()
         if (i.focusTimerBlocked) out += Source.FOCUS_SESSION
         if (i.engineCandidates.any { it.reason != BlockReason.FOCUS_TIMER }) out += Source.PERSONAL_RULE
+        if (i.sleepCandidate != null) out += Source.SLEEP
         return out
     }
 
@@ -30,7 +31,9 @@ object PolicyResolver {
         val exempt: Boolean,
         val engineCandidates: List<BlockCandidate>,
         val focusTimerBlocked: Boolean,
-        val focusTimerUnblockAtWallMs: Long?
+        val focusTimerUnblockAtWallMs: Long?,
+        /** Sleep Mode / morning protection (SleepPolicy), already reduced to one candidate. */
+        val sleepCandidate: BlockCandidate? = null
     )
 
     fun resolve(i: Inputs): PolicyDecision {
@@ -39,6 +42,7 @@ object PolicyResolver {
         val active = buildList {
             addAll(i.engineCandidates)
             if (i.focusTimerBlocked) add(BlockCandidate(BlockReason.FOCUS_TIMER, i.focusTimerUnblockAtWallMs))
+            i.sleepCandidate?.let(::add)
         }
 
         if (active.isEmpty()) return PolicyDecision.Allowed(i.packageName)

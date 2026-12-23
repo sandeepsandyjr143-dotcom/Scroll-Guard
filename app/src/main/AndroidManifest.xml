@@ -37,6 +37,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Sleep Mode keeps the clock / alarm app reachable at night (SleepModeController). -->
+        <intent><action android:name="android.intent.action.SHOW_ALARMS" /></intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.intent.action.SHOW_TIMERS" /></intent>
     </queries>
 
     <!-- allowBackup=false disables cloud backup AND device-to-device transfer completely on
