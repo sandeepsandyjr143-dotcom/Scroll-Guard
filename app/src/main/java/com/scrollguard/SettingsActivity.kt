@@ -90,6 +90,12 @@ class SettingsActivity : AppCompatActivity() {
         }
         updateUninstallProtectionUI()
         updateConnectionMethodLabel()
+        val promise = com.scrollguard.ui.promise.PersonalPromiseStore.get(this)
+        binding.tvPersonalPromiseSummary.text = if (promise.isNullOrEmpty()) {
+            getString(R.string.promise_settings_empty)
+        } else {
+            promise
+        }
     }
 
     private fun setupAppearance() {
@@ -157,6 +163,15 @@ class SettingsActivity : AppCompatActivity() {
                 Intent(this, com.scrollguard.onboarding.PersonalizationActivity::class.java)
                     .putExtra(com.scrollguard.onboarding.PersonalizationActivity.EXTRA_EDIT, true)
             )
+        }
+        binding.rowPersonalPromise.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.ui.promise.PersonalPromiseActivity::class.java))
+        }
+        binding.rowQuietNotifications.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.ui.notifications.QuietNotificationSettingsActivity::class.java))
+        }
+        binding.rowSleepGuide.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.ui.sleep.SleepOnboardingActivity::class.java))
         }
         // Family is reachable from Home and here (the 4-tab nav has no Family tab).
         binding.rowFamily.setOnClickListener { startActivity(FamilyNavigation.entryIntent(this)) }
@@ -346,16 +361,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.rowPrivacyData.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.ui_privacy_dialog_title)
-                .setMessage(R.string.ui_privacy_dialog_body)
-                .setPositiveButton(R.string.ui_privacy_read_full) { _, _ ->
-                    runCatching {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.ui_privacy_policy_url))))
-                    }.onFailure { Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show() }
-                }
-                .setNegativeButton(R.string.ui_close, null)
-                .show()
+            startActivity(Intent(this, com.scrollguard.ui.privacy.PrivacyCentreActivity::class.java))
         }
 
         binding.rowClearLocalData.setOnClickListener {

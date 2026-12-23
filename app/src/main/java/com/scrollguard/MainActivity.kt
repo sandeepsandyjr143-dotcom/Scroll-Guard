@@ -67,6 +67,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateHomeSleepCard() {
+        val cfg = com.scrollguard.ui.sleep.SleepPreferencesStore.load(this)
+        val activeNow = com.scrollguard.ui.sleep.SleepPreferencesStore.isWithinScheduleWindow(cfg)
+        val wakeStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.effectiveUnblockMinutes())
+        val bedStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatMinutes(this, cfg.bedtimeMinutes)
+        val durStr = com.scrollguard.ui.sleep.SleepTimeFormatter.formatDuration(cfg.durationMinutes())
+        when {
+            !cfg.enabled -> {
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_create_schedule)
+            }
+            activeNow -> {
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_active_format, wakeStr, cfg.freeTimeAllowanceMin)
+            }
+            else -> {
+                binding.ivHomeSleepIcon.setImageResource(R.drawable.ic_moon_small)
+                binding.tvHomeSleepSubtitle.text = getString(R.string.sleep_home_scheduled_format, bedStr, durStr)
+            }
+        }
+    }
+
     private lateinit var binding: ActivityMainBinding
 
     // Extracted so it can be detached/reattached when we programmatically sync the switch to
@@ -325,6 +347,10 @@ class MainActivity : AppCompatActivity() {
                     binding.layoutAppsTab.visibility = View.VISIBLE
                     true
                 }
+                R.id.nav_sleep -> {
+                    TransitionUtil.startWithFade(this, Intent(this, com.scrollguard.ui.sleep.SleepModeActivity::class.java))
+                    false
+                }
                 R.id.nav_insights -> {
                     TransitionUtil.startWithFade(this, Intent(this, UsageStatsActivity::class.java))
                     false
@@ -335,6 +361,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 else -> false
             }
+        }
+
+        binding.cardHomeSleep.setOnClickListener {
+            TransitionUtil.startWithFade(this, Intent(this, com.scrollguard.ui.sleep.SleepModeActivity::class.java))
         }
 
         binding.cardHealthPill.setOnClickListener {
@@ -505,6 +535,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateHomeSleepCard()
         AppRulesRepository.refreshHealth(this)
         TimerState.load(applicationContext)
         // A challenge that completed just before a process death still ends the session / removes

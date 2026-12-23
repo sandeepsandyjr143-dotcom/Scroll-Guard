@@ -137,6 +137,42 @@
             android:theme="@style/Theme.ScrollGuard" />
 
         <activity
+            android:name=".ui.sleep.SleepModeActivity"
+            android:exported="false"
+            android:label="@string/sleep_mode_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.sleep.SleepMorningReportActivity"
+            android:exported="false"
+            android:label="@string/sleep_good_morning"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.sleep.SleepOnboardingActivity"
+            android:exported="false"
+            android:label="@string/sleep_mode_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.promise.PersonalPromiseActivity"
+            android:exported="false"
+            android:label="@string/promise_screen_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.notifications.QuietNotificationSettingsActivity"
+            android:exported="false"
+            android:label="@string/notif_settings_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
+            android:name=".ui.privacy.PrivacyCentreActivity"
+            android:exported="false"
+            android:label="@string/privacy_centre_title"
+            android:theme="@style/Theme.ScrollGuard" />
+
+        <activity
             android:name=".BlockActivity"
             android:exported="false"
             android:launchMode="singleTask"
