@@ -1,50 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- MinuteMine Locked Light Mode Palette (Design_System.md) -->
-    <color name="mm_orange">#F78220</color>
+    <!-- MinuteMine Personal Edition Light Mode Palette -->
+    <color name="mm_orange">#F47A16</color>
     <color name="mm_orange_dark">#C95B00</color>
+    <color name="mm_orange_secondary">#FFA348</color>
     <color name="mm_orange_container">#FFF0E2</color>
-    <color name="mm_on_orange_container">#15191D</color>
+    <color name="mm_on_orange_container">#171A20</color>
+    <color name="mm_on_orange">#14171B</color>
 
     <!-- Surfaces & Backgrounds (Light) -->
-    <color name="sg_primary_orange">#F78220</color>
+    <color name="sg_primary_orange">#F47A16</color>
     <color name="sg_dark_orange">#C95B00</color>
     <color name="sg_soft_orange">#FFF0E2</color>
     <color name="sg_white">#FFFFFF</color>
-    <color name="sg_background">#F7F6F2</color>
+    <color name="sg_background">#F7F8FA</color>
+    <color name="sg_background_secondary">#F0F2F5</color>
     <color name="sg_surface">#FFFFFF</color>
-    <color name="sg_surface_subtle">#EFECE6</color>
-    <color name="sg_border">#D7D4CE</color>
+    <color name="sg_surface_elevated">#F0F2F5</color>
+    <color name="sg_surface_subtle">#F0F2F5</color>
+    <color name="sg_border">#E3E6EB</color>
 
     <!-- Text (Light) -->
-    <color name="sg_text_primary">#15191D</color>
-    <color name="sg_text_secondary">#50565B</color>
-    <color name="sg_text_muted">#70767B</color>
+    <color name="sg_text_primary">#171A20</color>
+    <color name="sg_text_secondary">#606773</color>
+    <color name="sg_text_muted">#707784</color>
 
     <!-- Semantic Status Colors (Light, no green brand accent) -->
-    <color name="sg_success">#15191D</color>
-    <color name="sg_success_container">#EFECE6</color>
+    <color name="sg_success">#171A20</color>
+    <color name="sg_success_container">#F0F2F5</color>
     <color name="sg_amber">#B45309</color>
     <color name="sg_amber_container">#FEF3C7</color>
     <color name="sg_error">#A51E20</color>
     <color name="sg_error_subtle">#FCE8E6</color>
     <color name="sg_warning">#B45309</color>
 
+    <!-- Sleep Mode Atmospheric Tokens (always calm midnight navy / morning peach) -->
+    <color name="sleep_bg">#14171B</color>
+    <color name="sleep_bg_secondary">#191D22</color>
+    <color name="sleep_surface">#20242A</color>
+    <color name="sleep_surface_elevated">#272C33</color>
+    <color name="sleep_border">#343A43</color>
+    <color name="sleep_accent">#FF8A20</color>
+    <color name="sleep_accent_soft">#FFA348</color>
+    <color name="sleep_text_primary">#F7F6F3</color>
+    <color name="sleep_text_secondary">#BDC1C8</color>
+    <color name="sleep_text_muted">#959BA4</color>
+    <color name="sleep_midnight">#0F172A</color>
+    <color name="sleep_segment_empty">#383F49</color>
+    <color name="sleep_badge_bg">#CC1E232A</color>
+    <color name="sleep_morning_peach">#F9C49A</color>
+    <color name="sleep_morning_gold">#FFD27D</color>
+
     <!-- System Aliases -->
-    <color name="primary">#F78220</color>
+    <color name="primary">#F47A16</color>
     <color name="primary_variant">#C95B00</color>
     <color name="secondary">#FFF0E2</color>
-    <color name="accent">#F78220</color>
-    <color name="bg_dark">#F7F6F2</color>
+    <color name="accent">#F47A16</color>
+    <color name="bg_dark">#F7F8FA</color>
     <color name="bg_surface">#FFFFFF</color>
     <color name="bg_surface_intense">#FFF0E2</color>
-    <color name="border">#D7D4CE</color>
+    <color name="border">#E3E6EB</color>
     <color name="error">#A51E20</color>
     <color name="warning">#B45309</color>
-    <color name="success">#15191D</color>
-    <color name="text_primary">#15191D</color>
-    <color name="text_secondary">#50565B</color>
-    <color name="text_muted">#70767B</color>
+    <color name="success">#171A20</color>
+    <color name="text_primary">#171A20</color>
+    <color name="text_secondary">#606773</color>
+    <color name="text_muted">#707784</color>
     <color name="white">#FFFFFF</color>
     <color name="nav_bar_bg">#FFFFFF</color>
+    <color name="nav_bar_stroke">#E3E6EB</color>
 </resources>
