@@ -44,7 +44,16 @@ class SleepModeActivity : AppCompatActivity() {
 
     private val applyTonightChallenge = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
-    ) { updateLivePill() }
+    ) { r ->
+        draft = SleepPreferencesStore.load(this)
+        render()
+        updateStatusBanner()
+        if (r.resultCode == RESULT_OK && r.data?.getBooleanExtra(com.scrollguard.PinActivity.EXTRA_APPLIED, false) == true) {
+            Snackbar.make(binding.root, R.string.sleep_change_applied_tonight, Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.bottomNav)
+                .show()
+        }
+    }
 
     /** Core contract §2: weaker edits during a protected night wait for the next night. */
     private fun explainDeferredChanges() {
@@ -86,6 +95,8 @@ class SleepModeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         binding.bottomNav.selectedItemId = R.id.nav_sleep
+        updateLivePill()
+        updateStatusBanner()
     }
 
     private fun playSubtleBannerEntrance() {
@@ -142,6 +153,12 @@ class SleepModeActivity : AppCompatActivity() {
     private fun setupListeners() {
         binding.switchSleepEnabled.setOnCheckedChangeListener { button, isChecked ->
             if (draft.enabled == isChecked) return@setOnCheckedChangeListener
+            if (!isChecked && com.scrollguard.sleep.SleepModeController.changesNeedVerificationTonight()) {
+                // Keep toggle visibly ON until backend verification confirms change (§5).
+                button.isChecked = true
+                showEndSleepConfirmationSheet()
+                return@setOnCheckedChangeListener
+            }
             button.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             draft = draft.copy(enabled = isChecked)
             updateLivePill()
@@ -310,6 +327,7 @@ class SleepModeActivity : AppCompatActivity() {
         updateAllowedSummary()
         updateRowValues()
         updateLivePill()
+        updateStatusBanner()
     }
 
     private fun updateWeekdays() {
@@ -352,6 +370,60 @@ class SleepModeActivity : AppCompatActivity() {
             getString(R.string.sleep_off)
         } else {
             getString(R.string.sleep_min_format, draft.morningProtectionMin)
+        }
+    }
+
+    private fun showEndSleepConfirmationSheet() {
+        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.MinuteMine_BottomSheetDialog)
+        val b = com.scrollguard.databinding.SheetSleepEndConfirmBinding.inflate(layoutInflater)
+        sheet.setContentView(b.root)
+        b.btnContinueSleeping.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            sheet.dismiss()
+        }
+        b.btnEndSleepVerify.setOnClickListener {
+            sheet.dismiss()
+            // Save the deferred OFF preference without disturbing tonight's active protection,
+            // then launch the authoritative verification challenge.
+            val deferred = draft.copy(enabled = false)
+            if (SleepPreferencesStore.save(this, deferred)) {
+                applyTonightChallenge.launch(
+                    com.scrollguard.PinActivity.intentFor(
+                        this,
+                        com.scrollguard.commitment.CommitmentOperation.ApplySleepChangeTonight
+                    )
+                )
+            }
+        }
+        sheet.show()
+    }
+
+    private fun updateStatusBanner() {
+        val a11yOk = com.scrollguard.AccessibilityUtils.isProtectionActive(this)
+        val deferred = com.scrollguard.sleep.SleepModeController.hasDeferredChangesTonight()
+        when {
+            !a11yOk -> {
+                binding.cardSleepStatusBanner.visibility = View.VISIBLE
+                binding.tvSleepStatusBannerText.setText(R.string.sleep_status_perm_unavailable)
+                binding.btnSleepStatusBannerAction.setText(R.string.sleep_status_fix_cta)
+                binding.btnSleepStatusBannerAction.setOnClickListener {
+                    startActivity(Intent(this, com.scrollguard.SetupGuideActivity::class.java))
+                }
+            }
+            deferred -> {
+                binding.cardSleepStatusBanner.visibility = View.VISIBLE
+                binding.tvSleepStatusBannerText.setText(R.string.sleep_status_deferred_banner)
+                binding.btnSleepStatusBannerAction.setText(R.string.sleep_status_verify_cta)
+                binding.btnSleepStatusBannerAction.setOnClickListener {
+                    applyTonightChallenge.launch(
+                        com.scrollguard.PinActivity.intentFor(
+                            this,
+                            com.scrollguard.commitment.CommitmentOperation.ApplySleepChangeTonight
+                        )
+                    )
+                }
+            }
+            else -> binding.cardSleepStatusBanner.visibility = View.GONE
         }
     }
 

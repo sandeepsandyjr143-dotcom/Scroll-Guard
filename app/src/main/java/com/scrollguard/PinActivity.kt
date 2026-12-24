@@ -75,9 +75,16 @@ class PinActivity : AppCompatActivity() {
         operation = op
         accessible = CommitmentSettings.mode(this) == CommitmentSettings.Mode.ACCESSIBLE
         binding.tvHeader.setText(
-            if (op is CommitmentOperation.EndFocusSession || op is CommitmentOperation.RemoveFromFocusSession)
-                R.string.core_challenge_header else R.string.commitment_verify_rule_title
+            when (op) {
+                is CommitmentOperation.ApplySleepChangeTonight -> R.string.commitment_confirm_decision_title
+                is CommitmentOperation.EndFocusSession, is CommitmentOperation.RemoveFromFocusSession -> R.string.core_challenge_header
+                else -> R.string.commitment_verify_rule_title
+            }
         )
+        if (op is CommitmentOperation.ApplySleepChangeTonight) {
+            binding.btnContinueFocusing.setText(R.string.sleep_return_to_sleep_mode)
+            binding.btnKeepMyLimit.setText(R.string.sleep_continue_sleeping)
+        }
         selected = savedInstanceState?.getInt(STATE_SELECTED, -1) ?: -1
 
         choiceButtons = listOf(binding.btnChoice0, binding.btnChoice1, binding.btnChoice2, binding.btnChoice3)

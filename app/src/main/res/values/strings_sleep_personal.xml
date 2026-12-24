@@ -55,6 +55,19 @@
     <string name="sleep_report_attempts_zero">No reopening attempts recorded</string>
     <string name="sleep_report_attempts_one">1 reopening attempt during the night</string>
     <string name="sleep_report_attempts_format">%1$d reopening attempts during the night</string>
+
+    <!-- Sleep Confirmation & Status Banners -->
+    <string name="sleep_end_confirm_title">Remember your promise.</string>
+    <string name="sleep_end_confirm_body">You chose this time to rest.\nAre you sure you want to change your commitment?</string>
+    <string name="sleep_continue_sleeping">Continue Sleeping</string>
+    <string name="sleep_end_verify_cta">End Sleep Mode — Verify</string>
+    <string name="sleep_return_to_sleep_mode">Return to Sleep Mode</string>
+    <string name="sleep_change_applied_tonight">Sleep Mode change verified and applied for tonight.</string>
+    <string name="sleep_status_perm_unavailable">Protection is unavailable. Turn on Accessibility to pause distracting apps during Sleep Mode.</string>
+    <string name="sleep_status_fix_cta">Fix</string>
+    <string name="sleep_status_deferred_banner">Saved. Weaker changes apply tomorrow night unless you verify tonight.</string>
+    <string name="sleep_status_verify_cta">Verify</string>
+    <string name="commitment_confirm_decision_title">Confirm Your Decision</string>
     <string name="sleep_view_morning_report">View morning report</string>
     <string name="sleep_guide_row_title">How Sleep Mode works</string>
     <string name="sleep_guide_row_subtitle">Replay the short Sleep Mode walkthrough</string>
@@ -74,8 +87,8 @@
 
     <!-- Good Morning Report -->
     <string name="sleep_good_morning">Good morning</string>
-    <string name="sleep_last_night">Last night</string>
-    <string name="sleep_report_used">used</string>
+    <string name="sleep_last_night">Your night in focus</string>
+    <string name="sleep_report_used">free time used</string>
     <string name="sleep_report_allowance">Allowance</string>
     <string name="sleep_report_unused">Unused</string>
     <string name="sleep_report_recorded_format">You used %1$d of your %2$d free minutes.</string>
@@ -143,8 +156,8 @@
 
     <!-- Privacy Centre -->
     <string name="privacy_centre_title">Privacy Centre</string>
-    <string name="privacy_principles_title">Built for quiet local control</string>
-    <string name="privacy_principles_body">• Works offline for personal focus and Sleep Mode\n• No mandatory account required\n• No advertisements\n• Personal settings stay on this device</string>
+    <string name="privacy_principles_title">Your time. Your phone. Your data.</string>
+    <string name="privacy_principles_body">• MinuteMine Personal works offline\n• No account required\n• No advertisements\n• Your personal usage information stays on your device</string>
     <string name="privacy_section_data">YOUR DATA</string>
     <string name="privacy_your_data_body">• App usage (read locally when Usage Access is granted)\n• Personal goals and optional personal promise\n• Sleep schedules and free time preferences\n• Tasks, reminders and app rules\n\nNo personal promise or schedule is sent externally.</string>
     <string name="privacy_section_permissions">YOUR PERMISSIONS</string>

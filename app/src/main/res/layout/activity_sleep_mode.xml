@@ -113,6 +113,49 @@
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Contextual Status Banner: Permission Unavailable / Deferred Change -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSleepStatusBanner"
+                style="@style/ScrollGuard.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/sg_soft_orange"
+                app:strokeColor="@color/mm_orange"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
+
+                    <TextView
+                        android:id="@+id/tvSleepStatusBannerText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:lineSpacingExtra="2dp"
+                        android:textColor="@color/sg_text_primary"
+                        android:textSize="13sp"
+                        tools:text="Accessibility protection is currently off. Sleep Mode cannot block apps until it is enabled." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSleepStatusBannerAction"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:textAllCaps="false"
+                        android:textColor="@color/mm_orange_dark"
+                        android:textStyle="bold"
+                        tools:text="Fix" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Schedule Card -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/ScrollGuard.Card"
