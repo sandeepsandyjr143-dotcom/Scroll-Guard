@@ -175,30 +175,39 @@
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="52dp"
                     android:layout_marginBottom="8dp"
+                    android:minHeight="52dp"
                     android:textAllCaps="false"
                     android:textSize="17sp"
+                    app:backgroundTint="@color/choice_bg_color"
+                    app:strokeColor="@color/choice_stroke_color"
+                    app:strokeWidth="1.5dp"
                     tools:text="Choice 1" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnChoice1"
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="52dp"
                     android:layout_marginBottom="8dp"
+                    android:minHeight="52dp"
                     android:textAllCaps="false"
                     android:textSize="17sp"
+                    app:backgroundTint="@color/choice_bg_color"
+                    app:strokeColor="@color/choice_stroke_color"
+                    app:strokeWidth="1.5dp"
                     tools:text="Choice 2" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnChoice2"
                     style="@style/ScrollGuard.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="52dp"
                     android:layout_marginBottom="8dp"
+                    android:minHeight="52dp"
                     android:textAllCaps="false"
                     android:textSize="17sp"
+                    app:backgroundTint="@color/choice_bg_color"
+                    app:strokeColor="@color/choice_stroke_color"
+                    app:strokeWidth="1.5dp"
                     tools:text="Choice 3" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnChoice3"
@@ -208,6 +217,9 @@
                     android:minHeight="52dp"
                     android:textAllCaps="false"
                     android:textSize="17sp"
+                    app:backgroundTint="@color/choice_bg_color"
+                    app:strokeColor="@color/choice_stroke_color"
+                    app:strokeWidth="1.5dp"
                     tools:text="Choice 4" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
