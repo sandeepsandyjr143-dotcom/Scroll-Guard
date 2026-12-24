@@ -75,8 +75,12 @@ class PinActivity : AppCompatActivity() {
         operation = op
         accessible = CommitmentSettings.mode(this) == CommitmentSettings.Mode.ACCESSIBLE
         binding.tvHeader.setText(
-            if (op is CommitmentOperation.EndFocusSession || op is CommitmentOperation.RemoveFromFocusSession)
-                R.string.core_challenge_header else R.string.commitment_verify_rule_title
+            when {
+                op is CommitmentOperation.EndFocusSession || op is CommitmentOperation.RemoveFromFocusSession ->
+                    R.string.core_challenge_header
+                op.isSleepWeakening -> R.string.core_sleep_challenge_header
+                else -> R.string.commitment_verify_rule_title
+            }
         )
         selected = savedInstanceState?.getInt(STATE_SELECTED, -1) ?: -1
 

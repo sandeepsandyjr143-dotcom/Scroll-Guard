@@ -44,6 +44,26 @@ data class Question(
     fun isCorrect(choiceIndex: Int?): Boolean = choiceIndex != null && choices.getOrNull(choiceIndex) == answer
 }
 
+/**
+ * How many questions of each kind a challenge asks (hardening brief §7/§9). [STANDARD] (2 maths,
+ * 2 logic, 1 general knowledge) guards app rules and focus sessions; [SLEEP] (4/4/2 = ten
+ * questions) guards every Sleep-weakening change. Maths questions spread over the three
+ * operations, each used at least once when there are three or more.
+ */
+data class ChallengeSpec(val math: Int, val logic: Int, val generalKnowledge: Int) {
+    init { require(math >= 0 && logic >= 0 && generalKnowledge >= 0 && total > 0) }
+    val total: Int get() = math + logic + generalKnowledge
+
+    companion object {
+        val STANDARD = ChallengeSpec(2, 2, 1)
+        val SLEEP = ChallengeSpec(4, 4, 2)
+
+        /** The spec a challenge for [operation] uses. */
+        fun forOperation(operation: CommitmentOperation): ChallengeSpec =
+            if (operation.isSleepWeakening) SLEEP else STANDARD
+    }
+}
+
 object ArithmeticQuestions {
     const val MINUS = "−"
     const val TIMES = "×"
@@ -57,18 +77,32 @@ object ArithmeticQuestions {
     private val MATH_OPS = listOf(Operation.ADDITION, Operation.SUBTRACTION, Operation.MULTIPLICATION)
 
     /** Two different maths operations, two logic and one general-knowledge stage, shuffled. */
-    fun distribution(random: Random): List<Operation> =
-        (MATH_OPS.shuffled(random).take(MATH_COUNT) +
-            List(LOGIC_COUNT) { Operation.LOGICAL_REASONING } +
-            List(GK_COUNT) { Operation.GENERAL_KNOWLEDGE }).shuffled(random)
+    fun distribution(random: Random): List<Operation> = distribution(ChallengeSpec.STANDARD, random)
+
+    /** [spec]'s stages, shuffled. Maths cycles through a shuffled order of the three operations,
+     *  so no operation repeats before every one has been used. */
+    fun distribution(spec: ChallengeSpec, random: Random): List<Operation> {
+        val order = MATH_OPS.shuffled(random)
+        val math = List(spec.math) { order[it % order.size] }
+        return (math + List(spec.logic) { Operation.LOGICAL_REASONING } +
+            List(spec.generalKnowledge) { Operation.GENERAL_KNOWLEDGE }).shuffled(random)
+    }
 
     /**
      * A fresh five-stage set. [recentPrompts] (local cross-challenge history) are avoided where the
      * banks allow, and no prompt repeats within the set.
      */
-    fun challengeSet(random: Random, recentPrompts: Set<String> = emptySet()): List<Question> {
+    fun challengeSet(random: Random, recentPrompts: Set<String> = emptySet()): List<Question> =
+        challengeSet(ChallengeSpec.STANDARD, random, recentPrompts)
+
+    fun challengeSet(spec: ChallengeSpec, random: Random, recentPrompts: Set<String> = emptySet()): List<Question> {
         val used = HashSet<String>()
-        return distribution(random).map { op -> generate(op, random, used + recentPrompts).also { used += it.expression } }
+        return distribution(spec, random).map { op ->
+            // Within one challenge no prompt repeats: recent history is avoided only while the
+            // bank still has unused prompts, the current set always.
+            val q = generate(op, random, used + recentPrompts)
+            (if (q.expression in used) generate(op, random, used) else q).also { used += it.expression }
+        }
     }
 
     /** A fresh question of [op]; prompts in [excludePrompts] are not reused where avoidable. */

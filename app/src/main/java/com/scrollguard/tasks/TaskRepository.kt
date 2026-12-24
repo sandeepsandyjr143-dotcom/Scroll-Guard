@@ -68,7 +68,7 @@ class TaskRepository(context: Context) {
             dao.update(old)
             return@withLock TaskSaveResult.Rejected(result.reason ?: "Could not reschedule reminder", result.capability)
         }
-        NotificationManagerCompat.from(appContext).cancel(id.toInt())
+        TaskNotifier.cancel(appContext, id)
         TaskSaveResult.Saved(updated, result)
     }
 
@@ -86,7 +86,7 @@ class TaskRepository(context: Context) {
             dao.update(old)
             return@withLock TaskSaveResult.Rejected(result.reason ?: "Could not schedule snooze", result.capability)
         }
-        NotificationManagerCompat.from(appContext).cancel(id.toInt())
+        TaskNotifier.cancel(appContext, id)
         TaskSaveResult.Saved(updated, result)
     }
 
@@ -95,7 +95,7 @@ class TaskRepository(context: Context) {
         val updated = runCatching { TaskLifecycle.acknowledge(old, now) }.getOrNull() ?: return@withLock null
         dao.update(updated)
         scheduler.cancel(id)
-        NotificationManagerCompat.from(appContext).cancel(id.toInt())
+        TaskNotifier.cancel(appContext, id)
         updated
     }
 
@@ -104,7 +104,7 @@ class TaskRepository(context: Context) {
         val updated = runCatching { TaskLifecycle.complete(old, now) }.getOrNull() ?: return@withLock null
         dao.update(updated)
         scheduler.cancel(id)
-        NotificationManagerCompat.from(appContext).cancel(id.toInt())
+        TaskNotifier.cancel(appContext, id)
         updated
     }
 
@@ -113,7 +113,7 @@ class TaskRepository(context: Context) {
         val updated = runCatching { TaskLifecycle.cancel(old) }.getOrNull() ?: return@withLock null
         dao.update(updated)
         scheduler.cancel(id)
-        NotificationManagerCompat.from(appContext).cancel(id.toInt())
+        TaskNotifier.cancel(appContext, id)
         updated
     }
 
@@ -121,7 +121,7 @@ class TaskRepository(context: Context) {
         val deleted = dao.delete(id) > 0
         if (deleted) {
             scheduler.cancel(id)
-            NotificationManagerCompat.from(appContext).cancel(id.toInt())
+            TaskNotifier.cancel(appContext, id)
         }
         deleted
     }

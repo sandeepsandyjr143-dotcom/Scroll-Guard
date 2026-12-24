@@ -223,18 +223,12 @@ class SettingsActivity : AppCompatActivity() {
                 .setTitle(R.string.settings_clear_local_data)
                 .setMessage(R.string.settings_clear_local_confirm)
                 .setPositiveButton(R.string.delete) { _, _ ->
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val db = ScrollGuardDatabase.getDatabase(applicationContext)
-                        db.clearAllTables()
-                        TimerState.reset(applicationContext)
-                        com.scrollguard.commitment.CommitmentRepository.clearPersisted(applicationContext)
-                        com.scrollguard.sleep.SleepModeController.clearHistory(applicationContext)
-                        listOf("mm_notif_policy", "mm_omm_core", "mm_reopen", "mm_question_deadline").forEach {
-                            getSharedPreferences(it, MODE_PRIVATE).edit().clear().commit()
-                        }
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(this@SettingsActivity, R.string.settings_local_data_cleared, Toast.LENGTH_SHORT).show()
-                        }
+                    lifecycleScope.launch {
+                        val r = com.scrollguard.data.LocalDataEraser.erase(applicationContext,
+                            com.scrollguard.data.LocalDataEraser.Scope.ALL)
+                        Toast.makeText(this@SettingsActivity,
+                            if (r.ok) R.string.settings_local_data_cleared else R.string.core_delete_incomplete,
+                            Toast.LENGTH_SHORT).show()
                     }
                 }
                 .setNegativeButton(android.R.string.cancel, null)

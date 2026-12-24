@@ -70,7 +70,7 @@ object DeviceGuideCatalog {
             WalkthroughStep(1, "Open Downloaded apps", "In Accessibility settings, scroll down and tap Downloaded apps.", "guides/poco/poco_01_accessibility.webp", GuideHighlight(3f, 89.7f, 94f, 6.5f)),
             WalkthroughStep(2, "Select MinuteMine Blocker", "Find MinuteMine Blocker in the list and tap it.", "guides/poco/poco_02_downloaded_apps.webp", GuideHighlight(3f, 42.4f, 94f, 6.8f)),
             WalkthroughStep(3, "Review the service switch", "Read the description. Turn on Use MinuteMine Blocker only if you agree.", "guides/poco/poco_03_service_off.webp", GuideHighlight(3f, 17.5f, 94f, 6.3f)),
-            WalkthroughStep(4, "Read Android's warning", "Read Android's full warning. Ask a parent or trusted adult for help if you need it, then decide whether to allow or cancel.", "guides/poco/poco_04_system_warning.webp", null)
+            WalkthroughStep(4, "Read Android's warning", "Read Android's full warning. Ask someone you trust if you need help, then decide whether to allow or cancel.", "guides/poco/poco_04_system_warning.webp", null)
         )
         DeviceFamily.ONEPLUS -> listOf(
             WalkthroughStep(1, "Open Downloaded apps", "In Accessibility settings, tap Downloaded apps.", "guides/oneplus/07_oneplus_accessibility.jpeg", GuideHighlight(3f, 64f, 94f, 8f)),
@@ -111,6 +111,46 @@ object DeviceGuideCatalog {
             WalkthroughStep(1, "Open Accessibility settings", "Tap Open Settings below, or search 'Accessibility' in your phone's Settings app."),
             WalkthroughStep(2, "Find Downloaded / Installed apps", "Look for Downloaded apps or Installed services and select MinuteMine Blocker."),
             WalkthroughStep(3, "Review Android's warning", "Read the full system warning and decide whether to allow. Return and tap Check permission.")
+        )
+    }
+
+    /**
+     * Reliability settings per device family (hardening brief §16–§17), shown after Accessibility
+     * is on. These are the user's own phone settings; MinuteMine never changes them itself and
+     * cannot read most of them, so the guide never claims they are set. Menu names differ between
+     * OS versions: each list ends with that caveat. Device-verified for: none yet (owner POCO F6
+     * validation pending, docs/audits/FINAL_REGRESSION_TEST_RESULTS.md).
+     */
+    fun reliabilitySteps(family: DeviceFamily): List<String> = when (family) {
+        DeviceFamily.POCO_XIAOMI_REDMI -> listOf(
+            "Lock MinuteMine in Recents: open Recents, press and hold the MinuteMine card, tap the lock. Otherwise \"Clear all\" closes MinuteMine and Android keeps its Accessibility service off until you turn it on again.",
+            "App info › Autostart: on.",
+            "App info › Battery saver: No restrictions.",
+            "App info › Other permissions: allow \"Display pop-up windows while running in the background\" and \"Show on Lock screen\", so the full block screen and task reminders can appear.",
+            "App info › Notifications: allow Floating notifications and Lock screen notifications for task reminders.",
+            "Menu names can differ between HyperOS / MIUI versions."
+        )
+        DeviceFamily.ONEPLUS, DeviceFamily.OPPO_REALME -> listOf(
+            "App info › Battery usage: allow background activity (or \"Don't optimise\").",
+            "Lock MinuteMine in Recents (press and hold its card › Lock) so clearing Recents does not close it.",
+            "App info › Notifications: allow banners / pop-up notifications for task reminders.",
+            "Menu names can differ between OxygenOS / ColorOS / Realme UI versions."
+        )
+        DeviceFamily.SAMSUNG -> listOf(
+            "Settings › Battery › Background usage limits: make sure MinuteMine is not in Sleeping or Deep sleeping apps.",
+            "App info › Battery: Unrestricted.",
+            "App info › Notifications: allow pop-up style notifications for task reminders.",
+            "Menu names can differ between One UI versions."
+        )
+        DeviceFamily.VIVO_IQOO -> listOf(
+            "Settings › Battery › Background power consumption management: allow MinuteMine.",
+            "Allow Autostart for MinuteMine, and lock it in Recents.",
+            "Menu names can differ between Funtouch OS / OriginOS versions."
+        )
+        DeviceFamily.MOTOROLA, DeviceFamily.GOOGLE_PIXEL, DeviceFamily.OTHER -> listOf(
+            "App info › App battery usage: Unrestricted (or turn off battery optimisation for MinuteMine).",
+            "Android 14 and later: allow full-screen notifications for MinuteMine if you want task reminders to fill the screen on the lock screen.",
+            "Menu names can differ between Android versions."
         )
     }
 }

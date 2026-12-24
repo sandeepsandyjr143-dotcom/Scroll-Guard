@@ -23,6 +23,15 @@ class LegacyFamilyCleanupTest {
 
     @Before fun setUp() {
         ctx = ApplicationProvider.getApplicationContext()
+        org.robolectric.shadows.ShadowLog.stream = System.out
+        // On a device WorkManager is always initialised (androidx.startup); do the same here so the
+        // "work" step runs for real instead of failing on a missing test environment.
+        runCatching {
+            androidx.work.WorkManager.initialize(ctx,
+                androidx.work.Configuration.Builder()
+                    .setExecutor(java.util.concurrent.Executors.newSingleThreadExecutor())
+                    .setTaskExecutor(java.util.concurrent.Executors.newSingleThreadExecutor()).build())
+        } // already initialised by an earlier test in this JVM: fine
         nm = ctx.getSystemService(NotificationManager::class.java)
         ctx.getSharedPreferences("mm_personal_edition", Context.MODE_PRIVATE).edit().clear().commit()
     }
@@ -66,6 +75,13 @@ class LegacyFamilyCleanupTest {
         LegacyFamilyCleanup.run(ctx, force = true)
         assertTrue(LegacyFamilyCleanup.isDone(ctx))
         assertFalse(LegacyFamilyCleanup.consumeNotice(ctx))
+    }
+
+    @Test fun stepTracking_onlyUnfinishedStepsRetried() {
+        assertEquals(LegacyFamilyCleanup.STEPS, LegacyFamilyCleanup.pendingSteps(emptySet()))
+        assertEquals(listOf("keystore"), LegacyFamilyCleanup.pendingSteps(
+            LegacyFamilyCleanup.STEPS.toSet() - "keystore"))
+        assertTrue(LegacyFamilyCleanup.pendingSteps(LegacyFamilyCleanup.STEPS.toSet()).isEmpty())
     }
 
     @Test fun pureSelectors_neverMatchPersonalPrefs() {

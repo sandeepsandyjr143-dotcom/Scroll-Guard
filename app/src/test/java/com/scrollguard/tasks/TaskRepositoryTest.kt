@@ -81,7 +81,7 @@ class TaskRepositoryTest {
         val task = (repository.create(TaskInput("Stretch", null, dueAt, ReminderMode.GENTLE), now) as TaskSaveResult.Saved).task
         assertEquals(TaskStatus.DUE, repository.deliver(task.id, task.scheduleRevision, dueAt)?.statusValue())
         val nm = Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
-        assertNotNull(nm.getNotification(task.id.toInt()))
+        assertNotNull(nm.getNotification(TaskNotifier.notificationId(task.id)))
         assertTrue(repository.delete(task.id))
     }
 }

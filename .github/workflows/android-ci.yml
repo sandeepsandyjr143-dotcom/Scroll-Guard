@@ -10,23 +10,6 @@ on:
     branches: [ main ]
 
 jobs:
-  firestore-rules:
-    name: Firestore rules (emulator)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Install rules test dependencies
-        run: npm ci --prefix firestore-tests
-      - name: Run rules suite against the emulator
-        run: npx -y firebase-tools@13.29.1 emulators:exec --only firestore --project scrollguard-rules-test "npm --prefix firestore-tests test"
-
   build:
     name: Build, lint, test
     runs-on: ubuntu-latest
@@ -48,31 +31,20 @@ jobs:
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
-      - name: Write google-services.json
-        run: |
-          if [ -z "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" ]; then
-            echo "No GOOGLE_SERVICES_JSON_BASE64 secret configured. The google-services Gradle" \
-                 "plugin requires app/google-services.json to exist (it's not committed — see" \
-                 "app/google-services.json.sample) and every step below needs it, including" \
-                 "unit tests (includeAndroidResources=true triggers the same resource" \
-                 "processing). Add the secret: base64 your Firebase project's" \
-                 "google-services.json and store it as GOOGLE_SERVICES_JSON_BASE64 in" \
-                 "Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-          echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > app/google-services.json
 
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest --console=plain
+      # Personal Edition: fully offline app — no Firebase, no google-services.json, no secrets
+      # needed to build, test or lint.
+      - name: Unit tests (debug + release)
+        run: ./gradlew testDebugUnitTest testReleaseUnitTest --console=plain
 
-      - name: Lint (debug)
-        run: ./gradlew lintDebug --console=plain
+      - name: Lint (debug + release)
+        run: ./gradlew lintDebug lintRelease --console=plain
 
       - name: Assemble debug
         run: ./gradlew assembleDebug --console=plain
 
-      - name: Assemble release (unsigned unless secrets are configured)
-        run: ./gradlew assembleRelease --console=plain
+      - name: Assemble release APK + AAB (unsigned unless secrets are configured)
+        run: ./gradlew assembleRelease bundleRelease --console=plain
         env:
           SCROLLGUARD_RELEASE_STORE_FILE: ${{ secrets.RELEASE_STORE_FILE }}
           SCROLLGUARD_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -96,7 +68,7 @@ jobs:
   release:
     name: Signed release build
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [ build, firestore-rules ]
+    needs: [ build ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,13 +85,6 @@ jobs:
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
-      - name: Write google-services.json
-        run: |
-          if [ -z "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" ]; then
-            echo "No GOOGLE_SERVICES_JSON_BASE64 secret configured — cannot build without it."
-            exit 1
-          fi
-          echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > app/google-services.json
 
       - name: Decode release keystore
         run: |

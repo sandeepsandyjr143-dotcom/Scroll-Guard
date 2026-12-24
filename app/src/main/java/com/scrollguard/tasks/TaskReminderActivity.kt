@@ -107,7 +107,7 @@ class TaskReminderActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val updated = repository.acknowledge(taskId)
             if (updated != null) {
-                NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
+                TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 renderTask(updated)
                 return@launch
             }
@@ -139,7 +139,7 @@ class TaskReminderActivity : AppCompatActivity() {
             val done = repository.complete(taskId)
             val current = done ?: repository.get(taskId)
             if (current?.statusValue() == TaskStatus.COMPLETED) {
-                NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
+                TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 Toast.makeText(this@TaskReminderActivity, R.string.task_completed_toast, Toast.LENGTH_SHORT).show()
                 // Our own task (notification launch): removing it returns to the previous app.
                 if (fromNotification) finishAndRemoveTask() else finish()
@@ -156,7 +156,7 @@ class TaskReminderActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val done = repository.complete(taskId)
             if (done != null) {
-                NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
+                TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 showStage(completed = true)
             } else {
                 Toast.makeText(this@TaskReminderActivity, "Could not mark this task complete. Please try again.", Toast.LENGTH_LONG).show()
@@ -172,7 +172,7 @@ class TaskReminderActivity : AppCompatActivity() {
                 if (res is TaskSaveResult.Rejected) {
                     Toast.makeText(this@TaskReminderActivity, res.reason, Toast.LENGTH_LONG).show()
                 } else {
-                    NotificationManagerCompat.from(this@TaskReminderActivity).cancel(taskId.toInt())
+                    TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                     Toast.makeText(this@TaskReminderActivity, "We'll remind you in ${SnoozePicker.label(minutes)}.", Toast.LENGTH_SHORT).show()
                     finish()
                 }

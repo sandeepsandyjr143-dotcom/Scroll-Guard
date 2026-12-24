@@ -57,13 +57,12 @@ class PrivacyCentreActivity : AppCompatActivity() {
                 .setTitle(R.string.privacy_clear_local_history)
                 .setMessage(R.string.privacy_clear_history_confirm)
                 .setPositiveButton(R.string.delete) { _, _ ->
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val db = ScrollGuardDatabase.getDatabase(applicationContext)
-                        db.openHelper.writableDatabase.execSQL("DELETE FROM block_events")
-                        db.openHelper.writableDatabase.execSQL("DELETE FROM usage_records")
-                        withContext(Dispatchers.Main) {
-                            Snackbar.make(binding.root, R.string.privacy_history_cleared, Snackbar.LENGTH_SHORT).show()
-                        }
+                    lifecycleScope.launch {
+                        val r = com.scrollguard.data.LocalDataEraser.erase(applicationContext,
+                            com.scrollguard.data.LocalDataEraser.Scope.HISTORY)
+                        Snackbar.make(binding.root,
+                            if (r.ok) R.string.privacy_history_cleared else R.string.core_delete_incomplete,
+                            Snackbar.LENGTH_SHORT).show()
                     }
                 }
                 .setNegativeButton(android.R.string.cancel, null)

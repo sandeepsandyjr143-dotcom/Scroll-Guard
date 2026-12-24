@@ -54,8 +54,8 @@ class TaskAttentionTest {
         val due = repo.deliver(t.id, t.scheduleRevision, dueAt)
         assertEquals(TaskStatus.DUE, due?.statusValue())
         val nm = app.getSystemService(NotificationManager::class.java)
-        assertNotNull("reminder posted", Shadows.shadowOf(nm).getNotification(t.id.toInt()))
-        val posted = Shadows.shadowOf(nm).getNotification(t.id.toInt())
+        assertNotNull("reminder posted", Shadows.shadowOf(nm).getNotification(TaskNotifier.notificationId(t.id)))
+        val posted = Shadows.shadowOf(nm).getNotification(TaskNotifier.notificationId(t.id))
         assertEquals("Start now / Snooze / Completed", 3, posted.actions.size)
 
         // A stale revision on the Completed action is ignored.
@@ -66,7 +66,7 @@ class TaskAttentionTest {
         assertEquals(TaskStatus.DUE, repo.get(t.id)?.statusValue())
 
         assertEquals(TaskStatus.COMPLETED, repo.complete(t.id, dueAt + 1_000)?.statusValue())
-        assertNull("dismissed", Shadows.shadowOf(nm).getNotification(t.id.toInt()))
+        assertNull("dismissed", Shadows.shadowOf(nm).getNotification(TaskNotifier.notificationId(t.id)))
         // The original alarm firing late (process death, Doze) cannot bring it back.
         assertNull(repo.deliver(t.id, t.scheduleRevision, dueAt + 2_000))
         assertNull(repo.markOverdue(t.id, t.scheduleRevision, dueAt + 30 * 60_000L))

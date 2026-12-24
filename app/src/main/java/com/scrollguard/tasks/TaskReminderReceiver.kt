@@ -35,7 +35,7 @@ class TaskReminderReceiver : BroadcastReceiver() {
                         val task = repository.get(id)
                         if (task?.scheduleRevision == revision) {
                             repository.acknowledge(id)
-                            androidx.core.app.NotificationManagerCompat.from(context).cancel(id.toInt())
+                            TaskNotifier.cancel(context, id)
                         }
                     }
                     ACTION_COMPLETE -> {
@@ -46,7 +46,7 @@ class TaskReminderReceiver : BroadcastReceiver() {
                         val task = repository.get(id)
                         if (task?.scheduleRevision == revision) {
                             repository.snooze(id, 5)
-                            androidx.core.app.NotificationManagerCompat.from(context).cancel(id.toInt())
+                            TaskNotifier.cancel(context, id)
                         }
                     }
                 }

@@ -144,6 +144,17 @@ object CommitmentRepository {
         }
     }
 
+    /**
+     * Ten questions (ChallengeSpec.SLEEP) for every Sleep-weakening operation, including turning
+     * verification off while a Sleep schedule is on (that would remove Sleep's protection too).
+     */
+    fun specFor(context: Context, operation: CommitmentOperation): ChallengeSpec = when {
+        operation.isSleepWeakening -> ChallengeSpec.SLEEP
+        operation == CommitmentOperation.TurnOffVerification &&
+            com.scrollguard.ui.sleep.SleepPreferencesStore.load(context).enabled -> ChallengeSpec.SLEEP
+        else -> ChallengeSpec.STANDARD
+    }
+
     /** Current challenge for [operation] (restored after recreation/process death/reboot) or a new one. */
     suspend fun startOrResume(context: Context, operation: CommitmentOperation): ChallengeState = withContext(Dispatchers.IO) {
         library(context) // render() reads messages on the main thread: never load them there
@@ -156,7 +167,7 @@ object CommitmentRepository {
             }
             val random = Random(System.nanoTime())
             val s = CommitmentChallenge.start(UUID.randomUUID().toString(), operation, random, bootCount(context),
-                picker(context, random), recentPrompts(context).toSet())
+                picker(context, random), recentPrompts(context).toSet(), specFor(context, operation))
             save(context, s)
             s
         }
@@ -243,6 +254,8 @@ object CommitmentRepository {
             CommitmentOperation.TurnOffVerification -> CommitmentSettings.isEnabled(app)
             CommitmentOperation.ApplySleepChangeTonight ->
                 com.scrollguard.sleep.SleepModeController.changesNeedVerificationTonight()
+            is CommitmentOperation.ApplySleepSettings ->
+                com.scrollguard.sleep.SleepSettingsGate.stillRequired(app, op)
         }
     }
 
@@ -298,6 +311,14 @@ object CommitmentRepository {
                 com.scrollguard.sleep.SleepModeController.applyVerifiedChange()
                 ExecResult.Done
             }
+            is CommitmentOperation.ApplySleepSettings ->
+                when (com.scrollguard.sleep.SleepSettingsGate.applyVerified(context, op)) {
+                    com.scrollguard.sleep.SleepSettingsGate.ApplyResult.Applied -> ExecResult.Done
+                    com.scrollguard.sleep.SleepSettingsGate.ApplyResult.Stale ->
+                        ExecResult.Failed("Your Sleep settings changed in the meantime. Nothing was applied; please make the change again.")
+                    com.scrollguard.sleep.SleepSettingsGate.ApplyResult.Invalid -> ExecResult.Failed("invalid Sleep settings")
+                    com.scrollguard.sleep.SleepSettingsGate.ApplyResult.Failed -> ExecResult.Failed("could not save Sleep settings")
+                }
         }.also { if (claimed.executed) Log.i(TAG, "Executed ${op?.encode()?.substringBefore(':')}") }
     }
 

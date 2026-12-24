@@ -63,9 +63,14 @@ object InstalledAppRepository {
             addAll(STATIC_EXEMPT)
             add(context.packageName)
             try {
-                pm.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-                    PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+                val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
                     ?.takeIf { it != "android" }?.let(::add)
+                // Every installed launcher, not only the default: OEM launchers ship companion
+                // HOME packages, and a fallback/secondary launcher must never be blocked.
+                pm.queryIntentActivities(home, 0).forEach { ri ->
+                    ri.activityInfo?.packageName?.takeIf { it != "android" }?.let(::add)
+                }
             } catch (e: Exception) { Log.w(TAG, "Launcher resolution failed", e) }
             try {
                 (context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage?.let(::add)

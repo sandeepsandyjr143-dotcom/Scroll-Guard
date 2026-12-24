@@ -48,6 +48,18 @@ sealed class CommitmentOperation {
      */
     object ApplySleepChangeTonight : CommitmentOperation() { override val context = Contexts.LOOSEN_RULE }
 
+    /**
+     * Sleep: save exactly [encodedSettings] (SleepSettingsGate codec) — a change that weakens the
+     * saved Sleep settings. [baseFingerprint] identifies the settings it replaces; if they changed
+     * after the challenge started, the approval is stale and nothing is applied.
+     */
+    data class ApplySleepSettings(val encodedSettings: String, val baseFingerprint: String) : CommitmentOperation() {
+        override val context = Contexts.LOOSEN_RULE
+    }
+
+    /** Sleep-weakening operations use the ten-question [ChallengeSpec.SLEEP]. */
+    open val isSleepWeakening: Boolean get() = this is ApplySleepChangeTonight || this is ApplySleepSettings
+
     fun encode(): String = when (this) {
         EndFocusSession -> "END"
         is DisablePersonalRule -> "DISABLE:$packageName"
@@ -64,6 +76,7 @@ sealed class CommitmentOperation {
         is DeselectPersonalApps -> "DESELECT:" + packageNames.joinToString(",") { enc(it) }
         TurnOffVerification -> "VERIFY_OFF"
         ApplySleepChangeTonight -> "SLEEP_TONIGHT"
+        is ApplySleepSettings -> "SLEEP_SET:" + enc(encodedSettings) + "|" + enc(baseFingerprint)
     }
 
     companion object {
@@ -90,6 +103,7 @@ sealed class CommitmentOperation {
                     ?.takeIf { it.isNotEmpty() }?.let(::DeselectPersonalApps)
                 "VERIFY_OFF" -> TurnOffVerification
                 "SLEEP_TONIGHT" -> ApplySleepChangeTonight
+                "SLEEP_SET" -> v?.split('|')?.takeIf { it.size == 2 }?.let { ApplySleepSettings(dec(it[0]), dec(it[1])) }
                 else -> null
             }
         } catch (e: Exception) { null }
@@ -172,9 +186,9 @@ object CommitmentChallenge {
 
     fun start(
         id: String, operation: CommitmentOperation, random: Random, bootCount: Int, pick: MessagePicker,
-        recentPrompts: Set<String> = emptySet()
+        recentPrompts: Set<String> = emptySet(), spec: ChallengeSpec = ChallengeSpec.forOperation(operation)
     ): ChallengeState {
-        val questions = ArithmeticQuestions.challengeSet(random, recentPrompts)
+        val questions = ArithmeticQuestions.challengeSet(spec, random, recentPrompts)
         val shown = ArrayList<String>()
         val used = HashSet<String>()
         val messageIds = questions.map {

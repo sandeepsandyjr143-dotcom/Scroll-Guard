@@ -31,9 +31,15 @@ object AccessibilityHealthAlert {
         )
     }
 
+    /**
+     * Posts the warning once per outage: TimerService's check and the periodic worker both call
+     * this, and an alert already on screen is left as is (no repeated sound/vibration, no stack).
+     * It respects Do Not Disturb (no bypass flag on the channel).
+     */
     fun post(context: Context) {
         ensureChannel(context)
         val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager?.activeNotifications?.any { it.id == ALERT_NOTIF_ID } == true) return
         val open = PendingIntent.getActivity(
             context, 1, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -44,6 +50,7 @@ object AccessibilityHealthAlert {
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentIntent(open)
             .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_ERROR)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()

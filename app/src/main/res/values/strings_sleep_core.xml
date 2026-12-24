@@ -19,6 +19,14 @@
     <string name="core_info_morning">Good morning. Last night you used %1$d of your %2$d free minutes.</string>
     <string name="core_info_morning_partial">Good morning. Part of last night was not measured, so your report is incomplete.</string>
     <string name="core_info_motivation">Your time is yours. Spend a little of it on something that matters to you today.</string>
+    <string name="core_delete_incomplete">Some local data could not be deleted. Please try again.</string>
+    <string name="core_sleep_off_title">Turn off Sleep Mode?</string>
+    <string name="core_sleep_weaken_title">Make Sleep Mode less strict?</string>
+    <string name="core_sleep_weaken_body">Sleep Mode stays exactly as it is while you decide. To make this change, answer 10 short questions, one at a time, then confirm. You can stop at any point and nothing will change.</string>
+    <string name="core_sleep_weaken_continue">Continue</string>
+    <string name="core_sleep_weaken_keep">Keep Sleep Mode</string>
+    <string name="core_sleep_change_kept">Sleep Mode was not changed.</string>
+    <string name="core_sleep_challenge_header">Change Sleep Mode</string>
     <string name="core_question_timer_format">%1$d:%2$02d left for this question</string>
     <string name="core_question_time_up">Time\'s up for that question. Here is a fresh one.</string>
 </resources>

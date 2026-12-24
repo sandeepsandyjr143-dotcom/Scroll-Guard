@@ -46,6 +46,45 @@ class SleepModeActivity : AppCompatActivity() {
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { updateLivePill() }
 
+    /**
+     * Ten-question verification for a weaker Sleep save (SleepSettingsGate). The saved settings
+     * are untouched until the challenge succeeds and the change is confirmed; afterwards — applied,
+     * cancelled or abandoned — the screen shows the saved state again.
+     */
+    private val sleepSettingsChallenge = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val applied = result.resultCode == RESULT_OK &&
+            result.data?.getBooleanExtra(com.scrollguard.PinActivity.EXTRA_APPLIED, false) == true
+        draft = SleepPreferencesStore.load(this)
+        render()
+        val error = result.data?.getStringExtra(com.scrollguard.PinActivity.EXTRA_ERROR)
+        val msg = when {
+            applied -> getString(if (draft.enabled) R.string.sleep_saved_ready else R.string.sleep_saved_disabled)
+            error != null -> error
+            else -> getString(R.string.core_sleep_change_kept)
+        }
+        Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).setAnchorView(binding.bottomNav).show()
+    }
+
+    private fun confirmSleepWeakening(op: com.scrollguard.commitment.CommitmentOperation.ApplySleepSettings) {
+        AlertDialog.Builder(this)
+            .setTitle(if (draft.enabled) R.string.core_sleep_weaken_title else R.string.core_sleep_off_title)
+            .setMessage(R.string.core_sleep_weaken_body)
+            .setPositiveButton(R.string.core_sleep_weaken_continue) { _, _ ->
+                sleepSettingsChallenge.launch(com.scrollguard.PinActivity.intentFor(this, op))
+            }
+            .setNegativeButton(R.string.core_sleep_weaken_keep) { _, _ ->
+                draft = SleepPreferencesStore.load(this)
+                render()
+            }
+            .setOnCancelListener {
+                draft = SleepPreferencesStore.load(this)
+                render()
+            }
+            .show()
+    }
+
     /** Core contract §2: weaker edits during a protected night wait for the next night. */
     private fun explainDeferredChanges() {
         com.scrollguard.sleep.SleepModeController.refresh()
@@ -142,6 +181,20 @@ class SleepModeActivity : AppCompatActivity() {
     private fun setupListeners() {
         binding.switchSleepEnabled.setOnCheckedChangeListener { button, isChecked ->
             if (draft.enabled == isChecked) return@setOnCheckedChangeListener
+            if (!isChecked) {
+                // Turning Sleep off is gated at once (not only on Save): with verification on, the
+                // switch stays ON and nothing is saved until the ten questions are completed.
+                val saved = SleepPreferencesStore.load(this)
+                val off = saved.copy(enabled = false)
+                if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this) &&
+                    com.scrollguard.sleep.SleepSettingsGate.weakens(saved, off)) {
+                    button.isChecked = true
+                    confirmSleepWeakening(com.scrollguard.commitment.CommitmentOperation.ApplySleepSettings(
+                        com.scrollguard.sleep.SleepSettingsGate.encode(off),
+                        com.scrollguard.sleep.SleepSettingsGate.fingerprint(saved)))
+                    return@setOnCheckedChangeListener
+                }
+            }
             button.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             draft = draft.copy(enabled = isChecked)
             updateLivePill()
@@ -282,9 +335,15 @@ class SleepModeActivity : AppCompatActivity() {
         }
         saving = true
         binding.btnSaveSchedule.isEnabled = false
-        val ok = SleepPreferencesStore.save(this, draft)
+        val result = com.scrollguard.sleep.SleepSettingsGate.save(this, draft)
         binding.btnSaveSchedule.isEnabled = true
         saving = false
+        if (result is com.scrollguard.sleep.SleepSettingsGate.SaveResult.NeedsVerification) {
+            // Nothing was saved: Sleep (and every other setting) stays as it is until verified.
+            confirmSleepWeakening(result.operation)
+            return
+        }
+        val ok = result == com.scrollguard.sleep.SleepSettingsGate.SaveResult.Saved
         if (ok) {
             binding.btnSaveSchedule.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
             val msg = if (draft.enabled) R.string.sleep_saved_ready else R.string.sleep_saved_disabled

@@ -85,6 +85,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         private val SETTLE_BURST_MS = longArrayOf(16L, 50L, 120L, 250L, 500L)
         /** A held handoff cover is dropped after this even if the block screen never reports. */
         private const val HANDOFF_TIMEOUT_MS = 1_000L
+        /** Cover key for the active-window fallback (no window list): never a real window id. */
+        private const val FALLBACK_WINDOW_ID = Int.MIN_VALUE
 
         @Volatile private var instance: java.lang.ref.WeakReference<BlockerAccessibilityService>? = null
 
@@ -100,6 +102,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (pkg != null) trace.mark(pkg, Stage.FULL_UI_RENDERED, now)
             val svc = instance?.get() ?: return
             svc.tickHandler.post {
+                if (pkg != null) svc.unrenderedLaunches.remove(pkg) else svc.unrenderedLaunches.clear()
                 when {
                     pkg == null -> svc.handoffPending.clear()
                     token == -1L || svc.handoffPending[pkg] == token -> svc.handoffPending.remove(pkg)
@@ -246,12 +249,19 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         val eventPkg = if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            event.packageName?.toString()
+            event.packageName?.toString()?.also { identity.onStateChanged(event.windowId, it) }
         } else null
         // event.eventTime is SystemClock.uptimeMillis-based: receipt − eventTime is the platform's
         // delivery delay, separate from MinuteMine's own processing measured from receipt on.
         checkAndBlockCurrentApp(eventPkg, event.eventTime)
     }
+
+    /** Window id → package, so a window whose root node is momentarily (or, for Dual App clones,
+     *  permanently) unreadable keeps its identity and its cover. See [WindowPlanner]'s KDoc. */
+    private val identity = com.scrollguard.engine.WindowIdentity()
+
+    /** Block-screen launches per package that have not rendered (backoff; see [triggerBlock]). */
+    private val unrenderedLaunches = HashMap<String, Int>()
 
     /** Packages whose BlockActivity was requested (uptime ms) and has not drawn its first frame. */
     private val handoffPending = HashMap<String, Long>()
@@ -369,10 +379,19 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
 
         if (snapshots.none { it.isApplication && it.pkg != null }) {
-            // Window list unavailable (OEM quirk / transient): fall back to the active window.
-            applyCovers(emptyList())
-            val activeDecision = activePkg?.let { EnforcementCoordinator.decide(it) }
-            if (activeDecision is PolicyDecision.Blocked) triggerBlock(activeDecision)
+            // Window list unavailable (OEM quirk / transient): fall back to the active app. The
+            // fallback keeps an opaque full-screen cover while that app is restricted — it used to
+            // remove every overlay here, which exposed the app whenever HyperOS returned no
+            // readable window for a pass (device recordings, 2026-12-24).
+            val fallbackPkg = activePkg ?: identity.lastStatePackage
+            val activeDecision = fallbackPkg?.let { EnforcementCoordinator.decide(it) }
+            if (activeDecision is PolicyDecision.Blocked && fallbackPkg != packageName) {
+                val screen = screenBox()
+                applyCovers(listOf(WindowPlanner.Cover(FALLBACK_WINDOW_ID, fallbackPkg, screen, listOf(screen), activeDecision)))
+                triggerBlock(activeDecision)
+            } else {
+                applyCovers(emptyList())
+            }
             rearmFastTickIfNeeded(activePkg)
             return
         }
@@ -404,12 +423,13 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     private fun snapshotWindows(activePkg: String?): List<WindowPlanner.Window> {
         val list = try { windows } catch (e: Exception) { emptyList<AccessibilityWindowInfo>() }
+        identity.retain(list.mapTo(HashSet()) { it.id })
         return list.map { w ->
             val r = Rect().also { w.getBoundsInScreen(it) }
             val isApp = w.type == AccessibilityWindowInfo.TYPE_APPLICATION
             val resolvedPkg = if (isApp) {
-                runCatching { w.root?.packageName?.toString() }.getOrNull()
-                    ?: if ((w.isActive || w.isFocused) && !activePkg.isNullOrEmpty()) activePkg else null
+                identity.resolve(w.id, runCatching { w.root?.packageName?.toString() }.getOrNull(),
+                    w.isActive || w.isFocused, activePkg)
             } else null
             WindowPlanner.Window(
                 id = w.id,
@@ -708,11 +728,16 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun triggerBlock(decision: PolicyDecision.Blocked) {
         val packageName = decision.packageName
         val now = SystemClock.elapsedRealtime()
-        // Flood guard against rapid duplicate events for the same package — not the GENTLE
-        // dismiss loop guard (that's TimerState's grace window).
-        if (packageName == lastLaunchedPackage && now - lastLaunch < 500) return
         // Already showing for this package: no relaunch (onNewIntent churn), no new handoff.
         if (BlockActivity.visibleFor == packageName) return
+        // Flood guard + backoff. HyperOS can silently refuse a background activity start (the
+        // "display pop-up windows while running in the background" permission); the opaque cover
+        // overlay already holds the screen, so unrendered launches back off 0.5 s → 8 s instead of
+        // calling startActivity on every pass. A rendered block screen resets the backoff.
+        val failures = unrenderedLaunches[packageName] ?: 0
+        val spacing = (500L shl failures.coerceAtMost(4)).coerceAtMost(8_000L)
+        if (packageName == lastLaunchedPackage && now - lastLaunch < spacing) return
+        if (packageName == lastLaunchedPackage) unrenderedLaunches[packageName] = failures + 1
         lastLaunch = now
         lastLaunchedPackage = packageName
         val up = SystemClock.uptimeMillis()

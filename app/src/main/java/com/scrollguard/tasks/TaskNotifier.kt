@@ -56,7 +56,7 @@ class TaskNotifier(private val context: Context) {
         }
         val notification = builder.build()
         return try {
-            NotificationManagerCompat.from(context).notify(task.id.toInt(), notification)
+            NotificationManagerCompat.from(context).notify(notificationId(task.id), notification)
             vibrateOnce(task, vibrationOn)
             true
         } catch (_: SecurityException) { false }
@@ -83,6 +83,24 @@ class TaskNotifier(private val context: Context) {
     companion object {
         const val EXTRA_OPEN_TASK_ID = "com.scrollguard.tasks.OPEN_TASK_ID"
         const val ACTION_ATTENTION = "com.scrollguard.tasks.ATTENTION"
+
+        /**
+         * Task reminders live in their own notification-id range. They used `task.id.toInt()`,
+         * so task #1 replaced — and on completion cancelled — the foreground-service notification
+         * (id 1), and task #2 the accessibility health alert (id 2).
+         */
+        private const val ID_BASE = 1_000_000
+        /** Ids owned by other notifications; a legacy task id equal to one is never cancelled. */
+        val RESERVED_IDS = setOf(1, 2, 7_401, 7_601, 7_602)
+
+        fun notificationId(taskId: Long): Int = ID_BASE + (taskId % 1_000_000_000L).toInt()
+
+        /** Removes a task's reminder (and one posted under the pre-1.0 id by an older build). */
+        fun cancel(context: Context, taskId: Long) {
+            val nm = NotificationManagerCompat.from(context)
+            nm.cancel(notificationId(taskId))
+            taskId.toInt().takeIf { taskId in 1..Int.MAX_VALUE && it !in RESERVED_IDS && it < ID_BASE }?.let(nm::cancel)
+        }
 
         /** Tap target for every reminder: the dedicated reminder screen, never the Tasks dashboard. */
         fun reminderIntent(context: Context, taskId: Long): Intent =

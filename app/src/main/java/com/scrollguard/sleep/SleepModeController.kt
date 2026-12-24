@@ -219,12 +219,25 @@ object SleepModeController {
     // ── Decisions ──────────────────────────────────────────────────────────────────────────
 
     fun isEssential(packageName: String): Boolean =
-        InstalledAppRepository.isExempt(app, packageName) || packageName in essentialPackages()
+        InstalledAppRepository.isExempt(app, packageName) || packageName in essentialPackages() ||
+            !isLaunchable(packageName)
+
+    /**
+     * Sleep restricts only apps a person can open from the launcher. A package with no launcher
+     * entry is a system component (launcher search / "App finder", keyboards, OEM services) and is
+     * never blocked at night — device finding on HyperOS, where Sleep paused the launcher's App
+     * finder. Package visibility comes from the manifest's LAUNCHER `<queries>`.
+     */
+    private fun isLaunchable(packageName: String): Boolean = launchableCache.getOrPut(packageName) {
+        runCatching { app.packageManager.getLaunchIntentForPackage(packageName) != null }.getOrDefault(false)
+    }
+    private val launchableCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     private fun essentialPackages(): Set<String> {
         val now = SystemClock.elapsedRealtime()
         if (now - essentialAt < ESSENTIAL_CACHE_MS && essentialCache.isNotEmpty()) return essentialCache
         val pm = app.packageManager
+        launchableCache.clear() // same refresh window: newly installed apps are re-checked
         val out = HashSet(STATIC_ESSENTIAL)
         try { Telephony.Sms.getDefaultSmsPackage(app)?.let(out::add) } // no SMS permission needed
         catch (e: Exception) { Log.w(TAG, "Default SMS resolution failed", e) }
