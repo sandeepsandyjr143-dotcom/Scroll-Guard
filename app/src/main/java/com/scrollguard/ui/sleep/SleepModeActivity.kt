@@ -356,13 +356,25 @@ class SleepModeActivity : AppCompatActivity() {
     }
 
     private fun updateLivePill() {
-        val activeNow = SleepPreferencesStore.isWithinScheduleWindow(draft)
-        if (activeNow) {
-            val end = SleepTimeFormatter.formatMinutes(this, draft.effectiveUnblockMinutes())
-            binding.tvSleepLivePill.text = getString(R.string.sleep_active_until_format, end)
-            binding.tvSleepLivePill.visibility = View.VISIBLE
-        } else {
-            binding.tvSleepLivePill.visibility = View.GONE
+        val night = com.scrollguard.sleep.SleepModeController.currentNight()
+        val now = System.currentTimeMillis()
+        val phase = night?.phase(now) ?: com.scrollguard.engine.sleep.SleepPhase.OFF
+        when (phase) {
+            com.scrollguard.engine.sleep.SleepPhase.SLEEP -> {
+                val endMin = com.scrollguard.sleep.SleepModeController.blockInfo()?.endsAtMinuteOfDay
+                    ?: draft.wakeMinutes
+                val end = SleepTimeFormatter.formatMinutes(this, endMin)
+                binding.tvSleepLivePill.text = getString(R.string.sleep_active_until_format, end)
+                binding.tvSleepLivePill.visibility = View.VISIBLE
+            }
+            com.scrollguard.engine.sleep.SleepPhase.MORNING -> {
+                val end = SleepTimeFormatter.formatMinutes(this, draft.effectiveUnblockMinutes())
+                binding.tvSleepLivePill.text = getString(R.string.sleep_morning_pill_format, end)
+                binding.tvSleepLivePill.visibility = View.VISIBLE
+            }
+            com.scrollguard.engine.sleep.SleepPhase.OFF -> {
+                binding.tvSleepLivePill.visibility = View.GONE
+            }
         }
     }
 

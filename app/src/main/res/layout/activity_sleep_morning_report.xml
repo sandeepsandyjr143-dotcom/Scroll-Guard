@@ -218,6 +218,18 @@
                         android:textColor="@color/sg_text_secondary"
                         android:textSize="14sp"
                         tools:text="No Sleep Mode session recorded yet." />
+
+                    <TextView
+                        android:id="@+id/tvReportAttempts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:textColor="@color/sg_text_muted"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        tools:text="2 reopening attempts during the night"
+                        tools:visibility="visible" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

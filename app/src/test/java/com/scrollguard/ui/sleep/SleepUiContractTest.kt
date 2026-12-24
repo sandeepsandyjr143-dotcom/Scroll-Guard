@@ -111,4 +111,20 @@ class SleepUiContractTest {
         assertEquals(0, zero.usedPercent)
         assertEquals(0, zero.unusedMinutes)
     }
+
+    @Test
+    fun reportAttemptsLoadedFromPrefs() {
+        val ctx = RuntimeEnvironment.getApplication()
+        ctx.getSharedPreferences("minutemine_sleep_ui_prefs", android.content.Context.MODE_PRIVATE).edit()
+            .putString("report_status", "RECORDED")
+            .putInt("report_allowance_min", 10)
+            .putInt("report_used_min", 2)
+            .putInt("report_attempts", 3)
+            .putLong("report_ts", 123456L)
+            .commit()
+        val report = SleepPreferencesStore.loadLastReport(ctx)
+        assertEquals(MorningReportDataStatus.RECORDED, report.status)
+        assertEquals(3, report.reopenAttempts)
+        assertEquals(20, report.usedPercent)
+    }
 }
