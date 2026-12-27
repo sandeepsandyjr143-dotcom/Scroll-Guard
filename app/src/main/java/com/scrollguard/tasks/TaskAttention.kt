@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
  * MinuteMine never starts the reminder from the background itself (no AccessibilityService or
  * overlay workaround around background-activity-launch or full-screen-intent restrictions).
  */
-enum class AttentionCapability { FULL_SCREEN, HEADS_UP, NOTIFICATIONS_OFF }
+enum class AttentionCapability { BLOCKING_SCREEN, FULL_SCREEN, HEADS_UP, NOTIFICATIONS_OFF }
 
 /** Distinct user operations on a reminder; none implies another. */
 enum class ReminderAction { START_NOW, SNOOZE, COMPLETE }
@@ -49,7 +49,80 @@ object TaskAttention {
     fun capability(context: Context): AttentionCapability {
         if (TaskAlarmScheduler(context).capability(ReminderMode.ATTENTION) == SchedulingCapability.NOTIFICATIONS_DISABLED)
             return AttentionCapability.NOTIFICATIONS_OFF
-        return if (canUseFullScreenIntent(context)) AttentionCapability.FULL_SCREEN else AttentionCapability.HEADS_UP
+        return when {
+            canBlockScreen(context) -> AttentionCapability.BLOCKING_SCREEN
+            canUseFullScreenIntent(context) -> AttentionCapability.FULL_SCREEN
+            else -> AttentionCapability.HEADS_UP
+        }
+    }
+
+    // ── Blocking reminder (owner decision 2026-12-27) ─────────────────────────────────────
+    //
+    // With "Display over other apps" granted by the user, Android exempts the app from its
+    // background-activity-launch limits, so a due ATTENTION reminder opens TaskReminderActivity
+    // directly — over whatever app is in use, and over (never instead of) the lock screen. The
+    // screen stays until the user swipes it complete, snoozes it or starts the task: Back is
+    // ignored, and leaving via Home/Recents brings it back after RESURFACE_DELAY_MS, at most
+    // MAX_RESURFACE times per reminder, and never during a phone call.
+
+    fun canBlockScreen(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+    /** "Display over other apps" settings for this app when not yet granted, else null. */
+    fun blockScreenSettings(context: Context): Intent? =
+        if (canBlockScreen(context)) null
+        else Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+
+    /**
+     * Xiaomi / Redmi / POCO additionally gate background screens behind "Display pop-up windows
+     * while running in the background" (MIUI/HyperOS permission editor). Null on other phones or
+     * when the editor cannot be resolved.
+     */
+    fun xiaomiPopupSettings(context: Context): Intent? {
+        if (!Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) return null
+        val editor = Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", context.packageName)
+        return editor.takeIf { it.resolveActivity(context.packageManager) != null }
+            ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+    }
+
+    /** A call is ringing or in progress: the reminder never covers the call screen. */
+    fun inCall(context: Context): Boolean {
+        val mode = (context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager)?.mode
+        return mode == android.media.AudioManager.MODE_IN_CALL || mode == android.media.AudioManager.MODE_RINGTONE ||
+            mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+    }
+
+    const val RESURFACE_DELAY_MS = 1_500L
+    const val MAX_RESURFACE = 30
+    private val resurfaced = HashMap<Long, Int>()
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Pure: whether a reminder in [status]/[mode] still holds the screen. */
+    fun holdsScreen(status: TaskStatus, mode: ReminderMode): Boolean =
+        mode == ReminderMode.ATTENTION && (status == TaskStatus.DUE || status == TaskStatus.OVERDUE)
+
+    /** Opens the blocking reminder screen now. False when not permitted or a call is active. */
+    fun showBlockingReminder(context: Context, taskId: Long): Boolean {
+        val app = context.applicationContext
+        if (!canBlockScreen(app) || inCall(app)) return false
+        return runCatching { app.startActivity(TaskNotifier.reminderIntent(app, taskId)); true }
+            .onFailure { Log.w(TAG, "Blocking reminder could not open", it) }
+            .getOrDefault(false)
+    }
+
+    /** A new delivery: the re-show budget starts again. */
+    fun onDelivered(taskId: Long) = synchronized(resurfaced) { resurfaced.remove(taskId) }
+
+    /** The user left the reminder without handling it: bring it back shortly (bounded). */
+    fun scheduleResurface(context: Context, taskId: Long) {
+        val app = context.applicationContext
+        val count = synchronized(resurfaced) { (resurfaced[taskId] ?: 0).also { resurfaced[taskId] = it + 1 } }
+        if (count >= MAX_RESURFACE || !canBlockScreen(app)) return
+        main.postDelayed({
+            scope.launch {
+                val t = runCatching { TaskRepository(app).get(taskId) }.getOrNull() ?: return@launch
+                if (holdsScreen(t.statusValue(), t.modeValue())) showBlockingReminder(app, taskId)
+            }
+        }, RESURFACE_DELAY_MS)
     }
 
     fun canUseFullScreenIntent(context: Context): Boolean =

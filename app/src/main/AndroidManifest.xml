@@ -18,6 +18,10 @@
     <!-- Attention task reminders (owner P0): full-screen intent over the lock screen. On Android 14+
          it is special access the user may deny; the heads-up notification is the fallback. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Owner decision 2026-12-27: attention task reminders block the screen until handled.
+         User-granted ("Display over other apps"); exempts the reminder screen from Android's
+         background-activity-launch limits. Never granted or requested silently. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Special/protected permission: cannot be granted via the manifest. The user grants it
          explicitly through Settings.ACTION_USAGE_ACCESS_SETTINGS (see AppPickerActivity). This
          is the documented pattern for apps that need optional usage-access data. -->

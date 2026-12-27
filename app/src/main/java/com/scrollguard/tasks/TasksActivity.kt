@@ -241,6 +241,28 @@ class TasksActivity : AppCompatActivity() {
                                     .setPositiveButton("Open settings") { _, _ -> startActivity(settings) }
                                     .show()
                             }
+                        } else if (mode == ReminderMode.ATTENTION && TaskAttention.blockScreenSettings(this@TasksActivity) != null) {
+                            // Blocking reminders need "Display over other apps" (user-granted).
+                            AlertDialog.Builder(this@TasksActivity)
+                                .setTitle(R.string.task_block_title)
+                                .setMessage(R.string.task_block_body)
+                                .setNegativeButton(R.string.task_fullscreen_keep, null)
+                                .setPositiveButton(R.string.task_fullscreen_allow) { _, _ ->
+                                    TaskAttention.blockScreenSettings(this@TasksActivity)?.let { runCatching { startActivity(it) } }
+                                }
+                                .show()
+                        } else if (mode == ReminderMode.ATTENTION && TaskAttention.xiaomiPopupSettings(this@TasksActivity) != null &&
+                            !getSharedPreferences("mm_task_block", MODE_PRIVATE).getBoolean("xiaomi_popup_explained", false)) {
+                            // Shown once: MinuteMine cannot read the HyperOS pop-up permission.
+                            getSharedPreferences("mm_task_block", MODE_PRIVATE).edit().putBoolean("xiaomi_popup_explained", true).apply()
+                            AlertDialog.Builder(this@TasksActivity)
+                                .setTitle(R.string.task_block_title)
+                                .setMessage(R.string.task_block_xiaomi_body)
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .setPositiveButton(R.string.task_block_open_popup) { _, _ ->
+                                    TaskAttention.xiaomiPopupSettings(this@TasksActivity)?.let { runCatching { startActivity(it) } }
+                                }
+                                .show()
                         } else if (mode == ReminderMode.ATTENTION) {
                             // Android 14+: full-screen reminders are special access. Say so honestly;
                             // the heads-up notification still works if the user declines.

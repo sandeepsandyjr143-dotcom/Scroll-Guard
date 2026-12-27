@@ -243,6 +243,11 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="task_fullscreen_body">To show this reminder over the lock screen, Android needs your permission for full-screen notifications. If you don\'t allow it, you\'ll still get a heads-up notification.</string>
     <string name="task_fullscreen_keep">Use notifications</string>
     <string name="task_fullscreen_allow">Allow</string>
+    <string name="task_block_title">Block the screen for this reminder</string>
+    <string name="task_block_body">Attention reminders can take over the screen at the set time and stay until you swipe the task complete, snooze it or start it. Android needs your permission to \"Display over other apps\" for this. Phone calls are never covered, and your lock screen stays locked. If you don\'t allow it, you\'ll get a notification instead.</string>
+    <string name="task_block_xiaomi_body">On Xiaomi, Redmi and POCO phones, also allow \"Display pop-up windows while running in the background\" for MinuteMine (Other permissions). Without it HyperOS may still show only a notification.</string>
+    <string name="task_block_open_popup">Open pop-up setting</string>
+    <string name="task_block_swipe_hint">Swipe to complete, or choose Remind me later</string>
     <string name="task_swipe_completed">Swipe when task is completed</string>
     <string name="task_completed_toast">Task completed. Nice work.</string>
     <string name="settings_clear_refused_rules">Your app limits are protected by commitment verification. Remove them first (each removal is verified), then clear local data.</string>

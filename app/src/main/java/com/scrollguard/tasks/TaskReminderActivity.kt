@@ -57,7 +57,30 @@ class TaskReminderActivity : AppCompatActivity() {
         binding.btnCreateAnother.setOnClickListener { openTasksAndFinish() }
         binding.btnBackToTasksDone.setOnClickListener { openTasksAndFinish() }
 
+        // Blocking reminder: Back never dismisses a due attention reminder (swipe, snooze or start).
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val t = current
+                if (t != null && TaskAttention.holdsScreen(t.statusValue(), t.modeValue())) {
+                    Toast.makeText(this@TaskReminderActivity, R.string.task_block_swipe_hint, Toast.LENGTH_SHORT).show()
+                } else {
+                    finish()
+                }
+            }
+        })
+
         loadTask()
+    }
+
+    /** The task as last rendered (null until loaded). */
+    private var current: TaskEntity? = null
+
+    /** Left via Home/Recents without handling a due attention reminder: it comes back (bounded). */
+    override fun onStop() {
+        super.onStop()
+        val t = current ?: return
+        if (isFinishing || isChangingConfigurations) return
+        if (TaskAttention.holdsScreen(t.statusValue(), t.modeValue())) TaskAttention.scheduleResurface(this, t.id)
     }
 
     /** singleTop: a second reminder while this one is open replaces it (never stacks). */
@@ -80,6 +103,7 @@ class TaskReminderActivity : AppCompatActivity() {
     }
 
     private fun renderTask(task: TaskEntity) {
+        current = task
         binding.tvReminderTaskTitle.text = task.title.uppercase()
         binding.tvReminderScheduledFor.text = "Scheduled for ${TaskTimeFormatter.formatTimeOnly(task.scheduledAt)}."
         if (!task.notes.isNullOrBlank()) {

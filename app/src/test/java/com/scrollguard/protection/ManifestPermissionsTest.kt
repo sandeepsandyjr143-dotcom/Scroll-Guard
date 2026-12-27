@@ -19,8 +19,19 @@ class ManifestPermissionsTest {
         return info.requestedPermissions?.toList().orEmpty()
     }
 
-    @Test fun systemAlertWindowIsNotRequested() {
-        assertFalse(requested().toString(), "android.permission.SYSTEM_ALERT_WINDOW" in requested())
+    /**
+     * Owner decision 2026-12-27: SYSTEM_ALERT_WINDOW ("Display over other apps", user-granted) is
+     * requested ONLY so a due attention task reminder can open its own screen from the background
+     * (TaskAttention.showBlockingReminder). The app must never draw its own windows over other
+     * apps with it: no TYPE_APPLICATION_OVERLAY / TYPE_PHONE / TYPE_SYSTEM_ALERT anywhere.
+     */
+    @Test fun systemAlertWindowRequestedOnlyForBlockingRemindersNeverForOverlayWindows() {
+        org.junit.Assert.assertTrue(requested().toString(), "android.permission.SYSTEM_ALERT_WINDOW" in requested())
+        val src = java.io.File("src/main/java").takeIf { it.isDirectory } ?: java.io.File("app/src/main/java")
+        val offenders = src.walkTopDown().filter { it.extension == "kt" || it.extension == "java" }
+            .filter { f -> listOf("TYPE_APPLICATION_OVERLAY", "TYPE_SYSTEM_ALERT", "TYPE_PHONE").any { f.readText().contains(it) } }
+            .map { it.name }.toList()
+        assertEquals("overlay window types used in: $offenders", emptyList<String>(), offenders)
     }
 
     @Test fun personalEditionRequestsNoNetworkCameraBluetoothLocationOrAdmin() {

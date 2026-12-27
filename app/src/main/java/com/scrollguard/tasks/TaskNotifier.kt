@@ -58,6 +58,12 @@ class TaskNotifier(private val context: Context) {
         return try {
             NotificationManagerCompat.from(context).notify(notificationId(task.id), notification)
             vibrateOnce(task, vibrationOn)
+            // Attention + "Display over other apps": the reminder takes the screen (the
+            // notification stays as the record and as the fallback).
+            if (attention) {
+                TaskAttention.onDelivered(task.id)
+                TaskAttention.showBlockingReminder(context, task.id)
+            }
             true
         } catch (_: SecurityException) { false }
     }
