@@ -45,10 +45,19 @@ class ManifestPermissionsTest {
             "android.permission.QUERY_ALL_PACKAGES", "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
             "android.permission.USE_EXACT_ALARM", "android.permission.READ_CONTACTS", "android.permission.READ_SMS",
             "android.permission.READ_CALL_LOG", "android.permission.RECORD_AUDIO",
-            "com.google.android.gms.permission.AD_ID"
+            "com.google.android.gms.permission.AD_ID", "android.permission.USE_FULL_SCREEN_INTENT"
         )
         val present = forbidden.filter { it in requested() }
         assertEquals("forbidden permissions present: $present", emptyList<String>(), present)
+    }
+
+    /** 1.0 Play build: application id com.sahix.minutemine; no full-screen intent anywhere. */
+    @Test fun sahixApplicationIdAndNoFullScreenIntent() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals("com.sahix.minutemine", ctx.packageName)
+        val src = java.io.File("src/main/java").takeIf { it.isDirectory } ?: java.io.File("app/src/main/java")
+        val offenders = src.walkTopDown().filter { it.extension == "kt" }.filter { it.readText().contains("setFullScreenIntent(") }.map { it.name }.toList()
+        assertEquals(emptyList<String>(), offenders)
     }
 
     @Test fun noDeviceAdminReceiverOrFamilyComponents() {

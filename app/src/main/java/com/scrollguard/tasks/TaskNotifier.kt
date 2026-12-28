@@ -50,12 +50,9 @@ class TaskNotifier(private val context: Context) {
             .addAction(0, "Start now", action(task, TaskReminderReceiver.ACTION_ACK))
             .addAction(0, "Snooze 5 min", action(task, TaskReminderReceiver.ACTION_SNOOZE_5))
             .addAction(0, "Completed", action(task, TaskReminderReceiver.ACTION_COMPLETE))
-        // Attention: a full-screen intent where Android allows it (over the lock screen / screen
-        // off; a heads-up while the phone is in use). Without that access the heads-up above is
-        // the fallback — never a background launch.
-        if (attention && TaskAttention.canUseFullScreenIntent(context)) {
-            builder.setFullScreenIntent(open, true)
-        }
+        // 1.0: no full-screen intent (Play limits USE_FULL_SCREEN_INTENT to calling and alarm
+        // apps). The heads-up above is the record and fallback; with "Display over other apps"
+        // the reminder screen opens itself (TaskAttention.showBlockingReminder).
         val notification = builder.build()
         return try {
             NotificationManagerCompat.from(context).notify(notificationId(task.id), notification)

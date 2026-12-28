@@ -13,16 +13,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * How a due ATTENTION task can interrupt (owner P0, DEC22). Only supported Android mechanisms:
- *  - FULL_SCREEN: a full-screen intent. Android shows the reminder screen over the lock screen /
- *    screen-off; while the phone is in use it shows a heads-up, and the user taps it.
- *  - HEADS_UP: full-screen access not granted (Android 14+ special access): high-importance
- *    heads-up notification only — the reliable fallback.
+ * How a due ATTENTION task can interrupt. Only supported Android mechanisms:
+ *  - BLOCKING_SCREEN: the user granted "Display over other apps", so the reminder screen opens
+ *    over other apps and over (never instead of) the lock screen.
+ *  - HEADS_UP: high-importance heads-up notification only — the reliable fallback.
  *  - NOTIFICATIONS_OFF: nothing can be shown; the Tasks screen says so.
- * MinuteMine never starts the reminder from the background itself (no AccessibilityService or
- * overlay workaround around background-activity-launch or full-screen-intent restrictions).
+ * No full-screen intent (1.0 Play build) and never Accessibility to launch reminders.
  */
-enum class AttentionCapability { BLOCKING_SCREEN, FULL_SCREEN, HEADS_UP, NOTIFICATIONS_OFF }
+enum class AttentionCapability { BLOCKING_SCREEN, HEADS_UP, NOTIFICATIONS_OFF }
 
 /** Distinct user operations on a reminder; none implies another. */
 enum class ReminderAction { START_NOW, SNOOZE, COMPLETE }
@@ -51,7 +49,6 @@ object TaskAttention {
             return AttentionCapability.NOTIFICATIONS_OFF
         return when {
             canBlockScreen(context) -> AttentionCapability.BLOCKING_SCREEN
-            canUseFullScreenIntent(context) -> AttentionCapability.FULL_SCREEN
             else -> AttentionCapability.HEADS_UP
         }
     }
@@ -204,7 +201,6 @@ object TaskAttention {
             notifications = notificationsOn,
             attentionChannel = !notificationsOn || scheduler.capability(ReminderMode.ATTENTION) != SchedulingCapability.NOTIFICATIONS_DISABLED,
             exactAlarms = TaskPermissionContract.exactAlarmSettings(app) == null,
-            fullScreen = canUseFullScreenIntent(app),
             overlay = canBlockScreen(app),
             oemPopupGate = xiaomiPopupSettings(app) != null,
             launch = ReminderLaunchHealth.state(app)
@@ -220,20 +216,9 @@ object TaskAttention {
                 .putExtra(Settings.EXTRA_APP_PACKAGE, pkg).putExtra(Settings.EXTRA_CHANNEL_ID, "personal_tasks_attention")
             ReadinessStep.DISPLAY_OVER_APPS -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$pkg"))
             ReadinessStep.OEM_BACKGROUND_POPUP -> xiaomiPopupSettings(context)
-            ReadinessStep.FULL_SCREEN -> fullScreenSettings(context)
             ReadinessStep.EXACT_ALARMS -> TaskPermissionContract.exactAlarmSettings(context)
         }
     }
-
-    fun canUseFullScreenIntent(context: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= 34) context.getSystemService(NotificationManager::class.java)?.canUseFullScreenIntent() == true
-        else true // declared install-time permission below Android 14
-
-    /** Settings page where the user can grant full-screen reminders (Android 14+), else null. */
-    fun fullScreenSettings(context: Context): Intent? =
-        if (Build.VERSION.SDK_INT >= 34 && !canUseFullScreenIntent(context))
-            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${context.packageName}"))
-        else null
 
     /** Pure: which actions a task in [status] accepts. */
     fun actionsFor(status: TaskStatus): Set<ReminderAction> = when (status) {

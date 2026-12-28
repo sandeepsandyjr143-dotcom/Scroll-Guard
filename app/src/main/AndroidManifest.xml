@@ -15,9 +15,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Normal (install-time) permission: One More Minute and task-reminder haptics only. -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Attention task reminders (owner P0): full-screen intent over the lock screen. On Android 14+
-         it is special access the user may deny; the heads-up notification is the fallback. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- 1.0 Play build: no full-screen intent (Play limits it to calling and alarm apps). Removed
+         even if a library declares it. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
     <!-- Owner decision 2026-12-27: attention task reminders block the screen until handled.
          User-granted ("Display over other apps"); exempts the reminder screen from Android's
          background-activity-launch limits. Never granted or requested silently. -->
@@ -99,7 +99,7 @@
         <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
         <!-- Own task so that finishing it (Swipe to complete) returns to the app the user was in. -->
         <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention"
-            android:taskAffinity="com.scrollguard.reminder" android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.reminder" android:excludeFromRecents="true"
             android:launchMode="singleTop" />
 
         <activity
@@ -160,7 +160,7 @@
             android:name=".BlockActivity"
             android:exported="false"
             android:launchMode="singleTask"
-            android:taskAffinity="com.scrollguard.block"
+            android:taskAffinity="${applicationId}.block"
             android:excludeFromRecents="true"
             android:resizeableActivity="false"
             android:theme="@style/Theme.ScrollGuard.Block" />

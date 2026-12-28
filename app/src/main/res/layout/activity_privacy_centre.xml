@@ -176,6 +176,38 @@
                     <View style="@style/MinuteMine.Divider" android:layout_marginHorizontal="16dp" />
 
                     <TextView
+                        android:id="@+id/rowOpenTerms"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/ui_terms_read"
+                        android:textColor="@color/mm_orange_dark"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <View style="@style/MinuteMine.Divider" android:layout_marginHorizontal="16dp" />
+
+                    <TextView
+                        android:id="@+id/rowOpenSupport"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/ui_support_open"
+                        android:textColor="@color/mm_orange_dark"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <View style="@style/MinuteMine.Divider" android:layout_marginHorizontal="16dp" />
+
+                    <TextView
                         android:id="@+id/rowClearHistory"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
@@ -187,6 +219,22 @@
                         android:text="@string/privacy_clear_local_history"
                         android:textColor="@color/sg_error"
                         android:textSize="15sp" />
+
+                    <View style="@style/MinuteMine.Divider" android:layout_marginHorizontal="16dp" />
+
+                    <TextView
+                        android:id="@+id/rowDeleteAllData"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/delete_all_row"
+                        android:textColor="@color/sg_error"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

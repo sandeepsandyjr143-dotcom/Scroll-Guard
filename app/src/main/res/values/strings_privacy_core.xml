@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backend-owned privacy strings (Claude). Antigravity may reword; keep names. -->
+<resources>
+    <string name="delete_all_row">Delete all app data</string>
+    <string name="delete_all_title">Delete all app data?</string>
+    <string name="delete_all_confirm">This permanently deletes everything MinuteMine stored on this phone: app limits and cooldowns, usage history and Insights, focus sessions, tasks and their reminders, Sleep Mode settings and history, commitment settings, your personal promise and preferences. MinuteMine then restarts as if newly installed.\n\nNothing is stored anywhere else, so this cannot be undone. Android permissions you granted (such as Accessibility) stay as they are; you can turn them off in Android settings.</string>
+    <string name="delete_all_confirm_button">Delete everything</string>
+    <string name="delete_all_done">All MinuteMine data deleted</string>
+    <string name="delete_all_refused_commitment">Commitment verification is protecting your active limits or focus session, so the in-app shortcut can\'t delete them. To delete anyway, first turn off commitment verification in Settings, or use Android\'s App info › Storage › Clear storage, or uninstall MinuteMine. Both always work.</string>
+    <string name="delete_all_open_android_settings">Open App info</string>
+</resources>

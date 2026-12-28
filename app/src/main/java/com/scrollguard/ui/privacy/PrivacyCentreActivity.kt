@@ -44,13 +44,11 @@ class PrivacyCentreActivity : AppCompatActivity() {
             Snackbar.make(binding.root, R.string.privacy_promise_cleared, Snackbar.LENGTH_SHORT).show()
         }
 
-        binding.rowOpenPolicy.setOnClickListener {
-            runCatching {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.ui_privacy_policy_url))))
-            }.onFailure {
-                Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show()
-            }
-        }
+        binding.rowOpenPolicy.setOnClickListener { openLink(R.string.ui_privacy_policy_url) }
+        binding.rowOpenTerms.setOnClickListener { openLink(R.string.ui_terms_url) }
+        binding.rowOpenSupport.setOnClickListener { openLink(R.string.ui_support_url) }
+
+        binding.rowDeleteAllData.setOnClickListener { DeleteAllDataFlow.start(this) }
 
         binding.rowClearHistory.setOnClickListener {
             AlertDialog.Builder(this)
@@ -105,4 +103,10 @@ class PrivacyCentreActivity : AppCompatActivity() {
         }
         mode == android.app.AppOpsManager.MODE_ALLOWED
     }.getOrDefault(false)
+
+    /** Opens a public sahix.in page in the user's browser (the app itself makes no network request). */
+    private fun openLink(urlRes: Int) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(urlRes)))) }
+            .onFailure { Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show() }
+    }
 }

@@ -47,7 +47,7 @@ class ReminderDeliveryPolicyTest {
     }
 
     private val allGood = ReminderReadiness(notifications = true, attentionChannel = true, exactAlarms = true,
-        fullScreen = true, overlay = true, oemPopupGate = false, launch = LaunchHealth.CONFIRMED)
+        overlay = true, oemPopupGate = false, launch = LaunchHealth.CONFIRMED)
 
     @Test fun readinessReachAndSteps() {
         assertEquals(ReminderReach.BLOCKING_CONFIRMED, allGood.reach)
@@ -59,10 +59,9 @@ class ReminderDeliveryPolicyTest {
         assertEquals(ReadinessStep.NOTIFICATIONS, off.nextStep)
         assertEquals(ReadinessStep.ATTENTION_CHANNEL, allGood.copy(attentionChannel = false).nextStep)
 
-        val noOverlay = allGood.copy(overlay = false, fullScreen = false, exactAlarms = false, launch = LaunchHealth.UNKNOWN)
+        val noOverlay = allGood.copy(overlay = false, exactAlarms = false, launch = LaunchHealth.UNKNOWN)
         assertEquals(ReminderReach.HEADS_UP, noOverlay.reach)
-        assertEquals(listOf(ReadinessStep.DISPLAY_OVER_APPS, ReadinessStep.FULL_SCREEN, ReadinessStep.EXACT_ALARMS), noOverlay.missing)
-        assertEquals(ReminderReach.FULL_SCREEN, noOverlay.copy(fullScreen = true).reach)
+        assertEquals(listOf(ReadinessStep.DISPLAY_OVER_APPS, ReadinessStep.EXACT_ALARMS), noOverlay.missing)
 
         val poco = allGood.copy(oemPopupGate = true, launch = LaunchHealth.UNKNOWN)
         assertEquals(ReminderReach.BLOCKING_UNCONFIRMED, poco.reach)

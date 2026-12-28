@@ -200,42 +200,10 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent(this, com.scrollguard.ui.privacy.PrivacyCentreActivity::class.java))
         }
 
-        binding.rowClearLocalData.setOnClickListener {
-            // Clearing Room and the timer would end a committed session without verification.
-            if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this) && TimerState.isRunning()) {
-                Toast.makeText(this, R.string.settings_clear_refused_commitment, Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
-            // Clearing Room deletes every personal rule at once: with verification on that would be
-            // an unverified removal of committed limits (DEC22 owner P0, alternate-path bypass).
-            if (com.scrollguard.commitment.CommitmentSettings.isEnabled(this)) {
-                lifecycleScope.launch {
-                    if (AppRulesRepository.hasPersonalRules(applicationContext)) {
-                        Toast.makeText(this@SettingsActivity, R.string.settings_clear_refused_rules, Toast.LENGTH_LONG).show()
-                    } else confirmClearLocalData()
-                }
-                return@setOnClickListener
-            }
-            confirmClearLocalData()
-        }
+        // One flow with Privacy Centre › Delete all app data (commitment guard, confirmation,
+        // complete reset and restart).
+        binding.rowClearLocalData.setOnClickListener { com.scrollguard.ui.privacy.DeleteAllDataFlow.start(this) }
         setupAbout()
-    }
-
-    private fun confirmClearLocalData() {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.settings_clear_local_data)
-                .setMessage(R.string.settings_clear_local_confirm)
-                .setPositiveButton(R.string.delete) { _, _ ->
-                    lifecycleScope.launch {
-                        val r = com.scrollguard.data.LocalDataEraser.erase(applicationContext,
-                            com.scrollguard.data.LocalDataEraser.Scope.ALL)
-                        Toast.makeText(this@SettingsActivity,
-                            if (r.ok) R.string.settings_local_data_cleared else R.string.core_delete_incomplete,
-                            Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
     }
 
     private fun setupAbout() {

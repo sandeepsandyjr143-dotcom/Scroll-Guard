@@ -230,8 +230,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="core_challenge_header">Keep your commitment?</string>
     <string name="core_challenge_expired">The restriction already ended. Nothing to verify.</string>
     <!-- Commitment challenge screen and mode (integrated from feature/mm-ui UI work) -->
-    <string name="task_fullscreen_title">Full-screen reminders</string>
-    <string name="task_fullscreen_body">To show this reminder over the lock screen, Android needs your permission for full-screen notifications. If you don\'t allow it, you\'ll still get a heads-up notification.</string>
     <string name="task_fullscreen_keep">Use notifications</string>
     <string name="task_fullscreen_allow">Allow</string>
     <string name="task_block_title">Block the screen for this reminder</string>
@@ -241,9 +239,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="task_block_swipe_hint">Swipe to complete, or choose Remind me later</string>
     <string name="task_swipe_completed">Swipe when task is completed</string>
     <string name="task_completed_toast">Task completed. Nice work.</string>
-    <string name="settings_clear_refused_rules">Your app limits are protected by commitment verification. Remove them first (each removal is verified), then clear local data.</string>
     <string name="picker_removal_kept">Your existing limits were kept. Removing a committed limit needs verification.</string>
-    <string name="settings_clear_refused_commitment">Your focus session is protected by commitment verification. End it first, then clear local data.</string>
     <string name="settings_copy_diagnostics">Copy diagnostics</string>
     <string name="settings_diagnostics_copied">Diagnostics copied (no personal data)</string>
     <string name="settings_diagnostics_format">Version %1$s (%2$d) · Android API %3$d\nProtection: %4$s (accessibility %5$s)\nCommitment: %6$s</string>
@@ -254,7 +250,11 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="ui_privacy_card_body">Your own limits and history stay on this phone. No ads, no tracking. Tap to see exactly what is and isn\'t shared.</string>
     <string name="ui_privacy_read_full">Read full policy</string>
     <string name="ui_privacy_no_browser">No browser found to open the policy.</string>
-    <string name="ui_privacy_policy_url" translatable="false">https://scrollguard-aba84.web.app/privacy-policy.html</string>
+    <string name="ui_privacy_policy_url" translatable="false">https://sahix.in/minutemine/privacy-policy</string>
+    <string name="ui_terms_url" translatable="false">https://sahix.in/minutemine/terms</string>
+    <string name="ui_support_url" translatable="false">https://sahix.in/minutemine/support</string>
+    <string name="ui_terms_read">Terms of use</string>
+    <string name="ui_support_open">Help and support</string>
     <string name="ui_per_app_rules_header">Per-app rules</string>
     <string name="ui_no_app_rules">Choose apps to set your first limit.</string>
     <string name="ui_version_format">MinuteMine %1$s</string>
@@ -302,8 +302,6 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="settings_section_privacy">Privacy &amp; Data</string>
     <string name="settings_privacy_data">Privacy &amp; your data</string>
     <string name="settings_clear_local_data">Clear local data</string>
-    <string name="settings_clear_local_confirm">Remove all local usage history, app rules, and session state from this device? This cannot be undone.</string>
-    <string name="settings_local_data_cleared">Local data cleared</string>
     <string name="settings_section_about">Help &amp; About</string>
     <string name="settings_about">About MinuteMine</string>
     <!-- Extracted from layouts / code (translation-ready) -->

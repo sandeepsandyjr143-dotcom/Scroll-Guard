@@ -5,7 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 
 /** One thing the user can fix in Android settings so attention reminders reach them. */
-enum class ReadinessStep { NOTIFICATIONS, ATTENTION_CHANNEL, DISPLAY_OVER_APPS, OEM_BACKGROUND_POPUP, FULL_SCREEN, EXACT_ALARMS }
+enum class ReadinessStep { NOTIFICATIONS, ATTENTION_CHANNEL, DISPLAY_OVER_APPS, OEM_BACKGROUND_POPUP, EXACT_ALARMS }
 
 /** What an attention reminder will actually do right now (strongest first). */
 enum class ReminderReach {
@@ -15,8 +15,6 @@ enum class ReminderReach {
     BLOCKING_UNCONFIRMED,
     /** The last background launch did not render: the phone (e.g. HyperOS pop-up gate) blocked it. */
     BLOCKING_BLOCKED_BY_SYSTEM,
-    /** Full screen over the lock screen / screen off; a heads-up while the phone is in use. */
-    FULL_SCREEN,
     /** Heads-up notification only. */
     HEADS_UP,
     /** Nothing can be shown. */
@@ -30,7 +28,6 @@ data class ReminderReadiness(
     val notifications: Boolean,
     val attentionChannel: Boolean,
     val exactAlarms: Boolean,
-    val fullScreen: Boolean,
     val overlay: Boolean,
     /** The phone has a vendor background pop-up permission MinuteMine cannot read (Xiaomi family). */
     val oemPopupGate: Boolean,
@@ -41,7 +38,6 @@ data class ReminderReadiness(
         overlay && launch == LaunchHealth.CONFIRMED -> ReminderReach.BLOCKING_CONFIRMED
         overlay && launch == LaunchHealth.NOT_RENDERED -> ReminderReach.BLOCKING_BLOCKED_BY_SYSTEM
         overlay -> ReminderReach.BLOCKING_UNCONFIRMED
-        fullScreen -> ReminderReach.FULL_SCREEN
         else -> ReminderReach.HEADS_UP
     }
 
@@ -54,7 +50,6 @@ data class ReminderReadiness(
         else if (!attentionChannel) add(ReadinessStep.ATTENTION_CHANNEL)
         if (!overlay) add(ReadinessStep.DISPLAY_OVER_APPS)
         if (overlay && launch != LaunchHealth.CONFIRMED && (oemPopupGate || launch == LaunchHealth.NOT_RENDERED)) add(ReadinessStep.OEM_BACKGROUND_POPUP)
-        if (!fullScreen) add(ReadinessStep.FULL_SCREEN)
         if (!exactAlarms) add(ReadinessStep.EXACT_ALARMS)
     }
 

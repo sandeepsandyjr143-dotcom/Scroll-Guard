@@ -148,8 +148,6 @@ class TasksActivity : AppCompatActivity() {
                     if (readiness.launch == LaunchHealth.NOT_RENDERED) getString(R.string.task_ready_popup_blocked_body) else getString(R.string.task_block_xiaomi_body),
                     getString(R.string.task_block_open_popup), getString(android.R.string.cancel))
             }
-            ReadinessStep.FULL_SCREEN -> listOf(getString(R.string.task_fullscreen_title), getString(R.string.task_fullscreen_body),
-                getString(R.string.task_fullscreen_allow), getString(R.string.task_fullscreen_keep))
             ReadinessStep.EXACT_ALARMS -> listOf("Precise reminders",
                 "Android may deliver reminders slightly late. You can allow precise alarms in system settings; approximate reminders still work if you decline.",
                 "Open settings", "Keep approximate")

@@ -36,7 +36,8 @@ android {
     namespace "com.scrollguard"
 
     defaultConfig {
-        applicationId "com.scrollguard"
+        // Play application id (Sahix). The Kotlin namespace stays com.scrollguard.
+        applicationId "com.sahix.minutemine"
         minSdk 26
         targetSdk 36
         versionCode 1

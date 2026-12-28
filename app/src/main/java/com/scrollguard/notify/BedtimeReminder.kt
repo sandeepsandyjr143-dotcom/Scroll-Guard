@@ -46,6 +46,13 @@ object BedtimeReminder {
         return null
     }
 
+    /** Cancels a scheduled bedtime reminder, if any ("Delete all app data"). */
+    fun cancel(context: Context) {
+        val app = context.applicationContext
+        val alarms = app.getSystemService(AlarmManager::class.java) ?: return
+        pending(app, null, null, PendingIntent.FLAG_NO_CREATE)?.let { alarms.cancel(it); it.cancel() }
+    }
+
     fun reschedule(context: Context, s: SleepSchedule, userAllows: Boolean) {
         val app = context.applicationContext
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
