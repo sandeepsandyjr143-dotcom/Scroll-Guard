@@ -13,6 +13,7 @@ import com.scrollguard.engine.android.EnforcementCoordinator
 import com.scrollguard.rules.AppRulesRepository
 import com.scrollguard.session.FocusSessionController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.random.Random
@@ -158,10 +159,13 @@ object CommitmentRepository {
     /** Current challenge for [operation] (restored after recreation/process death/reboot) or a new one. */
     suspend fun startOrResume(context: Context, operation: CommitmentOperation): ChallengeState = withContext(Dispatchers.IO) {
         library(context) // render() reads messages on the main thread: never load them there
+        // An approved change interrupted by a process death is finished first: starting a new
+        // challenge must never overwrite (and so silently drop) its journal.
+        executePendingIfAny(context)
         synchronized(this@CommitmentRepository) {
             val existing = load(context)
             // Same request still open (also on the final screen after process death): resume it.
-            if (existing != null && existing.operation == operation && !existing.executed &&
+            if (existing != null && existing.operation == operation && !existing.applied &&
                 (existing.status == ChallengeStatus.IN_PROGRESS || existing.status == ChallengeStatus.COMPLETED)) {
                 return@withContext existing
             }
@@ -184,11 +188,11 @@ object CommitmentRepository {
         prefs(context).getString(KEY_RECENT_Q, "").orEmpty().split(PROMPT_SEP).filter { it.isNotEmpty() }
 
     /** commit() (synchronous): a counted failure or completion must survive an immediate kill. */
-    fun save(context: Context, s: ChallengeState) {
+    fun save(context: Context, s: ChallengeState): Boolean {
         val p = prefs(context)
         val recent = (recent(context) + s.shownIds).distinct().takeLast(RECENT_LIMIT)
         val prompts = (recentPrompts(context) + s.questions.map { it.expression }).distinct().takeLast(RECENT_Q_LIMIT)
-        p.edit().putString(KEY_STATE, CommitmentChallenge.encode(s)).putString(KEY_RECENT, recent.joinToString(","))
+        return p.edit().putString(KEY_STATE, CommitmentChallenge.encode(s)).putString(KEY_RECENT, recent.joinToString(","))
             .putString(KEY_RECENT_Q, prompts.joinToString(PROMPT_SEP.toString())).commit()
     }
 
@@ -274,14 +278,41 @@ object CommitmentRepository {
      * at execution time; parent rules are never touched (personal-source deletes only).
      */
     suspend fun executeCompleted(context: Context): ExecResult = withContext(Dispatchers.IO) {
-        val (claimed, op) = synchronized(this@CommitmentRepository) {
-            val s = load(context) ?: return@withContext ExecResult.NotCompleted
-            if (s.executed) return@withContext ExecResult.AlreadyExecuted
-            if (s.status != ChallengeStatus.AUTHORIZED) return@withContext ExecResult.NotCompleted
-            CommitmentChallenge.claim(s).also { save(context, it.first) }
+        // One execution at a time (PinActivity result and MainActivity recovery can race).
+        execMutex.withLock {
+            val s = load(context) ?: return@withLock ExecResult.NotCompleted
+            when (val step = CommitmentChallenge.beginExecution(s)) {
+                CommitmentChallenge.ExecutionStep.NotAuthorized -> ExecResult.NotCompleted
+                CommitmentChallenge.ExecutionStep.AlreadyApplied -> ExecResult.AlreadyExecuted
+                is CommitmentChallenge.ExecutionStep.GiveUp -> {
+                    save(context, step.journal)
+                    Log.w(TAG, "Gave up after ${s.attempts} interrupted attempts: ${s.operation.encode().substringBefore(':')}")
+                    ExecResult.Failed("The approved change could not be completed. Nothing more will be changed; please make the change again.")
+                }
+                is CommitmentChallenge.ExecutionStep.Run -> {
+                    // Journal step 1 (claim) is durable BEFORE the change...
+                    if (!save(context, step.journal)) return@withLock ExecResult.Failed("could not record the approved change")
+                    if (step.recovering) Log.i(TAG, "Recovering interrupted ${step.operation.encode().substringBefore(':')} (attempt ${step.journal.attempts})")
+                    val result = applyOperation(context, step.operation)
+                    // ...and step 2 (finished) only AFTER it: a death in between re-runs it (idempotent).
+                    save(context, CommitmentChallenge.finishExecution(step.journal))
+                    Log.i(TAG, "Executed ${step.operation.encode().substringBefore(':')}: ${result.javaClass.simpleName}")
+                    result
+                }
+            }
         }
-        when (op) {
-            null -> ExecResult.AlreadyExecuted
+    }
+
+    private val execMutex = kotlinx.coroutines.sync.Mutex()
+
+    /** Test hook: the stages of [executeCompleted] around the actual change. */
+    @androidx.annotation.VisibleForTesting
+    internal var applyOverride: (suspend (Context, CommitmentOperation) -> ExecResult)? = null
+
+    /** Applies [op]. Every branch is idempotent: running it again after a crash is harmless. */
+    private suspend fun applyOperation(context: Context, op: CommitmentOperation): ExecResult {
+        applyOverride?.let { return it(context, op) }
+        return when (op) {
             CommitmentOperation.EndFocusSession ->
                 when (val r = FocusSessionController.end(context, FocusSessionController.Authorization.COMMITMENT_COMPLETED)) {
                     FocusSessionController.EndResult.Ended, FocusSessionController.EndResult.NotRunning -> ExecResult.Done
@@ -319,7 +350,7 @@ object CommitmentRepository {
                     com.scrollguard.sleep.SleepSettingsGate.ApplyResult.Invalid -> ExecResult.Failed("invalid Sleep settings")
                     com.scrollguard.sleep.SleepSettingsGate.ApplyResult.Failed -> ExecResult.Failed("could not save Sleep settings")
                 }
-        }.also { if (claimed.executed) Log.i(TAG, "Executed ${op?.encode()?.substringBefore(':')}") }
+        }
     }
 
     private fun ruleResult(r: com.scrollguard.rules.RuleWriteResult): ExecResult = when (r) {
@@ -337,7 +368,7 @@ object CommitmentRepository {
     suspend fun executePendingIfAny(context: Context): ExecResult? {
         val s = withContext(Dispatchers.IO) { load(context) } ?: return null
         // Only a change the user confirmed; a challenge left on the final screen is not consent.
-        if (s.status != ChallengeStatus.AUTHORIZED || s.executed) return null
+        if (s.status != ChallengeStatus.AUTHORIZED || s.applied) return null
         return executeCompleted(context)
     }
 }

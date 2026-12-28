@@ -123,12 +123,30 @@ object SleepSettingsGate {
         object Failed : ApplyResult()
     }
 
-    /** Verified apply (CommitmentRepository, after AUTHORIZED + claim): atomic, exactly once. */
+    enum class ApplyDecision { APPLY, ALREADY_APPLIED, STALE }
+
+    /** Pure: the saved settings already equal the approved ones (a recovered re-run), still equal
+     *  the ones the challenge started from, or changed to something else meanwhile. */
+    fun applyDecision(current: SleepScheduleConfig, proposed: SleepScheduleConfig, baseFingerprint: String): ApplyDecision = when {
+        encode(current) == encode(proposed) -> ApplyDecision.ALREADY_APPLIED
+        fingerprint(current) == baseFingerprint -> ApplyDecision.APPLY
+        else -> ApplyDecision.STALE
+    }
+
+    /** Verified apply (CommitmentRepository, after AUTHORIZED + claim): atomic and idempotent. */
     @Synchronized
     fun applyVerified(context: Context, op: CommitmentOperation.ApplySleepSettings): ApplyResult {
         val proposed = decode(op.encodedSettings)?.takeIf { it.isValid() } ?: return ApplyResult.Invalid
         val current = SleepPreferencesStore.load(context)
-        if (fingerprint(current) != op.baseFingerprint) return ApplyResult.Stale
+        when (applyDecision(current, proposed, op.baseFingerprint)) {
+            ApplyDecision.ALREADY_APPLIED -> {
+                // Re-run after a process death between persisting and journaling: finish idempotently.
+                SleepModeController.applyVerifiedChange()
+                return ApplyResult.Applied
+            }
+            ApplyDecision.STALE -> return ApplyResult.Stale
+            ApplyDecision.APPLY -> Unit
+        }
         if (!persist(context, proposed.copy(onboardingSeen = current.onboardingSeen))) return ApplyResult.Failed
         // Verified: tonight follows the new settings too (not only from the next night).
         SleepModeController.applyVerifiedChange()

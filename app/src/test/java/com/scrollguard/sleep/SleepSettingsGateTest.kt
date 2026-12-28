@@ -57,4 +57,14 @@ class SleepSettingsGateTest {
         assertNotEquals(SleepSettingsGate.fingerprint(base), SleepSettingsGate.fingerprint(base.copy(freeTimeAllowanceMin = 9)))
         assertEquals(null, SleepSettingsGate.decode("garbage"))
     }
+
+    /** P5: a verified apply re-run after a process death finishes instead of reporting Stale. */
+    @Test fun applyDecisionIsIdempotent() {
+        val weaker = base.copy(freeTimeAllowanceMin = base.freeTimeAllowanceMin + 10)
+        val fp = SleepSettingsGate.fingerprint(base)
+        assertEquals(SleepSettingsGate.ApplyDecision.APPLY, SleepSettingsGate.applyDecision(base, weaker, fp))
+        assertEquals(SleepSettingsGate.ApplyDecision.ALREADY_APPLIED, SleepSettingsGate.applyDecision(weaker, weaker, fp))
+        val other = base.copy(bedtimeMinutes = 22 * 60)
+        assertEquals(SleepSettingsGate.ApplyDecision.STALE, SleepSettingsGate.applyDecision(other, weaker, fp))
+    }
 }

@@ -159,10 +159,18 @@ data class ChallengeState(
     val retryUntilWall: Long,
     val bootCount: Int,
     val status: ChallengeStatus,
-    /** True once the authorized operation was handed out for execution (exactly once). */
+    /**
+     * Execution journal, step 1: true once the authorized operation was claimed for execution.
+     * Claimed but not [applied] means the process may have died mid-apply: the operation is
+     * re-run (every operation is idempotent) on the next [CommitmentRepository.executePendingIfAny].
+     */
     val executed: Boolean,
     /** Every message id shown in this challenge (never repeated within it). */
-    val shownIds: List<String>
+    val shownIds: List<String>,
+    /** Execution journal, step 2: the operation finished (applied, or failed with a message). */
+    val applied: Boolean = false,
+    /** Execution attempts started (bounded by [CommitmentChallenge.MAX_APPLY_ATTEMPTS]). */
+    val attempts: Int = 0
 ) {
     val total: Int get() = questions.size
     val current: Question? get() = questions.getOrNull(index)
@@ -279,6 +287,36 @@ object CommitmentChallenge {
         if (s.status == ChallengeStatus.AUTHORIZED && !s.executed) s.copy(executed = true) to s.operation
         else s to null
 
+    /** A crash-looping operation is retried at most this many times, then reported as failed. */
+    const val MAX_APPLY_ATTEMPTS = 3
+
+    sealed class ExecutionStep {
+        /** Not authorized (questions unfinished, not confirmed, cancelled, expired). */
+        object NotAuthorized : ExecutionStep()
+        /** Already finished: never applied twice. */
+        object AlreadyApplied : ExecutionStep()
+        /** Persist [journal] FIRST, then apply [operation]; [recovering] = an earlier attempt died. */
+        data class Run(val journal: ChallengeState, val operation: CommitmentOperation, val recovering: Boolean) : ExecutionStep()
+        /** Earlier attempts kept dying: stop retrying, persist [journal] and report a failure. */
+        data class GiveUp(val journal: ChallengeState) : ExecutionStep()
+    }
+
+    /**
+     * Crash-recoverable execution (write-ahead journal). The claim is persisted before the change,
+     * the completion after it, so a process death at any point either re-runs the (idempotent)
+     * operation on the next launch or finds it finished — an approved change is never silently lost
+     * and never applied twice.
+     */
+    fun beginExecution(s: ChallengeState): ExecutionStep = when {
+        s.applied -> ExecutionStep.AlreadyApplied
+        s.status != ChallengeStatus.AUTHORIZED -> ExecutionStep.NotAuthorized
+        s.attempts >= MAX_APPLY_ATTEMPTS -> ExecutionStep.GiveUp(s.copy(executed = true, applied = true))
+        else -> ExecutionStep.Run(s.copy(executed = true, attempts = s.attempts + 1), s.operation, recovering = s.executed)
+    }
+
+    /** Journal step 2, persisted once the operation returned (success or a reported failure). */
+    fun finishExecution(s: ChallengeState): ChallengeState = s.copy(executed = true, applied = true)
+
     /** After a reboot elapsedRealtime restarts: re-derive the retry deadline, bounded by the max. */
     fun restoreAfterBoot(s: ChallengeState, currentBoot: Int, nowElapsed: Long, nowWall: Long): ChallengeState {
         if (s.bootCount == currentBoot) return s
@@ -293,19 +331,22 @@ object CommitmentChallenge {
     private const val C = '\u001C'
 
     fun encode(s: ChallengeState): String = listOf(
-        "v2", s.id, s.operation.encode(),
+        "v3", s.id, s.operation.encode(),
         s.questions.joinToString(L.toString()) {
             listOf(it.format.name, it.expression, it.answer, it.choices.joinToString(C.toString())).joinToString(Q.toString())
         },
         s.messageIds.joinToString(L.toString()), s.index.toString(), s.failures.toString(),
         s.retryUntilElapsed.toString(), s.retryUntilWall.toString(), s.bootCount.toString(),
-        s.status.name, s.executed.toString(), s.shownIds.joinToString(L.toString())
+        s.status.name, s.executed.toString(), s.shownIds.joinToString(L.toString()),
+        s.applied.toString(), s.attempts.toString()
     ).joinToString(F.toString())
 
     fun decode(raw: String?): ChallengeState? = try {
         val f = raw!!.split(F)
         // v1 (keypad arithmetic) states are not resumable as multiple choice: start afresh.
-        require(f[0] == "v2" && f.size == 13)
+        // v2 (before the execution journal): its executed flag meant "handed out", treated as finished.
+        require((f[0] == "v2" && f.size == 13) || (f[0] == "v3" && f.size == 15))
+        val v3 = f[0] == "v3"
         val questions = f[3].split(L).map { q ->
             val p = q.split(Q); require(p.size == 4)
             Question(QuestionFormat.valueOf(p[0]), p[1], p[2], p[3].split(C))
@@ -316,7 +357,9 @@ object CommitmentChallenge {
             messageIds = f[4].split(L), index = f[5].toInt(), failures = f[6].toInt(),
             retryUntilElapsed = f[7].toLong(), retryUntilWall = f[8].toLong(), bootCount = f[9].toInt(),
             status = ChallengeStatus.valueOf(f[10]), executed = f[11].toBoolean(),
-            shownIds = if (f[12].isEmpty()) emptyList() else f[12].split(L)
+            shownIds = if (f[12].isEmpty()) emptyList() else f[12].split(L),
+            applied = if (v3) f[13].toBooleanStrict() else f[11].toBoolean(),
+            attempts = if (v3) f[14].toInt() else 0
         ).also { require(it.questions.size == it.messageIds.size && it.index in 0..it.questions.size) }
     } catch (e: Exception) { null }
 }
