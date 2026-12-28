@@ -16,10 +16,6 @@
     <string name="free_time_min">Free Time (min)</string>
     <string name="lock_time_min">Lock Time (min)</string>
     <string name="allow_time_min">Break Window (min)</string>
-    <string name="gentle">GENTLE</string>
-    <string name="nuclear">NUCLEAR</string>
-    <string name="mode_desc_gentle">You can dismiss the block screen for a 1-minute break, once per lock — then it locks again automatically. The break only applies to the app you dismissed it from; other restricted apps stay blocked.</string>
-    <string name="mode_desc_nuclear">The block screen cannot be dismissed until the timer runs out. Note: pressing Home or opening Recents can still switch away from the block screen — MinuteMine will show it again as soon as you return to the restricted app, but it can\'t stop you from using Home/Recents themselves.</string>
     <string name="enter_minutes_title">Enter minutes</string>
     <string name="symbol_minus">-</string>
     <string name="symbol_plus">+</string>
@@ -53,7 +49,6 @@
     <!-- Block Activity -->
     <string name="focus_mode_active">FOCUS MODE ACTIVE</string>
     <string name="short_form_addictive">Short-form content is addictive. \nTake a breath. Reclaim your time.</string>
-    <string name="gentle_dismiss">Tap here to dismiss (Gentle Mode)</string>
     <string name="stay_strong">Your future needs your attention.</string>
 
     <!-- Analytics -->
@@ -128,10 +123,6 @@
     <string name="delete">Delete</string>
 
     <!-- Emergency Override -->
-    <string name="emergency_pass_btn">Emergency Pass (5 min, once per day)</string>
-    <string name="emergency_pass_granted">Emergency pass activated (5 min) ⏳</string>
-    <string name="emergency_pass_used_today">Emergency pass already used today. Available again tomorrow.</string>
-    <string name="ask_extra_time_btn">Ask for +10 Minutes</string>
 
     <!-- Advanced Analytics -->
     <string name="top_blocked_apps">MOST BLOCKED APPS (WEEKLY)</string>

@@ -466,52 +466,9 @@
                 android:layout_height="54dp"
                 android:layout_marginTop="22dp"
                 android:text="@string/go_home"
-                app:layout_constraintBottom_toTopOf="@id/btnEmergencyPass"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/cardPersonalPromise" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEmergencyPass"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/emergency_pass_btn"
-                android:textAllCaps="false"
-                android:textColor="@color/sleep_text_secondary"
-                android:textSize="14sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/btnGoHome" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRequestTime"
-                style="@style/ScrollGuard.Button.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/ask_extra_time_btn"
-                android:textColor="@color/sleep_text_primary"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/btnGoHome"
-                app:strokeColor="@color/sleep_border" />
-
-            <TextView
-                android:id="@+id/tvOverrideStatus"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:textColor="@color/sleep_accent"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/btnRequestTime" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </FrameLayout>

@@ -33,7 +33,6 @@ object FocusSessionController {
         val phase: TimerState.Phase,
         /** Seconds left in the current phase (ALLOWED: usable budget left). */
         val remainingSeconds: Long,
-        val strictness: TimerState.Strictness,
         /** Apps selected for the global focus session (NOT individual rules). */
         val members: Set<String>,
         /** User opted into commitment verification for weakening an active session. */
@@ -79,7 +78,6 @@ object FocusSessionController {
             active = TimerState.isRunning(),
             phase = TimerState.phase,
             remainingSeconds = TimerState.getRemainingSeconds(),
-            strictness = TimerState.strictness,
             members = _members.value,
             commitmentVerification = CommitmentSettings.isEnabled(context)
         )

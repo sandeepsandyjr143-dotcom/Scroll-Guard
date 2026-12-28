@@ -17,8 +17,6 @@ class MinuteMineApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Upgrade from the combined build: remove inert Family leftovers (notification, jobs, caches).
-        com.scrollguard.migration.LegacyFamilyCleanup.runOnceAsync(this)
         // One cheap deferred health check per process start (DEC22 P0 §4); the worker exits
         // immediately when nothing is configured to enforce.
         runCatching { AccessibilityHealthWorker.probeSoon(this) }

@@ -23,8 +23,6 @@ import kotlinx.coroutines.withContext
 class BlockActivity : AppCompatActivity() {
 
     companion object {
-        /** Delay before showing the dismiss action in GENTLE mode (ms). */
-        private const val GENTLE_DISMISS_DELAY_MS = 15_000L
         const val EXTRA_BLOCKED_PACKAGE = "extra_blocked_package"
         const val EXTRA_HANDOFF_TOKEN = "extra_handoff_token"
         const val EXTRA_BLOCK_MODE = "extra_block_mode"
@@ -49,17 +47,11 @@ class BlockActivity : AppCompatActivity() {
         fun messageFor(reason: BlockReason): Int = MessageTable.of(reason)
     }
 
-    /** GENTLE dismiss becomes available only after GENTLE_DISMISS_DELAY_MS — for the on-screen
-     *  action AND the back gesture (back used to dismiss instantly, skipping the delay). */
-    private var gentleDismissReady = false
-
     private lateinit var binding: ActivityBlockBinding
     private val handler = Handler(Looper.getMainLooper())
 
-    /** The package that triggered this block screen. Grace, if dismissed, is granted only
-     *  to this package — not to every monitored app — matching the per-package architecture
-     *  of TimerState.isAppBlocked(). Updated on both onCreate and onNewIntent since this
-     *  Activity is singleTask and can be re-delivered an Intent instead of recreated. */
+    /** The package that triggered this block screen. Updated on both onCreate and onNewIntent
+     *  since this Activity is singleTask and can be re-delivered an Intent instead of recreated. */
     private var blockedPackage: String? = null
 
     /** The block mode: FOCUS_TIMER or APP_RULE. */
@@ -78,16 +70,10 @@ class BlockActivity : AppCompatActivity() {
         blockMode = intent.getStringExtra(EXTRA_BLOCK_MODE)
             ?: BlockerAccessibilityService.BLOCK_MODE_FOCUS_TIMER
 
-        // FIX H2: In GENTLE mode, back press dismisses (grants grace) same as the tap action.
-        // In NUCLEAR mode, back press does nothing.
+        // Back never dismisses a block (1.0 has no Gentle mode): it lifts on its own when the
+        // session or rule allows. Home and the system navigation always work.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (blockMode == BlockerAccessibilityService.BLOCK_MODE_FOCUS_TIMER &&
-                    TimerState.strictness == TimerState.Strictness.GENTLE && gentleDismissReady) {
-                    dismissWithGrace()
-                }
-                // APP_RULE: back does nothing — the block lifts on its own when the rule allows.
-            }
+            override fun handleOnBackPressed() = Unit
         })
 
         renderMinuteMineBlockHeader()
@@ -213,14 +199,8 @@ class BlockActivity : AppCompatActivity() {
     // ── Focus Timer Mode (existing behavior) ────────────────────────────
 
     private fun setupFocusTimerMode() {
-        binding.btnEmergencyPass.visibility = View.VISIBLE
-        binding.btnRequestTime.visibility = View.GONE
-        binding.tvOverrideStatus.visibility = View.GONE
-
         TimerState.load(applicationContext)
         updateFocusTimerUI()
-        setupGentleMode()
-        setupPersonalEmergencyPass()
 
         // Log block event for analytics
         blockedPackage?.let { pkg ->
@@ -247,36 +227,6 @@ class BlockActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupPersonalEmergencyPass() {
-        // NUCLEAR promises no self-serve escape hatch; the daily pass is a GENTLE-only affordance.
-        if (TimerState.strictness == TimerState.Strictness.NUCLEAR) {
-            binding.btnEmergencyPass.visibility = View.GONE
-            return
-        }
-        val prefs = getSharedPreferences("sg_emergency", MODE_PRIVATE)
-        val today = java.time.LocalDate.now().toEpochDay()
-        val lastUsedDay = prefs.getLong("last_emergency_day", 0L)
-
-        if (lastUsedDay == today) {
-            binding.btnEmergencyPass.isEnabled = false
-            binding.btnEmergencyPass.alpha = 0.5f
-            binding.btnEmergencyPass.text = getString(R.string.emergency_pass_used_today)
-        } else {
-            binding.btnEmergencyPass.isEnabled = true
-            binding.btnEmergencyPass.alpha = 1.0f
-            binding.btnEmergencyPass.text = getString(R.string.emergency_pass_btn)
-            binding.btnEmergencyPass.setOnClickListener {
-                prefs.edit().putLong("last_emergency_day", today).apply()
-                Toast.makeText(this, getString(R.string.emergency_pass_granted), Toast.LENGTH_SHORT).show()
-                blockedPackage?.let { pkg ->
-                    // Grant 5 minutes of grace (300 seconds)
-                    TimerState.grantGrace(pkg, 300_000L)
-                }
-                finish()
-            }
-        }
-    }
-
     private fun updateFocusTimerUI() {
         val remaining = TimerState.getRemainingSeconds()
         binding.tvTimer.text = TimerState.fmtTime(remaining)
@@ -294,48 +244,12 @@ class BlockActivity : AppCompatActivity() {
         binding.progressTimer.progress = progress
     }
 
-    /**
-     * FIX H2 / grace redesign: GENTLE mode shows a dismiss affordance after a delay.
-     * NUCLEAR: no dismiss option is ever shown.
-     */
-    private fun setupGentleMode() {
-        if (TimerState.strictness == TimerState.Strictness.GENTLE) {
-            binding.tvSubMessage.visibility = View.VISIBLE
-            binding.tvSubMessage.text = getString(R.string.short_form_addictive)
-            binding.tvSubMessage.isClickable = false
-
-            handler.postDelayed({
-                if (!isFinishing) {
-                    gentleDismissReady = true
-                    binding.tvSubMessage.text = getString(R.string.gentle_dismiss)
-                    binding.tvSubMessage.isClickable = true
-                    binding.tvSubMessage.setOnClickListener {
-                        dismissWithGrace()
-                    }
-                }
-            }, GENTLE_DISMISS_DELAY_MS)
-        }
-    }
-
-    private fun dismissWithGrace() {
-        // Shown here (not at each call site) so every way of dismissing a GENTLE-mode block —
-        // tapping the on-screen message or pressing back/swiping — gives the same feedback.
-        // Back press previously called this directly and skipped the toast entirely, making the
-        // screen just silently vanish instead.
-        Toast.makeText(this, getString(R.string.stay_strong), Toast.LENGTH_SHORT).show()
-        blockedPackage?.let { pkg -> TimerState.grantGrace(pkg) }
-        finish()
-    }
-
     // ── Per-app rule mode (cycle cooldown / schedule / immediate / personal daily) ───
 
     private fun reasonFromIntent(): BlockReason? =
         intent.getStringExtra(EXTRA_BLOCK_REASON)?.let { runCatching { BlockReason.valueOf(it) }.getOrNull() }
 
     private fun setupAppRuleMode() {
-        binding.btnEmergencyPass.visibility = View.GONE
-        binding.btnRequestTime.visibility = View.GONE
-        binding.tvOverrideStatus.visibility = View.GONE
         binding.tvSubMessage.visibility = View.VISIBLE
         binding.tvSubMessage.isClickable = false
 

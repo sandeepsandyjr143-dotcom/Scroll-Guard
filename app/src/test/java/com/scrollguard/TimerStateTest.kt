@@ -34,14 +34,12 @@ class TimerStateTest {
         TimerState.phase = TimerState.Phase.IDLE
         TimerState.cycleCount = 0
         TimerState.monitoredApps.clear()
-        TimerState.strictness = TimerState.Strictness.NUCLEAR
         TimerState.totalSecondsSaved = 0L
         TimerState.scheduleEnabled = false
         TimerState.freeDuration = 3600L
         TimerState.lockDuration = 600L
         TimerState.allowDuration = 120L
         TimerState.accessibilityHealthy = true
-        TimerState.clearAllGrace()
     }
 
     /**
@@ -147,7 +145,17 @@ class TimerStateTest {
         assertEquals(1440L, TimerState.clampDuration(1440))
     }
 
-    // ---- GENTLE-mode grace window ----
+    // ---- No self-serve bypass (Gentle mode and its grace window were removed for 1.0) ----
+
+    @Test
+    fun lockedPhase_hasNoSelfServeBypass() {
+        TimerState.freeDuration = 1L
+        TimerState.monitoredApps.add("com.instagram.android")
+        TimerState.start(context)
+        advanceClocks(1); TimerState.tick(context) // -> LOCKED
+        repeat(3) { advanceClocks(1); TimerState.tick(context); TimerState.load(context) }
+        assertTrue("monitored app stays blocked for the whole lock", TimerState.isAppBlocked("com.instagram.android"))
+    }
 
     @Test
     fun isAppBlocked_falseWhenNotMonitored() {
@@ -157,139 +165,6 @@ class TimerStateTest {
 
         assertFalse(TimerState.isAppBlocked("com.not.monitored"))
     }
-
-    @Test
-    fun dismiss_grantsGrace_soBlockedAppStaysAccessible() {
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        assertTrue(TimerState.isAppBlocked("com.instagram.android"))
-
-        TimerState.grantGrace("com.instagram.android", durationMs = 2000L)
-
-        assertFalse(
-            "app should be unblocked during its grace window",
-            TimerState.isAppBlocked("com.instagram.android")
-        )
-    }
-
-    @Test
-    fun grace_expiresOnItsOwn_andAppBecomesBlockedAgain() {
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        TimerState.grantGrace("com.instagram.android", durationMs = 300L)
-        assertFalse(TimerState.isAppBlocked("com.instagram.android"))
-
-        ShadowSystemClock.advanceBy(Duration.ofMillis(500))
-        Thread.sleep(500)
-
-        assertTrue(
-            "grace should have expired and the app should be blocked again",
-            TimerState.isAppBlocked("com.instagram.android")
-        )
-    }
-
-    @Test
-    fun grace_isPerPackage_notGlobal() {
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.monitoredApps.add("com.tiktok")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        TimerState.grantGrace("com.instagram.android")
-
-        assertFalse(TimerState.isAppBlocked("com.instagram.android"))
-        assertTrue("a different package must not inherit another package's grace", TimerState.isAppBlocked("com.tiktok"))
-    }
-
-    @Test
-    fun newLockedPhase_clearsStaleGraceFromPreviousCycle() {
-        TimerState.freeDuration = 1L
-        TimerState.lockDuration = 1L
-        TimerState.allowDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-        TimerState.grantGrace("com.instagram.android", durationMs = 60_000L) // long grace
-        assertFalse(TimerState.isAppBlocked("com.instagram.android"))
-
-        advanceClocks(1); TimerState.tick(context) // -> ALLOWED
-        // Simulate actually using the monitored app during ALLOWED so its usable budget
-        // depletes and the window can end.
-        TimerState.currentForegroundPackage = "com.instagram.android"
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED again (new lock cycle)
-        TimerState.currentForegroundPackage = null
-
-        assertTrue(
-            "a dismiss from a previous lock cycle must not bypass a later one",
-            TimerState.isAppBlocked("com.instagram.android")
-        )
-    }
-
-    @Test
-    fun reset_clearsGraceState() {
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-        TimerState.grantGrace("com.instagram.android", durationMs = 60_000L)
-
-        TimerState.reset(context)
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        assertTrue(
-            "grace from a fully-ended session must not bleed into the next one",
-            TimerState.isAppBlocked("com.instagram.android")
-        )
-    }
-
-    @Test
-    fun loadDuringActiveSession_doesNotWipeOutActiveGrace() {
-        // Regression test: load() is not just a cold-start hook, it is called on every
-        // single tick by both MainActivity's and BlockActivity's StateFlow collectors.
-        // An earlier version cleared all grace inside load() as a defensive measure,
-        // which wiped out a just-granted GENTLE-mode dismiss within ~1 second — caught
-        // only by manual on-device testing, since it requires load() to be called by a
-        // *different* component while grace is active, which a unit test calling
-        // TimerState in isolation would never naturally exercise.
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-        TimerState.grantGrace("com.instagram.android", durationMs = 60_000L)
-
-        // Simulates another component (e.g. MainActivity's tick collector) reloading
-        // state from disk while the dismissed app's grace window is still active.
-        TimerState.load(context)
-
-        assertFalse(
-            "a routine load() during an active session must not clear live grace",
-            TimerState.isAppBlocked("com.instagram.android")
-        )
-    }
-
-    @Test
-    fun freshProcessLoad_startsWithNoGrace() {
-        // A genuinely new process starts with an empty in-memory grace map by
-        // construction — no explicit clearing is needed (or, per the regression above,
-        // wanted) for this case.
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        assertTrue(TimerState.isAppBlocked("com.instagram.android"))
-    }
-
-    // ---- Concurrency: monitoredApps must survive concurrent mutation/reads ----
 
     @Test
     fun monitoredApps_survivesConcurrentAddAndRead() {
@@ -320,25 +195,6 @@ class TimerStateTest {
     }
 
     // ---- Process-death / multi-package grace interplay ----
-
-    @Test
-    fun multipleBlockedPackages_eachTracksItsOwnGraceIndependently() {
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.a")
-        TimerState.monitoredApps.add("com.b")
-        TimerState.monitoredApps.add("com.c")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        TimerState.grantGrace("com.a")
-        TimerState.grantGrace("com.b")
-
-        assertFalse(TimerState.isAppBlocked("com.a"))
-        assertFalse(TimerState.isAppBlocked("com.b"))
-        assertTrue(TimerState.isAppBlocked("com.c"))
-    }
-
-    // ---- Reboot recovery ----
 
     @Test
     fun healState_recoversFromReboot_evenWithShortLockDuration() {
@@ -643,17 +499,5 @@ class TimerStateTest {
 
         assertEquals(TimerState.Phase.LOCKED, TimerState.phase)
         assertEquals(0, TimerState.cycleCount)
-    }
-
-    @Test
-    fun repeatedDismissAttempts_areIdempotentAndExtendGrace() {
-        TimerState.freeDuration = 1L
-        TimerState.monitoredApps.add("com.instagram.android")
-        TimerState.start(context)
-        advanceClocks(1); TimerState.tick(context) // -> LOCKED
-
-        repeat(5) { TimerState.grantGrace("com.instagram.android", durationMs = 500L) }
-
-        assertFalse(TimerState.isAppBlocked("com.instagram.android"))
     }
 }

@@ -685,40 +685,6 @@
                                 android:text="@string/symbol_plus" />
                         </LinearLayout>
 
-                        <!-- Gentle / Nuclear Toggle -->
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/toggleStrictness"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            app:selectionRequired="true"
-                            app:singleSelection="true">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnGentle"
-                                style="?attr/materialButtonOutlinedStyle"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:text="@string/gentle" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnNuclear"
-                                style="?attr/materialButtonOutlinedStyle"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:text="@string/nuclear" />
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                        <TextView
-                            android:id="@+id/tvModeDescription"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textColor="@color/sg_text_secondary"
-                            android:textSize="12sp"
-                            tools:text="You can dismiss the block screen for a 1-minute break." />
-
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

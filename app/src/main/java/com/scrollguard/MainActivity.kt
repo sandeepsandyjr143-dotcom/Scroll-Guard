@@ -187,7 +187,6 @@ class MainActivity : AppCompatActivity() {
         }
         setupListeners()
         setupPerAppRules()
-        hideLegacyStrictnessChoice()
         openAppsTabIfRequested(intent)
         AccessibilityHealthWorker.schedule(applicationContext)
 
@@ -219,13 +218,6 @@ class MainActivity : AppCompatActivity() {
         binding.tvFreeMin.text = (TimerState.freeDuration / 60).toString()
         binding.tvLockMin.text = (TimerState.lockDuration / 60).toString()
         binding.tvAllowMin.text = (TimerState.allowDuration / 60).toString()
-        if (TimerState.strictness == TimerState.Strictness.GENTLE) {
-            binding.toggleStrictness.check(R.id.btnGentle)
-            binding.tvModeDescription.text = getString(R.string.mode_desc_gentle)
-        } else {
-            binding.toggleStrictness.check(R.id.btnNuclear)
-            binding.tvModeDescription.text = getString(R.string.mode_desc_nuclear)
-        }
     }
 
     /** Returns false if the tap had no effect (already at the min/max clamp), so callers can
@@ -403,18 +395,6 @@ class MainActivity : AppCompatActivity() {
             TransitionUtil.startWithFade(this, Intent(this, AppPickerActivity::class.java))
         }
 
-        binding.toggleStrictness.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) {
-                if (checkedId == R.id.btnGentle) {
-                    TimerState.strictness = TimerState.Strictness.GENTLE
-                    binding.tvModeDescription.text = getString(R.string.mode_desc_gentle)
-                } else {
-                    TimerState.strictness = TimerState.Strictness.NUCLEAR
-                    binding.tvModeDescription.text = getString(R.string.mode_desc_nuclear)
-                }
-                TimerState.save(this)
-            }
-        }
 
 
         binding.btnStart.setOnClickListener {
@@ -595,8 +575,6 @@ class MainActivity : AppCompatActivity() {
                 binding.tvFreeMin.isEnabled  = true
                 binding.tvLockMin.isEnabled  = true
                 binding.tvAllowMin.isEnabled = true
-                binding.btnGentle.isEnabled  = true
-                binding.btnNuclear.isEnabled = true
             }
             else -> {
                 binding.tvSub.text = when {
@@ -619,8 +597,6 @@ class MainActivity : AppCompatActivity() {
                 binding.tvFreeMin.isEnabled  = false
                 binding.tvLockMin.isEnabled  = false
                 binding.tvAllowMin.isEnabled = false
-                binding.btnGentle.isEnabled  = false
-                binding.btnNuclear.isEnabled = false
             }
         }
     }
@@ -868,15 +844,5 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         ).show()
-    }
-
-    /**
-     * DEC22 §2: Gentle/Nuclear is no longer a user choice; per-app rules are the product. The
-     * stored value is left as it is so a legacy session that is still running ends exactly as
-     * it was configured.
-     */
-    private fun hideLegacyStrictnessChoice() {
-        binding.toggleStrictness.visibility = View.GONE
-        binding.tvModeDescription.visibility = View.GONE
     }
 }

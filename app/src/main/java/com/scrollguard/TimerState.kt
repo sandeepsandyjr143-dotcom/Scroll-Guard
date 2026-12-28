@@ -24,15 +24,11 @@ object TimerState {
     /** Maximum configurable duration in minutes (24 hours) */
     const val MAX_DURATION_MIN = 1440L
 
-    /** How long a GENTLE-mode dismiss keeps a specific package unblocked. */
-    const val GENTLE_GRACE_DURATION_MS = 60_000L
-
     @Volatile var freeDuration = 3600L
     @Volatile var lockDuration = 600L
     @Volatile var allowDuration = 120L
 
     enum class Phase { IDLE, FREE, LOCKED, ALLOWED }
-    enum class Strictness { GENTLE, NUCLEAR }
 
     private const val PREFS = "sg_state"
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -56,7 +52,6 @@ object TimerState {
      *  before the accessibility service has reported anything (e.g. right after process start). */
     @Volatile var currentForegroundPackage: String? = null
 
-    @Volatile var strictness = Strictness.NUCLEAR
 
     // H5: currentStreak removed — it was never incremented (always 0).
     // If a streak feature is desired, design it with proper daily-completion logic.
@@ -108,9 +103,6 @@ object TimerState {
     @Volatile private var currentPhaseStartElapsed = 0L
     @Volatile private var accumulatedLockedMs = 0L
 
-    // Per-package temporary bypass window (GENTLE-mode dismiss). ConcurrentHashMap-backed
-    // so it's safe to read from the accessibility service thread while written from the UI.
-    private val graceUntilByPackage = ConcurrentHashMap<String, Long>()
 
     // In-process replacement for the old "com.scrollguard.TICK" broadcast. Broadcasting a
     // system-wide Intent every second purely for in-process communication is unnecessary
@@ -146,34 +138,6 @@ object TimerState {
         return monitoredApps.contains(pkg)
     }
 
-    /**
-     * Grants [packageName] a temporary bypass so it stops being reported as blocked, even
-     * while the phase is LOCKED. Used when the user dismisses a GENTLE-mode block screen —
-     * without this, dismissing just reveals the blocked app, which the accessibility service
-     * immediately re-detects and re-blocks in a tight loop.
-     */
-    fun grantGrace(packageName: String, durationMs: Long = GENTLE_GRACE_DURATION_MS) {
-        graceUntilByPackage[packageName] = SystemClock.elapsedRealtime() + durationMs
-    }
-
-    private fun isInGrace(packageName: String): Boolean {
-        val until = graceUntilByPackage[packageName] ?: return false
-        if (SystemClock.elapsedRealtime() >= until) {
-            graceUntilByPackage.remove(packageName)
-            return false
-        }
-        return true
-    }
-
-    /**
-     * Clears every outstanding grace window. Called whenever a new LOCKED phase begins and
-     * on reset(), so a dismiss from a previous lock cycle (or previous session) can never
-     * bleed into a later one and become an unintended indefinite bypass.
-     */
-    fun clearAllGrace() {
-        graceUntilByPackage.clear()
-    }
-
     fun isAppBlocked(packageName: String): Boolean {
         if (phase != Phase.LOCKED) return false
         if (!monitoredApps.contains(packageName)) return false
@@ -181,7 +145,6 @@ object TimerState {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
             if (hour < startHour || hour >= endHour) return false
         }
-        if (isInGrace(packageName)) return false
         return true
     }
 
@@ -214,7 +177,6 @@ object TimerState {
         usableRemainingMs = 0L
         lastUsageAccountedElapsed = nowElapsed
         lastUsablePersistElapsed = nowElapsed
-        clearAllGrace()
         save(context)
     }
 
@@ -246,7 +208,6 @@ object TimerState {
                 val d = lockDuration * 1000
                 phaseEndTimeWall = nowWall + d
                 phaseEndTimeElapsed = nowElapsed + d
-                clearAllGrace()
             }
             Phase.LOCKED -> {
                 phase = Phase.ALLOWED
@@ -262,7 +223,6 @@ object TimerState {
                 val d = lockDuration * 1000
                 phaseEndTimeWall = nowWall + d
                 phaseEndTimeElapsed = nowElapsed + d
-                clearAllGrace()
             }
             Phase.IDLE -> {}
         }
@@ -291,7 +251,6 @@ object TimerState {
         usableRemainingMs = 0L
         lastUsageAccountedElapsed = 0L
         lastUsablePersistElapsed = 0L
-        clearAllGrace()
         save(context)
     }
 
@@ -311,7 +270,7 @@ object TimerState {
             // causing writes to be silently dropped if the same object is passed.
             putStringSet("monitoredApps", HashSet(monitoredApps))
             remove("strictMode") // uninstall-protection flag of the combined build; unused
-            putString("strictness", strictness.name)
+            remove("strictness") // Gentle/Nuclear removed for 1.0; always strict
             putLong("freeDuration", freeDuration)
             putLong("lockDuration", lockDuration)
             putLong("allowDuration", allowDuration)
@@ -354,13 +313,6 @@ object TimerState {
         monitoredApps = concurrentApps
 
 
-        // FIX C2: Safe enum parsing for Strictness
-        strictness = try {
-            Strictness.valueOf(p.getString("strictness", "NUCLEAR") ?: "NUCLEAR")
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "Corrupted strictness value in prefs, defaulting to NUCLEAR", e)
-            Strictness.NUCLEAR
-        }
 
         freeDuration = p.getLong("freeDuration", 3600L)
         lockDuration = p.getLong("lockDuration", 600L)
@@ -391,16 +343,6 @@ object TimerState {
         startHour = p.getInt("startHour", 9)
         endHour = p.getInt("endHour", 17)
 
-        // NOTE: grace is intentionally NOT cleared here. load() looked like a natural
-        // place for a "fresh process never inherits stale grace" safety net, but load()
-        // is not just a cold-start hook — it's called continuously during normal
-        // operation (every tick, by both MainActivity and BlockActivity's StateFlow
-        // collectors). Clearing grace here wiped it out within ~1 second of being
-        // granted, making the whole GENTLE-mode dismiss mechanism non-functional
-        // (caught only by manual on-device testing, not unit tests, since those call
-        // TimerState in isolation without another component's load() interleaved).
-        // graceUntilByPackage is a plain in-memory map, so a genuinely fresh process
-        // already starts with it empty — no explicit clear is needed for that case.
 
         healState(context)
     }
