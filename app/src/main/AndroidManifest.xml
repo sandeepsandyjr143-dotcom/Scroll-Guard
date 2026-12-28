@@ -95,6 +95,7 @@
         <activity android:name=".onboarding.PersonalizationActivity" android:exported="false" />
         <activity android:name=".onboarding.AccessibilityIntroActivity" android:exported="false" android:label="@string/intro_why_title" />
         <activity android:name=".onboarding.AccessibilityWalkthroughActivity" android:exported="false" android:label="@string/intro_why_title" />
+        <activity android:name=".onboarding.ReliabilityGuideActivity" android:exported="false" android:label="@string/reliability_guide_title" />
         <activity android:name=".tasks.TasksActivity" android:exported="false" android:label="Tasks" />
         <!-- Own task so that finishing it (Swipe to complete) returns to the app the user was in. -->
         <activity android:name=".tasks.TaskReminderActivity" android:exported="false" android:label="Task Attention"

@@ -278,6 +278,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvFinalTrustTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -289,6 +290,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvFinalTrustBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

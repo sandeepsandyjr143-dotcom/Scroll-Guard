@@ -25,6 +25,7 @@
         app:tint="@color/mm_orange" />
 
     <TextView
+        android:id="@+id/tvEndConfirmTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
@@ -35,6 +36,7 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/tvEndConfirmBody"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
