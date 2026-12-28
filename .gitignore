@@ -67,3 +67,6 @@ skills-lock.json
 # secret — not meant to be committed itself (see android-ci.yml's *_BASE64 secrets pattern).
 /google_services_base64.txt
 
+
+# Vercel CLI project link (local)
+.vercel
