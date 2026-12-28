@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinuteMine Privacy Policy | Sahix</title>
+<meta name="description" content="How MinuteMine for Android handles information: everything stays on your device.">
+<link rel="stylesheet" href="./minutemine.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/minutemine/">MinuteMine <span>by SAHIX</span></a>
+<nav><a href="/minutemine/privacy-policy/">Privacy</a><a href="/minutemine/data-deletion/">Data deletion</a><a href="/minutemine/terms/">Terms</a><a href="/minutemine/support/">Support</a></nav></header>
+<main>
+<h1>MinuteMine Privacy Policy</h1>
+<p class="meta">Effective date: 28 December 2026 · Applies to MinuteMine for Android, version 1.0 (package <code>com.sahix.minutemine</code>)</p>
+
+<section class="summary">
+<h2>In short</h2>
+<ul>
+<li>MinuteMine works entirely on your phone. It has no accounts, no login, no ads, no subscriptions and no analytics.</li>
+<li>The app does not request Android's Internet permission, so it cannot send anything from your phone to us or anyone else.</li>
+<li>SAHIX Systems Engineering does not collect, receive, sell or share any information about you or your use of MinuteMine.</li>
+<li>You can delete everything MinuteMine stored at any time: in the app, through Android settings, or by uninstalling it.</li>
+</ul>
+</section>
+
+<h2 id="who">1. Who we are</h2>
+<p>MinuteMine is developed by SAHIX Systems Engineering ("Sahix", "we"). Questions about this policy: <a href="mailto:info@sahix.in">info@sahix.in</a>.</p>
+
+<h2 id="data">2. Information the app uses, and why</h2>
+<p>MinuteMine reads and stores the following <strong>only on your device</strong>, to provide the features you turn on.</p>
+<table>
+<thead><tr><th>Information</th><th>What exactly</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Installed apps</td><td>The names, icons and package names of apps on your phone that have a launcher icon, and which app is the home screen.</td><td>So you can choose apps to limit, and so the home screen and essential system apps are never blocked.</td></tr>
+<tr><td>App usage time</td><td>How long, and when, apps were in the foreground, from Android's Usage Access (only if you grant it) and from the Accessibility service.</td><td>Usage limits, cooldowns, Focus sessions, Sleep Mode free time and the Insights screen.</td></tr>
+<tr><td>Foreground window information</td><td>Through the Accessibility service: which app's window is on screen, and the position of windows. It does <strong>not</strong> read text, messages, passwords, keystrokes, screenshots or what you do inside other apps.</td><td>To know when a limited app is opened and show the MinuteMine block screen over it.</td></tr>
+<tr><td>Your rules and settings</td><td>App limits, cooldowns, schedules, Focus session settings, Sleep Mode schedule and allowed apps, notification and theme choices.</td><td>To apply the limits you set.</td></tr>
+<tr><td>Tasks and reminders</td><td>Task titles, optional notes, times, reminder type and status.</td><td>To remind you at the time you chose.</td></tr>
+<tr><td>Sleep Mode</td><td>Your bedtime, wake time, days, allowance, and a summary of the last night (for the morning report).</td><td>Sleep Mode and its morning report.</td></tr>
+<tr><td>Commitment settings</td><td>Whether commitment verification is on, the state of an open challenge, and which motivational messages and questions were shown recently.</td><td>The optional challenge before weakening your own limits, and to avoid repeating messages.</td></tr>
+<tr><td>Personal preferences</td><td>Optional goals and onboarding answers, and an optional personal promise you write yourself.</td><td>To personalise messages shown on the block screen.</td></tr>
+<tr><td>Blocking history</td><td>When a limited app was blocked or reopened.</td><td>Insights and reopen cooldowns.</td></tr>
+</tbody>
+</table>
+<p>MinuteMine does not access your contacts, messages, call logs, photos, files, camera, microphone or location.</p>
+
+<h2 id="storage">3. Local storage and processing</h2>
+<p>All of the information above is processed and stored inside MinuteMine's private app storage on your phone (an on-device database and app preference files). Android prevents other apps from reading it. Nothing is uploaded, synchronised or backed up to any server operated by us or by anyone else.</p>
+
+<h2 id="sharing">4. Collection and sharing</h2>
+<p>We do not collect any personal or usage information from MinuteMine, and we have no server that could receive it. We do not share, sell or rent information, and we do not use it for advertising. The release build contains no advertising, analytics, crash-reporting or tracking software, and no Firebase or Google sign-in.</p>
+<p>The only time MinuteMine involves the Internet is when you tap a link such as this policy: the page opens in your own web browser, which is separate from MinuteMine.</p>
+
+<h2 id="accessibility">5. The Accessibility service</h2>
+<p>MinuteMine uses Android's Accessibility API for its core function: detecting when an app you limited comes to the foreground, and covering it with MinuteMine's block screen until your limit or cooldown allows it again. MinuteMine is not an accessibility tool for people with disabilities.</p>
+<ul>
+<li>It is off until you turn it on in Android settings, after MinuteMine explains what it does and you agree.</li>
+<li>It observes window changes only: which app is in front and where windows are. It does not read screen text, typed input, passwords or notifications, and it does not take screenshots.</li>
+<li>It does not perform actions in other apps, and it never blocks phone calls, emergency calls, Android Settings or the home screen.</li>
+<li>What it observes is used immediately on the device and is not sent anywhere.</li>
+<li>You can turn it off at any time in Android Settings › Accessibility. MinuteMine cannot turn it back on by itself.</li>
+</ul>
+
+<h2 id="permissions">6. Android permissions</h2>
+<table>
+<thead><tr><th>Permission</th><th>Purpose</th><th>Optional?</th><th>How to revoke</th></tr></thead>
+<tbody>
+<tr><td>Accessibility service</td><td>Detect limited apps and show the block screen (see section 5).</td><td>Needed for blocking; the rest of the app works without it.</td><td>Settings › Accessibility › MinuteMine › Off</td></tr>
+<tr><td>Usage access (<code>PACKAGE_USAGE_STATS</code>)</td><td>Read app foreground times for accurate limits and Insights.</td><td>Optional</td><td>Settings › Apps › Special app access › Usage access</td></tr>
+<tr><td>Notifications (<code>POST_NOTIFICATIONS</code>)</td><td>Task reminders, the running Focus session, and protection alerts.</td><td>Optional; reminders need it.</td><td>Settings › Apps › MinuteMine › Notifications</td></tr>
+<tr><td>Display over other apps (<code>SYSTEM_ALERT_WINDOW</code>)</td><td>Lets an "attention" task reminder open its full reminder screen while you are using another app.</td><td>Optional; without it you get a notification instead.</td><td>Settings › Apps › Special app access › Display over other apps</td></tr>
+<tr><td>Alarms &amp; reminders (<code>SCHEDULE_EXACT_ALARM</code>)</td><td>Deliver task and bedtime reminders on time.</td><td>Optional; reminders may arrive a little late without it.</td><td>Settings › Apps › Special app access › Alarms &amp; reminders</td></tr>
+<tr><td>Foreground service (<code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_SPECIAL_USE</code>)</td><td>Keep a running Focus session timer active, with a visible notification.</td><td>Used only while a Focus session runs.</td><td>End the session</td></tr>
+<tr><td>Run at startup (<code>RECEIVE_BOOT_COMPLETED</code>)</td><td>Restore your reminders, Sleep schedule and Focus session after the phone restarts.</td><td>Granted at install</td><td>Uninstall the app</td></tr>
+<tr><td>Vibration (<code>VIBRATE</code>)</td><td>A short vibration for reminders, if you keep it on.</td><td>You can switch it off in MinuteMine settings.</td><td>MinuteMine › Settings › Notifications</td></tr>
+</tbody>
+</table>
+<p>MinuteMine also asks Android which installed apps have a launcher icon or act as the home screen or clock (package visibility). It does not request access to all installed packages.</p>
+
+<h2 id="third-party">7. Third-party components</h2>
+<p>MinuteMine is built with open-source libraries that run inside the app on your device: Android Jetpack (AndroidX, including Room for the local database and WorkManager for background checks), Material Components, Kotlin and Kotlin Coroutines, Lottie (animations bundled in the app) and MPAndroidChart (charts). None of them receive your information, and the app has no Internet permission for them to use.</p>
+
+<h2 id="security">8. Security</h2>
+<p>Your information stays in MinuteMine's private storage, protected by Android's app sandbox and your phone's lock screen and encryption. The commitment challenge screen blocks screenshots and screen recording. MinuteMine's own backup to the cloud and to a new phone is switched off, so the data does not leave the device that way. No method of storage is perfectly secure; keep your phone locked and up to date.</p>
+
+<h2 id="children">9. Children</h2>
+<p>MinuteMine is a general-audience self-management app and is not directed at children. Because MinuteMine does not collect personal information from anyone, it does not collect any from children.</p>
+
+<h2 id="retention">10. Retention and deletion</h2>
+<table>
+<thead><tr><th>Information</th><th>How long it is kept on your phone</th></tr></thead>
+<tbody>
+<tr><td>Daily usage summaries (Insights)</td><td>The last 7 days; older days are removed automatically.</td></tr>
+<tr><td>Blocking and usage records</td><td>Until you clear history, delete all app data or uninstall.</td></tr>
+<tr><td>Completed and cancelled tasks</td><td>Until you clear task history, delete all app data or uninstall.</td></tr>
+<tr><td>Sleep Mode report</td><td>Only the most recent night.</td></tr>
+<tr><td>Recently shown messages and questions</td><td>The most recent ones only (up to 300 message and 40 question entries), to avoid repeats.</td></tr>
+<tr><td>Rules, tasks, schedules and preferences</td><td>Until you change or delete them, delete all app data or uninstall.</td></tr>
+</tbody>
+</table>
+<p>To delete information, see <a href="/minutemine/data-deletion/">How to delete your MinuteMine data</a>. Because the information exists only on your phone, Sahix cannot view or delete it remotely.</p>
+
+<h2 id="choices">11. Your choices</h2>
+<p>You decide which permissions to grant, and you can revoke them at any time in Android settings. You can turn off commitment verification, clear history, or delete all app data from MinuteMine › Settings › Privacy Centre.</p>
+
+<h2 id="changes">12. Changes to this policy</h2>
+<p>If a future version of MinuteMine handles information differently, we will update this page and its effective date before that version is released, and describe material changes in the app's release notes.</p>
+
+<h2 id="contact">13. Contact</h2>
+<p>SAHIX Systems Engineering · <a href="mailto:info@sahix.in">info@sahix.in</a> · <a href="https://sahix.in">sahix.in</a></p>
+</main>
+<footer>© 2026 SAHIX Systems Engineering · <a href="/minutemine/privacy-policy/">Privacy</a> · <a href="/minutemine/terms/">Terms</a> · <a href="/minutemine/support/">Support</a></footer>
+</body>
+</html>

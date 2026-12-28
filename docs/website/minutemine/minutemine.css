@@ -1,0 +1,29 @@
+/* MinuteMine legal and support pages (sahix.in/minutemine). No web fonts, scripts, cookies or trackers. */
+:root{--bg:#0b0d12;--panel:#141821;--text:#e8eaf0;--muted:#a3a9b8;--accent:#ff7a1a;--line:#262c39}
+@media (prefers-color-scheme: light){:root{--bg:#fafafa;--panel:#ffffff;--text:#15171c;--muted:#5a6070;--accent:#c95300;--line:#e3e5ea}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between;padding:1rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--text)}
+.brand span{color:var(--muted);font-weight:500;font-size:.85rem;letter-spacing:.06em}
+.top nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
+.top nav a{text-decoration:none;color:var(--muted);font-size:.95rem}
+.top nav a:hover{color:var(--accent)}
+main{max-width:52rem;margin:0 auto;padding:2rem clamp(1rem,4vw,2.5rem) 3rem}
+h1{font-size:clamp(1.7rem,5vw,2.3rem);line-height:1.2;margin:.5rem 0}
+h2{font-size:1.25rem;margin:2.2rem 0 .6rem;scroll-margin-top:1rem}
+.meta{color:var(--muted);font-size:.92rem}
+.summary{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:.4rem 1.2rem 1rem;margin:1.5rem 0}
+.summary h2{margin-top:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.94rem;margin:.8rem 0;display:block;overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+code{font-size:.85em;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 .3em;word-break:break-all}
+.toc{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.toc a{border:1px solid var(--line);border-radius:999px;padding:.2rem .8rem;text-decoration:none;font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;text-decoration:none;color:var(--text)}
+.card strong{display:block;color:var(--accent);margin-bottom:.3rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;text-align:center;padding:1.5rem 1rem}
