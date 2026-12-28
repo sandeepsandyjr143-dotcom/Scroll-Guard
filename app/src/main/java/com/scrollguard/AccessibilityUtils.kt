@@ -105,6 +105,53 @@ object AccessibilityUtils {
         }
     }
 
+    /**
+     * Brief P8: finer state for recovery screens, alongside [ProtectionState] (kept for existing
+     * UI). Only ACTIVE means enforcement works. Android never lets an app re-enable the service
+     * itself: every non-active state is shown with a user action, never fixed silently.
+     */
+    enum class ProtectionHealth {
+        /** Not enabled in Settings. */
+        DISABLED,
+        /** Not enabled, and the install source suggests Restricted Settings may block enabling. */
+        RESTRICTED_POSSIBLE,
+        /** Enabled; this process started moments ago and Android has not re-bound the service yet
+         *  (normal after a process death / update). Wait, do not alarm. */
+        CONNECTING,
+        /** Enabled in Settings but not connected after the grace period (OEM kill, crash). The user
+         *  must switch the service off and on (MinuteMine cannot). */
+        CONFIGURED_DISCONNECTED,
+        /** Connected; restoring saved usage and rules before enforcing. */
+        INITIALIZING,
+        /** Connected, but saved state could not be restored: protection needs attention. */
+        RECOVERY_REQUIRED,
+        /** Connected and enforcing. */
+        ACTIVE
+    }
+
+    /** Re-bind grace after our process starts (Android binds an enabled service within seconds). */
+    const val CONNECT_GRACE_MS = 15_000L
+
+    /** Pure. */
+    fun resolveHealth(
+        configEnabled: Boolean, connected: Boolean, restrictedHint: Boolean,
+        hydration: com.scrollguard.engine.android.EnforcementCoordinator.Hydration, msSinceProcessStart: Long
+    ): ProtectionHealth = when {
+        !configEnabled -> if (restrictedHint) ProtectionHealth.RESTRICTED_POSSIBLE else ProtectionHealth.DISABLED
+        !connected -> if (msSinceProcessStart in 0 until CONNECT_GRACE_MS) ProtectionHealth.CONNECTING else ProtectionHealth.CONFIGURED_DISCONNECTED
+        hydration == com.scrollguard.engine.android.EnforcementCoordinator.Hydration.INITIALIZING -> ProtectionHealth.INITIALIZING
+        hydration == com.scrollguard.engine.android.EnforcementCoordinator.Hydration.RECOVERY_REQUIRED -> ProtectionHealth.RECOVERY_REQUIRED
+        else -> ProtectionHealth.ACTIVE
+    }
+
+    fun getProtectionHealth(context: Context): ProtectionHealth = resolveHealth(
+        configEnabled = isBlockerServiceEnabled(context),
+        connected = BlockerAccessibilityService.isRuntimeConnected,
+        restrictedHint = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && installedFromUnknownOrUntrustedSource(context),
+        hydration = com.scrollguard.engine.android.EnforcementCoordinator.hydration,
+        msSinceProcessStart = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+    )
+
     /** Convenience for call sites that only need a yes/no — protection is active in exactly one
      *  of the four [ProtectionState] cases. */
     fun isProtectionActive(context: Context): Boolean = getProtectionState(context) == ProtectionState.ACTIVE
