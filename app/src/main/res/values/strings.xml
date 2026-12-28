@@ -253,6 +253,8 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="ui_privacy_policy_url" translatable="false">https://sahix.in/minutemine/privacy-policy</string>
     <string name="ui_terms_url" translatable="false">https://sahix.in/minutemine/terms</string>
     <string name="ui_support_url" translatable="false">https://sahix.in/minutemine/support</string>
+    <string name="ui_data_deletion_url" translatable="false">https://sahix.in/minutemine/data-deletion</string>
+    <string name="ui_data_deletion_read">How to delete your data</string>
     <string name="ui_terms_read">Terms of use</string>
     <string name="ui_support_open">Help and support</string>
     <string name="ui_per_app_rules_header">Per-app rules</string>

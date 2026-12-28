@@ -208,6 +208,22 @@
                     <View style="@style/MinuteMine.Divider" android:layout_marginHorizontal="16dp" />
 
                     <TextView
+                        android:id="@+id/rowOpenDataDeletion"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/ui_data_deletion_read"
+                        android:textColor="@color/mm_orange_dark"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <View style="@style/MinuteMine.Divider" android:layout_marginHorizontal="16dp" />
+
+                    <TextView
                         android:id="@+id/rowClearHistory"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"

@@ -60,6 +60,21 @@ class ManifestPermissionsTest {
         assertEquals(emptyList<String>(), offenders)
     }
 
+    /** No backup anywhere: allowBackup off, and Android 12+ cloud backup / device transfer excluded. */
+    @Test fun appDataIsNeverBackedUpOrTransferred() {
+        val info = ApplicationProvider.getApplicationContext<android.content.Context>().applicationInfo
+        assertEquals(0, info.flags and android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP)
+        val main = java.io.File("src/main").takeIf { it.isDirectory } ?: java.io.File("app/src/main")
+        org.junit.Assert.assertTrue(java.io.File(main, "AndroidManifest.xml").readText()
+            .contains("android:dataExtractionRules=\"@xml/data_extraction_rules\""))
+        val rules = java.io.File(main, "res/xml/data_extraction_rules.xml").readText()
+        for (section in listOf("cloud-backup", "device-transfer")) {
+            val body = rules.substringAfter("<$section>").substringBefore("</$section>")
+            for (domain in listOf("root", "file", "database", "sharedpref", "external"))
+                org.junit.Assert.assertTrue("$section excludes $domain", body.contains("<exclude domain=\"$domain\" path=\".\" />"))
+        }
+    }
+
     @Test fun noDeviceAdminReceiverOrFamilyComponents() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         @Suppress("DEPRECATION")

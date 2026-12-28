@@ -47,6 +47,7 @@ class PrivacyCentreActivity : AppCompatActivity() {
         binding.rowOpenPolicy.setOnClickListener { openLink(R.string.ui_privacy_policy_url) }
         binding.rowOpenTerms.setOnClickListener { openLink(R.string.ui_terms_url) }
         binding.rowOpenSupport.setOnClickListener { openLink(R.string.ui_support_url) }
+        binding.rowOpenDataDeletion.setOnClickListener { openLink(R.string.ui_data_deletion_url) }
 
         binding.rowDeleteAllData.setOnClickListener { DeleteAllDataFlow.start(this) }
 
