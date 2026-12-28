@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backend-owned task reminder strings (Claude). UI copy may be refined by Antigravity. -->
+<resources>
+    <string name="task_another_waiting">Another reminder is waiting. It opens after this one.</string>
+    <plurals name="task_more_waiting">
+        <item quantity="one">%d more reminder waiting.</item>
+        <item quantity="other">%d more reminders waiting.</item>
+    </plurals>
+    <string name="task_ready_notifications_title">Allow reminder notifications</string>
+    <string name="task_ready_notifications_body">MinuteMine can\'t remind you while its notifications are off. You can turn them on in Android settings.</string>
+    <string name="task_ready_channel_title">Turn on attention reminders</string>
+    <string name="task_ready_channel_body">The \"Attention reminders\" notification category is switched off, so attention tasks can\'t interrupt you. You can turn it back on in Android settings.</string>
+    <string name="task_ready_popup_blocked_body">Your last attention reminder was sent but your phone didn\'t let it open. On Xiaomi, Redmi and POCO phones, allow \"Display pop-up windows while running in the background\" for MinuteMine.</string>
+</resources>

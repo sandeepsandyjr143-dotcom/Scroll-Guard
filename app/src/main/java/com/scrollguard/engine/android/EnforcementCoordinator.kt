@@ -44,6 +44,10 @@ object EnforcementCoordinator {
     private const val KEY_LAST_ACCOUNTED_WALL = "lastAccountedWallMs"
 
     @Volatile private var initialized = false
+    /** Last observed foreground package (null without Accessibility). Read-only for other features
+     *  (task reminders never resurface over the phone, Settings or permission screens). */
+    @Volatile var lastForegroundPackage: String? = null
+        private set
     private lateinit var appContext: Context
     lateinit var clock: EngineClock; private set
     lateinit var trusted: TrustedClock; private set
@@ -166,6 +170,7 @@ object EnforcementCoordinator {
 
     /** Main thread. Called on every foreground change and every tick with current screen state. */
     fun onObservation(foregroundPackage: String?, screenInteractive: Boolean, keyguardLocked: Boolean) {
+        lastForegroundPackage = foregroundPackage
         if (!initialized || !hydrated) return
         val obs = ForegroundAccountant.Observation(foregroundPackage, screenInteractive, keyguardLocked,
             clock.elapsedRealtimeMs())

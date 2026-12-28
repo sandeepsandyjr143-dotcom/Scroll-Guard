@@ -116,6 +116,53 @@ class TasksActivity : AppCompatActivity() {
         if (::repository.isInitialized) {
             lifecycleScope.launch { repository.refreshOverdue() }
         }
+        // Back from a Settings screen opened by the readiness walk: offer the next step.
+        if (reminderSetupWalking) showReminderSetupStep()
+    }
+
+    // ── Attention reminder readiness walk (backend contract: TaskAttention.readiness) ─────
+    private var reminderSetupWalking = false
+    private val reminderSetupVisited = HashSet<ReadinessStep>()
+    private var reminderSetupDialog: AlertDialog? = null
+
+    private fun showReminderSetupStep() {
+        reminderSetupWalking = false
+        if (reminderSetupDialog?.isShowing == true) return
+        val readiness = TaskAttention.readiness(this)
+        val prefs = getSharedPreferences("mm_task_block", MODE_PRIVATE)
+        val step = readiness.missing.firstOrNull { s ->
+            s !in reminderSetupVisited && (s != ReadinessStep.OEM_BACKGROUND_POPUP ||
+                readiness.launch == LaunchHealth.NOT_RENDERED || !prefs.getBoolean("xiaomi_popup_explained", false))
+        } ?: return
+        val intent = TaskAttention.recoveryIntent(this, step) ?: run { reminderSetupVisited += step; showReminderSetupStep(); return }
+        val (title, body, allow, keep) = when (step) {
+            ReadinessStep.NOTIFICATIONS -> listOf(getString(R.string.task_ready_notifications_title), getString(R.string.task_ready_notifications_body),
+                getString(R.string.task_fullscreen_allow), getString(android.R.string.cancel))
+            ReadinessStep.ATTENTION_CHANNEL -> listOf(getString(R.string.task_ready_channel_title), getString(R.string.task_ready_channel_body),
+                getString(R.string.task_fullscreen_allow), getString(android.R.string.cancel))
+            ReadinessStep.DISPLAY_OVER_APPS -> listOf(getString(R.string.task_block_title), getString(R.string.task_block_body),
+                getString(R.string.task_fullscreen_allow), getString(R.string.task_fullscreen_keep))
+            ReadinessStep.OEM_BACKGROUND_POPUP -> {
+                prefs.edit().putBoolean("xiaomi_popup_explained", true).apply()
+                listOf(getString(R.string.task_block_title),
+                    if (readiness.launch == LaunchHealth.NOT_RENDERED) getString(R.string.task_ready_popup_blocked_body) else getString(R.string.task_block_xiaomi_body),
+                    getString(R.string.task_block_open_popup), getString(android.R.string.cancel))
+            }
+            ReadinessStep.FULL_SCREEN -> listOf(getString(R.string.task_fullscreen_title), getString(R.string.task_fullscreen_body),
+                getString(R.string.task_fullscreen_allow), getString(R.string.task_fullscreen_keep))
+            ReadinessStep.EXACT_ALARMS -> listOf("Precise reminders",
+                "Android may deliver reminders slightly late. You can allow precise alarms in system settings; approximate reminders still work if you decline.",
+                "Open settings", "Keep approximate")
+        }
+        reminderSetupVisited += step
+        reminderSetupDialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(body)
+            .setNegativeButton(keep, null) // declining ends the walk; nothing is forced
+            .setPositiveButton(allow) { _, _ ->
+                if (runCatching { startActivity(intent) }.isSuccess) reminderSetupWalking = true
+            }
+            .show()
     }
 
     private fun renderTasks() {
@@ -232,48 +279,18 @@ class TasksActivity : AppCompatActivity() {
                             "It's on your schedule for $timeLabel (approximate delivery under current Android settings)."
                         }
                         Toast.makeText(this@TasksActivity, msg, Toast.LENGTH_LONG).show()
-                        if (result.scheduling.capability == SchedulingCapability.APPROXIMATE) {
+                        if (mode == ReminderMode.ATTENTION) {
+                            // Brief P2 E: one readiness walk (next missing step, continued on return
+                            // from Settings) instead of a different dialog after each saved task.
+                            reminderSetupVisited.clear()
+                            showReminderSetupStep()
+                        } else if (result.scheduling.capability == SchedulingCapability.APPROXIMATE) {
                             TaskPermissionContract.exactAlarmSettings(this@TasksActivity)?.let { settings ->
                                 AlertDialog.Builder(this@TasksActivity)
                                     .setTitle("Precise reminders")
                                     .setMessage("Android may deliver this reminder slightly after $timeLabel. You can allow precise alarms in system settings; approximate reminders still work if you decline.")
                                     .setNegativeButton("Keep approximate", null)
                                     .setPositiveButton("Open settings") { _, _ -> startActivity(settings) }
-                                    .show()
-                            }
-                        } else if (mode == ReminderMode.ATTENTION && TaskAttention.blockScreenSettings(this@TasksActivity) != null) {
-                            // Blocking reminders need "Display over other apps" (user-granted).
-                            AlertDialog.Builder(this@TasksActivity)
-                                .setTitle(R.string.task_block_title)
-                                .setMessage(R.string.task_block_body)
-                                .setNegativeButton(R.string.task_fullscreen_keep, null)
-                                .setPositiveButton(R.string.task_fullscreen_allow) { _, _ ->
-                                    TaskAttention.blockScreenSettings(this@TasksActivity)?.let { runCatching { startActivity(it) } }
-                                }
-                                .show()
-                        } else if (mode == ReminderMode.ATTENTION && TaskAttention.xiaomiPopupSettings(this@TasksActivity) != null &&
-                            !getSharedPreferences("mm_task_block", MODE_PRIVATE).getBoolean("xiaomi_popup_explained", false)) {
-                            // Shown once: MinuteMine cannot read the HyperOS pop-up permission.
-                            getSharedPreferences("mm_task_block", MODE_PRIVATE).edit().putBoolean("xiaomi_popup_explained", true).apply()
-                            AlertDialog.Builder(this@TasksActivity)
-                                .setTitle(R.string.task_block_title)
-                                .setMessage(R.string.task_block_xiaomi_body)
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .setPositiveButton(R.string.task_block_open_popup) { _, _ ->
-                                    TaskAttention.xiaomiPopupSettings(this@TasksActivity)?.let { runCatching { startActivity(it) } }
-                                }
-                                .show()
-                        } else if (mode == ReminderMode.ATTENTION) {
-                            // Android 14+: full-screen reminders are special access. Say so honestly;
-                            // the heads-up notification still works if the user declines.
-                            TaskAttention.fullScreenSettings(this@TasksActivity)?.let { settings ->
-                                AlertDialog.Builder(this@TasksActivity)
-                                    .setTitle(R.string.task_fullscreen_title)
-                                    .setMessage(R.string.task_fullscreen_body)
-                                    .setNegativeButton(R.string.task_fullscreen_keep, null)
-                                    .setPositiveButton(R.string.task_fullscreen_allow) { _, _ ->
-                                        runCatching { startActivity(settings) }
-                                    }
                                     .show()
                             }
                         }

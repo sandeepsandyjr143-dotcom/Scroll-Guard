@@ -30,6 +30,8 @@ class TaskNotifier(private val context: Context) {
         // Owner DEC22 Fix 1: a tap always opens the dedicated reminder screen, never the Tasks
         // dashboard (gentle reminders too; only attention ones interrupt automatically).
         val targetIntent = reminderIntent(context, task.id)
+        // Two reminders due together: only the first sounds/vibrates (no overlapping alerts).
+        val alertNow = TaskAttention.claimAlert(System.currentTimeMillis())
         val open = PendingIntent.getActivity(
             context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -43,7 +45,7 @@ class TaskNotifier(private val context: Context) {
             .setPriority(if (attention) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setSilent(!soundOn)
+            .setSilent(!soundOn || !alertNow)
             .setOnlyAlertOnce(true)
             .addAction(0, "Start now", action(task, TaskReminderReceiver.ACTION_ACK))
             .addAction(0, "Snooze 5 min", action(task, TaskReminderReceiver.ACTION_SNOOZE_5))
@@ -57,7 +59,7 @@ class TaskNotifier(private val context: Context) {
         val notification = builder.build()
         return try {
             NotificationManagerCompat.from(context).notify(notificationId(task.id), notification)
-            vibrateOnce(task, vibrationOn)
+            vibrateOnce(task, vibrationOn && alertNow)
             // Attention + "Display over other apps": the reminder takes the screen (the
             // notification stays as the record and as the fallback).
             if (attention) {

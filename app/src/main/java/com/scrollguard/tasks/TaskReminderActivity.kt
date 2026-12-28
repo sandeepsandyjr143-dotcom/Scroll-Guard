@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import com.scrollguard.applyEdgeToEdge
 import com.scrollguard.databinding.ActivityTaskReminderBinding
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -69,11 +70,26 @@ class TaskReminderActivity : AppCompatActivity() {
             }
         })
 
-        loadTask()
+        observeTask()
     }
 
     /** The task as last rendered (null until loaded). */
     private var current: TaskEntity? = null
+    /** Completed with the in-progress "Complete" button: the completed stage stays on screen. */
+    private var completedHere = false
+    private var observeJob: Job? = null
+
+    override fun onResume() {
+        super.onResume()
+        TaskAttention.visibleReminderTaskId = taskId
+        // Brief P2 D: only an actual resume proves the reminder became visible.
+        if (intent.getBooleanExtra(ReminderLaunchHealth.EXTRA_DIRECT_LAUNCH, false)) ReminderLaunchHealth.onRendered(this, taskId)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (TaskAttention.visibleReminderTaskId == taskId) TaskAttention.visibleReminderTaskId = null
+    }
 
     /** Left via Home/Recents without handling a due attention reminder: it comes back (bounded). */
     override fun onStop() {
@@ -83,22 +99,79 @@ class TaskReminderActivity : AppCompatActivity() {
         if (TaskAttention.holdsScreen(t.statusValue(), t.modeValue())) TaskAttention.scheduleResurface(this, t.id)
     }
 
-    /** singleTop: a second reminder while this one is open replaces it (never stacks). */
+    /**
+     * singleTop: never stacks. A second reminder while a due one is on screen never silently
+     * replaces it: it waits and opens next (oldest first) once this one is handled.
+     */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
         val id = intent.getLongExtra(EXTRA_TASK_ID, -1L)
-        if (id > 0L) { taskId = id; completing = false; binding.swipeAcknowledge.resetSlider(); loadTask() }
+        if (id <= 0L || id == taskId) { setIntent(intent); return }
+        val t = current
+        if (t != null && TaskAttention.holdsScreen(t.statusValue(), t.modeValue())) {
+            Toast.makeText(this, R.string.task_another_waiting, Toast.LENGTH_SHORT).show()
+            refreshWaiting()
+            return
+        }
+        setIntent(intent)
+        switchTo(id)
     }
 
-    private fun loadTask() {
+    private fun switchTo(id: Long) {
+        taskId = id; completing = false; completedHere = false; current = null
+        TaskAttention.visibleReminderTaskId = id
+        binding.swipeAcknowledge.resetSlider()
+        observeTask()
+    }
+
+    /** Brief P2 A: the screen follows the live Room row (notification actions, edits, deletes). */
+    private fun observeTask() {
+        observeJob?.cancel()
+        val id = taskId
+        observeJob = lifecycleScope.launch {
+            repository.observe(id).collect { t -> if (id == taskId) onTaskChanged(t) }
+        }
+    }
+
+    private fun onTaskChanged(t: TaskEntity?) {
+        if (completing) return
+        if (t == null) { showNextOrFinish(taskId); return } // deleted elsewhere
+        val previous = current?.statusValue()
+        // First load (also a scheduled task opened from Tasks): shown as it is, like before.
+        if (previous == null || previous == t.statusValue()) { renderTask(t); return }
+        when (t.statusValue()) {
+            TaskStatus.COMPLETED -> if (completedHere) renderTask(t) else handledElsewhere(t)
+            TaskStatus.SNOOZED, TaskStatus.SCHEDULED, TaskStatus.CANCELLED -> handledElsewhere(t)
+            else -> renderTask(t)
+        }
+    }
+
+    /** Completed / snoozed from the notification or edited in Tasks while this screen was open. */
+    private fun handledElsewhere(t: TaskEntity) {
+        TaskAttention.onHandled(t.id)
+        TaskNotifier.cancel(this, t.id)
+        showNextOrFinish(t.id)
+    }
+
+    /** After a reminder is handled: the next waiting one (deterministic order), else leave. */
+    private fun showNextOrFinish(handledId: Long) {
+        completing = true
         lifecycleScope.launch {
-            val task = repository.get(taskId)
-            if (task == null) {
-                finish()
-                return@launch
-            }
-            renderTask(task)
+            val next = runCatching { TaskAttention.nextPending(repository.all(), handledId) }.getOrNull()
+            if (next != null) switchTo(next.id)
+            else if (fromNotification) finishAndRemoveTask() else finish()
+        }
+    }
+
+    private fun refreshWaiting() {
+        val id = taskId
+        lifecycleScope.launch {
+            val waiting = runCatching { TaskAttention.toSurfaceOnUnlock(repository.all()).count { it.id != id } }.getOrDefault(0)
+            val t = current ?: return@launch
+            if (id != taskId) return@launch
+            val base = "Scheduled for ${TaskTimeFormatter.formatTimeOnly(t.scheduledAt)}."
+            binding.tvReminderScheduledFor.text =
+                if (waiting > 0) base + " " + resources.getQuantityString(R.plurals.task_more_waiting, waiting, waiting) else base
         }
     }
 
@@ -113,6 +186,7 @@ class TaskReminderActivity : AppCompatActivity() {
             binding.tvReminderNotes.visibility = View.GONE
         }
         binding.tvInProgressTitle.text = task.title
+        refreshWaiting()
 
         when (task.statusValue()) {
             TaskStatus.IN_PROGRESS -> showStage(inProgress = true)
@@ -163,10 +237,12 @@ class TaskReminderActivity : AppCompatActivity() {
             val done = repository.complete(taskId)
             val current = done ?: repository.get(taskId)
             if (current?.statusValue() == TaskStatus.COMPLETED) {
+                TaskAttention.onHandled(taskId)
                 TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 Toast.makeText(this@TaskReminderActivity, R.string.task_completed_toast, Toast.LENGTH_SHORT).show()
-                // Our own task (notification launch): removing it returns to the previous app.
-                if (fromNotification) finishAndRemoveTask() else finish()
+                // Next waiting reminder, else our own task (notification launch) is removed and
+                // the user returns to the previous app.
+                showNextOrFinish(taskId)
             } else {
                 completing = false
                 binding.swipeAcknowledge.resetSlider()
@@ -177,12 +253,15 @@ class TaskReminderActivity : AppCompatActivity() {
 
     private fun completeTask() {
         com.scrollguard.feedback.Haptics.cancel(this)
+        completedHere = true
         lifecycleScope.launch {
             val done = repository.complete(taskId)
             if (done != null) {
+                TaskAttention.onHandled(taskId)
                 TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 showStage(completed = true)
             } else {
+                completedHere = false
                 Toast.makeText(this@TaskReminderActivity, "Could not mark this task complete. Please try again.", Toast.LENGTH_LONG).show()
             }
         }
@@ -196,9 +275,10 @@ class TaskReminderActivity : AppCompatActivity() {
                 if (res is TaskSaveResult.Rejected) {
                     Toast.makeText(this@TaskReminderActivity, res.reason, Toast.LENGTH_LONG).show()
                 } else {
+                    TaskAttention.onHandled(taskId)
                     TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                     Toast.makeText(this@TaskReminderActivity, "We'll remind you in ${SnoozePicker.label(minutes)}.", Toast.LENGTH_SHORT).show()
-                    finish()
+                    showNextOrFinish(taskId)
                 }
             }
         }
@@ -216,6 +296,12 @@ class TaskReminderActivity : AppCompatActivity() {
         })
         finish()
     }
+
+    @androidx.annotation.VisibleForTesting
+    internal val shownTaskIdForTest: Long get() = current?.id ?: -1L
+
+    @androidx.annotation.VisibleForTesting
+    internal fun onNewIntentForTest(intent: Intent) = onNewIntent(intent)
 
     companion object {
         const val EXTRA_TASK_ID = "extra_task_id"

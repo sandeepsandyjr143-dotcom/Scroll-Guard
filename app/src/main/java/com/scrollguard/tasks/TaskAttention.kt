@@ -62,8 +62,11 @@ object TaskAttention {
     // background-activity-launch limits, so a due ATTENTION reminder opens TaskReminderActivity
     // directly — over whatever app is in use, and over (never instead of) the lock screen. The
     // screen stays until the user swipes it complete, snoozes it or starts the task: Back is
-    // ignored, and leaving via Home/Recents brings it back after RESURFACE_DELAY_MS, at most
-    // MAX_RESURFACE times per reminder, and never during a phone call.
+    // ignored. Home/Recents always work; leaving that way brings it back on a bounded, growing
+    // schedule (RESURFACE_DELAYS_MS, 5 returns per delivery), never during a call and never over
+    // the phone, Settings, permission, Accessibility or notification screens. The user can turn
+    // the return off ([setResurfaceEnabled]). startActivity() returning is NOT proof the screen
+    // appeared: [ReminderLaunchHealth] records whether it actually rendered.
 
     fun canBlockScreen(context: Context): Boolean = Settings.canDrawOverlays(context)
 
@@ -91,38 +94,135 @@ object TaskAttention {
             mode == android.media.AudioManager.MODE_IN_COMMUNICATION
     }
 
-    const val RESURFACE_DELAY_MS = 1_500L
-    const val MAX_RESURFACE = 30
+    /** Growing delays between returns after the user leaves via Home/Recents (bounded: 5). */
+    val RESURFACE_DELAYS_MS = longArrayOf(5_000L, 15_000L, 30_000L, 60_000L, 120_000L)
+    val MAX_RESURFACE: Int get() = RESURFACE_DELAYS_MS.size
     private val resurfaced = HashMap<Long, Int>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private const val PREFS_BLOCK = "mm_task_block"
+    private const val KEY_RESURFACE = "resurface_enabled"
+
+    /** Pure: delay before return number [count] (0-based), or null when the budget is spent. */
+    fun resurfaceDelay(count: Int): Long? = RESURFACE_DELAYS_MS.getOrNull(count)
+
+    /** User control (UI contract): bring a left reminder back. Default on. */
+    fun resurfaceEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_BLOCK, Context.MODE_PRIVATE).getBoolean(KEY_RESURFACE, true)
+
+    fun setResurfaceEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_BLOCK, Context.MODE_PRIVATE).edit().putBoolean(KEY_RESURFACE, enabled).apply()
+    }
+
+    /** Pure: what a reminder must never cover (brief: always keep emergency services, calls,
+     *  navigation, permission, Accessibility and notification settings reachable). */
+    fun isProtectedSurface(pkg: String?, defaultDialer: String?): Boolean {
+        if (pkg == null) return false
+        if (pkg == defaultDialer) return true
+        return pkg in PROTECTED_PACKAGES || PROTECTED_FRAGMENTS.any { pkg.contains(it) }
+    }
+
+    private val PROTECTED_PACKAGES = setOf(
+        "com.android.settings", "com.android.systemui", "com.android.phone", "com.android.server.telecom",
+        "com.android.incallui", "com.android.emergency", "com.google.android.apps.safetyhub",
+        "com.android.permissioncontroller", "com.google.android.permissioncontroller",
+        "com.android.packageinstaller", "com.google.android.packageinstaller",
+        "com.miui.securitycenter", "com.android.contacts", "com.google.android.contacts"
+    )
+    private val PROTECTED_FRAGMENTS = listOf("dialer", "emergency", "incallui", "telecom")
+
+    private fun defaultDialer(context: Context): String? = runCatching {
+        (context.getSystemService(Context.TELECOM_SERVICE) as? android.telecom.TelecomManager)?.defaultDialerPackage
+    }.getOrNull()
 
     /** Pure: whether a reminder in [status]/[mode] still holds the screen. */
     fun holdsScreen(status: TaskStatus, mode: ReminderMode): Boolean =
         mode == ReminderMode.ATTENTION && (status == TaskStatus.DUE || status == TaskStatus.OVERDUE)
 
-    /** Opens the blocking reminder screen now. False when not permitted or a call is active. */
+    /** Task id of the reminder screen while it is resumed (main thread), else null. */
+    @Volatile var visibleReminderTaskId: Long? = null
+
+    /**
+     * Opens the blocking reminder screen now. False when not permitted, a call is active or the
+     * user is on a protected screen. While another reminder is on screen it is not replaced: the
+     * open screen shows the next one after the current one is handled (deterministic order).
+     * True only means the launch was requested; [ReminderLaunchHealth] confirms it rendered.
+     */
     fun showBlockingReminder(context: Context, taskId: Long): Boolean {
         val app = context.applicationContext
         if (!canBlockScreen(app) || inCall(app)) return false
-        return runCatching { app.startActivity(TaskNotifier.reminderIntent(app, taskId)); true }
-            .onFailure { Log.w(TAG, "Blocking reminder could not open", it) }
-            .getOrDefault(false)
+        if (isProtectedSurface(com.scrollguard.engine.android.EnforcementCoordinator.lastForegroundPackage, defaultDialer(app))) return false
+        val visible = visibleReminderTaskId
+        if (visible != null && visible != taskId) return true // queued behind the visible reminder
+        return runCatching {
+            ReminderLaunchHealth.onRequested(app, taskId)
+            app.startActivity(TaskNotifier.reminderIntent(app, taskId).putExtra(ReminderLaunchHealth.EXTRA_DIRECT_LAUNCH, true))
+            main.postDelayed({ ReminderLaunchHealth.verify(app, taskId) }, ReminderLaunchHealth.RENDER_TIMEOUT_MS)
+            true
+        }.onFailure { Log.w(TAG, "Blocking reminder could not open", it) }.getOrDefault(false)
     }
 
     /** A new delivery: the re-show budget starts again. */
     fun onDelivered(taskId: Long) = synchronized(resurfaced) { resurfaced.remove(taskId) }
 
-    /** The user left the reminder without handling it: bring it back shortly (bounded). */
+    /** The user handled the reminder: no return is pending any more. */
+    fun onHandled(taskId: Long) = synchronized(resurfaced) { resurfaced[taskId] = MAX_RESURFACE }
+
+    /** The user left the reminder without handling it: bring it back later (bounded, growing). */
     fun scheduleResurface(context: Context, taskId: Long) {
         val app = context.applicationContext
+        if (!resurfaceEnabled(app) || !canBlockScreen(app)) return
         val count = synchronized(resurfaced) { (resurfaced[taskId] ?: 0).also { resurfaced[taskId] = it + 1 } }
-        if (count >= MAX_RESURFACE || !canBlockScreen(app)) return
+        val delay = resurfaceDelay(count) ?: return
         main.postDelayed({
             scope.launch {
                 val t = runCatching { TaskRepository(app).get(taskId) }.getOrNull() ?: return@launch
-                if (holdsScreen(t.statusValue(), t.modeValue())) showBlockingReminder(app, taskId)
+                if (holdsScreen(t.statusValue(), t.modeValue()) && resurfaceEnabled(app)) showBlockingReminder(app, taskId)
             }
-        }, RESURFACE_DELAY_MS)
+        }, delay)
+    }
+
+    /** Pure: next reminder still holding the screen after [handledId], oldest first, then id. */
+    fun nextPending(tasks: List<TaskEntity>, handledId: Long): TaskEntity? =
+        toSurfaceOnUnlock(tasks).filter { it.id != handledId }.minWithOrNull(compareBy({ it.scheduledAt }, { it.id }))
+
+    // ── Alert overlap: two reminders due together alert once, not on top of each other ──
+    const val ALERT_GAP_MS = 4_000L
+    @Volatile private var lastAlertAt = Long.MIN_VALUE
+
+    /** Pure: whether a new sound/vibration may start at [now] after one at [last]. */
+    fun alertAllowed(last: Long, now: Long): Boolean = last == Long.MIN_VALUE || now - last >= ALERT_GAP_MS || now < last
+
+    @Synchronized fun claimAlert(now: Long): Boolean = alertAllowed(lastAlertAt, now).also { if (it) lastAlertAt = now }
+
+    // ── Readiness (brief P2 E): one state, one next step, no need to create tasks first ──
+
+    fun readiness(context: Context): ReminderReadiness {
+        val app = context.applicationContext
+        val scheduler = TaskAlarmScheduler(app)
+        val notificationsOn = scheduler.capability(null) != SchedulingCapability.NOTIFICATIONS_DISABLED
+        return ReminderReadiness(
+            notifications = notificationsOn,
+            attentionChannel = !notificationsOn || scheduler.capability(ReminderMode.ATTENTION) != SchedulingCapability.NOTIFICATIONS_DISABLED,
+            exactAlarms = TaskPermissionContract.exactAlarmSettings(app) == null,
+            fullScreen = canUseFullScreenIntent(app),
+            overlay = canBlockScreen(app),
+            oemPopupGate = xiaomiPopupSettings(app) != null,
+            launch = ReminderLaunchHealth.state(app)
+        )
+    }
+
+    /** Settings screen that fixes [step] (null when Android offers none). */
+    fun recoveryIntent(context: Context, step: ReadinessStep): Intent? {
+        val pkg = context.packageName
+        return when (step) {
+            ReadinessStep.NOTIFICATIONS -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+            ReadinessStep.ATTENTION_CHANNEL -> Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, pkg).putExtra(Settings.EXTRA_CHANNEL_ID, "personal_tasks_attention")
+            ReadinessStep.DISPLAY_OVER_APPS -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$pkg"))
+            ReadinessStep.OEM_BACKGROUND_POPUP -> xiaomiPopupSettings(context)
+            ReadinessStep.FULL_SCREEN -> fullScreenSettings(context)
+            ReadinessStep.EXACT_ALARMS -> TaskPermissionContract.exactAlarmSettings(context)
+        }
     }
 
     fun canUseFullScreenIntent(context: Context): Boolean =

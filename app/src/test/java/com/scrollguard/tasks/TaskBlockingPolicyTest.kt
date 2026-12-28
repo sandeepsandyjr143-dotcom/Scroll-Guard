@@ -1,6 +1,8 @@
 package com.scrollguard.tasks
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -15,8 +17,14 @@ class TaskBlockingPolicyTest {
             assertFalse(m.name, TaskAttention.holdsScreen(TaskStatus.DUE, m))
     }
 
-    @Test fun resurfaceIsBounded() {
-        assertTrue(TaskAttention.MAX_RESURFACE in 1..60)
-        assertTrue(TaskAttention.RESURFACE_DELAY_MS >= 1_000L)
+    /** Brief P2 C: replaces the 1.5 s x 30 loop with a short, growing, bounded schedule. */
+    @Test fun resurfaceIsBoundedAndBacksOff() {
+        assertTrue(TaskAttention.MAX_RESURFACE in 1..5)
+        val delays = (0 until TaskAttention.MAX_RESURFACE).map { TaskAttention.resurfaceDelay(it)!! }
+        assertTrue("first return no sooner than 5 s", delays.first() >= 5_000L)
+        assertEquals("growing", delays.sorted(), delays)
+        assertTrue(delays.zipWithNext().all { (a, b) -> b > a })
+        assertNull("budget spent", TaskAttention.resurfaceDelay(TaskAttention.MAX_RESURFACE))
+        assertNull(TaskAttention.resurfaceDelay(1_000))
     }
 }

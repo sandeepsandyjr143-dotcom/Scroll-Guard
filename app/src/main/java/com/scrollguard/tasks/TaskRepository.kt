@@ -29,6 +29,7 @@ class TaskRepository(context: Context) {
 
     fun observeAll(): Flow<List<TaskEntity>> = dao.observeAll()
     suspend fun get(id: Long): TaskEntity? = dao.get(id)
+    fun observe(id: Long): Flow<TaskEntity?> = dao.observe(id)
     suspend fun all(): List<TaskEntity> = dao.all()
 
     suspend fun create(input: TaskInput, now: Long = System.currentTimeMillis()): TaskSaveResult = operationMutex.withLock {
