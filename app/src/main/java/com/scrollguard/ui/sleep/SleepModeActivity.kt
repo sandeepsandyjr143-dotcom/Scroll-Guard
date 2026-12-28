@@ -77,21 +77,32 @@ class SleepModeActivity : AppCompatActivity() {
     }
 
     private fun confirmSleepWeakening(op: com.scrollguard.commitment.CommitmentOperation.ApplySleepSettings) {
-        AlertDialog.Builder(this)
-            .setTitle(if (draft.enabled) R.string.core_sleep_weaken_title else R.string.core_sleep_off_title)
-            .setMessage(R.string.core_sleep_weaken_body)
-            .setPositiveButton(R.string.core_sleep_weaken_continue) { _, _ ->
-                sleepSettingsChallenge.launch(com.scrollguard.PinActivity.intentFor(this, op))
-            }
-            .setNegativeButton(R.string.core_sleep_weaken_keep) { _, _ ->
+        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.MinuteMine_BottomSheetDialog)
+        val b = com.scrollguard.databinding.SheetSleepEndConfirmBinding.inflate(layoutInflater)
+        sheet.setContentView(b.root)
+        b.tvEndConfirmTitle.setText(
+            if (draft.enabled) R.string.core_sleep_weaken_title else R.string.core_sleep_off_title
+        )
+        b.tvEndConfirmBody.setText(R.string.core_sleep_weaken_body)
+        b.btnContinueSleeping.setText(R.string.core_sleep_weaken_keep)
+        b.btnEndSleepVerify.setText(R.string.core_sleep_weaken_continue)
+        var launched = false
+        b.btnContinueSleeping.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            sheet.dismiss()
+        }
+        b.btnEndSleepVerify.setOnClickListener {
+            launched = true
+            sheet.dismiss()
+            sleepSettingsChallenge.launch(com.scrollguard.PinActivity.intentFor(this, op))
+        }
+        sheet.setOnDismissListener {
+            if (!launched) {
                 draft = SleepPreferencesStore.load(this)
                 render()
             }
-            .setOnCancelListener {
-                draft = SleepPreferencesStore.load(this)
-                render()
-            }
-            .show()
+        }
+        sheet.show()
     }
 
     /** Core contract §2: weaker edits during a protected night wait for the next night. */

@@ -52,9 +52,9 @@
     <string name="sleep_active_until_format">Active until %1$s</string>
     <string name="sleep_morning_pill_format">Morning protection until %1$s</string>
     <string name="sleep_home_morning_format">Morning protection until %1$s</string>
-    <string name="sleep_report_attempts_zero">No reopening attempts recorded</string>
-    <string name="sleep_report_attempts_one">1 reopening attempt during the night</string>
-    <string name="sleep_report_attempts_format">%1$d reopening attempts during the night</string>
+    <string name="sleep_report_attempts_zero">No restricted-app reopening attempts recorded</string>
+    <string name="sleep_report_attempts_one">You reopened restricted apps 1 time</string>
+    <string name="sleep_report_attempts_format">You reopened restricted apps %1$d times</string>
 
     <!-- Sleep Confirmation & Status Banners -->
     <string name="sleep_end_confirm_title">Remember your promise.</string>
@@ -166,6 +166,13 @@
     <string name="privacy_clear_promise">Clear personal promise</string>
     <string name="privacy_promise_cleared">Personal promise cleared from this device.</string>
     <string name="privacy_clear_local_history">Clear local history</string>
-    <string name="privacy_clear_history_confirm">This removes saved block counts and usage summary records from this device. Your rules and tasks stay intact.</string>
+    <string name="privacy_clear_history_confirm">This removes saved block counts, Insights usage summaries, and the Sleep morning report from this device. Your rules and tasks stay intact.</string>
     <string name="privacy_history_cleared">Local history cleared.</string>
+
+    <!-- OEM Reliability Guide -->
+    <string name="reliability_guide_title">Reliability guide</string>
+    <string name="reliability_guide_subtitle">Optional phone settings that help MinuteMine stay running reliably. Tick each item yourself after checking it — MinuteMine cannot read most of these settings.</string>
+    <string name="reliability_open_app_info">Open App info</string>
+    <string name="settings_reliability_title">Background reliability</string>
+    <string name="settings_reliability_subtitle">Phone-specific checklist for keeping blocking ready</string>
 </resources>

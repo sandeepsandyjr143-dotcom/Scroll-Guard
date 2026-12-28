@@ -142,6 +142,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowSleepGuide.setOnClickListener {
             startActivity(Intent(this, com.scrollguard.ui.sleep.SleepOnboardingActivity::class.java))
         }
+        binding.rowReliabilityGuide.setOnClickListener {
+            startActivity(Intent(this, com.scrollguard.onboarding.ReliabilityGuideActivity::class.java))
+        }
     }
 
     private fun commitmentModeLabel(mode: com.scrollguard.commitment.CommitmentSettings.Mode): String = getString(

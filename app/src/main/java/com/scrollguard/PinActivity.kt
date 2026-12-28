@@ -85,6 +85,10 @@ class PinActivity : AppCompatActivity() {
         if (op.isSleepWeakening) {
             binding.btnContinueFocusing.setText(R.string.sleep_return_to_sleep_mode)
             binding.btnKeepMyLimit.setText(R.string.sleep_continue_sleeping)
+            binding.root.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.sleep_bg))
+            binding.tvHeader.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.sleep_text_primary))
+            binding.tvFinalTrustTitle.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.sleep_text_primary))
+            binding.tvFinalTrustBody.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.sleep_text_secondary))
         }
         selected = savedInstanceState?.getInt(STATE_SELECTED, -1) ?: -1
 

@@ -116,7 +116,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="High-importance heads-up reminder that opens the full attention screen."
+        android:text="Shows over other apps when Display over other apps is allowed, or as a banner and lock-screen reminder otherwise."
         android:textColor="@color/sg_text_secondary"
         android:textSize="12sp" />
 
