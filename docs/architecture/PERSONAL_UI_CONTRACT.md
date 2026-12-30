@@ -1,7 +1,7 @@
 # Personal Edition — Core ↔ UI contract (Sleep Mode)
 
 Core branch: `feature/minutemine-personal-sleep` (Claude). UI branch: `feature/mm-ui-sleep` (Antigravity).
-This document answers `docs/agent-coordination/SLEEP_UI_CONTRACT.md` from the UI branch. The core
+This document answers `docs/architecture/SLEEP_UI_CONTRACT.md` from the UI branch. The core
 adopts every key and extra that document defines, so the UI needs no renames.
 
 ## 1. Settings: the UI writes them, the core reads them

@@ -47,7 +47,7 @@ abstract class ScrollGuardDatabase : RoomDatabase() {
         private var INSTANCE: ScrollGuardDatabase? = null
 
         /**
-         * v6 -> v7: Personal Edition (docs/release/PERSONAL_DATA_MIGRATION.md). Removes only data
+         * v6 -> v7: Personal Edition (docs/release/FAMILY_BACKUP_AND_RESTORE.md). Removes only data
          * that belonged to Family mode; every personal table and row is untouched:
          *  - drops parental_config and parental_app_restrictions (parent-managed limits are NOT
          *    converted into personal rules);

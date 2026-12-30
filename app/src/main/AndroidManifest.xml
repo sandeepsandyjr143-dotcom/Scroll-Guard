@@ -204,7 +204,7 @@
                      BOOT_COMPLETED, this is the only signal that a foreground service the OS
                      just killed for the update (TimerService) needs restarting. Without this,
                      an in-place update during an active session left TimerService dead with no
-                     automatic recovery (see docs/audits/reports/UI_AUDIT_PROGRESS.md Part 2, finding #1). -->
+                     automatic recovery -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>

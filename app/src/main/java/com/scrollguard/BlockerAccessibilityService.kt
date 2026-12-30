@@ -605,7 +605,8 @@ class BlockerAccessibilityService : AccessibilityService() {
                 setTextColor(Color.WHITE)
                 setBackgroundColor(orangeColor)
                 // A plain launcher intent, not performGlobalAction: the service performs no
-                // accessibility actions (docs/compliance/ACCESSIBILITY_SERVICE_COMPLIANCE.md).
+                // accessibility actions (see the Accessibility declaration in
+                // docs/release/PLAY_CONSOLE_SUBMISSION_GUIDE.md).
                 setOnClickListener {
                     runCatching {
                         startActivity(

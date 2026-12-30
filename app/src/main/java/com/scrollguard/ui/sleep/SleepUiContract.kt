@@ -18,7 +18,7 @@ import java.util.Locale
  *
  * When Claude Code ships the authoritative backend Sleep Mode enforcement & Free Time Wallet
  * engine, bind [SleepDataSourceProvider.active] to the backend implementation and keep every
- * Activity/View unchanged. See docs/agent-coordination/SLEEP_UI_CONTRACT.md.
+ * Activity/View unchanged. See docs/architecture/SLEEP_UI_CONTRACT.md.
  */
 data class SleepScheduleConfig(
     val enabled: Boolean = false,

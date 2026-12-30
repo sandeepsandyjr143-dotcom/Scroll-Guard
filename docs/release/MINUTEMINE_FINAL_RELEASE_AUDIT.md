@@ -1,7 +1,7 @@
 # MinuteMine 1.0: final release audit (2026-12-28)
 
 - Package `com.sahix.minutemine`, versionCode 1, versionName 1.0, minSdk 26, targetSdk 36.
-- Branch `main` (production). The audited code is commit 0773c80; on 2026-12-30 the repository was reduced to `main`, `family` and `dev` (see docs/agent-coordination/BRANCH_WORKFLOW.md).
+- Branch `main` (production). The audited code is commit 0773c80; on 2026-12-30 the repository was reduced to `main`, `family` and `dev` (see AGENTS.md).
 - Method: code and manifest inspection, a release build, unit tests and lint, live HTTP checks of the website, and the official Google Play Help pages listed in PLAY_CONSOLE_SUBMISSION_GUIDE.md.
 - **No physical device or emulator was available in this pass.** Nothing below is marked as device-tested.
 
@@ -41,7 +41,7 @@
 
 | ID | Severity | File / URL | Original problem | Fix | Test | Result |
 |---|---|---|---|---|---|---|
-| F-01 | **Critical** | `res/values/strings.xml` (four URLs) | The app's Privacy Policy, Terms, Support and Data-deletion links pointed to `https://sahix.in/minutemine/...`, which all return **404**. sahix.in redirects to www.sahix.in, which is served by a different Vercel account's SPA. | The links now point to the verified `https://sahix-minutemine.vercel.app/minutemine/...` pages, as the brief allows ("use the verified permanent Vercel URLs consistently until resolved"). | New `PublicLinksTest`: each URL equals the deployed base plus the page, and the page exists in `docs/website/minutemine`. Live curl check. | PASS: PublicLinksTest, live 200 ×5 |
+| F-01 | **Critical** | `res/values/strings.xml` (four URLs) | The app's Privacy Policy, Terms, Support and Data-deletion links pointed to `https://sahix.in/minutemine/...`, which all return **404**. sahix.in redirects to www.sahix.in, which is served by a different Vercel account's SPA. | The links now point to the verified `https://sahix-minutemine.vercel.app/minutemine/...` pages, as the brief allows ("use the verified permanent Vercel URLs consistently until resolved"). | New `PublicLinksTest`: each URL equals the deployed base plus the page, and the page exists in `website/minutemine`. Live curl check. | PASS: PublicLinksTest, live 200 ×5 |
 | F-02 | High | `privacy-policy.html` | The policy covered only the app. It did not disclose website hosting (Vercel request data) or support email handling, and its summary implied that no data was involved anywhere. | Added Part A (app), Part B §13 (Vercel hosting: IP address, browser type and URL processed under Vercel's policy; no cookies, analytics or third-party scripts) and Part C §14 (support emails). Clarified the network sentence about the browser and Google Play. | Live fetch shows the new sections. | 200, content present |
 | F-03 | Medium | `support.html` | The Accessibility step told every user to use "Allow restricted settings", which applies only to sideloaded installs. | Labelled it as applying only to installs from outside Google Play, and said that Play installs don't need it. | Live fetch | Present |
 | F-04 | Medium | `support.html`, listing draft | Listed an "Always Blocked" rule that the UI hides (`rbAlwaysBlocked.visibility = GONE`). | Removed it; the documented rule types match the dialog (Repeating Focus Cycle, Daily Allowance). | Code check | Done |

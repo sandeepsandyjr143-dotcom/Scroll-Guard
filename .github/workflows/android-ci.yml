@@ -2,12 +2,12 @@ name: Android CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, dev, 'agent/**' ]
     # Without this, pushing a v* tag never triggered the workflow at all, so the signed
     # `release` job below (gated on refs/tags/v*) could never run.
     tags: [ 'v*' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, dev ]
 
 jobs:
   build:

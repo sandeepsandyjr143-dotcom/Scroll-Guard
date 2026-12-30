@@ -23,7 +23,7 @@ enum class ReminderReach {
 
 enum class LaunchHealth { UNKNOWN, CONFIRMED, NOT_RENDERED }
 
-/** Brief P2 E: authoritative reminder readiness for the UI (backend contract, see docs/agent-coordination). */
+/** Brief P2 E: authoritative reminder readiness for the UI (backend contract). */
 data class ReminderReadiness(
     val notifications: Boolean,
     val attentionChannel: Boolean,

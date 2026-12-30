@@ -119,7 +119,7 @@ object DeviceGuideCatalog {
      * is on. These are the user's own phone settings; MinuteMine never changes them itself and
      * cannot read most of them, so the guide never claims they are set. Menu names differ between
      * OS versions: each list ends with that caveat. Device-verified for: none yet (owner POCO F6
-     * validation pending, docs/audits/FINAL_REGRESSION_TEST_RESULTS.md).
+     * validation pending: device tests in docs/release/MINUTEMINE_FINAL_RELEASE_AUDIT.md).
      */
     fun reliabilitySteps(family: DeviceFamily): List<String> = when (family) {
         DeviceFamily.POCO_XIAOMI_REDMI -> listOf(

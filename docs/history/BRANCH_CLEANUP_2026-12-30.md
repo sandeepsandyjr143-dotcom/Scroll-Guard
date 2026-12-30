@@ -77,7 +77,7 @@ C:/Users/prabh/Downloads/ScrollGuard-main/ScrollGuard-trial-integration b5d4793 
 ## Second step (same day): three branches, no tags
 - `feature/minutemine-family` was renamed to `family` (5cef25c).
 - `dev` was created at main 0f88150 as the single working branch.
-- `feature/mm-ui-final-20261228` (78f7dbd, contained in main) was deleted. Antigravity's worktree is detached at `dev`; see BRANCH_WORKFLOW.md.
+- `feature/mm-ui-final-20261228` (78f7dbd, contained in main) was deleted. Antigravity's worktree was detached at `dev`, then attached to `agent/antigravity` the same day; see AGENTS.md.
 - Tags deleted:
   - `minutemine-family-archive-v1` (5cef25c), `minutemine-pre-hardening-20261224` (b30e70e), `minutemine-pre-rc-20261228` (278201c): all in main history, and each also has an offline bundle.
   - `archive/sg-core-local` (cdc8a7d), `archive/sg-ui-local` (bce5723), `archive/sg-ui-remote` (42fa038): 10 old ScrollGuard commits not in any branch. Saved first in `MinuteMine_Backups/old-scrollguard-archive-tags-2026-12-30.bundle` (verified complete with `git bundle verify`).

@@ -44,4 +44,4 @@ On first launch, `LegacyFamilyCleanup` runs once and only touches this device. I
 Database migration 6→7 keeps every personal rule, cooldown, task, group and history entry. It removes only `PARENT` rules and state, `PARENTAL_LIMIT` log entries, and the two parental tables. This is covered by `PersonalEditionMigrationTest`.
 
 ## Archived documents
-The Family-only release documents were moved to `docs/archive/family/`: parental compliance, child privacy, Firebase setup, offline Family setup and account deletion.
+The Family-only documents (parental compliance, child privacy, Firebase setup, offline Family setup, account deletion) were removed from `main` and `dev` on 2026-12-30. They are on the `family` branch and in git history; see `docs/history/DOCS_CLEANUP_2026-12-30.md`.

@@ -31,7 +31,7 @@ import java.time.ZoneId
  * Authoritative Sleep Mode engine state on Android (docs/architecture/SLEEP_MODE.md).
  *
  * - Settings are the user's, written by the Sleep UI to `minutemine_sleep_ui_prefs`
- *   (docs/agent-coordination/PERSONAL_UI_CONTRACT.md). This object only reads them.
+ *   (docs/architecture/PERSONAL_UI_CONTRACT.md). This object only reads them.
  * - The night (and its shared free-time wallet) is persisted in `mm_sleep_core` on every change,
  *   so Recent Apps, process death and reboot never reset the balance.
  * - "Use my free time" is an explicit, in-memory grant for one package, set only by the

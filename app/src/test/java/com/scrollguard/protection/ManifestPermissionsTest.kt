@@ -8,7 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Personal Edition permission contract (docs/release/PERSONAL_PERMISSION_MATRIX.md): removed
+/** Personal Edition permission contract (permission list in docs/release/MINUTEMINE_FINAL_RELEASE_AUDIT.md): removed
  *  permissions must not silently return through code or a library merge. */
 @RunWith(RobolectricTestRunner::class)
 class ManifestPermissionsTest {

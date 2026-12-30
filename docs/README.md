@@ -1,46 +1,45 @@
-# ScrollGuard Documentation Index
+# MinuteMine documentation
 
-## audits/
-History of this project's audit-and-fix passes.
+These are the current documents only. Branch and working rules are in [`../AGENTS.md`](../AGENTS.md).
 
-- **`prompts/`** — the audit/instruction prompts as given, verbatim, kept for reference: general
-  production-readiness (`AUDIT_PROMPT.md`), UI/UX + PiP bypass (`UI_UX_AUDIT_PROMPT.md`), a
-  validation follow-up plus pasted external commentary (`legal.txt`), the Google Play/privacy/legal
-  compliance workstream (`PLAY_PRIVACY_LEGAL_AUDIT_PROMPT.md`), this repository-organization
-  pass (`ORGANIZE_PROMPT.md`), a follow-up production-readiness re-check
-  (`PRODUCTION_CHECK_PROMPT.md`), and a battery/performance soak-test brief (`SOAK_TEST_PROMPT.md`
-  — prompt only; no soak test has actually been run against it yet, see below).
-- **`reports/`** — the resulting progress logs and reports: `AUDIT_PROGRESS.md` / `AUDIT_REPORT.md`,
-  `TIMER_UX_AUDIT_PROGRESS.md` / `TIMER_UX_AUDIT_REPORT.md`, `UI_AUDIT_PROGRESS.md` /
-  `UI_UX_AUDIT_REPORT.md`, `PRODUCTION_READINESS.md` (what was fixed vs. what remains the
-  owner's own action item — release keystore, Play Store policy review, real-device testing, etc),
-  and `PRODUCTION_CHECK_PROGRESS.md` (the re-check's own findings). There is no soak-test report —
-  `SOAK_TEST_PROMPT.md` above was never executed.
+## Release (Google Play 1.0)
+| Document | Use it for |
+|---|---|
+| [release/MINUTEMINE_FINAL_RELEASE_AUDIT.md](release/MINUTEMINE_FINAL_RELEASE_AUDIT.md) | What was verified, what was fixed, what is still open, and the device test list. **Start here.** |
+| [release/PLAY_CONSOLE_SUBMISSION_GUIDE.md](release/PLAY_CONSOLE_SUBMISSION_GUIDE.md) | Step-by-step answers for every Play Console form (Data safety, Accessibility, foreground service, Health). |
+| [release/PLAY_STORE_LISTING.md](release/PLAY_STORE_LISTING.md) | Listing text, release notes, screenshot captions, closed-testing instructions. |
+| [release/MINUTEMINE_1_0_RELEASE_REPORT.md](release/MINUTEMINE_1_0_RELEASE_REPORT.md) | The Sahix 1.0 conversion: app ID, Family removal, website, data deletion, backup rules. |
+| [release/TASK_REMINDER_PERMISSIONS.md](release/TASK_REMINDER_PERMISSIONS.md) | Why attention reminders use exact alarms and `SYSTEM_ALERT_WINDOW`, and the Play policy for them. |
+| [release/FAMILY_BACKUP_AND_RESTORE.md](release/FAMILY_BACKUP_AND_RESTORE.md) | Where the removed Family Mode code is kept and how to restore it. |
 
-These are historical records of completed passes — treat them as evidence of what was found and
-fixed at the time, not as a live status of the app today. `COMPLIANCE_PROGRESS.md` (repo root) is
-the one actively-maintained tracker as of this writing.
+## Architecture (how the engine works)
+| Document | Topic |
+|---|---|
+| [architecture/POLICY_PRECEDENCE.md](architecture/POLICY_PRECEDENCE.md) | Which rule wins when Focus, app limits and Sleep overlap. |
+| [architecture/ONE_MORE_MINUTE.md](architecture/ONE_MORE_MINUTE.md) | The optional reopening penalty (off by default) and reopen detection. |
+| [architecture/SLEEP_MODE.md](architecture/SLEEP_MODE.md) | Sleep Mode nights, morning protection and the report. |
+| [architecture/FREE_TIME_WALLET.md](architecture/FREE_TIME_WALLET.md) | The shared free-time allowance during a Sleep night. |
+| [architecture/NOTIFICATIONS.md](architecture/NOTIFICATIONS.md) | Notification channels and when each one fires. |
+| [architecture/SLEEP_UI_CONTRACT.md](architecture/SLEEP_UI_CONTRACT.md), [architecture/PERSONAL_UI_CONTRACT.md](architecture/PERSONAL_UI_CONTRACT.md) | The preference keys and intent extras shared by the Sleep UI and the engine. |
 
-## product/
-- `ScrollGuard_Parental_Control_MVP.md` — the original architectural spec for the parental-control
-  feature.
-- `walkthrough.md` — a self-reported build history of that feature (unverified against the code
-  independently — cross-check against the actual source before relying on it).
-- `FuturePlan.txt` — product/feature ideas not yet built.
+## UI
+[ui/FINAL_SCREEN_INVENTORY.md](ui/FINAL_SCREEN_INVENTORY.md) lists every screen. Also in `ui/`:
+- OEM guide assets
+- responsive-layout checks
+- the Personal Edition UI
+- the Sleep Mode design system
 
-## compliance/
-The Google Play + privacy + legal readiness workstream's output: technical audits, data inventories,
-Firestore security review, and the legal/Play-Console items that remain the owner's or counsel's
-decision. See `compliance/README.md` for its own index. None of this workstream's documents declare
-the app "legally compliant" — that determination is explicitly out of scope for an AI audit; see
-`compliance/LEGAL_REVIEW_CHECKLIST.md`.
+## Branding
+[branding/MINUTEMINE_BRAND_GUIDELINES.md](branding/MINUTEMINE_BRAND_GUIDELINES.md) and
+[branding/MINUTEMINE_ASSET_INVENTORY.md](branding/MINUTEMINE_ASSET_INVENTORY.md).
 
-## This directory's own root-level docs (deliberately not under `compliance/`)
-- `PRIVACY_POLICY_REQUIREMENTS.md`, `GOOGLE_PLAY_DATA_SAFETY.md`, `GOOGLE_PLAY_TARGET_AUDIENCE.md` —
-  placed directly under `docs/` rather than `docs/compliance/`, per the compliance workstream's own
-  instructions, which deliberately split its output across both locations.
+## History
+- [history/BRANCH_CLEANUP_2026-12-30.md](history/BRANCH_CLEANUP_2026-12-30.md): every branch,
+  tag and worktree removed, with its commit, so any of them can be restored.
+- [history/DOCS_CLEANUP_2026-12-30.md](history/DOCS_CLEANUP_2026-12-30.md): the 130 out-of-date
+  documents removed, and how to read or restore them.
 
-## Kept at the repo root (not under `docs/`) on purpose
-- `../README.md` — main project README (standard location).
-- `../COMPLIANCE_PROGRESS.md` — the compliance workstream's active, frequently-updated tracker; kept
-  at the repo root per that workstream's own instructions so it stays easy to find while in progress.
+## Keeping this folder clean
+- Update the existing document instead of adding `FINAL_`, `_V2` or dated copies.
+- Put a new document in the folder that matches its topic and add it to this index.
+- Agent hand-off notes belong in the commit message or the conversation, not in `docs/`.

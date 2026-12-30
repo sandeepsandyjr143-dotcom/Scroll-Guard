@@ -3,7 +3,7 @@
 - **Branch:** `feature/mm-ui-sleep` (branched from integration checkpoint `5cef25c`)
 - **Worktree:** `C:\Users\prabh\Downloads\MinuteMine-ui`
 - **Owner:** Antigravity (UI/UX & Frontend Lead)
-- **Status:** Functional Android UI implemented; backend enforcement/wallet/penalty hooks documented in `docs/agent-coordination/SLEEP_UI_CONTRACT.md`.
+- **Status:** Functional Android UI implemented; backend enforcement/wallet/penalty hooks documented in `docs/architecture/SLEEP_UI_CONTRACT.md`.
 
 ## Navigation (5 Tabs)
 `menu/menu_bottom_nav.xml` implements the five primary destinations:
