@@ -250,10 +250,10 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="ui_privacy_card_body">Your own limits and history stay on this phone. No ads, no tracking. Tap to see exactly what is and isn\'t shared.</string>
     <string name="ui_privacy_read_full">Read full policy</string>
     <string name="ui_privacy_no_browser">No browser found to open the policy.</string>
-    <string name="ui_privacy_policy_url" translatable="false">https://sahix.in/minutemine/privacy-policy</string>
-    <string name="ui_terms_url" translatable="false">https://sahix.in/minutemine/terms</string>
-    <string name="ui_support_url" translatable="false">https://sahix.in/minutemine/support</string>
-    <string name="ui_data_deletion_url" translatable="false">https://sahix.in/minutemine/data-deletion</string>
+    <string name="ui_privacy_policy_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/privacy-policy</string>
+    <string name="ui_terms_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/terms</string>
+    <string name="ui_support_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/support</string>
+    <string name="ui_data_deletion_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/data-deletion</string>
     <string name="ui_data_deletion_read">How to delete your data</string>
     <string name="ui_terms_read">Terms of use</string>
     <string name="ui_support_open">Help and support</string>
@@ -303,7 +303,7 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="settings_protection_health">Protection health</string>
     <string name="settings_section_privacy">Privacy &amp; Data</string>
     <string name="settings_privacy_data">Privacy &amp; your data</string>
-    <string name="settings_clear_local_data">Clear local data</string>
+    <string name="settings_clear_local_data">Delete all app data</string>
     <string name="settings_section_about">Help &amp; About</string>
     <string name="settings_about">About MinuteMine</string>
     <!-- Extracted from layouts / code (translation-ready) -->

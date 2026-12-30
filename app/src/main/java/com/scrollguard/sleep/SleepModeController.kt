@@ -329,7 +329,7 @@ object SleepModeController {
         c.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().apply {
             listOf("report_status", "report_allowance_min", "report_used_min", "report_bed_min",
                 "report_wake_min", "report_ts", "report_attempts").forEach { remove(it) }
-        }.commit()
+        }.commit().let { check(it) { "Sleep report" } }
         if (!initialized) return
         val n = night ?: return
         if (n.isOver(nowWall())) save(null)

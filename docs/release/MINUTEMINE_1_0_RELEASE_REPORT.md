@@ -41,7 +41,7 @@ Note: `com.sahix.minutemine` is a new app for Android and Play. Installs of the 
   - restarts in a fresh process.
   - Test: `DeleteAllAppDataTest`.
 - Backup exclusion: `dataExtractionRules` excludes all data from Android 12+ cloud backup and from device transfer, alongside `allowBackup=false`. Test: `ManifestPermissionsTest.appDataIsNeverBackedUpOrTransferred`.
-- In-app links: privacy policy, terms, support and data deletion under `https://sahix.in/minutemine/`.
+- In-app links: privacy policy, terms, support and data deletion under `https://sahix-minutemine.vercel.app/minutemine/` (changed 2026-12-28: the sahix.in/minutemine paths return 404; see MINUTEMINE_FINAL_RELEASE_AUDIT.md).
 - Crash-recoverable commitment execution. Attention reminders: live, queued, bounded, render-verified, with a readiness walk. Finer protection health.
 
 ## Release merged manifest: permissions
@@ -77,7 +77,7 @@ These are based on the release build above. Re-check them if the code changes.
 
 - Does the app collect or share any of the required user data types? **No.** The data the app processes stays on the device and is never transmitted. Play's definition of "collect" means transmitting data off the device, and MinuteMine has no Internet permission.
 - Is all collected data encrypted in transit? Not applicable, because nothing is transmitted.
-- Can users request that data be deleted? There is no off-device data. The app offers in-app deletion, and the public page is `https://sahix.in/minutemine/data-deletion`.
+- Can users request that data be deleted? There is no off-device data. The app offers in-app deletion, and the public page is `https://sahix-minutemine.vercel.app/minutemine/data-deletion`.
 - Account creation: none, so no account-deletion URL applies.
 - Ads: **No.** Target audience: a general audience, not designed for children. The owner must complete the Play target-audience questionnaire.
 
@@ -100,6 +100,6 @@ Fresh offline install and onboarding, blocking and cooldown accuracy, commitment
 
 1. Release signing: provide the upload keystore locally (`keystore.properties`, never committed), then build the signed AAB.
 2. Play Console: create the app `com.sahix.minutemine`, complete the store listing, Data Safety (above), content rating, target audience, the Accessibility declaration with video, and the foreground-service special-use declaration.
-3. Publish the sahix.in/minutemine pages, and confirm the privacy-policy URL loads publicly before entering it in the Console.
+3. The pages are live on sahix-minutemine.vercel.app. If sahix.in/minutemine is wanted, add the rewrite on the sahix.in project; until then use the Vercel URL. Confirm the privacy-policy URL loads publicly before entering it in the Console.
 4. Run closed testing as Play requires for new personal developer accounts.
 5. Device regression on at least the POCO F6 and one other OEM.

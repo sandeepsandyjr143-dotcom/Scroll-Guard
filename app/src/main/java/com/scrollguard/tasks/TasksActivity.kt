@@ -179,6 +179,16 @@ class TasksActivity : AppCompatActivity() {
         binding.rvTasks.visibility = if (isEmpty) View.GONE else View.VISIBLE
     }
 
+    /** Deleting a task is permanent (it exists only on this phone), so ask first. */
+    private fun confirmDelete(taskId: Long) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete task?")
+            .setMessage("This permanently deletes the task and its reminder from this device.")
+            .setNegativeButton("Keep task", null)
+            .setPositiveButton("Delete") { _, _ -> lifecycleScope.launch { repository.delete(taskId) } }
+            .show()
+    }
+
     private fun confirmClearHistory() {
         AlertDialog.Builder(this)
             .setTitle("Clear completed history")
@@ -331,7 +341,7 @@ class TasksActivity : AppCompatActivity() {
                 1 -> { showForm(task); true }
                 2 -> { showSnoozeDialog(task); true }
                 3 -> { lifecycleScope.launch { repository.cancel(task.id) }; true }
-                4 -> { lifecycleScope.launch { repository.delete(task.id) }; true }
+                4 -> { confirmDelete(task.id); true }
                 else -> false
             }
         }
@@ -348,7 +358,7 @@ class TasksActivity : AppCompatActivity() {
             actions += "Edit reminder" to { showForm(task) }
             actions += "Cancel reminder" to { repository.cancel(task.id); Unit }
         }
-        actions += "Delete task" to { repository.delete(task.id); Unit }
+        actions += "Delete task" to { confirmDelete(task.id) }
         AlertDialog.Builder(this)
             .setTitle(task.title)
             .setMessage(task.notes?.takeIf { it.isNotBlank() } ?: TaskTimeFormatter.formatDateTime(task.nextReminderAt ?: task.scheduledAt))

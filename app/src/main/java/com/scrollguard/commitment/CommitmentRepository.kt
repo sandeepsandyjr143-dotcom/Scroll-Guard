@@ -235,7 +235,7 @@ object CommitmentRepository {
 
     /** "Clear local data": drops the challenge state and the local recent-message history. */
     fun clearPersisted(context: Context) {
-        prefs(context).edit().remove(KEY_STATE).remove(KEY_RECENT).remove(KEY_RECENT_Q).commit()
+        check(prefs(context).edit().remove(KEY_STATE).remove(KEY_RECENT).remove(KEY_RECENT_Q).commit()) { "commitment" }
     }
 
     /** Whether the operation still needs verification right now (restriction may have expired). */

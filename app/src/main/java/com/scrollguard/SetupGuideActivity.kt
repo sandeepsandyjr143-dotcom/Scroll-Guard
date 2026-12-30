@@ -215,10 +215,6 @@ class SetupGuideActivity : AppCompatActivity() {
         }
     }
 
-    private fun openAccessibilitySettings() {
-        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-    }
-
     /**
      * MIUI/HyperOS's Autostart manager has no public Android API or documented Settings action —
      * this component name is the same undocumented-but-widely-relied-on one many third-party

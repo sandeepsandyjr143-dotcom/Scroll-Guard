@@ -16,8 +16,7 @@ import kotlinx.coroutines.withContext
 data class InstalledApp(val packageName: String, val label: String, val isSystemApp: Boolean)
 
 /**
- * Single source of truth for "which apps can be restricted" — used by the local selector, the
- * child catalog pushed to the parent, and (via that catalog) the parent's remote selector.
+ * Single source of truth for "which apps can be restricted" — used by the app selector.
  *
  * Discovery: [LauncherApps.getActivityList] for the *current* user/profile (the documented API
  * for launchable apps; it includes system apps with a launcher entry such as Chrome/YouTube and

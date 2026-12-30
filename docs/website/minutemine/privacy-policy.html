@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MinuteMine Privacy Policy | Sahix</title>
-<meta name="description" content="How MinuteMine for Android handles information: everything stays on your device.">
+<meta name="description" content="How MinuteMine for Android handles information: app data stays on your device. Also covers this website and support emails.">
 <link rel="stylesheet" href="/minutemine/minutemine.css">
 </head>
 <body>
@@ -19,15 +19,18 @@
 <ul>
 <li>MinuteMine works entirely on your phone. It has no accounts, no login, no ads, no subscriptions and no analytics.</li>
 <li>The app does not request Android's Internet permission, so it cannot send anything from your phone to us or anyone else.</li>
-<li>SAHIX Systems Engineering does not collect, receive, sell or share any information about you or your use of MinuteMine.</li>
+<li>SAHIX Systems Engineering does not collect, receive, sell or share any information from the MinuteMine app about you or how you use it.</li>
+<li>This website and emails you choose to send us are different: they are covered in sections 13 and 14.</li>
 <li>You can delete everything MinuteMine stored at any time: in the app, through Android settings, or by uninstalling it.</li>
 </ul>
 </section>
 
 <h2 id="who">1. Who we are</h2>
 <p>MinuteMine is developed by SAHIX Systems Engineering ("Sahix", "we"). Questions about this policy: <a href="mailto:info@sahix.in">info@sahix.in</a>.</p>
+<p>This policy has three parts: <strong>A.</strong> the MinuteMine Android app (sections 2–12), <strong>B.</strong> this website (section 13), and <strong>C.</strong> emails you send us (section 14).</p>
 
-<h2 id="data">2. Information the app uses, and why</h2>
+<p class="meta" id="data"><strong>Part A — The MinuteMine Android app</strong></p>
+<h2 id="app-data">2. Information the app uses, and why</h2>
 <p>MinuteMine reads and stores the following <strong>only on your device</strong>, to provide the features you turn on.</p>
 <table>
 <thead><tr><th>Information</th><th>What exactly</th><th>Why</th></tr></thead>
@@ -50,7 +53,7 @@
 
 <h2 id="sharing">4. Collection and sharing</h2>
 <p>We do not collect any personal or usage information from MinuteMine, and we have no server that could receive it. We do not share, sell or rent information, and we do not use it for advertising. The release build contains no advertising, analytics, crash-reporting or tracking software, and no Firebase or Google sign-in.</p>
-<p>The only time MinuteMine involves the Internet is when you tap a link such as this policy: the page opens in your own web browser, which is separate from MinuteMine.</p>
+<p>The only time MinuteMine involves the Internet is when you tap a link such as this policy: the page opens in your own web browser, which is separate from MinuteMine and sends no app data. Your browser's request to this website is described in section 13. Android itself and Google Play (for example, app updates) also use the network independently of MinuteMine, under Google's own terms.</p>
 
 <h2 id="accessibility">5. The Accessibility service</h2>
 <p>MinuteMine uses Android's Accessibility API for its core function: detecting when an app you limited comes to the foreground, and covering it with MinuteMine's block screen until your limit or cooldown allows it again. MinuteMine is not an accessibility tool for people with disabilities.</p>
@@ -77,6 +80,7 @@
 <tr><td>Vibration (<code>VIBRATE</code>)</td><td>A short vibration for reminders, if you keep it on.</td><td>You can switch it off in MinuteMine settings.</td><td>MinuteMine › Settings › Notifications</td></tr>
 </tbody>
 </table>
+<p>The app package also contains <code>com.sahix.minutemine.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>, an internal permission added automatically by Android Jetpack that only MinuteMine itself holds; it gives no access to anything on your phone.</p>
 <p>MinuteMine also asks Android which installed apps have a launcher icon or act as the home screen or clock (package visibility). It does not request access to all installed packages.</p>
 
 <h2 id="third-party">7. Third-party components</h2>
@@ -92,10 +96,10 @@
 <table>
 <thead><tr><th>Information</th><th>How long it is kept on your phone</th></tr></thead>
 <tbody>
-<tr><td>Daily usage summaries (Insights)</td><td>The last 7 days; older days are removed automatically.</td></tr>
+<tr><td>Daily usage summaries (Insights)</td><td>The last 7 days. Older days are removed each time a new day's usage is saved.</td></tr>
 <tr><td>Blocking and usage records</td><td>Until you clear history, delete all app data or uninstall.</td></tr>
 <tr><td>Completed and cancelled tasks</td><td>Until you clear task history, delete all app data or uninstall.</td></tr>
-<tr><td>Sleep Mode report</td><td>Only the most recent night.</td></tr>
+<tr><td>Sleep Mode report</td><td>Only the most recent night; each new report replaces the previous one.</td></tr>
 <tr><td>Recently shown messages and questions</td><td>The most recent ones only (up to 300 message and 40 question entries), to avoid repeats.</td></tr>
 <tr><td>Rules, tasks, schedules and preferences</td><td>Until you change or delete them, delete all app data or uninstall.</td></tr>
 </tbody>
@@ -108,7 +112,16 @@
 <h2 id="changes">12. Changes to this policy</h2>
 <p>If a future version of MinuteMine handles information differently, we will update this page and its effective date before that version is released, and describe material changes in the app's release notes.</p>
 
-<h2 id="contact">13. Contact</h2>
+<p class="meta" id="website"><strong>Part B — This website</strong></p>
+<h2 id="hosting">13. Website hosting</h2>
+<p>These pages are static pages hosted by Vercel Inc. When your browser loads them, Vercel necessarily receives technical request information, such as your IP address, browser type and the page requested, in order to deliver the page and protect the service. Vercel handles that information under its own <a href="https://vercel.com/legal/privacy-policy">privacy policy</a>.</p>
+<p>These pages set no cookies and contain no analytics, advertising, tracking or other third-party scripts, fonts or images. We do not use the request information to identify you.</p>
+
+<p class="meta" id="email"><strong>Part C — Emails you send us</strong></p>
+<h2 id="support-email">14. Support emails</h2>
+<p>If you email <a href="mailto:info@sahix.in">info@sahix.in</a>, we receive your email address, the message and anything you attach. We use it only to reply to you and to fix the problem you report, and we do not share it with anyone else except our email service provider, which delivers and stores the mail. Please don't send screenshots or personal details we don't need. To ask us to delete your messages, email the same address.</p>
+
+<h2 id="contact">15. Contact</h2>
 <p>SAHIX Systems Engineering · <a href="mailto:info@sahix.in">info@sahix.in</a> · <a href="https://sahix.in">sahix.in</a></p>
 </main>
 <footer>© 2026 SAHIX Systems Engineering · <a href="/minutemine/privacy-policy">Privacy</a> · <a href="/minutemine/terms">Terms</a> · <a href="/minutemine/support">Support</a></footer>

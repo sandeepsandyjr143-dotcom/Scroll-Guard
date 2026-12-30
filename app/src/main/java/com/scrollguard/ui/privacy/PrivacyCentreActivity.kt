@@ -105,7 +105,7 @@ class PrivacyCentreActivity : AppCompatActivity() {
         mode == android.app.AppOpsManager.MODE_ALLOWED
     }.getOrDefault(false)
 
-    /** Opens a public sahix.in page in the user's browser (the app itself makes no network request). */
+    /** Opens a public MinuteMine web page in the user's browser (the app itself makes no network request). */
     private fun openLink(urlRes: Int) {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(urlRes)))) }
             .onFailure { Toast.makeText(this, R.string.ui_privacy_no_browser, Toast.LENGTH_SHORT).show() }
