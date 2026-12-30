@@ -1,7 +1,7 @@
 # MinuteMine 1.0: final release audit (2026-12-28)
 
 - Package `com.sahix.minutemine`, versionCode 1, versionName 1.0, minSdk 26, targetSdk 36.
-- Branch `release/minutemine-personal`. The audited commit is given in the hand-over message and in git history; this document is part of that commit.
+- Branch `main` (production). The audited code is commit 0773c80; on 2026-12-30 the repository was reduced to `main`, `feature/minutemine-family` and Antigravity's `feature/mm-ui-final-20261228` (see docs/agent-coordination/BRANCH_CLEANUP_2026-12-30.md).
 - Method: code and manifest inspection, a release build, unit tests and lint, live HTTP checks of the website, and the official Google Play Help pages listed in PLAY_CONSOLE_SUBMISSION_GUIDE.md.
 - **No physical device or emulator was available in this pass.** Nothing below is marked as device-tested.
 
@@ -22,7 +22,7 @@
 
 | ID | Area | Evidence |
 |---|---|---|
-| V-01 | Family Mode preserved separately | Branches `feature/minutemine-family`, `archive/minutemine-combined`, `archive/minutemine-combined-before-personal` and tag `minutemine-family-archive-v1` exist locally and on `mine`. None were modified. |
+| V-01 | Family Mode preserved separately | Branch `feature/minutemine-family` and tag `minutemine-family-archive-v1` (both 5cef25c) exist locally and on `mine`. The duplicate archive branches at the same commit were deleted in the 2026-12-30 cleanup. |
 | V-02 | Release is Personal-only | No Firebase, Firestore, GMS, Google Sign-In, google-services plugin, billing, Bluetooth, NSD or Wi-Fi P2P code, and no HTTP client, in `app/src/main`. Release dependency tree: 0 matches for firebase, gms, analytics, ads or okhttp. A clean checkout builds offline without `google-services.json`, as this gate shows. |
 | V-03 | Application ID | `applicationId "com.sahix.minutemine"` (`app/build.gradle`). The Kotlin namespace stays `com.scrollguard`. Task affinities use `${applicationId}`. Exported components are only `MainActivity` (launcher) and `BlockerAccessibilityService` (protected by `BIND_ACCESSIBILITY_SERVICE`). There are no content providers in the source manifest. Future updates must keep this ID and the same upload key. |
 | V-04 | Permissions (release merged manifest) | Requested: FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, PACKAGE_USAGE_STATS, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM, SYSTEM_ALERT_WINDOW, VIBRATE, WAKE_LOCK, and the internal `com.sahix.minutemine.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Absent: INTERNET, ACCESS_NETWORK_STATE, AD_ID (removed), USE_FULL_SCREEN_INTENT (removed), QUERY_ALL_PACKAGES, camera, microphone, location, Bluetooth, contacts, SMS, call log, storage and device admin. `ManifestPermissionsTest` enforces this list. Package visibility is limited to `<queries>` for LAUNCHER, HOME, SHOW_ALARMS, SET_ALARM and SHOW_TIMERS. |

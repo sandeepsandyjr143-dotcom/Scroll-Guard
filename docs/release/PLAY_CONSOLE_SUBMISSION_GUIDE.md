@@ -2,7 +2,7 @@
 
 - App: MinuteMine, package `com.sahix.minutemine`, versionCode 1, versionName 1.0, minSdk 26, targetSdk 36.
 - Developer shown on the website: SAHIX Systems Engineering, info@sahix.in.
-- Source: branch `release/minutemine-personal` (see MINUTEMINE_FINAL_RELEASE_AUDIT.md for the commit).
+- Source: branch `main` (see MINUTEMINE_FINAL_RELEASE_AUDIT.md for the commit).
 - Prepared 2026-12-28.
 
 Each status means one of the following:

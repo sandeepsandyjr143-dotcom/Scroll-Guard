@@ -18,9 +18,8 @@ Note: `com.sahix.minutemine` is a new app for Android and Play. Installs of the 
 
 | Branch | Content |
 |---|---|
-| `release/minutemine-personal` | Production code. Fast-forwarded to the validated commit; no force-push. |
-| `hardening/final-production-20261224` | The same commits; working branch |
-| `feature/minutemine-family`, `archive/minutemine-combined` (5cef25c) | Family Mode preserved for future development. Never merge them into the release. |
+| `main` | Production code (since the 2026-12-30 cleanup; `release/minutemine-personal` and `hardening/final-production-20261224` were merged copies and were deleted). Fast-forward only; no force-push. |
+| `feature/minutemine-family`, tag `minutemine-family-archive-v1` (5cef25c) | Family Mode preserved for future development. Never merge them into the release. |
 | `backup/pre-rc-20261228` + tag `minutemine-pre-rc-20261228` | Snapshot taken before this work |
 
 ## Removed in this release pass
