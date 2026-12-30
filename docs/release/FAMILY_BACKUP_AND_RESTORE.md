@@ -6,15 +6,14 @@ The complete combined implementation is preserved as described below. Each of th
 
 | Backup | Location | Verified |
 |---|---|---|
-| Branch | `archive/minutemine-combined-before-personal` (also `archive/minutemine-combined`, `feature/minutemine-family`) | All pushed to the GitHub remote `mine` (`sandeepsandyjr143-dotcom/Scroll-Guard`) |
-| Tag | `minutemine-family-archive-v1` | Pushed |
+| Branch | `family` on the GitHub remote `mine` (`sandeepsandyjr143-dotcom/Scroll-Guard`). Since the 2026-12-30 cleanup it is the only Family ref; the old archive branches and the `minutemine-family-archive-v1` tag pointed at the same commit and were removed. | Pushed |
 | Offline bundle | `C:\Users\prabh\Downloads\MinuteMine_Backups\minutemine-family-archive-v1.bundle` (8.6 MB) | SHA-256 `77075af76516006654d75d9ed46d5071fe30f012ca54771a298fbefbf9fa8c55`; a clone from it restored 489 files at 5cef25c, including `parental/` |
 
 ## Restore
 **From GitHub**
 ```
-git fetch mine --tags
-git switch -c family-restore minutemine-family-archive-v1
+git fetch mine
+git switch family
 ```
 
 **From the bundle, without network access**
