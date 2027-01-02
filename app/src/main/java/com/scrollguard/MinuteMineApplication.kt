@@ -21,6 +21,11 @@ class MinuteMineApplication : Application() {
         // immediately when nothing is configured to enforce.
         runCatching { AccessibilityHealthWorker.probeSoon(this) }
         ThemeManager.applySavedTheme(this)
+        // Existing installs keep the arithmetic challenge they were enrolled in by the old
+        // default, as an explicit choice; fresh installs choose before their first rule.
+        runCatching {
+            com.scrollguard.commitment.CommitmentSettings.migrateImplicitDefault(this, WelcomeActivity.hasSeenWelcome(this))
+        }
         // Alarm delivery or AccessibilityService may start this process in the background.
         // Reopening Room and re-registering every reminder there wastes work. Reconcile once
         // when the user launches a visible surface, covering force-stop and alarm revocation.

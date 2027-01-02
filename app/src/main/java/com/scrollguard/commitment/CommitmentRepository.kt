@@ -45,13 +45,44 @@ object CommitmentSettings {
         object RefusedCommitmentActive : ChangeResult()
     }
 
+    private const val KEY_UPGRADE_CHECKED = "choiceUpgradeChecked_v1"
+
     /**
      * Pure: stored mode, falling back to the legacy flag (true meant the arithmetic challenge).
-     * Nothing stored at all ([legacyPresent] false) = fresh install = verification on.
+     * Nothing stored at all = no choice made yet = OFF. The owner's 1.0 brief (2027-01-02)
+     * supersedes the DEC22 "verification on by default": the user must choose before the first
+     * rule or Focus session ([CommitmentChoicePrompt]); nobody is enrolled silently.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun resolveMode(stored: String?, legacyEnabled: Boolean, legacyPresent: Boolean = true): Mode =
         stored?.let { s -> Mode.values().firstOrNull { it.name == s } }
-            ?: if (legacyEnabled || !legacyPresent) Mode.ARITHMETIC else Mode.OFF
+            ?: if (legacyEnabled) Mode.ARITHMETIC else Mode.OFF
+
+    /** Pure: an explicit choice exists when either key was ever written. */
+    fun hasExplicitChoice(modeStored: Boolean, legacyStored: Boolean): Boolean = modeStored || legacyStored
+
+    fun hasExplicitChoice(context: Context): Boolean = prefs(context).let {
+        hasExplicitChoice(it.contains(KEY_MODE), it.contains(KEY_ENABLED))
+    }
+
+    /**
+     * Pure: what the one-time upgrade check persists. An install that finished onboarding under
+     * the old default has been protected by the arithmetic challenge all along, so it keeps that
+     * exact behaviour, now recorded as an explicit choice. A fresh install gets nothing.
+     */
+    fun upgradeMode(alreadyChecked: Boolean, hasChoice: Boolean, onboardedBefore: Boolean): Mode? =
+        if (!alreadyChecked && !hasChoice && onboardedBefore) Mode.ARITHMETIC else null
+
+    /** Runs once per install, on the first start of this version. Cheap (one prefs file). */
+    fun migrateImplicitDefault(context: Context, onboardedBefore: Boolean) {
+        val p = prefs(context)
+        val checked = p.getBoolean(KEY_UPGRADE_CHECKED, false)
+        val edit = p.edit()
+        upgradeMode(checked, hasExplicitChoice(context), onboardedBefore)?.let {
+            edit.putString(KEY_MODE, it.name).putBoolean(KEY_ENABLED, true)
+        }
+        if (!checked) edit.putBoolean(KEY_UPGRADE_CHECKED, true).commit()
+    }
 
     /** Pure: switching between ARITHMETIC and ACCESSIBLE is always allowed (both still verify);
      *  turning verification OFF directly is refused while a session runs or any personal rule

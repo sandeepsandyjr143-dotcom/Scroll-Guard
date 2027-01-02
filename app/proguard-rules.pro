@@ -18,17 +18,11 @@
 # Data model classes crossing the Room boundary.
 -keep class com.scrollguard.data.** { *; }
 
-# WorkManager instantiates Workers (SyncWorker) reflectively by class name, resolved from its
-# own internal work database — R8 can't trace that, so without this the release build could
-# silently strip/rename SyncWorker, breaking the periodic parental-control safety-net sync with
-# no crash, only a caught ClassNotFoundException inside WorkManager's own error handling.
--keep class com.scrollguard.parental.** { *; }
-# WorkManager persists worker class names; keep the other scheduled workers stable across updates.
+# WorkManager persists worker class names; keep the scheduled workers stable across updates.
 -keep class com.scrollguard.AccessibilityHealthWorker { *; }
--keep class com.scrollguard.nearby.NearbySyncWorker { *; }
 
 # Release hardening (DEC22 release audit): strip verbose/debug/info logging, which can include
-# package names and family identifiers. Warnings and errors are kept for diagnosing failures.
+# package names. Warnings and errors are kept for diagnosing failures.
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);

@@ -16,8 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** DEC04 §10/§11 + DEC22 owner decision: verification is ON for a fresh install; a user who
- *  explicitly turned it off ends a session with a plain confirmation (no questions). Membership
+/** DEC04 §10/§11 + owner's 1.0 brief §6: a fresh install makes no silent choice (the Focus start
+ *  prompt asks); a user who chose the challenge must pass it to end early; a user who
+ *  explicitly chose ordinary limits ends a session with a plain confirmation (no questions). Membership
  *  changes cannot silently weaken a running session; ending touches only the personal session. */
 @RunWith(RobolectricTestRunner::class)
 class FocusSessionControllerTest {
@@ -42,8 +43,11 @@ class FocusSessionControllerTest {
     /** An explicit user choice of "Off (No Verification)", stored like the Settings row does. */
     private fun chooseOff() = assertTrue(CommitmentSettings.setEnabled(ctx, false))
 
-    @Test fun freshInstallDefaultsToVerification() {
-        assertTrue(CommitmentSettings.isEnabled(ctx))
+    @Test fun chosenVerificationGuardsEndingEarly() {
+        assertFalse("fresh install: no silent enrolment", CommitmentSettings.isEnabled(ctx))
+        assertFalse(CommitmentSettings.hasExplicitChoice(ctx))
+        assertEquals(CommitmentSettings.ChangeResult.Changed, CommitmentSettings.setMode(ctx, CommitmentSettings.Mode.ARITHMETIC))
+        assertTrue(CommitmentSettings.hasExplicitChoice(ctx))
         startSession()
         assertTrue(FocusSessionController.requestEnd(ctx) is EndRequest.RequiresCommitment)
         assertEquals(EndResult.NotAuthorized, FocusSessionController.end(ctx, Authorization.CONFIRMED))

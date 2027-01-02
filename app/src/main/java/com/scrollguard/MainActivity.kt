@@ -419,7 +419,7 @@ class MainActivity : AppCompatActivity() {
             TimerState.lockDuration = lock * 60
             TimerState.allowDuration = allow * 60
             TimerState.save(this)
-            checkAndStartTracking()
+            com.scrollguard.commitment.CommitmentChoicePrompt.ensure(this) { checkAndStartTracking() }
         }
 
         binding.btnReset.setOnClickListener { v ->

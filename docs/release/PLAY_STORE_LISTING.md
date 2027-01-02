@@ -20,7 +20,7 @@ WHAT YOU CAN DO
 • Tasks and reminders: plan tasks with gentle notification reminders, or attention reminders that bring up a reminder screen when Android allows it.
 • Sleep Mode: set a bedtime and a wake time, choose the apps that stay allowed at night, take an optional few minutes of free time, and see a morning summary of last night's phone use.
 • Optional commitment check: if you want, MinuteMine asks a few short questions before you weaken your own limits, so changes are deliberate. You can choose an accessible version without maths, or turn it off.
-• Insights: see how much time you saved and which apps you were blocked from most over the past week.
+• Insights: see your real time in limited apps (today, 7 and 30 days) and your Focus lock time, all calculated on your phone.
 
 PRIVATE BY DESIGN
 • No account, no login, no ads, no subscriptions and no analytics.

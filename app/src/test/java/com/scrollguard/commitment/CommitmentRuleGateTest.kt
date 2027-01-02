@@ -12,6 +12,7 @@ import com.scrollguard.rules.AppRulesRepository
 import com.scrollguard.rules.RuleWriteResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -41,7 +42,10 @@ class CommitmentRuleGateTest {
         // A legacy row from the combined build (source PARENT): ignored by the engine, and no
         // personal path may touch it (MIGRATION_6_7 removes such rows on upgrade).
         dao.upsertRule(com.scrollguard.data.rules.AppRuleEntity(yt, "PARENT", "DAILY_ALLOWANCE", "YouTube", dailyAllowanceMs = 30 * 60_000L, updatedAtWallMs = 0L))
-        assertTrue("fresh install: verification on", CommitmentSettings.isEnabled(ctx))
+        assertFalse("fresh install: no silent enrolment", CommitmentSettings.isEnabled(ctx))
+        // The user picks the arithmetic challenge in the first-rule prompt.
+        assertEquals(CommitmentSettings.ChangeResult.Changed, CommitmentSettings.setMode(ctx, CommitmentSettings.Mode.ARITHMETIC))
+        assertTrue(CommitmentSettings.isEnabled(ctx))
         val r = AppRulesRepository.applySelection(ctx, linkedMapOf(insta to "Instagram"), mapOf(insta to rule))
         assertTrue(r.ok)
     }

@@ -14,7 +14,7 @@ choose. It has no account, no ads, no analytics and no `INTERNET` permission.
   reminder screen when Android allows it.
 - **Sleep Mode:** bedtime and wake time, allowed apps, optional free minutes and a morning summary.
 - **Commitment check (optional):** a few short questions before you weaken your own limits.
-- **Insights:** time saved and the most-blocked apps over the last 7 days.
+- **Insights:** real usage of your limited apps (today, 7 and 30 days, from Android's usage data) and time spent in Focus lock. MinuteMine does not claim that time was "saved".
 - **Privacy centre:** delete all app data from Settings. Android's Clear storage and uninstall
   also work.
 

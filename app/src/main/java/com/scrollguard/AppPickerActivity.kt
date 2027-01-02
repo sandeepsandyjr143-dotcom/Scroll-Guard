@@ -143,9 +143,13 @@ class AppPickerActivity : AppCompatActivity() {
     private fun onContinue() {
         if (saving) return
         if (reviewing) {
-            if (drafts.all { it.reviewed }) save(drafts.associate {
-                it.packageName to AppRule.UsageCycle(it.allowedMin * 60_000L, it.cooldownMin * 60_000L)
-            }) else drafts.indexOfFirst { !it.reviewed }.takeIf { it >= 0 }?.let(::editDraft)
+            if (drafts.all { it.reviewed }) {
+                val rules = drafts.associate {
+                    it.packageName to AppRule.UsageCycle(it.allowedMin * 60_000L, it.cooldownMin * 60_000L)
+                }
+                // First committed rule: the user picks ordinary limits or a commitment first.
+                com.scrollguard.commitment.CommitmentChoicePrompt.ensure(this) { save(rules) }
+            } else drafts.indexOfFirst { !it.reviewed }.takeIf { it >= 0 }?.let(::editDraft)
             return
         }
         val added = draft.keys - (initial ?: emptySet())

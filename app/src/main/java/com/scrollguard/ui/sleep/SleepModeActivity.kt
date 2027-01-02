@@ -355,6 +355,11 @@ class SleepModeActivity : AppCompatActivity() {
             Snackbar.make(binding.root, R.string.sleep_invalid_schedule, Snackbar.LENGTH_LONG).show()
             return
         }
+        if (draft.enabled && !com.scrollguard.commitment.CommitmentSettings.hasExplicitChoice(this)) {
+            // First Sleep schedule: choose ordinary limits or a commitment before anything is saved.
+            com.scrollguard.commitment.CommitmentChoicePrompt.ensure(this) { saveSchedule() }
+            return
+        }
         saving = true
         binding.btnSaveSchedule.isEnabled = false
         val result = com.scrollguard.sleep.SleepSettingsGate.save(this, draft)

@@ -30,9 +30,9 @@ Other Play Console Help pages are linked by topic. They were not re-read for thi
 |---|---|
 | Field | Privacy policy URL (App content › Privacy policy, and the store listing) |
 | Answer | `https://minutemine.sahix.in/privacy` |
-| Evidence | On 2027-01-02 the flat routes returned HTTP 200 on a staged (preview) deployment, and every old `/minutemine/...` route returned a permanent 308 redirect to them. The production site still served the old `/minutemine/...` routes, so `/privacy` returned 404 on minutemine.sahix.in until the production deploy. This is the same URL the app opens, from `ui_privacy_policy_url` in `app/src/main/res/values/strings.xml`. `PublicLinksTest` checks that the app link and the website page match. |
-| Note | Enter this URL only after the production deploy, once `https://minutemine.sahix.in/privacy` returns 200 publicly. `https://sahix.in/minutemine/...` is a different site (another Vercel account) and is not used. |
-| Status | Routes VERIFIED on the staged deployment. **Production deploy pending owner approval.** |
+| Evidence | Deployed to production on 2027-01-02 (owner-approved). Public checks on `https://minutemine.sahix.in`: `/`, `/privacy`, `/data-deletion`, `/terms` and `/support` return 200; `/minutemine`, `/privacy-policy` and every `/minutemine/...` page return a permanent 308 to the flat page; unknown paths return 404; CSP, HSTS, nosniff and no-referrer headers are present; each page has its canonical tag. This is the same URL the app opens, from `ui_privacy_policy_url` in `app/src/main/res/values/strings.xml`. `PublicLinksTest` checks that the app link and the website page match. |
+| Note | `https://sahix.in/minutemine/...` is a different site (another Vercel account) and is not used. |
+| Status | VERIFIED live (production, 2027-01-02). |
 
 ## B. App access (sign-in details)
 
@@ -102,7 +102,7 @@ See section 16 below for the full reasoning.
 
 ## I. Data deletion
 
-**URL:** `https://minutemine.sahix.in/data-deletion` (live after the production deploy).
+**URL:** `https://minutemine.sahix.in/data-deletion` (live; verified 200 on 2027-01-02).
 
 In-app deletion:
 - Settings › Privacy & your data › **Delete all app data** (`DeleteAllDataFlow`, `LocalDataEraser.Scope.ALL`).

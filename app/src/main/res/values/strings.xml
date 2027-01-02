@@ -57,7 +57,7 @@
     <string name="cycles_defeated">Cycles Defeated</string>
     <string name="no_data_yet">Not enough usage history yet.</string>
     <string name="time_saved_format">%1$dh %2$dm</string>
-    <string name="chart_minutes_saved_label">Minutes Saved</string>
+    <string name="chart_minutes_saved_label">Focus lock minutes</string>
     <string name="error_loading_stats">Couldn\'t load your stats</string>
     <string name="action_retry">RETRY</string>
 
@@ -80,6 +80,11 @@
     <string name="commitment_mode_arithmetic">5-Step Commitment Challenge (Recommended)</string>
     <string name="commitment_mode_accessible">Accessible Mindful Pause (No Math)</string>
     <string name="commitment_mode_off">Off (No Verification)</string>
+    <string name="commitment_choice_title">How firmly should MinuteMine hold your limits?</string>
+    <string name="commitment_choice_off">Ordinary limits\nLimits apply, but you can loosen or end them with a simple confirmation.</string>
+    <string name="commitment_choice_arithmetic">Arithmetic challenge\nLoosening a limit or ending Focus early means solving short sums first (5 steps; 10 during Sleep).</string>
+    <string name="commitment_choice_accessible">Mindful pause (no maths)\nThe same steps, each confirmed after a short reading pause instead of sums.</string>
+    <string name="commitment_choice_failed">Your choice could not be saved. Nothing was changed; try again.</string>
 
     <!-- Toast Messages -->
     <string name="toast_select_apps">Please select apps to monitor first!</string>

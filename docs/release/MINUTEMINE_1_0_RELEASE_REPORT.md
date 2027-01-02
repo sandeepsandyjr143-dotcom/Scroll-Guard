@@ -99,6 +99,6 @@ Fresh offline install and onboarding, blocking and cooldown accuracy, commitment
 
 1. Release signing: provide the upload keystore locally (`keystore.properties`, never committed), then build the signed AAB.
 2. Play Console: create the app `com.sahix.minutemine`, complete the store listing, Data Safety (above), content rating, target audience, the Accessibility declaration with video, and the foreground-service special-use declaration.
-3. The canonical site is https://minutemine.sahix.in/ with flat routes (/privacy, /data-deletion, /terms, /support). Old /minutemine/... routes redirect permanently. Deploy to production (owner approval), then confirm each URL loads publicly before entering it in the Console.
+3. The canonical site is https://minutemine.sahix.in/ with flat routes (/privacy, /data-deletion, /terms, /support). Old /minutemine/... routes redirect permanently. Deployed to production on 2027-01-02 with owner approval; every URL was confirmed publicly (200, and 308 for the legacy routes).
 4. Run closed testing as Play requires for new personal developer accounts.
 5. Device regression on at least the POCO F6 and one other OEM.
