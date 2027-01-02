@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
  * The Privacy Centre / Settings links must point at pages that are actually deployed. The
  * sahix.in/minutemine paths returned 404 on 2026-12-28 (that site lives in a Vercel account this
  * project cannot reach), so 1.0 links to the verified sahix-minutemine Vercel deployment. Each
- * linked page must exist in the website source (website/minutemine), so a renamed or deleted
+ * linked page must exist in the website source (docs/website/minutemine), so a renamed or deleted
  * page fails here rather than in a reviewer's browser.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -27,7 +27,7 @@ class PublicLinksTest {
             R.string.ui_support_url to "support",
             R.string.ui_data_deletion_url to "data-deletion",
         )
-        val site = listOf(java.io.File("../website/minutemine"), java.io.File("website/minutemine"))
+        val site = listOf(java.io.File("../docs/website/minutemine"), java.io.File("docs/website/minutemine"))
             .first { it.isDirectory }
         links.forEach { (res, page) ->
             assertEquals(base + page, ctx.getString(res))

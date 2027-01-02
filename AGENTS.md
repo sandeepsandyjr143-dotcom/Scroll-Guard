@@ -64,7 +64,7 @@ runs the same tasks on pushes to `main`, `dev` and `agent/**`.
 - Never force-push. Never rewrite pushed history. Never `git reset --hard` a shared branch.
 - Never commit to another agent's branch or edit files in another agent's worktree.
 - Never commit secrets: `keystore.properties`, `*.jks`, `*.keystore`, any `.env*` file,
-  `website/.vercel/`. They are git-ignored; keep it that way.
+  `docs/website/.vercel/`. They are git-ignored; keep it that way.
 - Never publish to Google Play, push a `v*` tag, accept a legal agreement or deploy the production
   website without the owner's explicit approval for that action.
 - Never bring Family Mode, parental controls, Firebase, accounts or the `INTERNET` permission back.
@@ -90,7 +90,7 @@ runs the same tasks on pushes to `main`, `dev` and `agent/**`.
 
 ## Where things are
 - `app/`: the Android app. Kotlin in `app/src/main/java/com/scrollguard/`; tests in `app/src/test/`.
-- `website/`: the public MinuteMine pages (Vercel project `sahix-minutemine`). The app links to
+- `docs/website/`: the public MinuteMine pages (Vercel project `sahix-minutemine`). The app links to
   them, and `PublicLinksTest` checks that every linked page exists here.
 - `docs/`: current documentation only. Start at `docs/README.md`.
 - `scripts/`: tools for the commitment-message library in `app/src/main/assets/motivation/`.

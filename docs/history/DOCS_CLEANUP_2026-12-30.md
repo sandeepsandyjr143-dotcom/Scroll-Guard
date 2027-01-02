@@ -7,7 +7,7 @@ AI agents. Each one was replaced by a current document, or described features th
 
 Other changes on the same day:
 - The old root `website/` folder (ScrollGuard-era pages, including a Family features page) was
-  removed. The live site moved from `docs/website/` to `website/`.
+  removed. The live site stays in `docs/website/`.
 - `docs/agent-coordination/BRANCH_WORKFLOW.md` became `AGENTS.md` at the repo root.
 - The two Sleep UI contracts moved from `docs/agent-coordination/` to `docs/architecture/`.
 - The branch cleanup record moved to `docs/history/`.

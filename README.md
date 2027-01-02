@@ -59,7 +59,7 @@ Samsung, Motorola and Vivo / iQOO phones. Menu names change between OS versions.
 | Path | What it is |
 |---|---|
 | `app/` | The Android app. Room schemas are in `app/schemas/`. |
-| `website/` | Public pages: privacy policy, terms, support and data deletion (Vercel). |
+| `docs/website/` | Public pages: privacy policy, terms, support and data deletion (Vercel). |
 | `docs/` | Current documentation. Start at [docs/README.md](docs/README.md). |
 | `scripts/` | Tools for the commitment-message library. |
 | `release-assets/` | Play Store icon and feature graphic. |
