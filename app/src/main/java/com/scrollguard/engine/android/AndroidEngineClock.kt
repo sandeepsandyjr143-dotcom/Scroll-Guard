@@ -39,6 +39,7 @@ class SharedPrefsClockAnchorStore(context: Context) : ClockAnchorStore {
     }
 
     override fun save(anchor: ClockAnchor) {
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return
         prefs.edit()
             .putInt("bootCount", anchor.bootCount ?: -1)
             .putLong("anchorWall", anchor.anchorWallMs)

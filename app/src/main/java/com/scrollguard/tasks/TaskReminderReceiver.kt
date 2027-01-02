@@ -30,25 +30,14 @@ class TaskReminderReceiver : BroadcastReceiver() {
                 val repository = TaskRepository(context)
                 when (intent.action) {
                     ACTION_DELIVER -> repository.deliver(id, revision)
-                    ACTION_OVERDUE -> repository.markOverdue(id, revision)?.let { TaskNotifier(context).post(it) }
-                    ACTION_ACK -> {
-                        val task = repository.get(id)
-                        if (task?.scheduleRevision == revision) {
-                            repository.acknowledge(id)
-                            TaskNotifier.cancel(context, id)
-                        }
-                    }
-                    ACTION_COMPLETE -> {
-                        val task = repository.get(id)
-                        if (task?.scheduleRevision == revision) repository.complete(id)
-                    }
-                    ACTION_SNOOZE_5 -> {
-                        val task = repository.get(id)
-                        if (task?.scheduleRevision == revision) {
-                            repository.snooze(id, 5)
-                            TaskNotifier.cancel(context, id)
-                        }
-                    }
+                    ACTION_OVERDUE -> repository.markOverdueAndNotify(id, revision)
+                    // The revision check and the change are one repository operation, so an old
+                    // notification can never act on a task edited or snoozed since. Each
+                    // operation cancels the notification itself only when it succeeds; a failed
+                    // snooze leaves the reminder visible.
+                    ACTION_ACK -> repository.acknowledge(id, expectedRevision = revision)
+                    ACTION_COMPLETE -> repository.complete(id, expectedRevision = revision)
+                    ACTION_SNOOZE_5 -> repository.snooze(id, 5, expectedRevision = revision)
                 }
             } catch (error: Exception) {
                 Log.e("TaskReminderReceiver", "Reminder action failed", error)

@@ -94,10 +94,10 @@ object TaskAttention {
     /** Growing delays between returns after the user leaves via Home/Recents (bounded: 5). */
     val RESURFACE_DELAYS_MS = longArrayOf(5_000L, 15_000L, 30_000L, 60_000L, 120_000L)
     val MAX_RESURFACE: Int get() = RESURFACE_DELAYS_MS.size
-    private val resurfaced = HashMap<Long, Int>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private const val PREFS_BLOCK = "mm_task_block"
     private const val KEY_RESURFACE = "resurface_enabled"
+    private const val KEY_BUDGET_PREFIX = "budget_"
 
     /** Pure: delay before return number [count] (0-based), or null when the budget is spent. */
     fun resurfaceDelay(count: Int): Long? = RESURFACE_DELAYS_MS.getOrNull(count)
@@ -138,6 +138,50 @@ object TaskAttention {
     /** Task id of the reminder screen while it is resumed (main thread), else null. */
     @Volatile var visibleReminderTaskId: Long? = null
 
+    // ── Is it safe to take the screen right now? ──────────────────────────────────────────
+    //
+    // The reminder only interrupts when MinuteMine actually knows what is on screen. Unknown or
+    // stale foreground information (Accessibility off, service disconnected, no recent window
+    // event) never counts as "safe": the reminder then stays a heads-up notification.
+
+    /** How old the Accessibility foreground observation may be (idle tick is 15 s). */
+    const val FOREGROUND_MAX_AGE_MS = 45_000L
+
+    /**
+     * Pure: whether the reminder screen may open. Screen off: nobody is using any surface, so the
+     * screen may wake over the lock screen. Screen on: only over a known, unprotected app.
+     */
+    fun mayInterrupt(screenInteractive: Boolean, foreground: String?, defaultDialer: String?): Boolean =
+        if (!screenInteractive) true else foreground != null && !isProtectedSurface(foreground, defaultDialer)
+
+    /** The app on screen from fresh evidence only, else null (unknown). */
+    private fun knownForeground(app: Context): String? {
+        val fromService = if (com.scrollguard.BlockerAccessibilityService.isRuntimeConnected)
+            com.scrollguard.engine.android.EnforcementCoordinator.foregroundIfFresh(
+                android.os.SystemClock.elapsedRealtime(), FOREGROUND_MAX_AGE_MS) else null
+        return fromService ?: usageStatsForeground(app)
+    }
+
+    /**
+     * Fallback when Accessibility is off: the last app Android's usage events report as resumed
+     * and not paused since (needs Usage access; empty without it). Best effort only.
+     */
+    private fun usageStatsForeground(app: Context): String? = runCatching {
+        val usm = app.getSystemService(android.app.usage.UsageStatsManager::class.java) ?: return null
+        val now = System.currentTimeMillis()
+        val events = usm.queryEvents(now - 6 * 60 * 60_000L, now)
+        val e = android.app.usage.UsageEvents.Event()
+        var last: String? = null
+        while (events.hasNextEvent()) {
+            events.getNextEvent(e)
+            when (e.eventType) {
+                1 -> last = e.packageName                      // ACTIVITY_RESUMED (MOVE_TO_FOREGROUND)
+                2 -> if (e.packageName == last) last = null    // ACTIVITY_PAUSED (MOVE_TO_BACKGROUND)
+            }
+        }
+        last
+    }.getOrNull()
+
     /**
      * Opens the blocking reminder screen now. False when not permitted, a call is active or the
      * user is on a protected screen. While another reminder is on screen it is not replaced: the
@@ -147,7 +191,8 @@ object TaskAttention {
     fun showBlockingReminder(context: Context, taskId: Long): Boolean {
         val app = context.applicationContext
         if (!canBlockScreen(app) || inCall(app)) return false
-        if (isProtectedSurface(com.scrollguard.engine.android.EnforcementCoordinator.lastForegroundPackage, defaultDialer(app))) return false
+        val interactive = (app.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
+        if (!mayInterrupt(interactive, if (interactive) knownForeground(app) else null, defaultDialer(app))) return false
         val visible = visibleReminderTaskId
         if (visible != null && visible != taskId) return true // queued behind the visible reminder
         return runCatching {
@@ -158,24 +203,68 @@ object TaskAttention {
         }.onFailure { Log.w(TAG, "Blocking reminder could not open", it) }.getOrDefault(false)
     }
 
-    /** A new delivery: the re-show budget starts again. */
-    fun onDelivered(taskId: Long) = synchronized(resurfaced) { resurfaced.remove(taskId) }
+    // ── Re-show budget: MAX_RESURFACE returns per delivery ───────────────────────────────
+    //
+    // Stored per task as "<delivery stamp>:<returns used>" so it survives process death, and so
+    // only a genuinely new delivery (a new stamp) starts a new budget. Unlock re-posts and
+    // returns after Home/Recents both spend from the same budget; they never reset it.
 
-    /** The user handled the reminder: no return is pending any more. */
-    fun onHandled(taskId: Long) = synchronized(resurfaced) { resurfaced[taskId] = MAX_RESURFACE }
+    /** Pure: identifies one delivery of [task]. */
+    fun deliveryStamp(task: TaskEntity): Long = task.lastDeliveredAt ?: task.nextReminderAt ?: task.scheduledAt
+
+    /** Pure: the budget after a delivery with [stamp], given the stored value. */
+    fun budgetOnDelivery(stored: String?, stamp: Long): String =
+        if (stored?.substringBefore(':') == stamp.toString()) stored else "$stamp:0"
+
+    /** Pure: (slot index to use, new stored value), or null when the budget is spent. */
+    fun claimFromBudget(stored: String?, stamp: Long): Pair<Int, String>? {
+        val used = if (stored?.substringBefore(':') == stamp.toString()) stored.substringAfter(':').toIntOrNull() ?: MAX_RESURFACE else 0
+        if (used >= MAX_RESURFACE) return null
+        return used to "$stamp:${used + 1}"
+    }
+
+    private fun budgetPrefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS_BLOCK, Context.MODE_PRIVATE)
+
+    /** A new delivery: its own budget starts (a repeated post of the same delivery keeps it). */
+    @Synchronized fun onDelivered(context: Context, task: TaskEntity) {
+        val p = budgetPrefs(context)
+        val key = KEY_BUDGET_PREFIX + task.id
+        p.edit().putString(key, budgetOnDelivery(p.getString(key, null), deliveryStamp(task))).apply()
+    }
+
+    /** Spends one return for the current delivery; the slot index, or null when none is left. */
+    @Synchronized fun claimResurface(context: Context, task: TaskEntity): Int? {
+        if (!resurfaceEnabled(context)) return null
+        val p = budgetPrefs(context)
+        val key = KEY_BUDGET_PREFIX + task.id
+        val (slot, next) = claimFromBudget(p.getString(key, null), deliveryStamp(task)) ?: return null
+        p.edit().putString(key, next).apply()
+        return slot
+    }
+
+    /** The user handled or dismissed the reminder: nothing comes back for this delivery. */
+    @Synchronized fun onHandled(context: Context, taskId: Long) {
+        val p = budgetPrefs(context)
+        val key = KEY_BUDGET_PREFIX + taskId
+        val stamp = p.getString(key, null)?.substringBefore(':') ?: return
+        p.edit().putString(key, "$stamp:$MAX_RESURFACE").apply()
+    }
 
     /** The user left the reminder without handling it: bring it back later (bounded, growing). */
     fun scheduleResurface(context: Context, taskId: Long) {
         val app = context.applicationContext
         if (!resurfaceEnabled(app) || !canBlockScreen(app)) return
-        val count = synchronized(resurfaced) { (resurfaced[taskId] ?: 0).also { resurfaced[taskId] = it + 1 } }
-        val delay = resurfaceDelay(count) ?: return
-        main.postDelayed({
-            scope.launch {
-                val t = runCatching { TaskRepository(app).get(taskId) }.getOrNull() ?: return@launch
-                if (holdsScreen(t.statusValue(), t.modeValue()) && resurfaceEnabled(app)) showBlockingReminder(app, taskId)
-            }
-        }, delay)
+        scope.launch {
+            val t = runCatching { TaskRepository(app).get(taskId) }.getOrNull() ?: return@launch
+            if (!holdsScreen(t.statusValue(), t.modeValue())) return@launch
+            val delay = claimResurface(app, t)?.let(::resurfaceDelay) ?: return@launch
+            main.postDelayed({
+                scope.launch {
+                    val now = runCatching { TaskRepository(app).get(taskId) }.getOrNull() ?: return@launch
+                    if (holdsScreen(now.statusValue(), now.modeValue()) && resurfaceEnabled(app)) showBlockingReminder(app, taskId)
+                }
+            }, delay)
+        }
     }
 
     /** Pure: next reminder still holding the screen after [handledId], oldest first, then id. */
@@ -259,7 +348,7 @@ object TaskAttention {
                 for (t in toSurfaceOnUnlock(repo.all())) {
                     val last = synchronized(lastSurfaced) { lastSurfaced[t.id] }
                     if (last != null && now - last < RESURFACE_MIN_GAP_MS) continue
-                    if (TaskNotifier(app).post(t)) synchronized(lastSurfaced) { lastSurfaced[t.id] = now }
+                    if (repo.repostPending(t.id)) synchronized(lastSurfaced) { lastSurfaced[t.id] = now }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Unlock resurfacing failed", e)

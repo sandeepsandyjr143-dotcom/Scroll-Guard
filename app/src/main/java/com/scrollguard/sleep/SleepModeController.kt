@@ -48,6 +48,33 @@ object SleepModeController {
     private const val KEY_NIGHT = "night"
     private const val KEY_LAST_SEEN = "lastSeenWallMs"
 
+    /**
+     * The night (with its free-time wallet) is written off the accessibility main thread, one
+     * write at a time, newest state only, with commit() results checked (see [LatestValueWriter]).
+     * The in-memory [night] stays authoritative for enforcement meanwhile.
+     */
+    private val nightWriter = LatestValueWriter<String?>(
+        java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "mm-sleep-writer").apply { isDaemon = true } },
+        write = { payload -> app.getSharedPreferences(CORE_PREFS, Context.MODE_PRIVATE).edit().putString(KEY_NIGHT, payload).commit() },
+        onError = { Log.e(TAG, "Sleep night write failed", it) }
+    )
+
+    /** False while the latest night/wallet state could not be written (it is retried). */
+    fun nightPersisted(): Boolean = !nightWriter.lastWriteFailed
+
+    /**
+     * "Delete all app data": stop Sleep persistence before files are erased. Drops unwritten
+     * state, waits for an in-flight write, and forgets the night in memory. Writes stay closed
+     * ([com.scrollguard.data.DataDeletionGate]) until the app restarts.
+     */
+    @Synchronized
+    fun quiesceForDeletion(): Boolean {
+        nightWriter.discardPending()
+        night = null
+        grantedPackage = null
+        return nightWriter.flush()
+    }
+
     /** Same string as BlockActivity.ACTION_USE_SLEEP_FREE_TIME in the UI contract. */
     const val ACTION_USE_FREE_TIME = "com.scrollguard.action.USE_SLEEP_FREE_TIME"
     const val EXTRA_PACKAGE = "extra_blocked_package"
@@ -190,6 +217,7 @@ object SleepModeController {
         val up = SystemClock.elapsedRealtime()
         if (up - lastHeartbeatPersist < HEARTBEAT_PERSIST_MS) return
         lastHeartbeatPersist = up
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return
         app.getSharedPreferences(CORE_PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_LAST_SEEN, now).apply()
     }
 
@@ -351,6 +379,7 @@ object SleepModeController {
     // ── Morning report (UI contract §3: measured values only) ──────────────────────────────
 
     private fun writeReport(n: SleepNight) {
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return
         val zone = ZoneId.systemDefault()
         val start = Instant.ofEpochMilli(n.startWallMs).atZone(zone)
         val end = Instant.ofEpochMilli(n.endWallMs).atZone(zone)
@@ -375,9 +404,8 @@ object SleepModeController {
 
     private fun save(n: SleepNight?) {
         night = n
-        // commit(): the wallet balance must be on disk before the process can die.
-        app.getSharedPreferences(CORE_PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_NIGHT, n?.let(::encodeNight)).commit()
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return
+        nightWriter.submit(n?.let(::encodeNight))
     }
 
     internal fun encodeNight(n: SleepNight): String = JSONObject()

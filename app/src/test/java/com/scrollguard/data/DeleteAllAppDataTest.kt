@@ -13,6 +13,7 @@ import com.scrollguard.tasks.TaskSaveResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,9 +58,34 @@ class DeleteAllAppDataTest {
         assertTrue("cache empty", ctx.cacheDir.listFiles().orEmpty().isEmpty())
     }
 
+    /** The deletion gate is process-wide and stays closed until restart; tests share a JVM. */
+    @After fun reopenGate() = DataDeletionGate.resetForTest()
+
+    @Test fun staleOperationsAfterDeletionCannotRecreateData() = runBlocking {
+        val now = System.currentTimeMillis()
+        assertTrue(TaskRepository(ctx).create(TaskInput("Old", null, now + 3_600_000L, ReminderMode.GENTLE), now) is TaskSaveResult.Saved)
+        assertTrue(LocalDataEraser.erase(ctx, LocalDataEraser.Scope.ALL).ok)
+
+        // What a late alarm, accessibility tick or notification action would try to write:
+        val late = TaskRepository(ctx).create(TaskInput("Late", null, now + 7_200_000L, ReminderMode.GENTLE), now)
+        assertTrue("task write refused after deletion: $late", late is TaskSaveResult.Rejected)
+        com.scrollguard.TimerState.save(ctx)
+        com.scrollguard.reporting.UsageHistoryStore.record(ctx, 1L, mapOf("com.example" to 60_000L), 1L)
+
+        assertEquals(emptyList<Any>(), TaskRepository(ctx).all())
+        val prefs = java.io.File(ctx.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty().map { it.name }
+        assertEquals("nothing recreated", emptyList<String>(), prefs)
+        assertTrue("alarms stay cancelled", Shadows.shadowOf(ctx.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
+    }
+
     @Test fun historyScopeKeepsRules() = runBlocking {
         assertTrue("history only", "all_tables" !in LocalDataEraser.partsFor(LocalDataEraser.Scope.HISTORY))
         assertTrue("all_preferences" in LocalDataEraser.partsFor(LocalDataEraser.Scope.ALL))
         assertTrue("task_alarms" in LocalDataEraser.partsFor(LocalDataEraser.Scope.ALL))
+        val all = LocalDataEraser.partsFor(LocalDataEraser.Scope.ALL)
+        assertEquals("writers are quiesced first", "quiesce", all.first())
+        assertEquals("deletion is verified last", "verify", all.last())
+        assertTrue("work cancelled before tables are cleared", all.indexOf("background_work") < all.indexOf("all_tables"))
+        assertTrue("alarms cancelled before task rows are cleared", all.indexOf("task_alarms") < all.indexOf("all_tables"))
     }
 }

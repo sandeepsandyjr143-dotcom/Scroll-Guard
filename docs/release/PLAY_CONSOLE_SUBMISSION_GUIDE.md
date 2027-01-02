@@ -29,10 +29,10 @@ Other Play Console Help pages are linked by topic. They were not re-read for thi
 | | |
 |---|---|
 | Field | Privacy policy URL (App content › Privacy policy, and the store listing) |
-| Answer | `https://sahix-minutemine.vercel.app/minutemine/privacy-policy` |
-| Evidence | Returns HTTP 200 over HTTPS with no login. Checked 2026-12-28 after the final deployment. This is the same URL the app opens, from `ui_privacy_policy_url` in `app/src/main/res/values/strings.xml`. `PublicLinksTest` checks that the app link and the website page match. |
-| Note | `https://sahix.in/minutemine/privacy-policy` currently returns **404**. The sahix.in site belongs to a different Vercel account. Do not enter the sahix.in URL until the rewrite there is live and returns 200. |
-| Status | VERIFIED (Vercel URL). The sahix.in URL is **blocked**. |
+| Answer | `https://minutemine.sahix.in/privacy` |
+| Evidence | On 2027-01-02 the flat routes returned HTTP 200 on a staged (preview) deployment, and every old `/minutemine/...` route returned a permanent 308 redirect to them. The production site still served the old `/minutemine/...` routes, so `/privacy` returned 404 on minutemine.sahix.in until the production deploy. This is the same URL the app opens, from `ui_privacy_policy_url` in `app/src/main/res/values/strings.xml`. `PublicLinksTest` checks that the app link and the website page match. |
+| Note | Enter this URL only after the production deploy, once `https://minutemine.sahix.in/privacy` returns 200 publicly. `https://sahix.in/minutemine/...` is a different site (another Vercel account) and is not used. |
+| Status | Routes VERIFIED on the staged deployment. **Production deploy pending owner approval.** |
 
 ## B. App access (sign-in details)
 
@@ -80,7 +80,7 @@ See section 16 below for the full reasoning.
 |---|---|
 | Does your app collect or share any of the required user data types? | **No** |
 | (If the form still asks) Is all user data encrypted in transit? | Not applicable: no data is transmitted. |
-| Do you provide a way for users to request that their data is deleted? | Optional to answer when nothing is collected. If answered: **Yes**, with in-app deletion and the URL `https://sahix-minutemine.vercel.app/minutemine/data-deletion` |
+| Do you provide a way for users to request that their data is deleted? | Optional to answer when nothing is collected. If answered: **Yes**, with in-app deletion and the URL `https://minutemine.sahix.in/data-deletion` |
 
 **Status:** VERIFIED from code and the build:
 - The merged release manifest has no INTERNET permission. An Android app without INTERNET cannot open network sockets.
@@ -102,7 +102,7 @@ See section 16 below for the full reasoning.
 
 ## I. Data deletion
 
-**URL:** `https://sahix-minutemine.vercel.app/minutemine/data-deletion` (HTTP 200).
+**URL:** `https://minutemine.sahix.in/data-deletion` (live after the production deploy).
 
 In-app deletion:
 - Settings › Privacy & your data › **Delete all app data** (`DeleteAllDataFlow`, `LocalDataEraser.Scope.ALL`).

@@ -284,7 +284,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             .mapNotNullTo(HashSet()) { it.pkg }
         val started = reopen.observe(visible, usable)
         val episodes = reopen.snapshot()
-        if (episodes != lastSavedEpisodes) {
+        if (episodes != lastSavedEpisodes && com.scrollguard.data.DataDeletionGate.writesAllowed) {
             lastSavedEpisodes = episodes
             getSharedPreferences(REOPEN_PREFS, MODE_PRIVATE).edit().putStringSet(KEY_EPISODES, episodes).apply()
         }

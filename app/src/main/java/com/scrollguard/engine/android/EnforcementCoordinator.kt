@@ -48,6 +48,15 @@ object EnforcementCoordinator {
      *  (task reminders never resurface over the phone, Settings or permission screens). */
     @Volatile var lastForegroundPackage: String? = null
         private set
+    /** elapsedRealtime of the observation that set [lastForegroundPackage]. */
+    @Volatile private var lastForegroundAtElapsed: Long = Long.MIN_VALUE
+
+    /** [lastForegroundPackage] only if observed within [maxAgeMs] of [nowElapsed], else null. */
+    fun foregroundIfFresh(nowElapsed: Long, maxAgeMs: Long): String? {
+        val at = lastForegroundAtElapsed
+        if (at == Long.MIN_VALUE || nowElapsed < at || nowElapsed - at > maxAgeMs) return null
+        return lastForegroundPackage
+    }
     private lateinit var appContext: Context
     lateinit var clock: EngineClock; private set
     lateinit var trusted: TrustedClock; private set
@@ -171,7 +180,8 @@ object EnforcementCoordinator {
     /** Main thread. Called on every foreground change and every tick with current screen state. */
     fun onObservation(foregroundPackage: String?, screenInteractive: Boolean, keyguardLocked: Boolean) {
         lastForegroundPackage = foregroundPackage
-        if (!initialized || !hydrated) return
+        lastForegroundAtElapsed = android.os.SystemClock.elapsedRealtime() // clock may not be set yet
+        if (!initialized || !hydrated || !com.scrollguard.data.DataDeletionGate.writesAllowed) return
         val obs = ForegroundAccountant.Observation(foregroundPackage, screenInteractive, keyguardLocked,
             clock.elapsedRealtimeMs())
         accountant.observe(obs, ::isCountable)?.let(::credit)
@@ -196,7 +206,7 @@ object EnforcementCoordinator {
      * Main thread; the penalty is persisted (same row as the cooldown) before this returns.
      */
     fun onGenuineAttempt(packageName: String): com.scrollguard.engine.PenaltyResult {
-        if (!initialized || !hydrated) return com.scrollguard.engine.PenaltyResult.NotApplicable
+        if (!initialized || !hydrated || !com.scrollguard.data.DataDeletionGate.writesAllowed) return com.scrollguard.engine.PenaltyResult.NotApplicable
         val decision = decide(packageName) as? PolicyDecision.Blocked
             ?: return com.scrollguard.engine.PenaltyResult.NotApplicable
         return when (decision.reason) {
@@ -218,7 +228,7 @@ object EnforcementCoordinator {
 
     /** Main thread, ~1 s. Replenishes cooldowns, persists, publishes UI state. */
     fun tick() {
-        if (!initialized || !hydrated) return
+        if (!initialized || !hydrated || !com.scrollguard.data.DataDeletionGate.writesAllowed) return
         SleepModeController.refresh()
         com.scrollguard.notify.InformationalNotifier.maybePost(appContext) // self rate-limited (5 min)
         val transitions = engine.tick()
@@ -228,7 +238,7 @@ object EnforcementCoordinator {
 
     /** Service stopping: credit the open span and flush on a scope that is never cancelled. */
     fun shutdown() {
-        if (!initialized || !hydrated) return
+        if (!initialized || !hydrated || !com.scrollguard.data.DataDeletionGate.writesAllowed) return
         accountant.close(clock.elapsedRealtimeMs())?.let(::credit)
         persist(force = true)
     }
@@ -251,6 +261,7 @@ object EnforcementCoordinator {
         val usage = snap?.let { (v, list) -> v to list.map { RuleMapper.toEntity(it, nowWall) } }
         CoreScope.io.launch {
             persistMutex.withLock {
+                if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return@withLock // deletion started: never write old counters back
                 val db = ScrollGuardDatabase.getDatabase(appContext)
                 var durable = !engine.dirty
                 if (usage != null) {
@@ -308,7 +319,11 @@ object EnforcementCoordinator {
                 } ?: continue
                 list += UsageEventReconciler.Event(e.packageName, kind, e.timeStamp)
             }
-            val totals = UsageEventReconciler.intervals(list, from, to)
+            // Only time on the current local day is credited: earlier days' allowances have already
+            // reset, so yesterday's use must not reduce today's allowance (or start a cooldown now).
+            val now = trusted.now()
+            val startOfToday = now.toLocalDate().atStartOfDay(now.zone).toInstant().toEpochMilli()
+            val totals = UsageEventReconciler.intervals(list, UsageEventReconciler.creditableFrom(from, startOfToday), to)
             totals.forEach { (pkg, ms) ->
                 if (InstalledAppRepository.isExempt(appContext, pkg)) return@forEach
                 engine.recordUsage(pkg, ms)
@@ -349,7 +364,16 @@ object EnforcementCoordinator {
         if (hydrated) saveStartupSnapshotIfChanged()
     }
 
+    /**
+     * "Delete all app data": the gate is already closed, so no new write starts; this waits for
+     * a Room write that is already running to finish before tables are cleared.
+     */
+    suspend fun quiesceForDeletion() {
+        persistMutex.withLock { }
+    }
+
     private fun saveStartupSnapshotIfChanged() {
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return
         val encoded = com.scrollguard.engine.StartupBlockSnapshot.encode(
             engine.packagesWithRules().associateWith { engine.blockCandidates(it) }
         )

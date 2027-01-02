@@ -14,6 +14,7 @@ object UsageHistoryStore {
 
     @Synchronized
     fun record(context: Context, day: Long, values: Map<String, Long>, today: Long) {
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return
         val merged = UsageHistory.merge(read(context), day, values, today)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, UsageHistory.encode(merged)).apply()
     }

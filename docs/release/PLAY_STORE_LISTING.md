@@ -43,8 +43,11 @@ Productivity (owner to confirm).
 
 ## Contact details
 - Email: info@sahix.in (owner to confirm the mailbox is monitored)
-- Website: https://sahix-minutemine.vercel.app/minutemine (switch to sahix.in/minutemine after the rewrite is live)
-- Privacy Policy: https://sahix-minutemine.vercel.app/minutemine/privacy-policy
+- Website: https://minutemine.sahix.in/
+- Privacy Policy: https://minutemine.sahix.in/privacy
+- Data deletion: https://minutemine.sahix.in/data-deletion
+- Support: https://minutemine.sahix.in/support
+- Use these only after the production deploy returns 200 for each.
 
 ## Release notes: version 1.0
 First release of MinuteMine: app limits and cooldowns, Focus sessions, tasks with reminders, Sleep Mode with a morning summary, and an optional commitment check. Works offline with no account.

@@ -250,10 +250,15 @@ Also lock MinuteMine in Recents: open Recents, press and hold the MinuteMine car
     <string name="ui_privacy_card_body">Your own limits and history stay on this phone. No ads, no tracking. Tap to see exactly what is and isn\'t shared.</string>
     <string name="ui_privacy_read_full">Read full policy</string>
     <string name="ui_privacy_no_browser">No browser found to open the policy.</string>
-    <string name="ui_privacy_policy_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/privacy-policy</string>
-    <string name="ui_terms_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/terms</string>
-    <string name="ui_support_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/support</string>
-    <string name="ui_data_deletion_url" translatable="false">https://sahix-minutemine.vercel.app/minutemine/data-deletion</string>
+    <string name="delete_all_incomplete_detail">Not everything could be deleted (%1$s). Nothing was sent anywhere. Try again, or use Android\'s Clear storage, which always removes all MinuteMine data.</string>
+    <string name="delete_all_retry">Try again</string>
+    <string name="delete_all_restart">Restart MinuteMine</string>
+    <string name="task_reminder_not_now">Not now</string>
+    <string name="task_reminder_not_now_desc">Not now. Close this reminder; the task stays due and its notification stays.</string>
+    <string name="ui_privacy_policy_url" translatable="false">https://minutemine.sahix.in/privacy</string>
+    <string name="ui_terms_url" translatable="false">https://minutemine.sahix.in/terms</string>
+    <string name="ui_support_url" translatable="false">https://minutemine.sahix.in/support</string>
+    <string name="ui_data_deletion_url" translatable="false">https://minutemine.sahix.in/data-deletion</string>
     <string name="ui_data_deletion_read">How to delete your data</string>
     <string name="ui_terms_read">Terms of use</string>
     <string name="ui_support_open">Help and support</string>

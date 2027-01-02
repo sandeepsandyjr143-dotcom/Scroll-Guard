@@ -37,14 +37,27 @@ object LocalDataEraser {
     /** Pure: which named parts a scope deletes (documentation + tests). */
     fun partsFor(scope: Scope): List<String> = when (scope) {
         Scope.HISTORY -> listOf("history_tables", "usage_history", "sleep_history", "reopen_episodes")
-        Scope.ALL -> listOf("task_alarms", "bedtime_alarm", "focus_session", "background_work", "notifications",
-            "usage_history", "sleep_history", "reopen_episodes", "commitment", "all_tables",
-            "engine_prefs", "all_preferences", "caches")
+        Scope.ALL -> listOf("quiesce", "focus_session", "background_work", "task_alarms", "bedtime_alarm",
+            "notifications", "all_tables", "usage_history", "sleep_history", "reopen_episodes", "commitment",
+            "engine_prefs", "all_preferences", "caches", "verify")
     }
 
     /** Engine bookkeeping preference files cleared by [Scope.ALL]. */
     val ENGINE_PREFS = listOf("mm_notif_policy", "mm_omm_core", "mm_question_deadline", "mm_task_vibrated")
 
+    /**
+     * [Scope.ALL] runs in this order (hardening brief §15):
+     *  1. close [DataDeletionGate], so no background writer starts a new write;
+     *  2. quiesce: wait for an engine Room write, a Sleep wallet write and a task operation that
+     *     are already running, and drop unwritten Sleep state;
+     *  3. stop the focus session and its foreground service; cancel WorkManager work and wait;
+     *  4. cancel task and bedtime alarms (while task rows still say what to cancel) and
+     *     notifications;
+     *  5. clear Room, usage history, Sleep, reopen episodes, commitment state, engine and all
+     *     other preferences, and caches;
+     *  6. verify that no table row and no preference file is left.
+     * Any failed part is reported by name; success is never reported for incomplete deletion.
+     */
     suspend fun erase(context: Context, scope: Scope): Result = withContext(Dispatchers.IO) {
         val app = context.applicationContext
         val failed = ArrayList<String>()
@@ -53,6 +66,15 @@ object LocalDataEraser {
             try { block() } catch (e: Exception) { failed += name; Log.w(TAG, "Could not delete $name", e) }
         }
         val db = ScrollGuardDatabase.getDatabase(app)
+        if (scope == Scope.ALL) DataDeletionGate.close()
+        part("quiesce") {
+            kotlinx.coroutines.runBlocking {
+                if (com.scrollguard.engine.android.EnforcementCoordinator.isInitialized)
+                    com.scrollguard.engine.android.EnforcementCoordinator.quiesceForDeletion()
+                com.scrollguard.tasks.TaskRepository(app).awaitIdleForDeletion()
+            }
+            check(com.scrollguard.sleep.SleepModeController.quiesceForDeletion()) { "sleep writer busy" }
+        }
         // Scheduled work first, while the task rows still say what to cancel.
         part("task_alarms") {
             val scheduler = com.scrollguard.tasks.TaskAlarmScheduler(app)
@@ -61,7 +83,9 @@ object LocalDataEraser {
             }
         }
         part("bedtime_alarm") { com.scrollguard.notify.BedtimeReminder.cancel(app) }
-        part("background_work") { androidx.work.WorkManager.getInstance(app).cancelAllWork() }
+        part("background_work") {
+            androidx.work.WorkManager.getInstance(app).cancelAllWork().result.get(10, java.util.concurrent.TimeUnit.SECONDS)
+        }
         part("notifications") { androidx.core.app.NotificationManagerCompat.from(app).cancelAll() }
         part("history_tables") {
             db.runInTransaction {
@@ -75,9 +99,8 @@ object LocalDataEraser {
         part("reopen_episodes") { check(app.getSharedPreferences("mm_reopen", Context.MODE_PRIVATE).edit().clear().commit()) }
         part("focus_session") {
             com.scrollguard.TimerState.reset(app)
-            if (scope == Scope.ALL) runCatching {
-                app.startService(android.content.Intent(app, com.scrollguard.TimerService::class.java).apply { action = "RESET" })
-            }
+            // stopService, not a RESET start: a start from the background can be refused.
+            app.stopService(android.content.Intent(app, com.scrollguard.TimerService::class.java))
         }
         part("commitment") { com.scrollguard.commitment.CommitmentRepository.clearPersisted(app) }
         part("engine_prefs") {
@@ -92,7 +115,25 @@ object LocalDataEraser {
             }
         }
         part("caches") { app.cacheDir.listFiles().orEmpty().forEach { check(it.deleteRecursively()) { it.name } } }
+        part("verify") { verifyErased(app, db) }
         Result(failed)
+    }
+
+    /** Library bookkeeping that holds no user data and may be rewritten by the library itself. */
+    private fun isLibraryInternal(prefsName: String) = prefsName.startsWith("androidx.work") || prefsName.startsWith("WebView")
+
+    /** Throws naming what survived: a table with rows, or a MinuteMine preference file. */
+    private fun verifyErased(app: Context, db: ScrollGuardDatabase) {
+        val sql = db.openHelper.readableDatabase
+        val tables = sql.query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' " +
+            "AND name NOT IN ('android_metadata','room_master_table')").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+        val nonEmpty = tables.filter { t -> sql.query("SELECT COUNT(*) FROM `$t`").use { c -> c.moveToFirst() && c.getLong(0) > 0 } }
+        check(nonEmpty.isEmpty()) { "rows left in ${nonEmpty.joinToString()}" }
+        val left = java.io.File(app.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty()
+            .map { it.name.removeSuffix(".xml") }.filterNot(::isLibraryInternal)
+        check(left.isEmpty()) { "preference files left: ${left.joinToString()}" }
     }
 
     /**

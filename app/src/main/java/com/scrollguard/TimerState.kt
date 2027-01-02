@@ -255,6 +255,7 @@ object TimerState {
     }
 
     fun save(context: Context) {
+        if (!com.scrollguard.data.DataDeletionGate.writesAllowed) return // "Delete all app data" in progress
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
             putString("phase", phase.name)
             putLong("phaseEndTimeWall", phaseEndTimeWall)

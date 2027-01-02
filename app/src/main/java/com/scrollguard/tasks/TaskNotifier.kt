@@ -14,7 +14,11 @@ import com.scrollguard.R
 
 /** Attention mode uses a high-importance heads-up channel when Android permits it. */
 class TaskNotifier(private val context: Context) {
-    fun post(task: TaskEntity): Boolean {
+    /**
+     * [newDelivery] false = a re-post of a reminder already delivered (unlock, legacy overdue):
+     * it may only take the screen by spending its delivery's bounded re-show budget.
+     */
+    fun post(task: TaskEntity, newDelivery: Boolean = true): Boolean {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             return false
         val scheduler = TaskAlarmScheduler(context)
@@ -60,8 +64,9 @@ class TaskNotifier(private val context: Context) {
             // Attention + "Display over other apps": the reminder takes the screen (the
             // notification stays as the record and as the fallback).
             if (attention) {
-                TaskAttention.onDelivered(task.id)
-                TaskAttention.showBlockingReminder(context, task.id)
+                val takeScreen = if (newDelivery) { TaskAttention.onDelivered(context, task); true }
+                    else TaskAttention.claimResurface(context, task) != null
+                if (takeScreen) TaskAttention.showBlockingReminder(context, task.id)
             }
             true
         } catch (_: SecurityException) { false }

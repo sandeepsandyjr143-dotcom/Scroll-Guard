@@ -53,17 +53,37 @@ object DeleteAllDataFlow {
             .setTitle(R.string.delete_all_title)
             .setMessage(R.string.delete_all_confirm)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.delete_all_confirm_button) { _, _ ->
-                activity.lifecycleScope.launch {
-                    val r = LocalDataEraser.erase(activity.applicationContext, LocalDataEraser.Scope.ALL)
-                    if (r.ok) {
-                        Toast.makeText(activity, R.string.delete_all_done, Toast.LENGTH_SHORT).show()
-                        LocalDataEraser.restartClean(activity)
-                    } else {
-                        Toast.makeText(activity, R.string.core_delete_incomplete, Toast.LENGTH_LONG).show()
-                    }
+            .setPositiveButton(R.string.delete_all_confirm_button) { _, _ -> run(activity) }
+            .show()
+    }
+
+    private fun run(activity: AppCompatActivity) {
+        activity.lifecycleScope.launch {
+            val r = LocalDataEraser.erase(activity.applicationContext, LocalDataEraser.Scope.ALL)
+            if (r.ok) {
+                Toast.makeText(activity, R.string.delete_all_done, Toast.LENGTH_SHORT).show()
+                LocalDataEraser.restartClean(activity)
+            } else incomplete(activity, r)
+        }
+    }
+
+    /**
+     * Never reported as done. The user can retry, use Android's Clear storage (always complete),
+     * or restart: writes stay closed until restart, so partly deleted data is not written back.
+     */
+    private fun incomplete(activity: AppCompatActivity, r: LocalDataEraser.Result) {
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.delete_all_title)
+            .setMessage(activity.getString(R.string.delete_all_incomplete_detail, r.failedParts.joinToString()))
+            .setCancelable(false)
+            .setPositiveButton(R.string.delete_all_retry) { _, _ -> run(activity) }
+            .setNeutralButton(R.string.delete_all_open_android_settings) { _, _ ->
+                runCatching {
+                    activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${activity.packageName}")))
                 }
             }
+            .setNegativeButton(R.string.delete_all_restart) { _, _ -> LocalDataEraser.restartClean(activity) }
             .show()
     }
 }

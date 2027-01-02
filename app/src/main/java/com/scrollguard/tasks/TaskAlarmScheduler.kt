@@ -19,8 +19,21 @@ data class SchedulingResult(val capability: SchedulingCapability, val scheduledA
     val isScheduled: Boolean get() = capability == SchedulingCapability.PRECISE || capability == SchedulingCapability.APPROXIMATE
 }
 
-/** Event-driven one-shot alarms. The PendingIntent identity is stable per task. */
-class TaskAlarmScheduler(private val context: Context) {
+/**
+ * Event-driven one-shot alarms. The PendingIntent identity is stable per task, so scheduling a new
+ * revision rewrites the extras of the alarm already registered: a failed reschedule must
+ * re-register the previous revision (TaskRepository does), or the old alarm fires with the new
+ * revision and is discarded as stale.
+ *
+ * [register] performs the AlarmManager call (exact = precise access); tests inject a failure.
+ */
+class TaskAlarmScheduler(
+    private val context: Context,
+    private val register: (AlarmManager, Long, PendingIntent, Boolean) -> Unit = { am, at, pi, exact ->
+        if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+    }
+) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
@@ -46,16 +59,12 @@ class TaskAlarmScheduler(private val context: Context) {
         val pending = alarmIntent(task.id, task.scheduleRevision, PendingIntent.FLAG_UPDATE_CURRENT)
             ?: return SchedulingResult(SchedulingCapability.ALARMS_UNAVAILABLE, at, "Could not create alarm intent")
         return try {
-            if (capability == SchedulingCapability.PRECISE) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            } else {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            }
+            register(alarms, at, pending, capability == SchedulingCapability.PRECISE)
             SchedulingResult(capability, at)
         } catch (error: SecurityException) {
             // Access may be revoked between the capability check and scheduling.
             try {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                register(alarms, at, pending, false)
                 SchedulingResult(SchedulingCapability.APPROXIMATE, at, "Precise access was revoked")
             } catch (fallback: Exception) {
                 SchedulingResult(SchedulingCapability.ALARMS_UNAVAILABLE, at, fallback.message)
@@ -66,11 +75,16 @@ class TaskAlarmScheduler(private val context: Context) {
     }
 
     fun cancel(taskId: Long) {
+        cancelDelivery(taskId)
+        cancelOverdue(taskId)
+    }
+
+    /** Removes only the delivery alarm (used when a failed reschedule leaves no alarm to keep). */
+    fun cancelDelivery(taskId: Long) {
         alarmIntent(taskId, 0, PendingIntent.FLAG_NO_CREATE)?.let { pending ->
             alarms?.cancel(pending)
             pending.cancel()
         }
-        cancelOverdue(taskId)
     }
 
     /** Removes alarms made by older releases; overdue is now classified on a visible read. */

@@ -109,6 +109,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="Remind me later" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNotNow"
+                style="@style/ScrollGuard.Button.Subtle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:minHeight="48dp"
+                android:text="@string/task_reminder_not_now"
+                android:contentDescription="@string/task_reminder_not_now_desc" />
         </LinearLayout>
 
         <!-- Stage 2: In-Progress Trust State -->

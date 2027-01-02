@@ -70,8 +70,13 @@ Samsung, Motorola and Vivo / iQOO phones. Menu names change between OS versions.
 archive that is never merged. Full rules: [AGENTS.md](AGENTS.md).
 
 ## Public pages
-- Privacy policy: https://sahix-minutemine.vercel.app/minutemine/privacy-policy
-- Support: https://sahix-minutemine.vercel.app/minutemine/support
+- Website: https://minutemine.sahix.in/
+- Privacy policy: https://minutemine.sahix.in/privacy
+- Data deletion: https://minutemine.sahix.in/data-deletion
+- Terms: https://minutemine.sahix.in/terms
+- Support: https://minutemine.sahix.in/support
+
+The old `/minutemine/...` paths (and `sahix-minutemine.vercel.app/minutemine/...`) redirect permanently to these.
 - Contact: info@sahix.in
 
 ## License

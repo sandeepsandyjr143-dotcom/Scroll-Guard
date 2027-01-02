@@ -53,6 +53,7 @@ class TaskReminderActivity : AppCompatActivity() {
         binding.swipeAcknowledge.onAcknowledged = { completeFromSwipe() }
         binding.btnAccessibleAcknowledge.setOnClickListener { acknowledgeTask() }
         binding.btnRemindLater.setOnClickListener { showSnoozePicker() }
+        binding.btnNotNow.setOnClickListener { dismissForNow() }
         binding.btnCompleteTask.setOnClickListener { completeTask() }
         binding.btnBackToTasksInProgress.setOnClickListener { openTasksAndFinish() }
         binding.btnCreateAnother.setOnClickListener { openTasksAndFinish() }
@@ -148,7 +149,7 @@ class TaskReminderActivity : AppCompatActivity() {
 
     /** Completed / snoozed from the notification or edited in Tasks while this screen was open. */
     private fun handledElsewhere(t: TaskEntity) {
-        TaskAttention.onHandled(t.id)
+        TaskAttention.onHandled(this, t.id)
         TaskNotifier.cancel(this, t.id)
         showNextOrFinish(t.id)
     }
@@ -237,7 +238,7 @@ class TaskReminderActivity : AppCompatActivity() {
             val done = repository.complete(taskId)
             val current = done ?: repository.get(taskId)
             if (current?.statusValue() == TaskStatus.COMPLETED) {
-                TaskAttention.onHandled(taskId)
+                TaskAttention.onHandled(this@TaskReminderActivity, taskId)
                 TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 Toast.makeText(this@TaskReminderActivity, R.string.task_completed_toast, Toast.LENGTH_SHORT).show()
                 // Next waiting reminder, else our own task (notification launch) is removed and
@@ -257,7 +258,7 @@ class TaskReminderActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val done = repository.complete(taskId)
             if (done != null) {
-                TaskAttention.onHandled(taskId)
+                TaskAttention.onHandled(this@TaskReminderActivity, taskId)
                 TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                 showStage(completed = true)
             } else {
@@ -265,6 +266,16 @@ class TaskReminderActivity : AppCompatActivity() {
                 Toast.makeText(this@TaskReminderActivity, "Could not mark this task complete. Please try again.", Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    /**
+     * "Not now": leaves immediately without changing the task. It stays due, its notification
+     * stays in the shade, and this delivery does not take the screen again (no return after Home,
+     * none on unlock). Always available, so the reminder never traps the user.
+     */
+    private fun dismissForNow() {
+        TaskAttention.onHandled(this@TaskReminderActivity, taskId)
+        finish()
     }
 
     private fun showSnoozePicker() {
@@ -275,7 +286,7 @@ class TaskReminderActivity : AppCompatActivity() {
                 if (res is TaskSaveResult.Rejected) {
                     Toast.makeText(this@TaskReminderActivity, res.reason, Toast.LENGTH_LONG).show()
                 } else {
-                    TaskAttention.onHandled(taskId)
+                    TaskAttention.onHandled(this@TaskReminderActivity, taskId)
                     TaskNotifier.cancel(this@TaskReminderActivity, taskId)
                     Toast.makeText(this@TaskReminderActivity, "We'll remind you in ${SnoozePicker.label(minutes)}.", Toast.LENGTH_SHORT).show()
                     showNextOrFinish(taskId)

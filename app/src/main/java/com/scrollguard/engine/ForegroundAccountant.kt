@@ -76,6 +76,13 @@ object UsageEventReconciler {
 
     data class Event(val packageName: String?, val kind: Kind, val atWallMs: Long)
 
+    /**
+     * Start of the window whose recovered use may be credited now: never before the start of the
+     * current local day ([startOfTodayWallMs]). Use before it belongs to days whose counters have
+     * already reset. Events before this point are still replayed for state (which app was open).
+     */
+    fun creditableFrom(lastAccountedWallMs: Long, startOfTodayWallMs: Long): Long = maxOf(lastAccountedWallMs, startOfTodayWallMs)
+
     /** Foreground spans (wall ms, clipped to [fromWallMs, toWallMs)) per package, screen on and unlocked only. */
     fun intervals(
         events: List<Event>,

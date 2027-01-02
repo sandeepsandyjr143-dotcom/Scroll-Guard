@@ -101,4 +101,21 @@ class ForegroundAccountantTest {
         val totals = UsageEventReconciler.intervals(events, fromWallMs = 2_000, toWallMs = 15_000)
         assertEquals(mapOf(yt to (3_000L + 2_000L), chrome to 3_000L), totals)
     }
+
+    /** Brief §8: recovered use from before midnight must not reduce today's allowance. */
+    @Test
+    fun recoveredUsageAcrossMidnightCreditsOnlyToday() {
+        val midnight = 1_000_000_000L
+        val lastAccounted = midnight - 30 * 60_000L          // process died 23:30
+        val events = listOf(
+            Event("com.video", Kind.RESUMED, midnight - 20 * 60_000L), // 23:40 opened
+            Event("com.video", Kind.PAUSED, midnight + 10 * 60_000L)   // 00:10 closed
+        )
+        val from = UsageEventReconciler.creditableFrom(lastAccounted, midnight)
+        assertEquals(midnight, from)
+        val today = UsageEventReconciler.intervals(events, from, midnight + 60 * 60_000L)
+        assertEquals("only the 10 minutes after midnight", mapOf("com.video" to 10 * 60_000L), today)
+        // Same day: nothing is clipped.
+        assertEquals(lastAccounted, UsageEventReconciler.creditableFrom(lastAccounted, lastAccounted - 1))
+    }
 }
